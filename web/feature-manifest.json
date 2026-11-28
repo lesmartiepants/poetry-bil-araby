@@ -52,7 +52,8 @@
       "name": "Foundations and developer panel",
       "version": "V1.1",
       "journeys": [
-        "01-shell.spec.ts › 1.7 the reader dock and folded mark toggle the same saved edge tab"
+        "01-shell.spec.ts › 1.7 the reader dock and folded mark toggle the same saved edge tab",
+        "01-shell.spec.ts › 1.7 long-pressing the mark in the Player while a poem plays toggles the edge tab; a tap still opens actions"
       ]
     },
     {

@@ -303,7 +303,7 @@ export function ListScreen({ id, ListIcon }: { id: string; ListIcon: ListIconT }
 function FollowedPoetRow({ poet, reads, era }: { poet: Poet; reads: Record<string, number>; era: string }) {
   const poems = usePoems({ poet: poet.slug }).data;
   const read = poems?.filter((p) => reads[p.id]).length;
-  return <PoetRow poet={poet} sub={`${era} · ${poet.poemCount} poems${read !== undefined ? ` · ${read} read` : ''}`.toUpperCase()} />;
+  return <PoetRow inkAr poet={poet} sub={`${era} · ${poet.poemCount} poems${read !== undefined ? ` · ${read} read` : ''}`.toUpperCase()} />;
 }
 
 export function FollowedPoets() {
@@ -312,15 +312,32 @@ export function FollowedPoets() {
   const reads = useReads().data ?? {};
   const eras = useEras().data;
   const [, nav] = useLocation();
-  const mine = poets?.filter((p) => follows?.includes(p.slug)).sort((x, y) => arabicSortKey(x.nameAr).localeCompare(arabicSortKey(y.nameAr), 'ar'));
+  const [order, setOrder] = useState<'ar' | 'en'>('ar');
+  const [menu, setMenu] = useState(false);
+  const mine = poets?.filter((p) => follows?.includes(p.slug)).sort((x, y) => (order === 'ar'
+    ? arabicSortKey(x.nameAr).localeCompare(arabicSortKey(y.nameAr), 'ar')
+    : x.nameEn.localeCompare(y.nameEn, 'en')));
+  const label = order === 'ar' ? 'ARABIC A–Z' : 'ENGLISH A–Z';
   return (
     <div className="screen">
       <Header onBack={() => nav('/library')} />
       <TitleRow en="Poets you follow" ar="شعراؤك" />
       <div className="pad list mt-8">
-        <div className="row between t-count"><span>{mine?.length ?? 0} {mine?.length === 1 ? 'POET' : 'POETS'}</span><span>ARABIC A–Z</span></div>
+        <div className="row between t-count">
+          <span>{mine?.length ?? 0} {mine?.length === 1 ? 'POET' : 'POETS'}</span>
+          <span className="sort-menu">
+            <button className="link-btn" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{label} ▾</button>
+            {menu && (
+              <div role="menu" aria-label="Sort poets" className="sort-menu__list">
+                {([['ar', 'ARABIC A–Z'], ['en', 'ENGLISH A–Z']] as const).map(([k, l]) => (
+                  <button key={k} role="menuitemradio" aria-checked={order === k} className="sort-menu__item" onClick={() => { setOrder(k); setMenu(false); }}>{l}</button>
+                ))}
+              </div>
+            )}
+          </span>
+        </div>
         {mine?.map((p) => <FollowedPoetRow key={p.slug} poet={p} reads={reads} era={eras?.find((e) => e.slug === p.eraKey)?.nameEn ?? ''} />)}
-        <Link href="/explore/poets" className="btn mt-16" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>Find more poets</Link>
+        <Link href="/explore/poets" className="btn btn--outline btn--block mt-16"><Compass size={18} /> Find more poets</Link>
       </div>
     </div>
   );

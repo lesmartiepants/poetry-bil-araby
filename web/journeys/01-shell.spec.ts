@@ -241,4 +241,36 @@ test.describe('Area 1 · Shell and developer panel', () => {
     await expect(page.getByTestId('edge-tab')).toBeVisible();
     await expect(page.getByRole('status')).toContainText('Developer tab shown');
   });
+
+  test('1.7 long-pressing the mark in the Player while a poem plays toggles the edge tab; a tap still opens actions', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    const mark = page.getByRole('button', { name: 'More actions' });
+    await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 1 OF 4')).toBeVisible();
+    await mark.click(); // a plain tap still opens the actions
+    await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
+    await page.locator('.fan-scrim').click({ position: { x: 20, y: 20 } });
+    await expect(page.getByRole('menu', { name: 'Actions' })).toHaveCount(0);
+    const box = (await mark.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(850);
+    await page.mouse.up();
+    await expect(page.getByTestId('edge-tab')).toHaveCount(0);
+    await expect(page.getByRole('status')).toContainText('Developer tab hidden');
+    await expect(page.getByRole('menu', { name: 'Actions' })).toHaveCount(0);
+    // Folded into the pill after scrolling, the mark answers the same way.
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect(page.locator('.player--pill')).toBeVisible();
+    await expect(page.getByRole('status')).toHaveCount(0, { timeout: 10000 }); // the first toast covers the pill until it clears
+    await page.waitForTimeout(600); // the pill settles into place
+    const pill = (await page.locator('.player--pill .player__mark').boundingBox())!;
+    await page.mouse.move(pill.x + pill.width / 2, pill.y + pill.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(850);
+    await page.mouse.up();
+    await expect(page.getByTestId('edge-tab')).toBeVisible();
+    await expect(page.getByRole('menu', { name: 'Actions' })).toHaveCount(0);
+  });
 });

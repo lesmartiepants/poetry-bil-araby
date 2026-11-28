@@ -33,7 +33,7 @@ export function PoemRow({ poem, initial, href, badge }: { poem: PoemSummary; ini
   );
 }
 
-export function PoetRow({ poet, sub, href }: { poet: Poet; sub?: string; href?: string }) {
+export function PoetRow({ poet, sub, href, inkAr }: { poet: Poet; sub?: string; href?: string; inkAr?: boolean }) {
   return (
     <Link href={href ?? `/poet/${poet.slug}`} className="list-row" style={{ padding: '10px 0' }}>
       <PoetAvatar initial={poet.initial} eraKey={poet.eraKey} size={40} />
@@ -41,7 +41,7 @@ export function PoetRow({ poet, sub, href }: { poet: Poet; sub?: string; href?: 
         <p className="list-row__title">{poet.nameEn}</p>
         <p className="list-row__sub">{sub ?? `${poet.years} · ${poet.poemCount} poems`}</p>
       </div>
-      <span lang="ar" className="list-row__ar" style={{ fontFamily: 'var(--font-amiri)' }}>{poet.nameAr}</span>
+      <span lang="ar" className={inkAr ? 'list-row__ar list-row__ar--ink' : 'list-row__ar'} style={inkAr ? undefined : { fontFamily: 'var(--font-amiri)' }}>{poet.nameAr}</span>
     </Link>
   );
 }

@@ -92,6 +92,20 @@ test.describe('Areas 6–8 · Keep, share and the Library', () => {
     await expect(page.getByRole('link', { name: /I pass by the dwellings/ })).toBeVisible();
   });
 
+  test('8.5 poets you follow: sort menu offers Arabic and English A–Z; names in ink, outlined Find more button', async ({ page }) => {
+    await fresh(page, { ...signedIn, 'mock.follows': JSON.stringify(['al-khansa', 'imru-al-qais', 'abu-firas', 'gibran']) });
+    await page.goto('./library/poets');
+    const names = page.locator('.list-row__title');
+    await expect(names).toHaveCount(4);
+    await page.getByRole('button', { name: /ARABIC A–Z/ }).click();
+    await expect(page.getByRole('menuitemradio', { name: 'ARABIC A–Z' })).toHaveAttribute('aria-checked', 'true');
+    await page.getByRole('menuitemradio', { name: 'ENGLISH A–Z' }).click();
+    await expect(names).toHaveText([/Abu Firas/, /Al-Khansa/, /Gibran/, /Imru/]);
+    await expect(page.getByRole('button', { name: /ENGLISH A–Z/ })).toBeVisible();
+    await expect(page.locator('.list-row__ar--ink').first()).toHaveCSS('color', 'rgb(228, 222, 210)');
+    await expect(page.getByRole('link', { name: /Find more poets/i })).toHaveClass(/btn--outline/);
+  });
+
   test('8.6–8.9 your poems group by poet, feeling and era; the sort label switches to English order', async ({ page }) => {
     await fresh(page, signedIn);
     for (const p of ['amurru', 'qadhan', 'al-khayl']) { await page.goto(`./p/${p}`); await page.getByRole('button', { name: 'Keep' }).click(); await page.waitForTimeout(300); }

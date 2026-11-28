@@ -211,3 +211,35 @@
 .lib-poems--rail {
   padding-right: 18px;
 }
+
+.sort-menu {
+  position: relative;
+}
+.sort-menu__list {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 5;
+  margin-top: 6px;
+  min-width: 150px;
+  background: var(--c-nav);
+  border: 1px solid var(--c-accent-deep);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.sort-menu__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--c-muted);
+  padding: 10px 12px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  border-radius: 10px;
+}
+.sort-menu__item[aria-checked='true'] {
+  color: var(--c-accent);
+}

@@ -156,7 +156,7 @@ test.describe('Areas 6–8 · Keep, share and the Library', () => {
   });
 
   test('8.6 Your poems by poet files poets in Arabic letter order; the A–Z rail jumps to a letter', async ({ page }) => {
-    await fresh(page, { ...signedIn, 'mock.keeps': JSON.stringify(['87201', '1001', '1002', '1003', '1004', '1006']) });
+    await fresh(page, { ...signedIn, 'dev.tabVisible': 'false', 'mock.keeps': JSON.stringify(['87201', '1001', '1002', '1003', '1004', '1006']) }); // the dev edge tab would sit over the rail
     await page.goto('./library');
     await openYourPoems(page);
     // Dictionary order: "ال" and vowel marks are ignored (Al-Khansa files under خ, after Al-Sayyab under ب).

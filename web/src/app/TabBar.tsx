@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'wouter';
+import { Link, useLocation, useSearch } from 'wouter';
 import { Bookmark, Compass, Mark, Person } from '@ds/icons';
 import { useLongPress } from './useLongPress';
 import { DEV_PANEL_ENABLED } from '@components/devlog';
@@ -16,6 +16,9 @@ export function TabBar({ readerVisible }: { readerVisible?: boolean } = {}) {
   const classes = ['tabbar', inReader && 'tabbar--reader', readerVisible && 'tabbar--reader-visible'];
   const inert = readerVisible === false ? { inert: '' } : {};
   const [loc] = useLocation();
+  // Search opened from the Library keeps the Library tab lit (11.1); from Explore it is Explore's.
+  const query = useSearch();
+  const fromLibrary = loc === '/search' && new URLSearchParams(query).get('from') === 'library';
   const toggle = useDevPanel((s) => s.toggleTab);
   const press = useLongPress(toggle, 800);
   return (
@@ -23,7 +26,9 @@ export function TabBar({ readerVisible }: { readerVisible?: boolean } = {}) {
       {TABS.map((t) => {
         const on = inReader
           ? t.href === '/explore'
-          : t.match.some((m) => loc === m || loc.startsWith(`${m}/`));
+          : fromLibrary
+            ? t.href === '/library'
+            : t.match.some((m) => loc === m || loc.startsWith(`${m}/`));
         const current = on ? (inReader ? 'location' : 'page') : undefined;
         return (
           <Link key={t.href} href={t.href} className="tabbar__tab" aria-label={t.label} aria-current={current}

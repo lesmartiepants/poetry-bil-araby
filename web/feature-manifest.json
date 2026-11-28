@@ -191,7 +191,8 @@
       "name": "The guide's doors",
       "version": "V3.2",
       "journeys": [
-        "09-12-guide.spec.ts › 2.18 Tonight’s poem, read to the end, offers three doors with reasons, or enough for tonight"
+        "09-12-guide.spec.ts › 2.18 Tonight’s poem, read to the end, offers three doors with reasons, or enough for tonight",
+        "09-12-guide.spec.ts › 9.5 and 2.18 the doors on Pathways and You finished follow the guide’s settings"
       ]
     },
     {
@@ -369,6 +370,7 @@
       "version": "V1.6",
       "journeys": [
         "04-explore-05-poet.spec.ts › 5.1 every poet in Explore opens a page of their poems; 5.3 the poet tab shows the bio",
+        "04-explore-05-poet.spec.ts › 5.3 a poet with no bio or region yet says so, and the page still works",
         "live.spec.ts › 5.3 the poet tab shows where to find the poet",
         "prod.spec.ts › 4.1 → 5.3 the poet of the week has a bio on the poet tab"
       ]
@@ -590,6 +592,7 @@
       "name": "Library",
       "version": "V2.3",
       "journeys": [
+        "06-keep-07-share-08-library.spec.ts › 8.6 Your poems by poet files poets in Arabic letter order; the A–Z rail jumps to a letter",
         "06-keep-07-share-08-library.spec.ts › 8.6–8.9 your poems group by poet, feeling and era; the sort label switches to English order"
       ]
     },
@@ -700,6 +703,7 @@
       "version": "V3.1",
       "journeys": [
         "09-12-guide.spec.ts › 9.5 Pathways shows the doors of the last poem finished, and none before the first",
+        "09-12-guide.spec.ts › 9.5 and 2.18 the doors on Pathways and You finished follow the guide’s settings",
         "live.spec.ts › 9.5–9.6 Pathways lists the published journeys and opens one"
       ]
     },
@@ -773,7 +777,8 @@
       "name": "Search",
       "version": "V3.4",
       "journeys": [
-        "10-collections-11-search.spec.ts › 11.1 recent searches stay on the device and can be forgotten"
+        "10-collections-11-search.spec.ts › 11.1 recent searches stay on the device and can be forgotten",
+        "10-collections-11-search.spec.ts › 11.1 search opens from Explore and from the Library, and Cancel goes back to where it began"
       ]
     },
     {
@@ -836,6 +841,7 @@
       "name": "Reciter",
       "version": "V3.5",
       "journeys": [
+        "09-12-guide.spec.ts › 12.6 each reciter has a sample, and picking one sets the voice",
         "live.spec.ts › 12.6 Pause between lines holds a breath after each bayt"
       ]
     },

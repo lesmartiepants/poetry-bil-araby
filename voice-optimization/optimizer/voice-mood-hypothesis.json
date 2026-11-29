@@ -1,0 +1,73 @@
+{
+  "source": "user's 25 Nov 2026 blind picks (voice audition). Each voice-by-poem cell is ONE clip, so this is a hypothesis to test, not a finding.",
+  "overallLiked": {
+    "Zephyr": { "liked": 5, "of": 5, "note": "bright, female" },
+    "Sulafat": { "liked": 4, "of": 5, "note": "warm, female" },
+    "Orus": { "liked": 3, "of": 5, "note": "firm, male" },
+    "Iapetus": { "liked": 3, "of": 5 },
+    "Autonoe": { "liked": 3, "of": 5 },
+    "Enceladus": { "liked": 3, "of": 6, "note": "breathy, male; the current app default" }
+  },
+  "moodGroups": {
+    "grave": {
+      "covers": "grave / elegiac / longing / somber",
+      "prefer": ["Orus"],
+      "alsoGood": ["Zephyr", "Sulafat"],
+      "avoid": ["Enceladus"],
+      "evidence": "Orus liked 3/3 on grave poems, Enceladus 0/3 there"
+    },
+    "bold": {
+      "covers": "bold / declamatory / ambitious / playful",
+      "prefer": ["Enceladus", "Iapetus", "Autonoe", "Sulafat"],
+      "avoid": ["Orus"],
+      "evidence": "Enceladus liked 2/2 on bold poems, Orus 0/2"
+    },
+    "any": { "safeDefault": ["Zephyr"] }
+  },
+  "predictionsForRound2": {
+    "Orus": "better on grave than on bold",
+    "Enceladus": "better on bold than on grave",
+    "Zephyr": "good on both (safe default)",
+    "Sulafat": "good on both, perhaps slightly better on grave"
+  },
+  "evidenceByPoem": {
+    "85954": {
+      "poet": "Darwish",
+      "title": "To My Mother",
+      "mood": "longing",
+      "group": "grave",
+      "liked": ["Orus", "Zephyr", "Sulafat"],
+      "notPicked": ["Enceladus", "Iapetus", "Autonoe"]
+    },
+    "69720": {
+      "poet": "Ibn al-Wardi",
+      "mood": "somber reflection on fallen power",
+      "group": "grave",
+      "liked": ["Orus", "Zephyr", "Sulafat", "Autonoe"],
+      "notPicked": ["Enceladus", "Iapetus"]
+    },
+    "86021": {
+      "poet": "Majnun Layla",
+      "title": "I Pass by the Dwellings",
+      "mood": "love and longing",
+      "group": "grave",
+      "liked": ["Orus", "Zephyr", "Iapetus"],
+      "notPicked": ["Enceladus", "Sulafat", "Autonoe"]
+    },
+    "85909": {
+      "poet": "al-Mutanabbi",
+      "mood": "resolve and ambition",
+      "group": "bold",
+      "liked": ["all except Orus"],
+      "notPicked": ["Orus"]
+    },
+    "46151": {
+      "poet": "Abu Nuwas",
+      "mood": "playful defiance",
+      "group": "bold",
+      "liked": ["all except Orus"],
+      "notPicked": ["Orus"]
+    }
+  },
+  "round1Context": "The baseline style (the 25 Nov chooser recipe) beat two style-sentence edits in the user's blind picks. Takes of the same prompt varied more than prompts did."
+}

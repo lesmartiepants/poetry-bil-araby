@@ -52,8 +52,8 @@
       "name": "Foundations and developer panel",
       "version": "V1.1",
       "journeys": [
-        "01-shell.spec.ts › 1.7 the reader dock and folded mark toggle the same saved edge tab",
-        "01-shell.spec.ts › 1.7 long-pressing the mark in the Player while a poem plays toggles the edge tab; a tap still opens actions"
+        "01-shell.spec.ts › 1.7 long-pressing the mark in the Player while a poem plays toggles the edge tab; a tap still opens actions",
+        "01-shell.spec.ts › 1.7 the reader dock and folded mark toggle the same saved edge tab"
       ]
     },
     {
@@ -177,6 +177,7 @@
       "journeys": [
         "02-reading.spec.ts › 2.17 a shared image connects poems with different feelings",
         "02-reading.spec.ts › 2.17 the end of the poem offers three different doors, and the guide’s settings change them",
+        "09-12-guide.spec.ts › 2.17 the end-of-Tonight button is a centred pill, not a bare link",
         "live.spec.ts › 2.17 with the guide live, every poem ends with three doors that have reasons",
         "prod.spec.ts › 2.17 a poem ends with three doors, and a door opens its poem"
       ]
@@ -573,8 +574,8 @@
       "name": "Follow",
       "version": "V2.3",
       "journeys": [
-        "supabase.spec.ts › 8.5 following a poet shows in the Library, with poems read",
-        "06-keep-07-share-08-library.spec.ts › 8.5 poets you follow: sort menu offers Arabic and English A–Z; names in ink, outlined Find more button"
+        "06-keep-07-share-08-library.spec.ts › 8.5 poets you follow: sort menu offers Arabic and English A–Z; names in ink, outlined Find more button",
+        "supabase.spec.ts › 8.5 following a poet shows in the Library, with poems read"
       ]
     },
     {

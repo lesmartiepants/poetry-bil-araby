@@ -31,6 +31,8 @@ test.describe('Area 3 · Listening', () => {
     await sheet.getByRole('radio', { name: /Orus/ }).click();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: /ORUS/ })).toBeVisible();
+    // Closing the sheet pops its own history entry; let that settle before leaving the page.
+    await expect.poll(() => page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null)).toBeNull();
     await page.goto('./you/reciter');
     await expect(page.getByRole('radio')).toHaveCount(6);
     await expect(page.getByRole('radio', { name: /Orus/ })).toHaveAttribute('aria-checked', 'true');

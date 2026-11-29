@@ -7,6 +7,7 @@ import { makeSupabaseApi } from '@core/api/supabase';
 import { createClient } from '@supabase/supabase-js';
 import { App } from './app/App';
 import { authReturnUrl, moveSavedSessionToSharedKey } from './components/signInIntent';
+import { installNavigation } from './components/navigation';
 import { restoreDevTab } from './features/shell/devPanelState';
 import { DEV_PANEL_ENABLED, installDevLog } from './components/devlog';
 import './design-system/base.css';
@@ -43,4 +44,5 @@ if (import.meta.env.VITE_SOURCES === 'mock') {
   setSourceOverride(Object.fromEntries(Object.keys(SOURCES).map((d) => [d, 'mock'])) as Record<Domain, 'mock'>);
 }
 
+installNavigation();
 createRoot(document.getElementById('root')!).render(<StrictMode><App supabase={supabase} /></StrictMode>);

@@ -10,6 +10,7 @@ import { readJSON, writeJSON } from '@core/storage';
 import { Coming, Toast } from '@ds/primitives';
 import { useOverlay } from '@components/overlays';
 import { forgetSignIn, readSignIn } from '@components/signInIntent';
+import { useTabMemory } from '@components/navigation';
 import { TabBar } from './TabBar';
 import { DEV_PANEL_ENABLED } from '@components/devlog';
 import { useLongPress } from './useLongPress';
@@ -67,7 +68,7 @@ function Overlays() {
 function Gate({ domains, children, title }: { domains: Domain[]; children: React.ReactNode; title: string }) {
   const [, nav] = useLocation();
   if (isAvailable(...domains)) return <>{children}</>;
-  return <div className="screen"><Coming title={title} body="This part of the app is on its way." action={<button className="btn" onClick={() => nav('/explore')}>Explore poems</button>} /></div>;
+  return <div className="screen"><Coming title={title} body="This part of the app is on its way." action={<button className="btn" onClick={() => nav('/explore', { replace: true })}>Explore poems</button>} /></div>;
 }
 
 function Home() {
@@ -82,6 +83,7 @@ function Routes() {
   const press = useLongPress(toggleDevTab, 800);
   const [, nav] = useLocation();
   const [loc] = useLocation();
+  useTabMemory();
   const hideTabs = loc.startsWith('/p/') || loc === '/welcome';
   return (
     <>
@@ -112,7 +114,7 @@ function Routes() {
         <Route path="/you/guide">{() => <Gate domains={['journey']} title="The guide"><GuideScreen /></Gate>}</Route>
         <Route path="/you/reciter">{() => <ReciterScreen />}</Route>
         <Route path="/you/translation">{() => <TranslationScreen />}</Route>
-        <Route><div className="screen"><Coming title="Nothing here" body="This page doesn’t exist." action={<button className="btn" onClick={() => nav('/explore')}>Explore poems</button>} /></div></Route>
+        <Route><div className="screen"><Coming title="Nothing here" body="This page doesn’t exist." action={<button className="btn" onClick={() => nav('/explore', { replace: true })}>Explore poems</button>} /></div></Route>
       </Switch>
       {!hideTabs && <TabBar />}
     </>

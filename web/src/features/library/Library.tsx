@@ -1,13 +1,14 @@
 // Area 8 · Library (8.1–8.15).
 import { useRef, useState, type ComponentType } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link, useLocation, useSearch } from 'wouter';
 import { useQueries } from '@tanstack/react-query';
 import { api } from '@core/api';
 import { qk, useAccount, useCollections, useEras, useFollows, useInvalidate, useKeeps, useLists, usePoems, usePoets, useProgress, useReads } from '@core/hooks';
 import { isAvailable } from '@core/sources';
 import { arabicInitial, arabicSortKey, stripMarks } from '@core/logic/arabic';
 import type { Poem, Poet, UserList } from '@core/types';
-import { FullAreaError, Header, Pending, SectionLabel, Segmented, Sheet, Skeleton, TitleRow } from '@ds/primitives';
+import { Dismiss, FullAreaError, Header, Pending, SectionLabel, Segmented, Sheet, Skeleton, TitleRow } from '@ds/primitives';
+import { useGoBack } from '@components/navigation';
 import { Compass, Dots, Lock, Mark, Search } from '@ds/icons';
 import { BrandLogo, CollectionCard, PoemRow, PoemTile, PoetAvatar, PoetRow } from '@components/index';
 import { useOverlay } from '@components/overlays';
@@ -37,7 +38,9 @@ export function LibraryHub({ ListIcon }: { ListIcon: ListIconT }) {
   const prog = progressQuery.data;
   const [, nav] = useLocation();
   const open = useOverlay((s) => s.open);
-  const [tab, setTab] = useState<'hub' | 'poems'>('hub');
+  // Hub or Poems is part of the address (?tab=poems), so Back and tab memory return to it.
+  const tab: 'hub' | 'poems' = new URLSearchParams(useSearch()).get('tab') === 'poems' ? 'poems' : 'hub';
+  const setTab = (v: 'hub' | 'poems') => nav(v === 'poems' ? '/library?tab=poems' : '/library', { replace: true });
   const signedOut = account && !account.signedIn;
   const ownQueries = [accountQuery, keepsQuery, listsQuery, followsQuery, progressQuery];
   if (ownQueries.some((q) => q.isError)) return (
@@ -224,7 +227,7 @@ function LetterRail({ letters, have, onJump, lang }: { letters: string[]; have: 
 
 export function AllLists({ ListIcon, ListEditor }: { ListIcon: ListIconT; ListEditor: ListEditorT }) {
   const lists = useLists().data;
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const inv = useInvalidate();
   const showToast = useOverlay((s) => s.showToast);
   const [editing, setEditing] = useState<UserList | null>(null);
@@ -245,7 +248,7 @@ export function AllLists({ ListIcon, ListEditor }: { ListIcon: ListIconT; ListEd
   };
   return (
     <div className="screen">
-      <Header onBack={() => nav('/library')} />
+      <Header onBack={() => goBack('/library')} />
       <TitleRow en="Your lists" ar="قوائمك" />
       <div className="pad stack gap-8 mt-8">
         <div className="row between t-count"><span>{lists?.length ?? 0} LISTS · {total} POEMS</span><span>RECENT FIRST ▾</span></div>
@@ -288,12 +291,13 @@ export function ListScreen({ id, ListIcon }: { id: string; ListIcon: ListIconT }
   const lq = useLists();
   const list = lq.data?.find((l) => l.id === id);
   const [, nav] = useLocation();
+  const goBack = useGoBack();
   const qs = useQueries({ queries: (list?.poemIds ?? []).map((pid) => ({ queryKey: ['poem', pid], queryFn: () => api.poems.get(pid) })) });
-  if (lq.data && !list) return <div className="screen"><Header onBack={() => nav('/library')} /><FullAreaError title="This list isn’t here" body="It may have been deleted." action="Back to your diwan" onAction={() => nav('/library')} /></div>;
+  if (lq.data && !list) return <div className="screen"><Header onBack={() => goBack('/library')} /><FullAreaError title="This list isn’t here" body="It may have been deleted." action="Back to your diwan" onAction={() => nav('/library', { replace: true })} /></div>;
   if (!list) return <div className="screen pad" style={{ paddingTop: 120 }}><Pending of={lq} /></div>;
   return (
     <div className="screen">
-      <Header onBack={() => nav('/library')} />
+      <Header onBack={() => goBack('/library')} />
       <div className="pad row gap-12"><ListIcon list={list} size={56} /><div><h1 className="t-title">{list.name}</h1><span className="t-count">{list.poemIds.length} POEMS</span></div></div>
       <div className="pad list mt-12">{qs.map((q) => q.data && <PoemRow key={q.data.id} poem={q.data} />)}</div>
     </div>
@@ -311,7 +315,7 @@ export function FollowedPoets() {
   const poets = usePoets().data;
   const reads = useReads().data ?? {};
   const eras = useEras().data;
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const [order, setOrder] = useState<'ar' | 'en'>('ar');
   const [menu, setMenu] = useState(false);
   const mine = poets?.filter((p) => follows?.includes(p.slug)).sort((x, y) => (order === 'ar'
@@ -320,7 +324,7 @@ export function FollowedPoets() {
   const label = order === 'ar' ? 'ARABIC A–Z' : 'ENGLISH A–Z';
   return (
     <div className="screen">
-      <Header onBack={() => nav('/library')} />
+      <Header onBack={() => goBack('/library')} />
       <TitleRow en="Poets you follow" ar="شعراؤك" />
       <div className="pad list mt-8">
         <div className="row between t-count">
@@ -329,6 +333,7 @@ export function FollowedPoets() {
             <button className="link-btn" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{label} ▾</button>
             {menu && (
               <div role="menu" aria-label="Sort poets" className="sort-menu__list">
+                <Dismiss onClose={() => setMenu(false)} />
                 {([['ar', 'ARABIC A–Z'], ['en', 'ENGLISH A–Z']] as const).map(([k, l]) => (
                   <button key={k} role="menuitemradio" aria-checked={order === k} className="sort-menu__item" onClick={() => { setOrder(k); setMenu(false); }}>{l}</button>
                 ))}

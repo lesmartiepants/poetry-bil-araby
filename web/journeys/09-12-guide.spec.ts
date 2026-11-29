@@ -142,13 +142,29 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
   });
 
   test('12.6 each reciter has a sample, and picking one sets the voice', async ({ page }) => {
+    // Headless Chromium has no AAC decoder, so the clip itself is stubbed; what matters is which file is asked for, and when.
+    await page.addInitScript(() => {
+      const played: string[] = [];
+      (window as unknown as { __played: string[] }).__played = played;
+      HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { played.push(this.src); return Promise.resolve(); };
+      HTMLMediaElement.prototype.pause = function () {};
+    });
+    const clips: string[] = [];
+    page.on('request', (r) => { if (r.url().endsWith('.m4a')) clips.push(r.url()); });
     await fresh(page);
     await page.goto('./you/reciter');
+    await expect(page.getByRole('radio', { name: /Enceladus/ })).toBeChecked();
+    expect(clips).toEqual([]); // nothing is fetched until you tap
     const play = page.getByRole('button', { name: 'Play a sample of Sulafat' });
     await play.click();
     await expect(page.getByRole('button', { name: 'Stop the Sulafat sample' })).toBeVisible();
-    await page.getByRole('button', { name: 'Stop the Sulafat sample' }).click();
+    expect(await page.evaluate(() => (window as unknown as { __played: string[] }).__played)).toEqual([expect.stringMatching(/\/voices\/Sulafat\.m4a$/)]);
+    // Starting another clip stops this one.
+    await page.getByRole('button', { name: 'Play a sample of Orus' }).click();
+    await expect(page.getByRole('button', { name: 'Stop the Orus sample' })).toBeVisible();
     await expect(play).toBeVisible();
+    await page.getByRole('button', { name: 'Stop the Orus sample' }).click();
+    await expect(page.getByRole('button', { name: 'Play a sample of Orus' })).toBeVisible();
     await page.getByRole('radio', { name: /Sulafat/ }).click();
     await expect(page.getByRole('radio', { name: /Sulafat/ })).toBeChecked();
     await page.goto('./you');

@@ -193,10 +193,10 @@ test.describe('@live V3 against the real API', () => {
     await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 1 OF 3')).toBeVisible();
   });
 
-  // Under TTS_FAKE the Orus stream refuses ("I'm just a language model...") after a second of tone, like Gemini Live sometimes does.
-  test('@live 3.2 a Live stream that answers with a refusal is stopped and the REST recitation plays instead', async ({ page }) => {
+  // Under TTS_FAKE the Enceladus stream refuses ("I'm just a language model...") after a second of tone, like Gemini Live sometimes does.
+  test('@live 3.2 AUTO: a Live stream that answers with a refusal is stopped and the REST recitation plays instead', async ({ page }) => {
     await fresh(page);
-    await chooseVoice(page, 'Orus');
+    await chooseVoice(page, 'Enceladus');
     const wav = page.waitForResponse((r) => r.url().includes('/recitation.wav'));
     await page.getByRole('button', { name: /LISTEN/ }).click();
     expect((await wav).status()).toBe(200);
@@ -204,6 +204,16 @@ test.describe('@live V3 against the real API', () => {
     await expect(player.getByText('LINE 1 OF 3')).toBeVisible();
     await expect.poll(() => page.evaluate(() => (window as unknown as { __listening: () => { path: string } }).__listening().path)).toBe('file');
     await expect(page.getByRole('button', { name: /won’t load/ })).toHaveCount(0);
+  });
+
+  test('@live 3.2 LIVE: a refusal stops the sound and offers Try again, with no fallback', async ({ page }) => {
+    await fresh(page, { 'mock.prefs': JSON.stringify({ recitationSource: 'live', voice: 'Enceladus' }) });
+    let wav = false;
+    page.on('request', (r) => { if (r.url().includes('/recitation.wav')) wav = true; });
+    await page.goto('./p/24');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    await expect(page.getByRole('button', { name: /The recitation won’t load/ })).toBeVisible();
+    expect(wav).toBe(false);
   });
 
   test('@live 3.8 a recitation that will not load offers Try again, and it recovers', async ({ page }) => {
@@ -219,29 +229,39 @@ test.describe('@live V3 against the real API', () => {
     await note.click();
     await expect(page.getByRole('navigation', { name: 'Now playing' })).toBeVisible();
   });
-  test('@live 3.3 the voice panel switches Live and REST, and each calls its own path', async ({ page, request }) => {
+  test('@live 3.3 the voice panel switches AUTO, LIVE and REST, and each calls its own path', async ({ page, request }) => {
     expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Zephyr`)).status()).toBe(200); // a stored recording exists
     await fresh(page);
-    const hits = { live: 0, rest: 0 };
+    const hits = { live: 0, wav: 0, generate: 0 };
     page.on('request', (r) => {
-      if (r.url().includes('/api/ai/live-tts')) hits.live++;
-      if (/\/recitation(\.wav)?\?voice=Zephyr(?!&stored)/.test(r.url())) hits.rest++;
+      const u = r.url();
+      if (u.includes('/api/ai/live-tts')) hits.live++;
+      if (u.includes('/recitation.wav?voice=Zephyr')) hits.wav++;
+      if (/\/recitation\?voice=Zephyr$/.test(u)) hits.generate++;
     });
     const listen = async () => {
       await page.goto('./p/24');
       await page.getByRole('button', { name: /LISTEN/ }).click();
       await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 1 OF 3')).toBeVisible();
     };
-    await listen(); // Live is the default, and it streams even though a recording is stored
+    const choose = async (name: string) => {
+      await page.getByRole('button', { name: /ZEPHYR/ }).click();
+      await page.getByRole('radio', { name: name, exact: true }).click();
+      await expect(page.getByRole('radio', { name, exact: true })).toBeChecked();
+    };
+    await listen(); // AUTO is the default: the stored recording plays, the stream stays closed
+    await expect.poll(() => hits.wav).toBeGreaterThan(0);
+    expect(hits.live).toBe(0);
+    await choose('LIVE');
+    const wavs = hits.wav;
+    await listen(); // LIVE streams even though a recording is stored
     await expect.poll(() => hits.live).toBeGreaterThan(0);
-    expect(hits.rest).toBe(0);
+    expect(hits.wav).toBe(wavs);
+    await choose('REST');
     const streams = hits.live;
-    await page.getByRole('button', { name: /ZEPHYR/ }).click();
-    await page.getByRole('radio', { name: 'REST' }).click();
-    await expect(page.getByRole('radio', { name: 'REST' })).toBeChecked();
-    await listen(); // remembered across a reload
-    await expect.poll(() => hits.rest).toBeGreaterThan(0);
-    expect(hits.live).toBe(streams); // REST never opens the stream
+    await listen(); // REST plays the stored recording and never opens the stream
+    await expect.poll(() => hits.wav).toBeGreaterThan(wavs);
+    expect(hits.live).toBe(streams);
   });
 
   // The flake (2 CI runs in ~20) was not the audio. This is the last live test, and by then the suite had spent the API's

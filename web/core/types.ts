@@ -119,9 +119,13 @@ export interface Prefs {
   displayName?: string;
 }
 
-/** live: always the Gemini Live stream. rest: a stored recording, else generated through REST and stored. */
-export type RecitationSource = 'live' | 'rest';
-export const RECITATION_SOURCES: readonly RecitationSource[] = ['live', 'rest'];
+/**
+ * auto: a stored recording, else the Live stream, else REST if Live fails or refuses.
+ * live: only the Live stream; a failure or refusal shows Try again.
+ * rest: a stored recording, else generated through REST and stored; a failure shows Try again.
+ */
+export type RecitationSource = 'auto' | 'live' | 'rest';
+export const RECITATION_SOURCES: readonly RecitationSource[] = ['auto', 'live', 'rest'];
 
 export interface UserList {
   id: string;

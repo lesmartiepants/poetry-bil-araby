@@ -100,7 +100,7 @@ export function useEngine(poem: Poem | undefined) {
   const { status, line, word, poemId, voice, hasTimings, send } = usePlayback();
   const prefs = usePrefs().data;
   const pauseLines = prefs?.pauseLines ?? false;
-  const mode = prefs?.recitationSource ?? 'live';
+  const mode = prefs?.recitationSource ?? 'auto';
   const lineRef = useRef(line);
   lineRef.current = line;
   const breath = useRef<number | null>(null);
@@ -129,9 +129,9 @@ export function useEngine(poem: Poem | undefined) {
       }
       if (!have()) {
         dropStream();
-        // live: always the stream, even when a recording is stored. rest: the stored recording, else generate.
+        // auto: stored, else Live, else REST. live: only the stream, even when a recording is stored. rest: stored, else generate.
         const rest = mode === 'rest' || (restOnly?.poemId === poem.id && restOnly.voice === voice);
-        const stored = !rest ? null : await api.tts.stored(poem.id, voice).catch(() => null);
+        const stored = mode === 'live' ? null : await api.tts.stored(poem.id, voice).catch(() => null);
         if (dead) return;
         const viaRest = async () => {
           const r = await api.tts.recitation(poem.id, voice); // generates and stores on a miss
@@ -145,15 +145,17 @@ export function useEngine(poem: Poem | undefined) {
             const s = await openLiveStream(lines, lineRef.current, voice, abort);
             if (dead) { s.stop(); return; }
             stream = { poemId: poem.id, voice, mode, s };
-            // Live sometimes answers with an apology instead of the poem. Stop it and play the REST recitation.
+            // Live sometimes answers with an apology instead of the poem. Stop it; auto then plays REST, live shows Try again.
             s.onFail(() => {
               dropStream();
               element().pause();
+              if (mode === 'live') return send({ type: 'LOAD_FAILED' }); // Live only: Try again
               restOnly = { poemId: poem.id, voice };
               send({ type: 'SEEK_LINE', line: lineRef.current });
             });
           } catch {
             if (dead) return;
+            if (mode === 'live') throw new Error('live failed'); // Live only: no quiet fallback
             await viaRest();
           }
         }

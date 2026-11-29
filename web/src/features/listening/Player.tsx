@@ -58,7 +58,7 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
     pb.send({ type: 'SWITCH_VOICE', voice: v.name });
     setPrefs.mutate({ voice: v.name }); // the last voice picked becomes the default
   };
-  const source = usePrefs().data?.recitationSource ?? 'live';
+  const source = usePrefs().data?.recitationSource ?? 'auto';
   const pickSource = (s: RecitationSource) => {
     setPrefs.mutate({ recitationSource: s }); // remembered like the voice
   };
@@ -83,7 +83,7 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
       <p className="t-note">Tap a voice to switch; the line restarts in it. The last one you pick stays your default.</p>
       <div className="source-pick">
         <span className="t-eyebrow">SOURCE</span>
-        <Segmented label="Recitation source" value={source} onChange={pickSource} options={[{ value: 'live', label: 'LIVE' }, { value: 'rest', label: 'REST' }]} />
+        <Segmented label="Recitation source" value={source} onChange={pickSource} options={[{ value: 'auto', label: 'AUTO' }, { value: 'live', label: 'LIVE' }, { value: 'rest', label: 'REST' }]} />
       </div>
       {group('FEMALE', 'نساء', FEMALE_VOICES)}
       {group('MALE', 'رجال', MALE_VOICES)}

@@ -16,7 +16,7 @@ export const DEFAULT_PREFS: Prefs = {
   tapWord: true,
   silentMode: true,
   pauseLines: false,
-  recitationSource: 'live',
+  recitationSource: 'auto',
 };
 
 /** Your settings = the defaults with your choices on top; unknown keys are dropped. */

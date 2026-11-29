@@ -200,8 +200,8 @@ export function ReciterScreen() {
       <Header onBack={() => nav('/you')} label="Back to You" />
       <TitleRow en="Reciter" ar="القارئ" />
       <div className="pad stack gap-8 mt-8">
-        {group('Female voices', <>FEMALE · <span lang="ar">نساء</span></>, FEMALE_VOICES)}
         {group('Male voices', <>MALE · <span lang="ar">رجال</span></>, MALE_VOICES)}
+        {group('Female voices', <>FEMALE · <span lang="ar">نساء</span></>, FEMALE_VOICES)}
         <div className="reciter-group mt-8">
           <div className="voice-setting"><p className="group-row__title">Play through silent mode</p><Switch label="Play through silent mode" on={p.silentMode} onChange={(silentMode) => set.mutate({ silentMode })} /></div>
           <div className="voice-setting"><div><p className="group-row__title">Pause between lines</p><p className="group-row__sub">A breath after each bayt</p></div><Switch label="Pause between lines" on={p.pauseLines} onChange={(pauseLines) => set.mutate({ pauseLines })} /></div>

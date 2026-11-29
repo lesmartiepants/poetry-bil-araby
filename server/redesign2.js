@@ -114,7 +114,7 @@ export async function geminiText(kind, input) {
 // ── Recitation: Gemini TTS, server-side only ───────────────────────────────
 // The six shortlisted voices the player offers (web/core/voices.ts, #769); anything else is a 400.
 // Keep in step with that list: the others stay commented out there until they are re-auditioned.
-export const TTS_VOICES = ['Zephyr', 'Autonoe', 'Sulafat', 'Orus', 'Enceladus', 'Iapetus'];
+export const TTS_VOICES = ['Orus', 'Enceladus', 'Iapetus', 'Zephyr', 'Autonoe', 'Sulafat'];
 const TTS_MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts']; // second is the 429 fallback
 const PCM_RATE = 24000;
 
@@ -508,7 +508,7 @@ export function registerRedesign2(
   const ttsInflight = new Map(); // "poem:voice" -> promise, so a double tap generates once
   const ttsParse = (req) => {
     const id = Number(req.params.id);
-    const voice = String(req.query.voice ?? 'Zephyr');
+    const voice = String(req.query.voice ?? 'Enceladus');
     return Number.isInteger(id) && TTS_VOICES.includes(voice) ? { id, voice } : null;
   };
   app.get('/api/v2/poems/:id/recitation', async (req, res) => {

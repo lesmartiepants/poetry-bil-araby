@@ -4,7 +4,7 @@ import { Mark, Pause, Play } from '@ds/icons';
 import { Sheet, Toast } from '@ds/primitives';
 import { usePlayback } from '@components/playback';
 import { usePrefs, useSetPrefs } from '@core/hooks';
-import { FEMALE_VOICES, MALE_VOICES } from '@core/voices';
+import { DEFAULT_VOICE, FEMALE_VOICES, MALE_VOICES } from '@core/voices';
 import type { Poem, Voice } from '@core/types';
 import { useEngine } from './engine';
 import './listening.css';
@@ -77,8 +77,8 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
     <Sheet label="Choose a voice" onClose={onClose}>
       <div className="sheet__head"><span className="t-eyebrow t-eyebrow--accent">VOICE · {FEMALE_VOICES.length + MALE_VOICES.length}</span><span lang="ar" className="t-title-ar" style={{ fontSize: 20 }}>القارئ</span></div>
       <p className="t-note">Tap a voice to switch; the line restarts in it. The last one you pick stays your default.</p>
-      {group('FEMALE', 'نساء', FEMALE_VOICES)}
       {group('MALE', 'رجال', MALE_VOICES)}
+      {group('FEMALE', 'نساء', FEMALE_VOICES)}
     </Sheet>
   );
 }
@@ -92,5 +92,5 @@ function PlaybackNotices() {
 
 /** The default voice from prefs, for starting playback. */
 export function useDefaultVoice() {
-  return usePrefs().data?.voice ?? 'Zephyr';
+  return usePrefs().data?.voice ?? DEFAULT_VOICE;
 }

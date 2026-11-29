@@ -21,10 +21,13 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: /ZEPHYR/ }).click();
+    await page.getByRole('button', { name: /ENCELADUS/ }).click();
     const sheet = page.getByRole('dialog', { name: 'Choose a voice' });
-    await expect(sheet.getByRole('radiogroup', { name: 'Female voices', exact: true }).getByRole('radio')).toHaveText([/Zephyr/, /Autonoe/, /Sulafat/]);
     await expect(sheet.getByRole('radiogroup', { name: 'Male voices', exact: true }).getByRole('radio')).toHaveText([/Orus/, /Enceladus/, /Iapetus/]);
+    await expect(sheet.getByRole('radiogroup', { name: 'Female voices', exact: true }).getByRole('radio')).toHaveText([/Zephyr/, /Autonoe/, /Sulafat/]);
+    // Male voices are listed before female ones.
+    const groups = await sheet.getByRole('radiogroup').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+    expect(groups).toEqual(['Male voices', 'Female voices']);
     await sheet.getByRole('radio', { name: /Orus/ }).click();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: /ORUS/ })).toBeVisible();
@@ -55,9 +58,9 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page, { 'mock.failVoice': 'Autonoe' });
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: /ZEPHYR/ }).click();
+    await page.getByRole('button', { name: /ENCELADUS/ }).click();
     await page.getByRole('dialog', { name: 'Choose a voice' }).getByRole('radio', { name: /Autonoe/ }).click();
-    await expect(page.getByRole('alert').filter({ hasText: 'Autonoe isn’t available now. Still reciting in Zephyr.' })).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: 'Autonoe isn’t available now. Still reciting in Enceladus.' })).toBeVisible();
   });
 
   test('3.4–3.6 scrolling shrinks the player to a pill; the fan shows Pause and the recitation keeps going', async ({ page }) => {

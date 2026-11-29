@@ -9,7 +9,7 @@ import {
   supabaseRecitations,
 } from '../../server/redesign2.js';
 
-function harness({ tts, poems = { 7: 'سطر أول * سطر ثان * سطر ثالث' } } = {}) {
+function harness({ tts, putUrl, poems = { 7: 'سطر أول * سطر ثان * سطر ثالث' } } = {}) {
   const routes = {};
   const app = { get: (path, fn) => (routes[path] = fn) };
   const pool = {
@@ -24,7 +24,10 @@ function harness({ tts, poems = { 7: 'سطر أول * سطر ثان * سطر ث�
   const recitations = {
     get: async (id, voice) =>
       mem.get(`${id}:${voice}`) && { url: null, ...mem.get(`${id}:${voice}`) },
-    put: async (id, voice, row) => mem.set(`${id}:${voice}`, row),
+    put: async (id, voice, row) => {
+      mem.set(`${id}:${voice}`, row);
+      return putUrl; // Storage hands back its public URL; the memory store returns nothing
+    },
     read: async (id, voice) => mem.get(`${id}:${voice}`)?.audio ?? null,
   };
   registerRedesign2(app, {
@@ -89,6 +92,18 @@ describe('recitation', () => {
       h.recitation(7, { voice: 'Zephyr' }, 'b'),
     ]);
     expect(tts).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers the very first request with the Storage URL when the store returns one', async () => {
+    const storage = 'https://x.supabase.co/storage/v1/object/public/recitations/7/Orus.wav';
+    const h = harness({ tts: stub(), putUrl: storage });
+    const first = await h.recitation(7, { voice: 'Orus' });
+    expect(first.body.url).toBe(storage);
+    // Without a Storage URL, the server's own .wav route is the address (the memory store).
+    const mem = harness({ tts: stub() });
+    expect((await mem.recitation(7, { voice: 'Orus' })).body.url).toBe(
+      '/api/v2/poems/7/recitation.wav?voice=Orus'
+    );
   });
 
   it('refuses a voice it does not know, a bad id, and a poem that does not exist', async () => {

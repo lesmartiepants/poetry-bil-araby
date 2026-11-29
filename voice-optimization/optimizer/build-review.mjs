@@ -71,6 +71,7 @@ const groups = poemIds.map((id) => {
     poemId: id,
     title: poems[id]?.title || '',
     lines: poems[id]?.lines || [],
+    english: poems[id]?.english || [],
     ref: ref && fs.existsSync(refAbs) ? { src: rel(refAbs), voice: ref.voice, exact: ref.voice === voice, label: ref.id } : null,
     takes: sorted.filter((t) => String(t.poemId) === id).map((t) => ({ takeId: t.takeId, label: t.label, src: encodeURIComponent(t.file), voice: t.voice, dur: t.durationS })),
   };
@@ -145,7 +146,7 @@ const pwData = {
     if (g.ref && !factorial) items.push({ id: `ref-${g.poemId}`, cand: 'ref', src: g.ref.src });
     const sched = factorial ? scheduleBalanced : schedulePairs;
     const pairs = sched(items, `${T}-${R}-${g.poemId}`).map(([x, y]) => [x.id, y.id]);
-    return { poemId: g.poemId, title: g.title, mood: meta.mood || '', moodGroup: meta.moodGroup || '', lines: g.lines, items, pairs };
+    return { poemId: g.poemId, title: g.title, mood: meta.mood || '', moodGroup: meta.moodGroup || '', lines: g.lines, english: g.english || [], items, pairs };
   }),
 };
 const html = mode === 'stars' ? starsHtml() : pairwiseHtml(pwData);

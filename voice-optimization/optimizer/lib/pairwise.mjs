@@ -119,6 +119,7 @@ export function pairwiseHtml(data) {
 :root{--bg:#121212;--card:#1d1d1d;--line:#333;--fg:#eee;--dim:#9a9a9a;--acc:#e0b84c;--bad:#ff6b6b;--ok:#6fcf86}
 *{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;padding:14px;max-width:760px}
 h1{font-size:19px;margin:0 0 2px}.sub{color:var(--dim);font-size:13px}.prog{height:6px;background:#2a2a2a;border-radius:3px;margin:10px 0}.prog i{display:block;height:100%;background:var(--acc);border-radius:3px;width:0}
+.poem-en{white-space:pre-line;font:14px/1.6 Georgia,serif;color:var(--muted,#aaa);background:var(--card);border-radius:8px;padding:8px 14px;margin:-4px 0 8px;max-height:22vh;overflow:auto}
 .poem{direction:rtl;white-space:pre-line;font:20px/1.9 'Amiri','Noto Naskh Arabic',serif;background:var(--card);border-radius:8px;padding:10px 14px;margin:8px 0;max-height:30vh;overflow:auto}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.clip{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px}.clip.win{border-color:var(--ok)}.clip.lose{opacity:.8}
 .clip h3{margin:0 0 6px;font-size:22px}.play{width:100%;min-height:64px;font-size:20px}audio{width:100%;margin-top:8px;height:36px}
@@ -131,15 +132,15 @@ button{font:inherit;background:#262626;color:var(--fg);border:1px solid var(--li
 #copy{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}#msg{color:var(--ok);font-size:13px}.hint{color:var(--dim);font-size:12px}
 </style></head><body>
 <h1>Voice review, track ${data.track} round ${data.round}</h1><div class="sub" id="where"></div><div class="prog"><i id="pbar"></i></div>
-<div id="poem" class="poem"></div>
+<div id="poem" class="poem"></div><div id="poem-en" class="poem-en"></div>
 <div class="pair"><div class="clip" id="ca"><h3>A</h3><button class="play" id="pa">Play A (1)</button><audio id="aa" controls preload="none"></audio><div class="ship" id="sa"></div></div>
 <div class="clip" id="cb"><h3>B</h3><button class="play" id="pb">Play B (2)</button><audio id="ab" controls preload="none"></audio><div class="ship" id="sb"></div></div></div>
 <div class="choices" id="choices"></div>
 <div class="lbl">Why? Tap reasons for A and/or B</div>
 <div class="lbl">A</div><div class="chips" id="chipsA"></div><div class="lbl">B</div><div class="chips" id="chipsB"></div>
 <textarea class="note" id="note" rows="2" placeholder="Other reason or note" hidden></textarea>
-<div class="nav"><button id="prev">Prev (P)</button><button id="next">Next (N)</button></div>
-<div class="hint">Keys: 1 play A, 2 play B, left arrow A better, right arrow B better, S about the same, X both bad, N/P next/prev.</div>
+<div class="nav"><button id="prev">Prev (.)</button><button id="next">Next (/)</button></div>
+<div class="hint">Keys: 1 play A, 2 play B, left arrow A better, right arrow B better, S about the same, X both bad, . previous, / next.</div>
 <div class="bar"><button id="copy">Copy results JSON</button><span id="msg"></span></div>
 <script>
 const D=${j};
@@ -149,7 +150,7 @@ let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
 const items={},comps=[];
-for(const g of D.groups){for(const it of g.items)items[it.id]=it;for(const p of g.pairs)comps.push({poemId:g.poemId,title:g.title,mood:g.mood||'',moodGroup:g.moodGroup||'',lines:g.lines,a:p[0],b:p[1],id:p[0]+'~'+p[1]})}
+for(const g of D.groups){for(const it of g.items)items[it.id]=it;for(const p of g.pairs)comps.push({poemId:g.poemId,title:g.title,mood:g.mood||'',moodGroup:g.moodGroup||'',lines:g.lines,english:g.english||[],a:p[0],b:p[1],id:p[0]+'~'+p[1]})}
 st.__ship=st.__ship||{};
 let i=0;try{i=Math.min(comps.length-1,Math.max(0,+(localStorage.getItem(KEY+'-i')||0)))}catch(e){}
 const S=c=>st[c.id]||(st[c.id]={choice:null,a:[],b:[],note:''});
@@ -171,7 +172,7 @@ function pick(v){const c=comps[i],s=S(c);s.choice=s.choice===v?null:v;save();ren
 function render(){const c=comps[i],s=S(c);
   $('where').textContent='Poem '+c.poemId+(c.title?' - '+c.title:'')+(c.mood?'  |  mood: '+c.mood+(c.moodGroup?' ('+c.moodGroup+')':''):'')+'  |  comparison '+(i+1)+' of '+comps.length+'  |  answered '+comps.filter(x=>S(x).choice).length;
   $('pbar').style.width=(100*comps.filter(x=>S(x).choice).length/comps.length)+'%';
-  $('poem').textContent=c.lines.join('\\n');
+  $('poem').textContent=c.lines.join('\\n');$('poem-en').textContent=(c.english||[]).join('\\n');$('poem-en').style.display=(c.english||[]).length?'':'none';
   for(const [w,a] of [['a',audA],['b',audB]]){const src=items[c[w]].src;if(a.dataset.src!==src){a.pause();a.dataset.src=src;a.src=src}}
   $('ca').className='clip'+(s.choice==='a'?' win':s.choice==='b'?' lose':'');$('cb').className='clip'+(s.choice==='b'?' win':s.choice==='a'?' lose':'');
   const ch=$('choices');ch.textContent='';
@@ -186,7 +187,7 @@ const go=d=>{const j=i+d;if(j>=0&&j<comps.length){audA.pause();audB.pause();i=j;
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
   if(k==='1')play('a');else if(k==='2')play('b');else if(k==='ArrowLeft'){e.preventDefault();pick('a')}else if(k==='ArrowRight'){e.preventDefault();pick('b')}
-  else if(k==='s'||k==='S')pick('same');else if(k==='x'||k==='X')pick('bad');else if(k==='n'||k==='N')go(1);else if(k==='p'||k==='P')go(-1)});
+  else if(k==='s'||k==='S')pick('same');else if(k==='x'||k==='X')pick('bad');else if(k==='/'){e.preventDefault();go(1)}else if(k==='.'){e.preventDefault();go(-1)}});
 function results(){const out=comps.filter(c=>S(c).choice).map(c=>{const s=S(c);return{poemId:c.poemId,mood:c.mood,moodGroup:c.moodGroup,a:c.a,b:c.b,aCandidate:items[c.a].cand,bCandidate:items[c.b].cand,aVoice:items[c.a].voice,bVoice:items[c.b].voice,aTemp:items[c.a].temp,bTemp:items[c.b].temp,choice:s.choice,chips:{a:[...s.a],b:[...s.b]},note:s.note||''}});
   const ship={},takes={};for(const g of D.groups)for(const it of g.items){takes[it.id]={poemId:g.poemId,moodGroup:g.moodGroup||'',voice:it.voice,temp:it.temp};if(st.__ship[it.id]!=null)ship[it.id]=st.__ship[it.id]}
   return{round:D.round,track:D.track,mode:'pairwise',comparisons:out,ship,takes}}

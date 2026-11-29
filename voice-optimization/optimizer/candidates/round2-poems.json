@@ -1,6 +1,13 @@
 {
   "note": "Round 2 poem choice, drawn from the starting journey 'Your First Seven' (editorial/journeys/your-first-seven.md), gap filled from the Tonight queue (editorial/tonight.md). Lines = first 8 hemistichs split on '*'. Journey step 85954 (Darwish) is in the excluded set; 85330 has only 4 lines; 88077 and 89741 were not needed for mood coverage.",
-  "excluded": [86021, 85909, 69720, 46151, 85954, 87286],
+  "excluded": [
+    86021,
+    85909,
+    69720,
+    46151,
+    85954,
+    87286
+  ],
   "poems": [
     {
       "id": "48981",
@@ -22,6 +29,16 @@
         "تَبْكِي بُكَاءَ حَزِينِ الْقَلْبِ مُشْتَاقِ",
         "لَا تَكْذِبَنَّ فَإِنَّ الْمَوْتَ مُختَرِمٌ",
         "كُلَّ الْبَرِّيَّةِ غَيْرَ الْوَاحِدِ الْبَاقِي"
+      ],
+      "english": [
+        "O eye, be generous with tears poured out from you,",
+        "when people grow quiet or bow their heads in sleep.",
+        "I am reminded of Sakhr whenever a ring-necked dove",
+        "coos upon the branches, calling out its song,",
+        "and by every weeping woman who passes the night awake,",
+        "crying with the grief of a sorrowful, longing heart.",
+        "Do not lie to yourself: death cuts down and destroys",
+        "all creation, except the One who alone remains."
       ]
     },
     {
@@ -44,6 +61,16 @@
         "وَقِيعَانِهَا كَأَنَّهُ حَبُّ فُلْفُلِ",
         "كَأَنِّي غَدَاةَ الْبَيْنِ يَوْمَ تَحَمَّلُوا",
         "لَدَى سَمُرَاتِ الْحَيِّ نَاقِفُ حَنْظَلِ"
+      ],
+      "english": [
+        "Stop, both of you, and let us weep at the memory of a beloved and a dwelling,",
+        "at Siqt al-Liwa, between al-Dakhul and Hawmal,",
+        "then Tudih and al-Miqrat. Its traces have not vanished",
+        "for all that the winds from south and north have woven over them.",
+        "You can see the white antelopes’ droppings in its open spaces",
+        "and in its hollows, like peppercorns.",
+        "On the morning of separation, the day they broke camp,",
+        "I was like someone splitting bitter colocynth beneath the tribe’s acacias."
       ]
     },
     {
@@ -66,6 +93,16 @@
         "إِذَا اِسْتَوَتْ عِنْدهُ الْأَنْوَارَ وَالظُّلْمَ",
         "سَيَعْلَمُ الْجَمْعُ مِمَّن ضَمِّ مَجْلِسِنَا",
         "بأنْنِي خَيْرٌ مَن تَسْعَى بِه قَدَمِ"
+      ],
+      "english": [
+        "Most just of men, except in your dealings with me,",
+        "you are what we contend over, and you are both opponent and judge.",
+        "I would protect those truthful looks of yours",
+        "from taking for fat a man whose flesh is only swelling.",
+        "What use are a man’s eyes to him in this world",
+        "if light and darkness look the same to him?",
+        "The company gathered in our chamber will know",
+        "that I am the finest man ever carried by a foot."
       ]
     },
     {
@@ -86,6 +123,14 @@
         "مَفَاقِرَ الصَّحْبِ فَالْمَثْرَاةُ كَالْعَدَمِ",
         "فَإِنْ يَكُنْ قَلَّ مَالِي بَعْدَ وَفْرَتِهِ",
         "فَإِنَّ مَالِي لَا يَقْوَى عَلَّى كَرَمِي"
+      ],
+      "english": [
+        "Do not blame me for the wealth I gave away",
+        "to those who came seeking, for my character is noble.",
+        "If a man does not possess generosity to close",
+        "the bitter needs of his companions, then riches are like nothing at all.",
+        "And so if my wealth has shrunk after its abundance,",
+        "my wealth simply could not match the power of my giving."
       ]
     }
   ]

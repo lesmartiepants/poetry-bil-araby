@@ -1,3 +1,4 @@
+import { RECITATION_PERSONA } from '../server/persona.js';
 /**
  * AI Prompts Configuration
  *
@@ -139,13 +140,7 @@ export const getTTSContent = (poem) => `${TTS_DELIVERY}\n${poem.arabic}`;
  * System instruction for Gemini Live API recitation.
  * Passionate Arabic poet persona — authoritative, audible breaths, heavy delivery.
  */
-export const LIVE_SYSTEM_INSTRUCTION =
-  'You are a passionate Arabic speaker, reciting Arabic poetry. You don\'t slow down unnecessarily ' +
-  'and do this with the authority of a poet that is well practiced. It flows, and sounds serious. ' +
-  'Even when you read this quicker, you take breaths that are audible. It\'s like you\'re pausing ' +
-  'to think about what you\'re going to say, then it comes out heavy and hard.\n\n' +
-  'اقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. ' +
-  'أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.';
+export const LIVE_SYSTEM_INSTRUCTION = RECITATION_PERSONA;
 
 /**
  * Text payload for Live API — raw arabic only, no delivery prefix.

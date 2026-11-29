@@ -1,5 +1,6 @@
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
+import { ttsPrompt } from './persona.js';
 import { cardRequest, renderCardPng } from './share-card.js';
 import {
   byFit,
@@ -115,8 +116,6 @@ export async function geminiText(kind, input) {
 // Keep in step with that list: the others stay commented out there until they are re-auditioned.
 export const TTS_VOICES = ['Zephyr', 'Autonoe', 'Sulafat', 'Orus', 'Enceladus', 'Iapetus'];
 const TTS_MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts']; // second is the 429 fallback
-const TTS_DELIVERY =
-  'اقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية. النص للتلاوة:';
 const PCM_RATE = 24000;
 
 /** 16-bit mono PCM to a WAV file. */
@@ -168,7 +167,7 @@ export async function geminiTts({ lines, voice }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `${TTS_DELIVERY}\n${lines.join('\n')}` }] }],
+          contents: [{ parts: [{ text: ttsPrompt(lines) }] }],
           generationConfig: {
             responseModalities: ['AUDIO'],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },

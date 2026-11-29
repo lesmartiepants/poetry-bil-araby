@@ -41,7 +41,8 @@ function rng(seedStr) {
   };
 }
 const rand = rng(`${T}-${R}`);
-const takes = manifest.takes.filter((t) => t.file && fs.existsSync(path.join(dir, t.file)));
+// round 2 (poemMeta present): takes that failed a gate stay out of the review
+const takes = manifest.takes.filter((t) => t.file && fs.existsSync(path.join(dir, t.file)) && (!manifest.poemMeta || t.pass));
 const sorted = [...takes].sort((a, b) => a.takeId.localeCompare(b.takeId)); // deterministic input order
 for (let i = sorted.length - 1; i > 0; i -= 1) {
   const j = Math.floor(rand() * (i + 1));

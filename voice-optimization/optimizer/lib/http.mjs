@@ -14,13 +14,20 @@ export async function post(url, body, model, run, { retries = 3, baseMs = 5000 }
     let status;
     let json;
     try {
-      const r = await fetch(url, {
-        method: 'POST',
-        headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      status = r.status;
-      const text = await r.text();
+      // a hung request (connect, headers or body) becomes status 0 after 120 s and is retried
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 120000);
+      let text;
+      try {
+        const r = await Promise.race([
+          fetch(url, { method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal }),
+          new Promise((_, rej) => ac.signal.addEventListener('abort', () => rej(new Error('request timed out after 120s')))),
+        ]);
+        status = r.status;
+        text = await Promise.race([r.text(), new Promise((_, rej) => ac.signal.addEventListener('abort', () => rej(new Error('response read timed out'))))]);
+      } finally {
+        clearTimeout(timer);
+      }
       try {
         json = JSON.parse(text);
       } catch {

@@ -391,7 +391,7 @@ function EndOfPoem({ poem }: { poem: Poem }) {
   const readRef = useMarkReadAtEnd(poem.id, () => setAtEnd(true));
   const journey = useJourneyStep(atEnd);
   const end = <p className="end__mark">END · <span lang="ar" className="ar" style={{ fontSize: 14, letterSpacing: 0 }}>تمّت</span></p>;
-  // A journey step ends in step complete (9.7); Tonight's poem in You finished (2.18).
+  // A journey step ends in step complete (9.7). Every other poem, Tonight's included (2.18), ends in the guide's doors (2.17).
   if (journey) {
     return (
       <>
@@ -404,19 +404,10 @@ function EndOfPoem({ poem }: { poem: Poem }) {
       </>
     );
   }
-  if (new URLSearchParams(location.search).get('from') === 'tonight') {
-    return (
-      <section className="end" aria-label="End of poem">
-        <div ref={readRef} data-testid="read-sentinel" />
-        {end}
-        <Link href={`/journey/finished/${poem.slug}`} className="btn btn--primary btn--block end__journey">Tonight’s poem, finished</Link>
-      </section>
-    );
-  }
   return <><div ref={readRef} data-testid="read-sentinel" /><GuideDoors poem={poem} /></>;
 }
 
-/** 2.17 Every other poem ends with the guide's three doors (V3, replacing V1's Next poem). */
+/** 2.17 Every other poem, Tonight's included (2.18), ends with the guide's three doors (V3, replacing V1's Next poem). */
 function GuideDoors({ poem }: { poem: Poem }) {
   const d = useDoors(poem.id);
   return (

@@ -9,7 +9,7 @@ import { Header, Pending, Segmented } from '@ds/primitives';
 import { useGoBack } from '@components/navigation';
 import { Back, Bookmark, Chevron, Mark } from '@ds/icons';
 import { Pattern } from '@ds/Pattern';
-import { BrandLogo, collectionArt, DoorCard, PathDock } from '@components/index';
+import { collectionArt, DoorCard, PathDock } from '@components/index';
 import './journey.css';
 
 /** The arched door at the foot of Tonight: tap, or swipe up, to enter the poem. */
@@ -47,7 +47,7 @@ export function TonightScreen() {
   const name = usePrefs().data?.displayName?.trim();
   if (tab === 'pathways') return <Pathways onTonight={() => setTab('tonight')} />;
   const step = t.data?.journeyStep;
-  // A journey step opens as that step (its end completes it, 9.7); otherwise its end is You finished (2.18).
+  // A journey step opens as that step (its end completes it, 9.7); otherwise it ends in the guide’s doors like any poem (2.18).
   const href = !t.data ? '/' : step ? `/p/${t.data.poem.slug}?journey=${step.slug}&step=${step.index}` : `/p/${t.data.poem.slug}?from=tonight`;
   const era = eras?.find((e) => e.slug === t.data?.poem.eraKey);
   const minutes = poem ? Math.max(1, Math.round(poem.lines.length / 4)) : 0;
@@ -326,29 +326,6 @@ function JourneyDone({ j }: { j: Collection }) {
   );
 }
 
-/** 2.18 You finished Tonight's poem: three doors with their reasons, or enough for tonight. */
-export function FinishedScreen({ id }: { id: string }) {
-  const poem = usePoem(id).data;
-  const doors = useDoors(poem?.id);
-  const [, nav] = useLocation();
-  const goBack = useGoBack();
-  return (
-    <div className="screen journey">
-      <header className="finished__top">
-        <button className="icon-btn finished__back" aria-label="Back to the poem" onClick={() => goBack('/journey')}><Back /></button>
-        <BrandLogo />
-      </header>
-      <main className="finished">
-        <div className="finished__head">
-          <h1 className="finished__title">{poem ? `You finished ${poem.titleEn}.` : 'You finished.'}</h1>
-          <p className="finished__body">The guide would take you to one of these next.</p>
-        </div>
-        {doors.data ? doors.data.map((d) => <DoorCard key={d.poem.id} door={d} size="finished" />) : <Pending of={doors} lines={4} />}
-        <button className="finished__enough" onClick={() => nav('/journey')}>ENOUGH FOR TONIGHT</button>
-      </main>
-    </div>
-  );
-}
 
 const READ_OPTS = [
   { under: 'nothing', en: 'Arabic only', desc: 'The poem as it was written.', ar: 'عربي فقط' },

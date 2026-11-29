@@ -20,7 +20,13 @@
         { "api": { "path": "/api/v2/poems/87201" } },
         { "click": "button:has-text(\"INSIGHTS\")" },
         { "api": { "path": "/api/ai/live-tts", "method": "POST" } },
-        { "api": { "path": "/api/ai/gemini-2.5-flash/generateContent", "method": "POST", "status": 503 } },
+        {
+          "api": {
+            "path": "/api/ai/gemini-2.5-flash/generateContent",
+            "method": "POST",
+            "status": 503
+          }
+        },
         { "api": { "path": "/api/ai/gemini-2.5-flash/generateContent", "method": "POST" } },
         { "click": "[data-testid=edge-tab]" }
       ]
@@ -32,7 +38,12 @@
       "steps": [
         { "click": "[data-testid=edge-tab]" },
         { "click": "text=REPORT A BUG" },
-        { "fill": ["textarea[name=description]", "Recitation froze on line 3 after Insights opened, then resumed on its own."] }
+        {
+          "fill": [
+            "textarea[name=description]",
+            "Recitation froze on line 3 after Insights opened, then resumed on its own."
+          ]
+        }
       ]
     },
     {
@@ -63,7 +74,10 @@
       "frame": "2.5",
       "file": "NInsights",
       "route": "/p/amurru",
-      "steps": [{ "click": "[aria-label=Insights]" }, { "wait": 400 }]
+      "steps": [
+        { "click": "nav[aria-label=\"Poem actions\"] button:has-text(\"INSIGHTS\")" },
+        { "wait": 400 }
+      ]
     },
     {
       "frame": "2.6",
@@ -80,8 +94,8 @@
     {
       "frame": "2.18",
       "file": "NFinished",
-      "route": "/journey/finished/qadhan",
-      "steps": [{ "wait": 400 }]
+      "route": "/p/amurru?from=tonight",
+      "steps": [{ "scroll": 2000 }, { "wait": 400 }]
     },
     {
       "frame": "2.8",

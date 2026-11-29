@@ -41,3 +41,17 @@ Standing instructions from the user (2026-11-24). Re-read this before each step.
 - [ ] 13. Real-phone pass: iOS Safari and Android Chrome (safe areas, share sheet, audio autoplay, keyboard).
 - [ ] 14. Cut-over: deferred by the user.
 - [ ] Minor: QA 2.5 click selector.
+
+## Credential cleanup (confirm with the user before changing anything)
+
+The local `.env` (gitignored) was rebuilt on 2026-11-28 from Render, Vercel, the Supabase CLI and the keychain. Each key carries an inline note saying where it is used and why. These are candidates for removal or cleanup. **Confirm each one with the user first**: several also live in Vercel, Render or GitHub secrets, and removing them there is a production change.
+
+- [ ] **Duplicates.** Pick one name for each pair, update code, CI and docs, then drop the other:
+  - `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_SECRET_KEY`;
+  - `SUPABASE_PERSONAL_ACCESS_TOKEN` and `SUPABASE_ACCESS_TOKEN` (CLAUDE.md uses the first).
+- [ ] **`SUPABASE_ANON_KEY`** (from the Supabase CLI): the repo never reads it, and it differs from Vercel's `VITE_SUPABASE_ANON_KEY`. Ask whether the anon key was regenerated.
+- [ ] **`VITE_GEMINI_API_KEY`**: the old app puts the Gemini key in the public browser bundle. Remove it from Vercel at cut-over; `/new` only uses the server key.
+- [ ] **Unused keys from Vercel's Supabase integration**, which the repo never reads: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `POSTGRES_HOST`, `POSTGRES_DATABASE`, `POSTGRES_USER`. Vercel also holds `POSTGRES_PASSWORD`, `POSTGRES_URL*`, `POSTGRES_PRISMA_URL` and `SUPABASE_JWT_SECRET`, which were not copied locally. Remove them from Vercel, or disconnect the integration.
+- [ ] **`STAGING_DATABASE_URL`** and the Render staging service (`poetry-bil-araby-staging`): keep them only if staging is still used.
+- [ ] **`RENDER_API_KEY`**: this is the Render CLI session token, and it leaked once in an agent transcript on 2026-11-28. The user should revoke it and run `render login`, then refresh `.env`.
+- [ ] **CLAUDE.md**: document the `.env` convention. Production Postgres lives in `.env` as `PROD_DATABASE_URL`, never as `DATABASE_URL`, because `server.js` connects to `DATABASE_URL` and local servers would hit production.

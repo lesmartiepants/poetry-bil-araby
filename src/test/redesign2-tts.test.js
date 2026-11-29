@@ -186,6 +186,20 @@ describe('recitation', () => {
     expect(h.audio.size).toBe(0);
   });
 
+  it('stored=1 is a lookup that never generates', async () => {
+    const tts = stub();
+    const h = harness({ tts });
+    expect((await h.recitation(7, { voice: 'Orus', stored: '1' })).body).toEqual({ cached: false });
+    expect(tts).not.toHaveBeenCalled();
+    await h.recitation(7, { voice: 'Orus' });
+    const hit = await h.recitation(7, { voice: 'Orus', stored: '1' });
+    expect(hit.body).toMatchObject({
+      cached: true,
+      url: '/api/v2/poems/7/recitation.wav?voice=Orus',
+    });
+    expect(tts).toHaveBeenCalledTimes(1);
+  });
+
   it('generates once when two listeners ask at the same moment', async () => {
     const tts = stub();
     const h = harness({ tts });

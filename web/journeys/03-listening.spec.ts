@@ -26,7 +26,7 @@ test.describe('Area 3 · Listening', () => {
     await expect(sheet.getByRole('radiogroup', { name: 'Male voices', exact: true }).getByRole('radio')).toHaveText([/Orus/, /Enceladus/, /Iapetus/]);
     await expect(sheet.getByRole('radiogroup', { name: 'Female voices', exact: true }).getByRole('radio')).toHaveText([/Zephyr/, /Autonoe/, /Sulafat/]);
     // Male voices are listed before female ones.
-    const groups = await sheet.getByRole('radiogroup').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+    const groups = await sheet.getByRole('radiogroup').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')).filter((n) => n?.endsWith(' voices')));
     expect(groups).toEqual(['Male voices', 'Female voices']);
     await sheet.getByRole('radio', { name: /Orus/ }).click();
     await page.keyboard.press('Escape');

@@ -1,0 +1,176 @@
+#!/usr/bin/env node
+/**
+ * One round of the TTS voice optimisation loop. See LOOP.md.
+ *
+ *   node --env-file=/path/to/.env voice-optimization/optimizer/loop.mjs \
+ *     --track A|B --round N --candidates <file.json> [--dry-run] [--max-calls K] [--heldout]
+ *
+ * Track A: gemini-3.8-flash-tts / -flash-lite-tts over REST generateContent, delivery in speech_metadata.style.
+ * Track B: gemini-3.8-live over WebSocket, delivery in systemInstruction, user turn = raw poem.
+ * GEMINI_API_KEY comes from the environment only and is never printed or stored.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import {
+  RUNS, OPT_DIR, TRACKS, TRAIN_POEMS, HELDOUT_POEM, VOICES, DEFAULT_MAX_CALLS, DAILY_CEILING,
+  STT_MODEL, TAKES_PER_POEM, POEMS_PER_ROUND,
+} from './lib/config.mjs';
+import { CapReached, used } from './lib/budget.mjs';
+import { post } from './lib/http.mjs';
+import { redact, log } from './lib/redact.mjs';
+import { loadPoems } from './lib/poems.mjs';
+import { candidateText, trackABody, trackAUrl, trackBMessages } from './lib/requests.mjs';
+import { wavFromPcm, rawPcm, rateFromMime, encodeM4a, endBurst } from './lib/audio.mjs';
+import { liveOnce } from './lib/live.mjs';
+import { sttCheck, evaluate } from './lib/gates.mjs';
+
+// ---------------------------------------------------------------- args
+const argv = process.argv.slice(2);
+const flag = (n) => argv.includes(`--${n}`);
+const opt = (n, d) => {
+  const i = argv.indexOf(`--${n}`);
+  return i >= 0 ? argv[i + 1] : d;
+};
+const track = opt('track');
+const round = Number(opt('round'));
+const candFile = opt('candidates');
+const dryRun = flag('dry-run');
+const heldout = flag('heldout');
+const maxCalls = Number(opt('max-calls', DEFAULT_MAX_CALLS));
+if (!TRACKS[track] || !Number.isInteger(round) || round < 1 || !candFile) {
+  console.error('usage: loop.mjs --track A|B --round N --candidates <file.json> [--dry-run] [--max-calls K] [--heldout]');
+  process.exit(2);
+}
+if (!dryRun && !process.env.GEMINI_API_KEY) {
+  console.error('GEMINI_API_KEY not set (run with node --env-file=/path/to/.env)');
+  process.exit(2);
+}
+
+// ---------------------------------------------------------------- candidates
+const raw = JSON.parse(fs.readFileSync(candFile, 'utf8'));
+const candidates = (Array.isArray(raw) ? raw : [...(raw.candidates || []), ...(raw.variants || [])]).map((c) => ({ ...c }));
+for (const c of candidates) {
+  if (!c.id || !c.model || !candidateText(c)) throw new Error(`candidate ${c.id} needs id, model and style|systemInstruction`);
+  if (!TRACKS[track].models.includes(c.model)) throw new Error(`candidate ${c.id}: model ${c.model} is not a Track ${track} model`);
+}
+
+// ---------------------------------------------------------------- plan (deterministic rotation)
+const { poems, missing } = loadPoems();
+if (missing.length) console.error(`WARNING: poems not found: ${missing.join(', ')}`);
+const poemIds = heldout
+  ? [HELDOUT_POEM]
+  : Array.from({ length: POEMS_PER_ROUND }, (_, i) => TRAIN_POEMS[(2 * (round - 1) + i) % TRAIN_POEMS.length]);
+const voice = VOICES[(round - 1) % VOICES.length];
+for (const id of poemIds) if (!poems[id]) throw new Error(`poem ${id} not found`);
+
+const calls = [];
+for (const c of candidates)
+  for (const poemId of poemIds)
+    for (let t = 1; t <= TAKES_PER_POEM; t += 1) {
+      const lines = poems[poemId].lines;
+      const takeId = `${track}r${round}-${c.id}-${poemId}-${voice}-t${t}`;
+      const request =
+        track === 'A'
+          ? { url: trackAUrl(c.model), body: trackABody(lines, candidateText(c), voice) }
+          : trackBMessages(lines, candidateText(c), voice, c.model);
+      calls.push({ takeId, candidateId: c.id, model: c.model, poemId, voice, take: t, request });
+    }
+
+const runDir = path.join(RUNS, `${track}-r${round}`);
+fs.mkdirSync(runDir, { recursive: true });
+fs.writeFileSync(path.join(runDir, 'requests.json'), JSON.stringify(calls.map((c) => ({ takeId: c.takeId, ...c.request })), null, 2));
+const plan = {
+  track, round, voice, poems: poemIds, heldout, candidates: candidates.map((c) => c.id), maxCalls,
+  plannedGenerationCalls: calls.length, willRun: Math.min(calls.length, maxCalls),
+  sttCallsIfAllPass: Math.min(calls.length, maxCalls),
+  dailyUsed: Object.fromEntries([...TRACKS[track].models, STT_MODEL].map((m) => [m, `${used(m)}/${DAILY_CEILING}`])),
+  calls: calls.map((c) => ({ takeId: c.takeId, model: c.model, poemId: c.poemId, voice: c.voice, take: c.take })),
+};
+fs.writeFileSync(path.join(runDir, 'plan.json'), JSON.stringify(plan, null, 2));
+log(`${track}-r${round}: ${calls.length} planned calls (cap ${maxCalls}), voice ${voice}, poems ${poemIds.join(',')}`);
+if (dryRun) {
+  log(`dry run: wrote ${path.join(runDir, 'requests.json')} and plan.json, no calls made`);
+  process.exit(0);
+}
+
+// ---------------------------------------------------------------- run
+const manifestPath = path.join(runDir, 'manifest.json');
+const manifest = fs.existsSync(manifestPath)
+  ? JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+  : { track, round, voice, poems: poemIds, heldout, createdAt: new Date().toISOString(), candidates: candidates.map(({ id, model, notes }) => ({ id, model, notes })), takes: [] };
+const save = () => fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+const run = { max: maxCalls, tts: 0, sttModel: STT_MODEL };
+
+const scorePy = path.join(OPT_DIR, 'score.py');
+function score(wav) {
+  if (!fs.existsSync(scorePy)) return null;
+  const r = spawnSync('python3', [scorePy, wav], { encoding: 'utf8', timeout: 120000 });
+  if (r.status !== 0) return { error: redact((r.stderr || '').slice(0, 200)) };
+  try {
+    return JSON.parse(r.stdout);
+  } catch {
+    const n = Number(r.stdout.trim());
+    return Number.isFinite(n) ? n : { raw: r.stdout.trim().slice(0, 200) };
+  }
+}
+
+async function generate(call) {
+  const lines = poems[call.poemId].lines;
+  if (track === 'A') {
+    const { status, json, latencyMs } = await post(call.request.url, call.request.body, call.model, run);
+    const cand = json.candidates?.[0];
+    const part = cand?.content?.parts?.find((x) => x.inlineData?.data);
+    const gen = {
+      status, latencyMs, finishReason: cand?.finishReason, blockReason: json.promptFeedback?.blockReason,
+      hasAudio: !!part, text: cand?.content?.parts?.map((x) => x.text || '').join('') || '',
+      usage: json.usageMetadata, error: status !== 200 ? redact(JSON.stringify(json.error || json).slice(0, 300)) : undefined,
+    };
+    return { gen, pcm: part ? rawPcm(Buffer.from(part.inlineData.data, 'base64')) : null, rate: rateFromMime(part?.inlineData?.mimeType), lines };
+  }
+  const r = await liveOnce(call.request, call.model, run);
+  const gen = {
+    status: r.error ? 0 : 200, latencyMs: r.totalMs, firstChunkMs: r.firstChunkMs, liveReason: r.reason, usage: r.usage,
+    hasAudio: r.pcm.length > 0, error: r.error, text: '',
+  };
+  return { gen, pcm: r.pcm.length ? r.pcm : null, rate: rateFromMime(r.mime), lines };
+}
+
+let stopped = null;
+for (const call of calls) {
+  if (manifest.takes.some((t) => t.takeId === call.takeId && t.gen?.hasAudio !== undefined)) continue; // resume
+  log(`take ${call.takeId}`);
+  try {
+    const { gen, pcm, rate, lines } = await generate(call);
+    const rec = { takeId: call.takeId, candidateId: call.candidateId, model: call.model, poemId: call.poemId, voice: call.voice, take: call.take, gen };
+    if (pcm) {
+      const base = path.join(runDir, call.takeId);
+      fs.writeFileSync(`${base}.wav`, wavFromPcm(pcm, rate));
+      encodeM4a(`${base}.wav`, `${base}.m4a`); // full audio, never trimmed
+      rec.wav = `${call.takeId}.wav`;
+      rec.file = `${call.takeId}.m4a`;
+      rec.durationS = +(pcm.length / 2 / rate).toFixed(2);
+      rec.endBurst = endBurst(pcm, rate); // diagnostic only
+      rec.stt = await sttCheck(`${base}.wav`, lines, run);
+      rec.score = score(`${base}.wav`);
+    } else {
+      rec.score = null;
+    }
+    Object.assign(rec, evaluate({ track, gen, durationS: rec.durationS, lines, stt: rec.stt }));
+    manifest.takes = manifest.takes.filter((t) => t.takeId !== call.takeId).concat(rec);
+    save();
+  } catch (e) {
+    if (e instanceof CapReached) {
+      stopped = e.message;
+      break;
+    }
+    log(`  failed: ${redact(e.message)}`);
+    manifest.takes.push({ takeId: call.takeId, candidateId: call.candidateId, model: call.model, poemId: call.poemId, voice: call.voice, take: call.take, pass: false, score: null, gen: { error: redact(e.message) } });
+    save();
+  }
+}
+manifest.stoppedEarly = stopped;
+manifest.generationCalls = (manifest.generationCalls || 0) + run.tts;
+save();
+log(stopped ? `stopped cleanly: ${stopped}` : 'round complete');
+log(`${manifest.takes.filter((t) => t.pass).length}/${manifest.takes.length} takes passed all gates; manifest ${manifestPath}`);

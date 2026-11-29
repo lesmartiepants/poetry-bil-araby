@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+/**
+ * Build a blind review page from a round manifest.
+ *   node voice-optimization/optimizer/build-review.mjs --track A --round 1 [--dir <run dir>]
+ * Writes <run dir>/review.html: per poem, the liked reference clip first, then that poem's candidate
+ * takes unlabelled and shuffled (fixed seed, stable order). The take -> candidate key is hidden in the
+ * page data and only comes back out in the copied JSON. Self-contained apart from the audio files.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { RUNS, MAIN_VO } from './lib/config.mjs';
+import { loadPoems } from './lib/poems.mjs';
+
+const argv = process.argv.slice(2);
+const opt = (n, d) => {
+  const i = argv.indexOf(`--${n}`);
+  return i >= 0 ? argv[i + 1] : d;
+};
+const track = opt('track');
+const round = Number(opt('round'));
+const dir = opt('dir') || path.join(RUNS, `${track}-r${round}`);
+const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+const refs = JSON.parse(fs.readFileSync(path.join(MAIN_VO, 'references.json'), 'utf8')).clips;
+const T = manifest.track || track;
+const R = manifest.round ?? round;
+
+// seeded shuffle (mulberry32 over an FNV hash of "track-round") so the order never changes between builds
+function rng(seedStr) {
+  let h = 2166136261;
+  for (const ch of seedStr) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return () => {
+    h = (h + 0x6d2b79f5) >>> 0;
+    let t = h;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rand = rng(`${T}-${R}`);
+const takes = manifest.takes.filter((t) => t.file && fs.existsSync(path.join(dir, t.file)));
+const sorted = [...takes].sort((a, b) => a.takeId.localeCompare(b.takeId)); // deterministic input order
+for (let i = sorted.length - 1; i > 0; i -= 1) {
+  const j = Math.floor(rand() * (i + 1));
+  [sorted[i], sorted[j]] = [sorted[j], sorted[i]];
+}
+sorted.forEach((t, i) => {
+  t.label = `Take ${i + 1}`;
+});
+
+const poemIds = [...new Set(sorted.map((t) => String(t.poemId)))];
+const { poems } = loadPoems([...new Set([...poemIds, ...poemIds])]);
+const rel = (abs) => path.relative(dir, abs).split(path.sep).map(encodeURIComponent).join('/');
+
+function pickRef(poemId, voice) {
+  const liked = refs.filter((r) => String(r.poemId) === String(poemId) && r.label === 'liked');
+  return liked.find((r) => r.voice === voice) || liked[0] || null;
+}
+
+const groups = poemIds.map((id) => {
+  const voice = sorted.find((t) => String(t.poemId) === id).voice;
+  const ref = pickRef(id, voice);
+  const refAbs = ref ? path.join(MAIN_VO, ref.audio) : null;
+  return {
+    poemId: id,
+    title: poems[id]?.title || '',
+    lines: poems[id]?.lines || [],
+    ref: ref && fs.existsSync(refAbs) ? { src: rel(refAbs), voice: ref.voice, exact: ref.voice === voice, label: ref.id } : null,
+    takes: sorted.filter((t) => String(t.poemId) === id).map((t) => ({ takeId: t.takeId, label: t.label, src: encodeURIComponent(t.file), voice: t.voice, dur: t.durationS })),
+  };
+});
+const key = Object.fromEntries(sorted.map((t) => [t.takeId, t.candidateId]));
+const data = { round: R, track: T, groups, key };
+
+const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voice review ${T}-r${R}</title><style>
+:root{--bg:#121212;--card:#1d1d1d;--line:#333;--fg:#eee;--dim:#9a9a9a;--acc:#e0b84c;--bad:#ff6b6b;--ok:#6fcf86}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;padding:16px;max-width:760px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}.sub{color:var(--dim);font-size:13px}
+.poem{direction:rtl;font:20px/1.9 'Amiri','Noto Naskh Arabic',serif;background:var(--card);border-radius:8px;padding:10px 14px;margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}.card.ref{border-color:var(--acc)}.card.rej{opacity:.55}
+.card h3{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px}audio{width:100%;height:40px}
+.row{display:flex;gap:8px;margin-top:8px;align-items:center}button{font:inherit;background:#262626;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+button.on.star{background:var(--acc);color:#111;border-color:var(--acc)}button.on.rej{background:var(--bad);color:#111;border-color:var(--bad)}
+input.note{flex:1;min-width:0;background:#111;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;min-height:40px}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line);margin-top:20px;display:flex;gap:10px;align-items:center}
+#copy{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}#msg{color:var(--ok);font-size:13px}.dim{color:var(--dim)}
+</style></head><body>
+<h1>Voice review, track ${T} round ${R}</h1><div class="sub">Reference first (the clip you liked), then unlabelled takes in a fixed shuffled order. Star the good ones, reject the bad, add a note, then copy.</div>
+<div id="app"></div>
+<div class="bar"><button id="copy">Copy results JSON</button><span id="msg"></span></div>
+<script>
+const D=${JSON.stringify(data).replace(/</g, '\\u003c')};
+const KEY='review-'+D.track+'-'+D.round;
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const app=document.getElementById('app');
+for(const g of D.groups){
+  app.append(el('h2','','Poem '+g.poemId+(g.title?' - '+g.title:'')));
+  const p=el('div','poem');p.textContent=g.lines.join('\\n');p.style.whiteSpace='pre-line';app.append(p);
+  if(g.ref){const c=el('div','card ref');c.append(el('h3','','Reference (liked)'));
+    const s=el('span','dim',g.ref.voice+(g.ref.exact?'':' (other voice, same poem)'));c.firstChild.append(s);
+    const a=el('audio');a.controls=true;a.preload='none';a.src=g.ref.src;c.append(a);app.append(c)}
+  else{app.append(el('div','sub','No liked reference clip for this poem.'))}
+  for(const t of g.takes){
+    const s=st[t.takeId]||(st[t.takeId]={star:false,reject:false,note:''});
+    const c=el('div','card'+(s.reject?' rej':''));
+    const h=el('h3','',t.label);h.append(el('span','dim',t.voice+(t.dur?' - '+t.dur+'s':'')));c.append(h);
+    const a=el('audio');a.controls=true;a.preload='none';a.src=t.src;c.append(a);
+    const r=el('div','row');
+    const sb=el('button','star'+(s.star?' on':''),'Star'),rb=el('button','rej'+(s.reject?' on':''),'Reject');
+    const n=el('input','note');n.placeholder='note';n.value=s.note;
+    sb.onclick=()=>{s.star=!s.star;sb.classList.toggle('on',s.star);save()};
+    rb.onclick=()=>{s.reject=!s.reject;rb.classList.toggle('on',s.reject);c.classList.toggle('rej',s.reject);save()};
+    n.oninput=()=>{s.note=n.value;save()};
+    r.append(sb,rb,n);c.append(r);app.append(c);
+  }
+}
+document.getElementById('copy').onclick=async()=>{
+  const ratings=Object.keys(D.key).map(id=>{const s=st[id]||{};return{takeId:id,candidateId:D.key[id],star:!!s.star,reject:!!s.reject,note:s.note||''}});
+  const txt=JSON.stringify({round:D.round,track:D.track,ratings},null,2);
+  const m=document.getElementById('msg');
+  try{await navigator.clipboard.writeText(txt);m.textContent='Copied '+ratings.length+' ratings'}
+  catch(e){const ta=el('textarea');ta.value=txt;document.body.append(ta);ta.select();try{document.execCommand('copy');m.textContent='Copied '+ratings.length+' ratings'}catch(_){m.textContent='Copy failed, see console';console.log(txt)}ta.remove()}
+};
+</script></body></html>`;
+const out = path.join(dir, 'review.html');
+fs.writeFileSync(out, html);
+// verify every audio path resolves
+const missing = [];
+for (const g of groups) for (const s of [g.ref?.src, ...g.takes.map((t) => t.src)].filter(Boolean)) if (!fs.existsSync(path.join(dir, decodeURIComponent(s)))) missing.push(s);
+console.log(`${out}: ${takes.length} takes, ${groups.length} poems, ${groups.filter((g) => g.ref).length} references, ${missing.length} unresolved audio paths`);
+if (missing.length) {
+  console.error(missing.join('\n'));
+  process.exit(1);
+}

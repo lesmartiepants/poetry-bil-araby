@@ -5,3 +5,5 @@
 *.ogg
 recitation-voice-preview.html
 # Any other generated page over 5 MB: add it here by name.
+# Optimizer loop output: manifests, audio, review pages, budget counter.
+optimizer/runs/

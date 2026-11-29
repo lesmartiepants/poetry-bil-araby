@@ -154,13 +154,15 @@ describe('recitation', () => {
       },
     };
     const store = supabaseRecitations(pool, { url: 'https://x.supabase.co/', key: 'k' });
-    await store.put(7, 'Orus', {
+    const publicUrl = await store.put(7, 'Orus', {
       audio: Buffer.from('RIFF'),
       lineStarts: [0, 1],
       duration: 2,
       model: 'm',
     });
     expect(calls[0].url).toBe('https://x.supabase.co/storage/v1/object/recitations/7/Orus.wav');
+    // The first answer must already point at Storage: the server keeps no copy to serve.
+    expect(publicUrl).toBe('https://x.supabase.co/storage/v1/object/public/recitations/7/Orus.wav');
     expect(stored[0][2]).toBe('7/Orus.wav');
     expect(stored[0]).not.toContain(calls[0].init.body);
     expect(await store.get(7, 'Orus')).toMatchObject({

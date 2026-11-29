@@ -241,6 +241,7 @@ export function supabaseRecitations(pool, { url, key }) {
          ON CONFLICT (poem_id, voice) DO NOTHING`,
         [id, voice, path, JSON.stringify(row.lineStarts), row.duration, row.model]
       );
+      return `${root}/storage/v1/object/public/recitations/${path}`;
     },
     async read() {
       return null; // served from Storage directly
@@ -549,7 +550,9 @@ export function registerRedesign2(
               duration,
               model: out.model,
             };
-            await store.put(id, voice, row);
+            // Storage returns its public URL; the memory store serves the .wav route itself.
+            const stored = await store.put(id, voice, row);
+            if (typeof stored === 'string') row.url = stored;
             return row;
           })().finally(() => ttsInflight.delete(k))
         );

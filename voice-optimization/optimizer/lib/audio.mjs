@@ -19,9 +19,18 @@ export function wavFromPcm(pcm, rate = 24000) {
 }
 
 /** Strip a RIFF header if the API returned one, return raw 16-bit PCM. */
+// 3.8 REST TTS returns a WAV with a trailing C2PA provenance chunk (~7.7 KB). Taking every byte after
+// the 'data' header played that metadata as a ~160 ms noise burst, so walk the RIFF chunks and keep only
+// the 'data' chunk, honouring its declared size. Nothing audible is cut.
 export function rawPcm(buf) {
-  if (buf.subarray(0, 4).toString() === 'RIFF') return buf.subarray(buf.indexOf('data', 12) + 8);
-  return buf;
+  if (buf.subarray(0, 4).toString() !== 'RIFF') return buf;
+  for (let o = 12; o + 8 <= buf.length; ) {
+    const id = buf.subarray(o, o + 4).toString();
+    const size = buf.readUInt32LE(o + 4);
+    if (id === 'data') return buf.subarray(o + 8, Math.min(buf.length, o + 8 + size));
+    o += 8 + size + (size % 2);
+  }
+  throw new Error('WAV has no data chunk');
 }
 export const rateFromMime = (mime) => Number(mime?.match(/rate=(\d+)/)?.[1] || 24000);
 

@@ -52,8 +52,8 @@
       "name": "Foundations and developer panel",
       "version": "V1.1",
       "journeys": [
-        "01-shell.spec.ts › 1.7 the reader dock and folded mark toggle the same saved edge tab",
-        "01-shell.spec.ts › 1.7 long-pressing the mark in the Player while a poem plays toggles the edge tab; a tap still opens actions"
+        "01-shell.spec.ts › 1.7 long-pressing the mark in the Player while a poem plays toggles the edge tab; a tap still opens actions",
+        "01-shell.spec.ts › 1.7 the reader dock and folded mark toggle the same saved edge tab"
       ]
     },
     {
@@ -203,14 +203,21 @@
       "id": "3.2",
       "name": "Listening",
       "version": "V1.4",
-      "journeys": ["live.spec.ts › 3.2 listening plays the real recitation line by line to the end"]
+      "journeys": [
+        "live.spec.ts › 3.2 AUTO: a Live stream that answers with a refusal is stopped and the REST recitation plays instead",
+        "live.spec.ts › 3.2 LIVE: a refusal stops the sound and offers Try again, with no fallback",
+        "live.spec.ts › 3.2 a Live stream that fails falls back to the REST recitation",
+        "live.spec.ts › 3.2 with REST chosen, a stored recording plays first, line by line to the end",
+        "live.spec.ts › 3.2 with nothing stored, the recitation streams from Live and plays line by line to the end"
+      ]
     },
     {
       "id": "3.3",
       "name": "Voice sheet",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.3 switching voice restarts the current line and becomes the default"
+        "03-listening.spec.ts › 3.3 switching voice restarts the current line and becomes the default",
+        "live.spec.ts › 3.3 the voice panel switches AUTO, LIVE and REST, and each calls its own path"
       ]
     },
     {
@@ -573,8 +580,8 @@
       "name": "Follow",
       "version": "V2.3",
       "journeys": [
-        "supabase.spec.ts › 8.5 following a poet shows in the Library, with poems read",
-        "06-keep-07-share-08-library.spec.ts › 8.5 poets you follow: sort menu offers Arabic and English A–Z; names in ink, outlined Find more button"
+        "06-keep-07-share-08-library.spec.ts › 8.5 poets you follow: sort menu offers Arabic and English A–Z; names in ink, outlined Find more button",
+        "supabase.spec.ts › 8.5 following a poet shows in the Library, with poems read"
       ]
     },
     {

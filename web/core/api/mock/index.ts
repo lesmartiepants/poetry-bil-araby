@@ -70,6 +70,12 @@ export const mockApi: Api = {
     async recitation() {
       return wait({ url: null, lineStarts: [], duration: 0 });
     },
+    async stored() {
+      return null;
+    },
+    async live() {
+      throw new Error('no live stream in mock mode');
+    },
   },
   ai: {
     async explanation(poemId) {

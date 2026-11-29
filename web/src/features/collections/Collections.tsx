@@ -5,6 +5,7 @@ import { useQueries } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
 import { useCollection, useCollections, useEras, useProgress, useSetProgress } from '@core/hooks';
 import { FullAreaError, Header, Pending, TitleRow } from '@ds/primitives';
+import { useGoBack } from '@components/navigation';
 import { Back, Bookmark, Search } from '@ds/icons';
 import { Pattern } from '@ds/Pattern';
 import { CollectionCard, collectionArt, PathDock } from '@components/index';
@@ -14,14 +15,14 @@ export function AllCollections() {
   const cq = useCollections('collection');
   const c = cq.data;
   const prog = useProgress().data;
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const [only, setOnly] = useState<'all' | 'saved'>('all');
   const saved = (slug: string) => !!prog?.find((p) => p.slug === slug)?.saved;
   const savedCount = c?.filter((x) => saved(x.slug)).length ?? 0;
   const shown = c?.filter((x) => only === 'all' || saved(x.slug));
   return (
     <div className="screen">
-      <Header onBack={() => nav('/explore')} right={<Link href="/search" className="icon-btn" aria-label="Search"><Search size={18} /></Link>} />
+      <Header onBack={() => goBack('/explore')} right={<Link href="/search" className="icon-btn" aria-label="Search"><Search size={18} /></Link>} />
       <TitleRow en="Collections" ar="مجموعات" />
       <p className="pad colls__meta"><span>{c?.length ?? 0} COLLECTIONS</span><span>CURATED BY THE GUIDE</span></p>
       <div role="radiogroup" aria-label="Show" className="pad colls__filters">
@@ -44,10 +45,11 @@ export function CollectionScreen({ slug }: { slug: string }) {
   const saveProgress = useSetProgress();
   const eras = useEras().data;
   const [, nav] = useLocation();
+  const goBack = useGoBack();
   const poems = useQueries({ queries: (c.data?.poemIds ?? []).map((id) => ({ queryKey: ['poem', id], queryFn: () => api.poems.get(id) })) });
   if (c.isLoading) return <div className="screen pad" style={{ paddingTop: 120 }} aria-busy="true"><Pending of={c} lines={6} /></div>;
   if (c.isError && !(c.error instanceof NotFoundError)) return <div className="screen pad" style={{ paddingTop: 120 }}><Pending of={c} /></div>;
-  if (!c.data) return <div className="screen"><FullAreaError title="This collection isn’t here" body="The link may be old. Explore has the rest." action="Go to Explore" onAction={() => nav('/explore')} /></div>;
+  if (!c.data) return <div className="screen"><FullAreaError title="This collection isn’t here" body="The link may be old. Explore has the rest." action="Go to Explore" onAction={() => nav('/explore', { replace: true })} /></div>;
   const col = c.data;
   const of = col.poemIds.length;
   const pos = Math.min(prog?.position ?? 0, of);
@@ -64,7 +66,7 @@ export function CollectionScreen({ slug }: { slug: string }) {
       <div className="coll-hero panel" style={{ background: col.colour }}>
         <Pattern {...collectionArt(col)} scrim={0.45} />
         <header className="coll-hero__bar">
-          <button className="icon-btn" aria-label="Back" onClick={() => (history.length > 1 ? history.back() : nav('/explore'))}><Back /></button>
+          <button className="icon-btn" aria-label="Back" onClick={() => goBack('/explore')}><Back /></button>
           <button className="icon-btn" disabled={progress.isPending || saveProgress.isPending} aria-pressed={saved} aria-label={saved ? 'Saved' : 'Save'} onClick={save}><Bookmark style={saved ? { fill: 'currentColor' } : undefined} /></button>
         </header>
         <div className="coll-hero__title">

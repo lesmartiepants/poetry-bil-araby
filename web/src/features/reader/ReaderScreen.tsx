@@ -7,7 +7,8 @@ import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoe
 import { transliterate } from '@core/logic/transliterate';
 import type { Poem } from '@core/types';
 import { DEFAULT_VOICE } from '@core/voices';
-import { FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch } from '@ds/primitives';
+import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch } from '@ds/primitives';
+import { TAB_ROOTS, readerOwner, useGoBack } from '@components/navigation';
 import { Back, Heart, Lamp, Mark, Pause, Play, Share } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
 import { useOverlay } from '@components/overlays';
@@ -23,6 +24,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const poemQ = usePoem(id);
   const prefs = usePrefs().data;
   const [, nav] = useLocation();
+  const goBack = useGoBack();
   const pb = usePlayback();
   const [sheet, setSheet] = useState<'none' | 'aa' | 'insights' | 'fan'>('none');
   const [gloss, setGloss] = useState<{ line: number; word: number } | null>(null);
@@ -70,8 +72,8 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   if (poemQ.error || !poemQ.data) {
     const notFound = poemQ.error instanceof NotFoundError || (poemQ.error as { status?: number })?.status === 404;
     return notFound ? (
-      <div className="screen"><button className="icon-btn" style={{ margin: '48px 12px 0' }} aria-label="Back" onClick={() => nav('/explore')}><Back /></button>
-        <FullAreaError title="This link leads nowhere" body="The poem may have moved, or the link was cut short. Explore has the rest." action="Go to Explore" onAction={() => nav('/explore')} /></div>
+      <div className="screen"><button className="icon-btn" style={{ margin: '48px 12px 0' }} aria-label="Back" onClick={() => goBack('/explore')}><Back /></button>
+        <FullAreaError title="This link leads nowhere" body="The poem may have moved, or the link was cut short. Explore has the rest." action="Go to Explore" onAction={() => nav('/explore', { replace: true })} /></div>
     ) : (
       <div className="screen"><FullAreaError title="A poem didn’t open" body="Check your connection, then try again." action="Try again" onAction={() => poemQ.refetch()} /></div>
     );
@@ -114,7 +116,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
     <div className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}`} data-testid="reader">
       <ReaderBackdrop />
       <header className="reader__top">
-        <button className="icon-btn" aria-label="Back" onClick={() => history.length > 1 ? history.back() : nav('/explore')}><Back /></button>
+        <button className="icon-btn" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>
         <Mark size={28} colour="var(--c-accent-line)" />
         <span className="hdr__spacer" />
       </header>
@@ -206,6 +208,7 @@ function Fan({ listen, insights, keep, share, aa, listening, kept, onClose }: Ac
   const icon = { listen: listening ? <Pause size={20} /> : <Play size={20} />, insights: <Lamp />, keep: <Heart filled={kept} />, share: <Share />, aa: <span style={{ fontFamily: 'var(--font-serif)', fontSize: 20 }}>Aa</span> };
   return (
     <>
+      <Dismiss onClose={onClose} scrollLock />
       <div className="fan-scrim" onClick={onClose} />
       <div className="fan" role="menu" aria-label="Actions">
         {FAN.map((f) => (

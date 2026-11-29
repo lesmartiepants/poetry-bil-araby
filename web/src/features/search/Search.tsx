@@ -1,9 +1,10 @@
 // Area 11 · Search (11.1–11.3).
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useSearch as useQueryString } from 'wouter';
+import { Link, useSearch as useQueryString } from 'wouter';
 import { useSearch } from '@core/hooks';
 import { readJSON, writeJSON } from '@core/storage';
 import { MarginNote, Skeleton } from '@ds/primitives';
+import { useGoBack } from '@components/navigation';
 import { Chevron, Clock, Close, Search as SearchIcon } from '@ds/icons';
 import { BrandLogo, collectionArt, PoemRow, PoetRow } from '@components/index';
 import { matchRange } from '@core/logic/arabic';
@@ -28,7 +29,7 @@ export function SearchScreen() {
   const [q, setQ] = useState('');
   const [debounced, setDebounced] = useState('');
   const [recents, setRecents] = useState<string[]>(() => readJSON('search.recents', []));
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const home = new URLSearchParams(useQueryString()).get('from') === 'library' ? '/library' : '/explore';
   const input = useRef<HTMLInputElement>(null);
   const r = useSearch(debounced);
@@ -49,7 +50,7 @@ export function SearchScreen() {
   const show = (k: Exclude<Kind, 'all'>) => !!d && d[k].length > 0 && (kind === 'all' || kind === k);
   const forget = (x: string) => { const next = recents.filter((y) => y !== x); setRecents(next); writeJSON('search.recents', next); };
   const arabic = (x: string) => /[\u0600-\u06FF]/.test(x);
-  const close = () => nav(home);
+  const close = () => goBack(home);
   return (
     <div className="screen">
       <header className="hub-hdr"><BrandLogo /></header>

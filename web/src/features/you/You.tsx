@@ -1,11 +1,12 @@
 // Area 12 · You (12.1–12.8).
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link } from 'wouter';
 import { api } from '@core/api';
 import { qk, useAccount, useFeelings, useInvalidate, usePrefs, useSetPrefs } from '@core/hooks';
 import { isAvailable } from '@core/sources';
 import { FEMALE_VOICES, MALE_VOICES } from '@core/voices';
 import { GroupCard, Header, LoadNote, Segmented, Skeleton, Slider, Switch, TitleRow } from '@ds/primitives';
+import { useGoBack } from '@components/navigation';
 import { Check, Chevron, Pause, Play } from '@ds/icons';
 import { BrandLogo, RowLink } from '@components/index';
 import './you.css';
@@ -93,10 +94,10 @@ export function YouHub() {
 }
 
 export function AppearanceScreen({ Controls }: { Controls: ComponentType<{ preview?: boolean }> }) {
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   return (
     <div className="screen">
-      <Header onBack={() => nav('/you')} label="Back to You" />
+      <Header onBack={() => goBack('/you')} label="Back to You" />
       <TitleRow en="Appearance" ar="المظهر" />
       <div className="pad mt-12"><Controls preview /></div>
     </div>
@@ -104,7 +105,7 @@ export function AppearanceScreen({ Controls }: { Controls: ComponentType<{ previ
 }
 
 export function MovesScreen() {
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const feelings = useFeelings().data;
   const p = usePrefs().data;
   const set = useSetPrefs();
@@ -112,7 +113,7 @@ export function MovesScreen() {
   const toggle = (k: string) => set.mutate({ feelings: p.feelings.includes(k) ? p.feelings.filter((x) => x !== k) : [...p.feelings, k] });
   return (
     <div className="screen">
-      <Header onBack={() => nav('/you')} label="Back to You" />
+      <Header onBack={() => goBack('/you')} label="Back to You" />
       <TitleRow en="What moves you" ar="ما يحرّكك" />
       <div className="pad stack gap-16 mt-12">
         <p className="t-lede">Pick as many as you like. The guide leans toward these, and still surprises you.</p>
@@ -130,13 +131,13 @@ export function MovesScreen() {
 }
 
 export function GuideScreen() {
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const p = usePrefs().data;
   const set = useSetPrefs();
   if (!p) return null;
   return (
     <div className="screen">
-      <Header onBack={() => nav('/you')} label="Back to You" />
+      <Header onBack={() => goBack('/you')} label="Back to You" />
       <TitleRow en="The guide" ar="الدليل" />
       <div className="pad stack gap-16 mt-12">
         <p className="t-eyebrow">CLASSICAL OR MODERN</p>
@@ -156,7 +157,7 @@ export function GuideScreen() {
 }
 
 export function ReciterScreen() {
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const p = usePrefs().data;
   const set = useSetPrefs();
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -193,7 +194,7 @@ export function ReciterScreen() {
   };
   return (
     <div className="screen">
-      <Header onBack={() => nav('/you')} label="Back to You" />
+      <Header onBack={() => goBack('/you')} label="Back to You" />
       <TitleRow en="Reciter" ar="القارئ" />
       <div className="pad stack gap-8 mt-8">
         {group('Male voices', <>MALE · <span lang="ar">رجال</span></>, MALE_VOICES)}
@@ -208,13 +209,13 @@ export function ReciterScreen() {
 }
 
 export function TranslationScreen() {
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const p = usePrefs().data;
   const set = useSetPrefs();
   if (!p) return null;
   return (
     <div className="screen">
-      <Header onBack={() => nav('/you')} label="Back to You" />
+      <Header onBack={() => goBack('/you')} label="Back to You" />
       <TitleRow en="Translation" ar="الترجمة" />
       <div className="pad stack gap-16 mt-12">
         {/* The choice previewed on a real opening line (12.7). */}

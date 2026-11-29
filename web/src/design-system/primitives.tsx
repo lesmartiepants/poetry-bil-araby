@@ -1,6 +1,7 @@
 // Design-system primitives. They know nothing about poetry.
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Back, Mark } from './icons';
+import { useDismissable } from './dismissable';
 
 export function Header({ onBack, right, label = 'Back' }: { onBack?: () => void; right?: ReactNode; label?: string }) {
   return (
@@ -30,19 +31,56 @@ export function SectionLabel({ children, action }: { children: ReactNode; action
   );
 }
 
+/** Drag down from the handle (or the top of the sheet) to dismiss: past 80px or a quick flick closes, else it springs back. */
+function useDragToDismiss(onClose: () => void) {
+  const sheet = useRef<HTMLElement>(null);
+  const drag = useRef<{ y: number; t: number; dy: number } | null>(null);
+  const move = (dy: number) => { if (sheet.current) sheet.current.style.transform = `translateX(-50%) translateY(${dy}px)`; };
+  const end = (cancel = false) => {
+    const d = drag.current;
+    drag.current = null;
+    const el = sheet.current;
+    if (!d || !el) return;
+    const fast = d.dy / Math.max(1, performance.now() - d.t) > 0.6;
+    if (!cancel && (d.dy > 80 || (fast && d.dy > 20))) { onClose(); return; }
+    el.style.transition = 'transform 180ms ease';
+    move(0);
+    window.setTimeout(() => { if (sheet.current) { sheet.current.style.transition = ''; sheet.current.style.transform = ''; } }, 200);
+  };
+  const grip = {
+    onPointerDown: (e: React.PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drag.current = { y: e.clientY, t: performance.now(), dy: 0 };
+      if (sheet.current) sheet.current.style.transition = '';
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const d = drag.current;
+      if (!d) return;
+      d.dy = Math.max(0, e.clientY - d.y);
+      move(d.dy);
+    },
+    onPointerUp: () => end(),
+    onPointerCancel: () => end(true),
+  };
+  return { sheet, grip };
+}
+
+/** Mounts the shared overlay behaviour (back closes, Escape, focus return) for a menu or screen that is not a Sheet. */
+export function Dismiss({ onClose, scrollLock = false }: { onClose: () => void; scrollLock?: boolean }) {
+  useDismissable(onClose, { scrollLock });
+  return null;
+}
+
 export function Sheet({ label, onClose, children, height }: { label: string; onClose: () => void; children: ReactNode; height?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    ref.current?.focus();
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useDismissable(onClose);
+  const { sheet, grip } = useDragToDismiss(onClose);
+  useEffect(() => { sheet.current?.focus(); }, [sheet]);
   return (
     <>
       <div className="scrim" onClick={onClose} data-testid="scrim" />
-      <section role="dialog" aria-label={label} className="sheet" ref={ref} tabIndex={-1} style={height ? { minHeight: height } : undefined}>
-        <div className="sheet__handle" aria-hidden />
+      <section role="dialog" aria-modal="true" aria-label={label} className="sheet" ref={sheet} tabIndex={-1} style={height ? { minHeight: height } : undefined}>
+        <div className="sheet__grip" data-testid="sheet-handle" {...grip}><div className="sheet__handle" aria-hidden /></div>
         {children}
       </section>
     </>

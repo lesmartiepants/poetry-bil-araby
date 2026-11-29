@@ -4,6 +4,7 @@ import { useBands, useCollections, useEras, useFeaturedPoet, useFeelings, useFol
 import { arabicInitial, arabicSortKey } from '@core/logic/arabic';
 import { isAvailable } from '@core/sources';
 import { Header, LoadNote, FullAreaError, Pending, SectionLabel, TitleRow } from '@ds/primitives';
+import { useGoBack } from '@components/navigation';
 import { Bookmark, Chevron, Search } from '@ds/icons';
 import { BrandLogo, CollectionCard, eraArt, PoemRow, PoemTile, PoetAvatar } from '@components/index';
 import { Pattern } from '@ds/Pattern';
@@ -70,14 +71,14 @@ export function AllPoets() {
   const eras = useEras().data;
   const follows = new Set(useFollows().data ?? []);
   const [era, setEra] = useState<string | null>(null);
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const eraName = (key: string) => eras?.find((e) => e.slug === key)?.nameEn ?? key;
   const shown = poets
     ?.filter((p) => !era || p.eraKey === era)
     .sort((a, b) => arabicSortKey(a.nameAr).localeCompare(arabicSortKey(b.nameAr), 'ar'));
   return (
     <div className="screen">
-      <Header onBack={() => nav('/explore')} />
+      <Header onBack={() => goBack('/explore')} />
       <TitleRow en="Poets" ar="شعراء" />
       <div className="pad stack gap-10">
         <div className="row between t-count" style={{ marginTop: 6 }}><span>{shown?.length ?? '…'} POETS</span><span>ARABIC A–Z</span></div>
@@ -131,10 +132,10 @@ function ShelfToggle({ on }: { on: 'feeling' | 'era' }) {
 export function FeelingShelves() {
   const fq = useFeelings();
   const feelings = fq.data;
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   return (
     <div className="screen">
-      <Header onBack={() => nav('/explore')} />
+      <Header onBack={() => goBack('/explore')} />
       <TitleRow en="By feeling" ar="مشاعر" />
       <div className="pad stack gap-12">
         <p className="t-count shelf-count">{feelings?.length ?? '…'} FEELINGS · ACROSS EVERY POEM</p>
@@ -152,10 +153,10 @@ export function FeelingShelves() {
 export function EraShelves() {
   const eq = useEras();
   const eras = eq.data;
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   return (
     <div className="screen">
-      <Header onBack={() => nav('/explore')} />
+      <Header onBack={() => goBack('/explore')} />
       <TitleRow en="By era" ar="عصور" />
       <div className="pad stack gap-12">
         <p className="t-count shelf-count">{eras?.length ?? '…'} ERAS · OLDEST FIRST</p>
@@ -176,6 +177,7 @@ export function OneShelf({ kind, keyName }: { kind: Kind; keyName: string }) {
   const flq = useFeelings(), eq = useEras(), bq = useBands(), poq = usePoets();
   const [feelings, eras, bands, poets] = [flq.data, eq.data, bq.data, poq.data];
   const [, nav] = useLocation();
+  const goBack = useGoBack();
   const filter = kind === 'feeling' ? { feeling: keyName } : kind === 'era' ? { era: keyName } : { band: keyName };
   const pq = usePoems(filter);
   const poems = pq.data;
@@ -185,10 +187,10 @@ export function OneShelf({ kind, keyName }: { kind: Kind; keyName: string }) {
   const me = all?.find((x) => x.key === keyName);
   const base = `/explore/${kind}`;
   // The list of shelves loaded and this key is not one of them: a stale link, not a loading screen.
-  if (all && !me) return <div className="screen"><Header onBack={() => nav('/explore')} /><FullAreaError title="Nothing by that name" body="This shelf isn’t here. Explore has the rest." action="Go to Explore" onAction={() => nav('/explore')} /></div>;
+  if (all && !me) return <div className="screen"><Header onBack={() => goBack('/explore')} /><FullAreaError title="Nothing by that name" body="This shelf isn’t here. Explore has the rest." action="Go to Explore" onAction={() => nav('/explore', { replace: true })} /></div>;
   return (
     <div className="screen">
-      <Header onBack={() => (history.length > 1 ? history.back() : nav('/explore'))} />
+      <Header onBack={() => goBack('/explore')} />
       <main className="pad stack gap-10" style={{ paddingTop: 6 }}>
         <div className="row between" style={{ alignItems: 'baseline' }}><h1 className="t-title">{me?.en ?? '…'}</h1><span lang="ar" className="t-title-ar">{me?.ar}</span></div>
         <p className="t-lede" style={{ marginTop: -4 }}>{me?.line}</p>

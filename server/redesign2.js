@@ -1,5 +1,6 @@
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
+import { ttsPrompt } from './persona.js';
 import { cardRequest, renderCardPng } from './share-card.js';
 import {
   byFit,
@@ -113,10 +114,8 @@ export async function geminiText(kind, input) {
 // ── Recitation: Gemini TTS, server-side only ───────────────────────────────
 // The six shortlisted voices the player offers (web/core/voices.ts, #769); anything else is a 400.
 // Keep in step with that list: the others stay commented out there until they are re-auditioned.
-export const TTS_VOICES = ['Zephyr', 'Autonoe', 'Sulafat', 'Orus', 'Enceladus', 'Iapetus'];
+export const TTS_VOICES = ['Orus', 'Enceladus', 'Iapetus', 'Zephyr', 'Autonoe', 'Sulafat'];
 const TTS_MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts']; // second is the 429 fallback
-const TTS_DELIVERY =
-  'اقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية. النص للتلاوة:';
 const PCM_RATE = 24000;
 
 /** 16-bit mono PCM to a WAV file. */
@@ -136,6 +135,23 @@ export function pcmToWav(pcm, rate = PCM_RATE) {
   head.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([head, pcm]);
 }
+
+// A recitation that runs far too long (the model reads the directions aloud, or pads) or far too short is not stored:
+// one bad take would be served from the cache forever. Recitation speed is about 3.5 Arabic letters a second.
+export const LETTERS_PER_SECOND = 3.5;
+export const TTS_MAX_RATIO = 2.2; // longer than this many times the expected length is rejected
+export const TTS_MIN_RATIO = 0.4; // shorter than this fraction is rejected
+export const TTS_NEGATIVE_TTL_MS = 10 * 60_000; // a poem+voice whose two takes were both refused is not retried for this long
+
+const letterCount = (line) => Math.max(1, line.replace(/[\sً-ٰٟـ]/g, '').length);
+/** Roughly how long the lines take to recite, in seconds. */
+export const expectedSeconds = (lines) =>
+  lines.reduce((n, l) => n + letterCount(l), 0) / LETTERS_PER_SECOND;
+/** Is this duration plausible for these lines? */
+export const plausibleDuration = (lines, seconds) => {
+  const expected = expectedSeconds(lines);
+  return seconds <= expected * TTS_MAX_RATIO && seconds >= expected * TTS_MIN_RATIO;
+};
 
 /** Where each line starts, in seconds: the total length shared out by letters per line (REST TTS returns no timings). */
 export function lineStartsFor(lines, seconds) {
@@ -168,7 +184,7 @@ export async function geminiTts({ lines, voice }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `${TTS_DELIVERY}\n${lines.join('\n')}` }] }],
+          contents: [{ parts: [{ text: ttsPrompt(lines) }] }],
           generationConfig: {
             responseModalities: ['AUDIO'],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
@@ -486,6 +502,7 @@ export function registerRedesign2(
   // GET /api/v2/poems/:id/recitation.wav?voice=  -> the audio itself (immutable, so browsers keep it)
   const ttsIp = new Map(); // ip -> recent generation times (only cache misses count)
   const ttsDay = { day: '', n: 0 };
+  const ttsRefused = new Map(); // "poem:voice" -> when the pair may be tried again (both takes were off)
   const TTS_PER_IP = Number(process.env.TTS_PER_IP_HOUR) || 6;
   const TTS_PER_DAY = Number(process.env.TTS_DAILY_CAP) || 200;
   const ttsAllowed = (ip) => {
@@ -509,7 +526,7 @@ export function registerRedesign2(
   const ttsInflight = new Map(); // "poem:voice" -> promise, so a double tap generates once
   const ttsParse = (req) => {
     const id = Number(req.params.id);
-    const voice = String(req.query.voice ?? 'Zephyr');
+    const voice = String(req.query.voice ?? 'Enceladus');
     return Number.isInteger(id) && TTS_VOICES.includes(voice) ? { id, voice } : null;
   };
   app.get('/api/v2/poems/:id/recitation', async (req, res) => {
@@ -538,14 +555,40 @@ export function registerRedesign2(
       const lines = splitLines(rows[0].arabic);
       const k = `${id}:${voice}`;
       if (!ttsInflight.has(k)) {
+        // Both takes were refused a moment ago: answer straight away, no Gemini call, no budget spent.
+        if ((ttsRefused.get(k) ?? 0) > Date.now())
+          return res.status(503).json({ error: 'Recitation unavailable' });
+        ttsRefused.delete(k);
         if (!ttsAllowed(req.ip))
           return res.status(429).json({ error: 'Too many recitations. Try again later.' });
         ttsInflight.set(
           k,
           (async () => {
-            const out = await tts({ lines, voice });
-            if (!out) return null;
-            const duration = Math.round((out.pcm.length / 2 / PCM_RATE) * 100) / 100;
+            // Two takes at most; both durations are logged, and a take that is still off is not stored.
+            let out = null;
+            let duration = 0;
+            const expected = expectedSeconds(lines);
+            for (let attempt = 1; attempt <= 2; attempt++) {
+              // The first take was counted above; the retry is a Gemini call too, so it is counted (per visitor and per day).
+              if (attempt === 2 && !ttsAllowed(req.ip)) {
+                log.error?.('V2', `recitation ${id}:${voice}: no budget left for a retry`);
+                return null;
+              }
+              out = await tts({ lines, voice });
+              if (!out) return null;
+              duration = Math.round((out.pcm.length / 2 / PCM_RATE) * 100) / 100;
+              // TTS_FAKE tones run two seconds a line, whatever the text: the guard is for real takes.
+              const ok = process.env.TTS_FAKE === '1' || plausibleDuration(lines, duration);
+              const note = `recitation ${id}:${voice} take ${attempt}: ${duration}s, expected about ${expected.toFixed(1)}s${ok ? '' : ' (off)'}`;
+              (ok ? log.info : log.error)?.('V2', note);
+              if (ok) break;
+              out = null;
+            }
+            if (!out) {
+              ttsRefused.set(k, Date.now() + TTS_NEGATIVE_TTL_MS);
+              return null;
+            }
+            // A refused pair answers 503 "Recitation unavailable" (the client offers Try again).
             const row = {
               audio: pcmToWav(out.pcm),
               lineStarts: lineStartsFor(lines, duration),

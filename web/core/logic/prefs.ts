@@ -1,5 +1,5 @@
 import { RECITATION_SOURCES, type Prefs, type RecitationSource } from '../types';
-import { VOICES } from '../voices';
+import { DEFAULT_VOICE, VOICES } from '../voices';
 
 export const DEFAULT_PREFS: Prefs = {
   page: 'night',
@@ -7,7 +7,7 @@ export const DEFAULT_PREFS: Prefs = {
   textSize: 3,
   vowelMarks: true,
   under: 'english',
-  voice: 'Zephyr',
+  voice: DEFAULT_VOICE,
   feelings: [],
   learnFromKeeps: true,
   classicalModern: 0.3,

@@ -9,6 +9,7 @@ import { GroupCard, Header, LoadNote, Segmented, Skeleton, Slider, Switch, Title
 import { Check, Chevron, Pause, Play } from '@ds/icons';
 import { BrandLogo, RowLink } from '@components/index';
 import './you.css';
+import { stopPreview, togglePreview, usePreviewing } from './voicePreview';
 import { useOverlay } from '@components/overlays';
 
 function AccountCard() {
@@ -42,7 +43,6 @@ function AccountCard() {
   );
 }
 
-const SAMPLE_MS = 2500;
 const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
 
 export function YouHub() {
@@ -160,13 +160,9 @@ export function ReciterScreen() {
   const p = usePrefs().data;
   const set = useSetPrefs();
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  // Each voice has a sample (12.6); one plays at a time and stops by itself.
-  const [sampling, setSampling] = useState<string | null>(null);
-  useEffect(() => {
-    if (!sampling) return;
-    const t = window.setTimeout(() => setSampling(null), SAMPLE_MS);
-    return () => window.clearTimeout(t);
-  }, [sampling]);
+  // Each voice has a clip shipped with the app (12.6); one plays at a time, and leaving the screen stops it.
+  const sampling = usePreviewing();
+  useEffect(() => stopPreview, []);
   if (!p) return null;
   const group = (key: string, title: ReactNode, list: typeof FEMALE_VOICES) => {
     // Three show at first, with the chosen voice always among them.
@@ -179,7 +175,7 @@ export function ReciterScreen() {
         <div className="reciter-group" role="radiogroup" aria-label={key}>
           {shown.map((v) => (
             <div key={v.name} className="voice-row voice-row--sample">
-              <button className="voice-row__play" aria-label={sampling === v.name ? `Stop the ${v.name} sample` : `Play a sample of ${v.name}`} aria-pressed={sampling === v.name} onClick={() => setSampling(sampling === v.name ? null : v.name)}>
+              <button className="voice-row__play" aria-label={sampling === v.name ? `Stop the ${v.name} sample` : `Play a sample of ${v.name}`} aria-pressed={sampling === v.name} onClick={() => togglePreview(v.name)}>
                 {sampling === v.name ? <Pause size={12} /> : <Play size={12} />}
               </button>
               <button role="radio" aria-checked={p.voice === v.name} className="voice-row__pick" onClick={() => set.mutate({ voice: v.name })}>
@@ -200,8 +196,8 @@ export function ReciterScreen() {
       <Header onBack={() => nav('/you')} label="Back to You" />
       <TitleRow en="Reciter" ar="القارئ" />
       <div className="pad stack gap-8 mt-8">
-        {group('Female voices', <>FEMALE · <span lang="ar">نساء</span></>, FEMALE_VOICES)}
         {group('Male voices', <>MALE · <span lang="ar">رجال</span></>, MALE_VOICES)}
+        {group('Female voices', <>FEMALE · <span lang="ar">نساء</span></>, FEMALE_VOICES)}
         <div className="reciter-group mt-8">
           <div className="voice-setting"><p className="group-row__title">Play through silent mode</p><Switch label="Play through silent mode" on={p.silentMode} onChange={(silentMode) => set.mutate({ silentMode })} /></div>
           <div className="voice-setting"><div><p className="group-row__title">Pause between lines</p><p className="group-row__sub">A breath after each bayt</p></div><Switch label="Pause between lines" on={p.pauseLines} onChange={(pauseLines) => set.mutate({ pauseLines })} /></div>

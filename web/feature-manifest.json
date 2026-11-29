@@ -177,6 +177,7 @@
       "journeys": [
         "02-reading.spec.ts › 2.17 a shared image connects poems with different feelings",
         "02-reading.spec.ts › 2.17 the end of the poem offers three different doors, and the guide’s settings change them",
+        "09-12-guide.spec.ts › 2.17 the end-of-Tonight button is a centred pill, not a bare link",
         "live.spec.ts › 2.17 with the guide live, every poem ends with three doors that have reasons",
         "prod.spec.ts › 2.17 a poem ends with three doors, and a door opens its poem"
       ]

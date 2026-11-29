@@ -6,6 +6,7 @@ import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
 import { transliterate } from '@core/logic/transliterate';
 import type { Poem } from '@core/types';
+import { DEFAULT_VOICE } from '@core/voices';
 import { FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch } from '@ds/primitives';
 import { Back, Heart, Lamp, Mark, Pause, Play, Share } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
@@ -82,7 +83,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const showEndNavigation = progress > 0 && endInView;
 
   const startListening = (fromLine = 0) => {
-    pb.send({ type: 'PLAY', poemId: poem.id, lineCount: poem.lines.length, voice: pb.voice !== 'Zephyr' ? pb.voice : defaultVoice, fromLine });
+    pb.send({ type: 'PLAY', poemId: poem.id, lineCount: poem.lines.length, voice: pb.voice !== DEFAULT_VOICE ? pb.voice : defaultVoice, fromLine });
     setSheet('none');
   };
   const onWord = (line: number, word: number) => {

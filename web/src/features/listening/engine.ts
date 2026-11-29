@@ -8,6 +8,7 @@ import { api } from '@core/api';
 import { sourceOf } from '@core/sources';
 import { words } from '@core/logic/arabic';
 import type { Poem, RecitationSource } from '@core/types';
+import { DEFAULT_VOICE } from '@core/voices';
 import { openLiveStream, unlockAudio, type LiveStream } from './liveStream';
 
 const WORD_MS = 420;
@@ -207,7 +208,7 @@ export function useEngine(poem: Poem | undefined) {
         if (localStorage.getItem('mock.ttsFail') === '1') return send({ type: 'LOAD_FAILED' });
         const failing = localStorage.getItem('mock.failVoice');
         if (failing && failing === voice) {
-          const prev = localStorage.getItem('mock.prevVoice') ?? 'Zephyr';
+          const prev = localStorage.getItem('mock.prevVoice') ?? DEFAULT_VOICE;
           return send({ type: 'VOICE_FAILED', voice, previous: prev });
         }
         send({ type: 'LOADED', hasTimings: localStorage.getItem('mock.noTimings') !== '1' });

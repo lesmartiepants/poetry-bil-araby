@@ -4,7 +4,7 @@ import { Mark, Pause, Play } from '@ds/icons';
 import { Segmented, Sheet, Toast } from '@ds/primitives';
 import { usePlayback } from '@components/playback';
 import { usePrefs, useSetPrefs } from '@core/hooks';
-import { FEMALE_VOICES, MALE_VOICES } from '@core/voices';
+import { DEFAULT_VOICE, FEMALE_VOICES, MALE_VOICES } from '@core/voices';
 import type { Poem, RecitationSource, Voice } from '@core/types';
 import { useEngine } from './engine';
 import './listening.css';
@@ -85,8 +85,8 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
         <span className="t-eyebrow">SOURCE</span>
         <Segmented label="Recitation source" value={source} onChange={pickSource} options={[{ value: 'auto', label: 'AUTO' }, { value: 'live', label: 'LIVE' }, { value: 'rest', label: 'REST' }]} />
       </div>
-      {group('FEMALE', 'نساء', FEMALE_VOICES)}
       {group('MALE', 'رجال', MALE_VOICES)}
+      {group('FEMALE', 'نساء', FEMALE_VOICES)}
     </Sheet>
   );
 }
@@ -100,5 +100,5 @@ function PlaybackNotices() {
 
 /** The default voice from prefs, for starting playback. */
 export function useDefaultVoice() {
-  return usePrefs().data?.voice ?? 'Zephyr';
+  return usePrefs().data?.voice ?? DEFAULT_VOICE;
 }

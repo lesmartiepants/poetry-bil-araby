@@ -1,6 +1,6 @@
 // Area 8 · Library (8.1–8.15).
 import { useRef, useState, type ComponentType } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link, useLocation, useSearch } from 'wouter';
 import { useQueries } from '@tanstack/react-query';
 import { api } from '@core/api';
 import { qk, useAccount, useCollections, useEras, useFollows, useInvalidate, useKeeps, useLists, usePoems, usePoets, useProgress, useReads } from '@core/hooks';
@@ -38,7 +38,9 @@ export function LibraryHub({ ListIcon }: { ListIcon: ListIconT }) {
   const prog = progressQuery.data;
   const [, nav] = useLocation();
   const open = useOverlay((s) => s.open);
-  const [tab, setTab] = useState<'hub' | 'poems'>('hub');
+  // Hub or Poems is part of the address (?tab=poems), so Back and tab memory return to it.
+  const tab: 'hub' | 'poems' = new URLSearchParams(useSearch()).get('tab') === 'poems' ? 'poems' : 'hub';
+  const setTab = (v: 'hub' | 'poems') => nav(v === 'poems' ? '/library?tab=poems' : '/library', { replace: true });
   const signedOut = account && !account.signedIn;
   const ownQueries = [accountQuery, keepsQuery, listsQuery, followsQuery, progressQuery];
   if (ownQueries.some((q) => q.isError)) return (

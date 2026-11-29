@@ -10,6 +10,7 @@ import { readJSON, writeJSON } from '@core/storage';
 import { Coming, Toast } from '@ds/primitives';
 import { useOverlay } from '@components/overlays';
 import { forgetSignIn, readSignIn } from '@components/signInIntent';
+import { useTabMemory } from '@components/navigation';
 import { TabBar } from './TabBar';
 import { DEV_PANEL_ENABLED } from '@components/devlog';
 import { useLongPress } from './useLongPress';
@@ -82,6 +83,7 @@ function Routes() {
   const press = useLongPress(toggleDevTab, 800);
   const [, nav] = useLocation();
   const [loc] = useLocation();
+  useTabMemory();
   const hideTabs = loc.startsWith('/p/') || loc === '/welcome';
   return (
     <>

@@ -36,11 +36,14 @@ export function TonightScreen() {
   const t = useTonight();
   const poem = usePoem(t.data?.poem.slug ?? '').data;
   const eras = useEras().data;
-  const [tab, setTab] = useState<'tonight' | 'pathways'>('tonight');
   const [, nav] = useLocation();
   const startY = useRef<number | null>(null);
   // Straight from the welcome (9.3): the first poem greets the reader by name.
-  const welcome = new URLSearchParams(useSearch()).has('welcome');
+  const query = new URLSearchParams(useSearch());
+  const welcome = query.has('welcome');
+  // The segment is part of the address (?tab=pathways), so coming back from a journey lands on it again.
+  const tab: 'tonight' | 'pathways' = query.get('tab') === 'pathways' ? 'pathways' : 'tonight';
+  const setTab = (v: 'tonight' | 'pathways') => nav(v === 'pathways' ? '/journey?tab=pathways' : '/journey', { replace: true });
   const name = usePrefs().data?.displayName?.trim();
   if (tab === 'pathways') return <Pathways onTonight={() => setTab('tonight')} />;
   const step = t.data?.journeyStep;

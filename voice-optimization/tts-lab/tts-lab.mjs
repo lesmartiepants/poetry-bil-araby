@@ -19,7 +19,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const OUT = process.env.TTS_LAB_OUT || '/Users/siraj/.claude/jobs/0510d406/tmp/ttslab';
+const OUT = process.env.TTS_LAB_OUT || '/Users/siraj/github/poetry-bil-araby/voice-optimization/tts-lab';
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 const VOICE = 'Enceladus';
 const CALL_CAP = 36; // round 2 budget, STT and Live included
@@ -60,7 +60,7 @@ const SIDE_IDS = { short: 86021, medium: 87286, long: 85954 };
 const BATCH_IDS = [89072, 85330, 87778, 6818, 85310, 20480, 27314, 85970, 88897, 63382];
 
 // Persona from src/prompts.js LIVE_SYSTEM_INSTRUCTION (read from the source so it never drifts).
-const prompts = fs.readFileSync(new URL('../src/prompts.js', import.meta.url), 'utf8');
+const prompts = fs.readFileSync(new URL('../../src/prompts.js', import.meta.url), 'utf8');
 const personaSrc = prompts.match(/export const LIVE_SYSTEM_INSTRUCTION =([\s\S]*?);\n/)[1];
 const PERSONA = Function(`return (${personaSrc})`)();
 

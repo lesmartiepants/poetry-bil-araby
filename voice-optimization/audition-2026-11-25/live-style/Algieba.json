@@ -1,0 +1,1 @@
+{"voice":"Algieba","model":"gemini-3.8-flash-tts","revision":"production-live-style","duration":16.310583333333334,"usage":{"promptTokenCount":93,"candidatesTokenCount":404,"totalTokenCount":497,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":404}],"serviceTier":"standard"}}

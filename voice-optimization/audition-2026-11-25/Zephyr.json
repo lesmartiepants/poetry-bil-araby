@@ -1,0 +1,1 @@
+{"voice":"Zephyr","model":"gemini-3.8-flash-tts","revision":"structured-style","duration":16.990583333333333,"usage":{"promptTokenCount":93,"candidatesTokenCount":421,"totalTokenCount":514,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":421}],"serviceTier":"standard"}}

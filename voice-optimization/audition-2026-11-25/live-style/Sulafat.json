@@ -1,0 +1,1 @@
+{"voice":"Sulafat","model":"gemini-3.8-flash-tts","revision":"production-live-style","duration":15.400583333333334,"usage":{"promptTokenCount":93,"candidatesTokenCount":381,"totalTokenCount":474,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":381}],"serviceTier":"standard"}}

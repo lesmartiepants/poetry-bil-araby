@@ -1,0 +1,1284 @@
+{
+  "calls": 10,
+  "clips": {
+    "side-short-gemini-2.5-flash-preview-tts": {
+      "key": "side-short-gemini-2.5-flash-preview-tts",
+      "section": "side",
+      "size": "short",
+      "poemId": 86021,
+      "model": "gemini-2.5-flash-preview-tts",
+      "mode": "per-request",
+      "latencyMs": 6388,
+      "mime": "audio/L16;codec=pcm;rate=24000",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 287,
+        "output": 289,
+        "total": 576
+      },
+      "durationS": 11.57,
+      "wavBytes": 555450,
+      "costStd": 0.0030335,
+      "costBatch": 0.00151675,
+      "files": {
+        "aac48": {
+          "path": "m4a48/side-short-gemini-2.5-flash-preview-tts.m4a",
+          "bytes": 73364
+        },
+        "aac64": {
+          "path": "m4a64/side-short-gemini-2.5-flash-preview-tts.m4a",
+          "bytes": 98159
+        },
+        "opus32": {
+          "path": "opus32/side-short-gemini-2.5-flash-preview-tts.webm",
+          "bytes": 50354
+        },
+        "opus48": {
+          "path": "opus48/side-short-gemini-2.5-flash-preview-tts.webm",
+          "bytes": 73734
+        }
+      },
+      "qa": {
+        "lps": 6.83,
+        "peak": 0.828,
+        "rms": 0.158,
+        "clippedSamples": 0,
+        "tailRatio": 0.002,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 0.66,
+        "internalCount": 3,
+        "flags": [
+          "fast/short: 6.83 letters/s vs median 3.51 (possible dropped text)"
+        ]
+      }
+    },
+    "side-short-gemini-3.8-flash-tts": {
+      "key": "side-short-gemini-3.8-flash-tts",
+      "section": "side",
+      "size": "short",
+      "poemId": 86021,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "per-request",
+      "latencyMs": 15296,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 287,
+        "output": 1519,
+        "total": 1806
+      },
+      "durationS": 60.89,
+      "wavBytes": 2922792,
+      "costStd": 0.0138145,
+      "costBatch": 0.00690725,
+      "files": {
+        "aac48": {
+          "path": "m4a48/side-short-gemini-3.8-flash-tts.m4a",
+          "bytes": 387507
+        },
+        "aac64": {
+          "path": "m4a64/side-short-gemini-3.8-flash-tts.m4a",
+          "bytes": 535570
+        },
+        "opus32": {
+          "path": "opus32/side-short-gemini-3.8-flash-tts.webm",
+          "bytes": 261457
+        },
+        "opus48": {
+          "path": "opus48/side-short-gemini-3.8-flash-tts.webm",
+          "bytes": 386565
+        }
+      },
+      "qa": {
+        "lps": 1.3,
+        "peak": 1,
+        "rms": 0.116,
+        "clippedSamples": 11,
+        "tailRatio": 5.807,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 0.7,
+        "internalCount": 8,
+        "flags": [
+          "slow: 1.3 letters/s vs median 3.51 (expected-duration ratio 2.70x too long)",
+          "abrupt end or end burst (last 30 ms RMS 5.807x overall): possible truncation or click",
+          "clipping: 11 samples, peak 1"
+        ]
+      }
+    },
+    "side-short-gemini-3.8-flash-lite-tts": {
+      "key": "side-short-gemini-3.8-flash-lite-tts",
+      "section": "side",
+      "size": "short",
+      "poemId": 86021,
+      "model": "gemini-3.8-flash-lite-tts",
+      "mode": "per-request",
+      "latencyMs": 6231,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 287,
+        "output": 1027,
+        "total": 1314
+      },
+      "durationS": 41.24,
+      "wavBytes": 1979592,
+      "costStd": 0.0063055,
+      "costBatch": 0.00315275,
+      "files": {
+        "aac48": {
+          "path": "m4a48/side-short-gemini-3.8-flash-lite-tts.m4a",
+          "bytes": 261818
+        },
+        "aac64": {
+          "path": "m4a64/side-short-gemini-3.8-flash-lite-tts.m4a",
+          "bytes": 357944
+        },
+        "opus32": {
+          "path": "opus32/side-short-gemini-3.8-flash-lite-tts.webm",
+          "bytes": 175441
+        },
+        "opus48": {
+          "path": "opus48/side-short-gemini-3.8-flash-lite-tts.webm",
+          "bytes": 257205
+        }
+      },
+      "qa": {
+        "lps": 1.92,
+        "peak": 1,
+        "rms": 0.114,
+        "clippedSamples": 10,
+        "tailRatio": 5.909,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 0.83,
+        "internalCount": 8,
+        "flags": [
+          "slow: 1.92 letters/s vs median 3.51 (expected-duration ratio 1.83x too long)",
+          "abrupt end or end burst (last 30 ms RMS 5.909x overall): possible truncation or click",
+          "clipping: 10 samples, peak 1"
+        ]
+      }
+    },
+    "side-medium-gemini-2.5-flash-preview-tts": {
+      "key": "side-medium-gemini-2.5-flash-preview-tts",
+      "section": "side",
+      "size": "medium",
+      "poemId": 87286,
+      "model": "gemini-2.5-flash-preview-tts",
+      "mode": "per-request",
+      "latencyMs": 11785,
+      "mime": "audio/L16;codec=pcm;rate=24000",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 385,
+        "output": 749,
+        "total": 1134
+      },
+      "durationS": 29.97,
+      "wavBytes": 1438650,
+      "costStd": 0.0076825,
+      "costBatch": 0.00384125,
+      "files": {
+        "aac48": {
+          "path": "m4a48/side-medium-gemini-2.5-flash-preview-tts.m4a",
+          "bytes": 187917
+        },
+        "aac64": {
+          "path": "m4a64/side-medium-gemini-2.5-flash-preview-tts.m4a",
+          "bytes": 253823
+        },
+        "opus32": {
+          "path": "opus32/side-medium-gemini-2.5-flash-preview-tts.webm",
+          "bytes": 130082
+        },
+        "opus48": {
+          "path": "opus48/side-medium-gemini-2.5-flash-preview-tts.webm",
+          "bytes": 190683
+        }
+      },
+      "qa": {
+        "lps": 5.44,
+        "peak": 0.933,
+        "rms": 0.212,
+        "clippedSamples": 0,
+        "tailRatio": 0.002,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 0.53,
+        "internalCount": 3,
+        "flags": [
+          "fast/short: 5.44 letters/s vs median 3.51 (possible dropped text)"
+        ]
+      }
+    },
+    "side-medium-gemini-3.8-flash-tts": {
+      "key": "side-medium-gemini-3.8-flash-tts",
+      "section": "side",
+      "size": "medium",
+      "poemId": 87286,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "per-request",
+      "latencyMs": 18396,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 385,
+        "output": 1942,
+        "total": 2327
+      },
+      "durationS": 77.81,
+      "wavBytes": 3734952,
+      "costStd": 0.0176705,
+      "costBatch": 0.00883525,
+      "files": {
+        "aac48": {
+          "path": "m4a48/side-medium-gemini-3.8-flash-tts.m4a",
+          "bytes": 489520
+        },
+        "aac64": {
+          "path": "m4a64/side-medium-gemini-3.8-flash-tts.m4a",
+          "bytes": 684539
+        },
+        "opus32": {
+          "path": "opus32/side-medium-gemini-3.8-flash-tts.webm",
+          "bytes": 334193
+        },
+        "opus48": {
+          "path": "opus48/side-medium-gemini-3.8-flash-tts.webm",
+          "bytes": 490311
+        }
+      },
+      "qa": {
+        "lps": 2.09,
+        "peak": 1,
+        "rms": 0.132,
+        "clippedSamples": 9,
+        "tailRatio": 5.128,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 1.31,
+        "internalCount": 10,
+        "flags": [
+          "slow: 2.09 letters/s vs median 3.51 (expected-duration ratio 1.68x too long)",
+          "abrupt end or end burst (last 30 ms RMS 5.128x overall): possible truncation or click",
+          "clipping: 9 samples, peak 1"
+        ]
+      }
+    },
+    "side-medium-gemini-3.8-flash-lite-tts": {
+      "key": "side-medium-gemini-3.8-flash-lite-tts",
+      "section": "side",
+      "size": "medium",
+      "poemId": 87286,
+      "model": "gemini-3.8-flash-lite-tts",
+      "mode": "per-request",
+      "latencyMs": 4253,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 385,
+        "output": 723,
+        "total": 1108
+      },
+      "durationS": 29.08,
+      "wavBytes": 1395912,
+      "costStd": 0.0045305,
+      "costBatch": 0.00226525,
+      "files": {
+        "aac48": {
+          "path": "m4a48/side-medium-gemini-3.8-flash-lite-tts.m4a",
+          "bytes": 186227
+        },
+        "aac64": {
+          "path": "m4a64/side-medium-gemini-3.8-flash-lite-tts.m4a",
+          "bytes": 256691
+        },
+        "opus32": {
+          "path": "opus32/side-medium-gemini-3.8-flash-lite-tts.webm",
+          "bytes": 125414
+        },
+        "opus48": {
+          "path": "opus48/side-medium-gemini-3.8-flash-lite-tts.webm",
+          "bytes": 184737
+        }
+      },
+      "qa": {
+        "lps": 5.61,
+        "peak": 1,
+        "rms": 0.131,
+        "clippedSamples": 11,
+        "tailRatio": 5.139,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 0.81,
+        "internalCount": 3,
+        "flags": [
+          "fast/short: 5.61 letters/s vs median 3.51 (possible dropped text)",
+          "abrupt end or end burst (last 30 ms RMS 5.139x overall): possible truncation or click",
+          "clipping: 11 samples, peak 1"
+        ]
+      }
+    },
+    "side-long-gemini-2.5-flash-preview-tts": {
+      "key": "side-long-gemini-2.5-flash-preview-tts",
+      "section": "side",
+      "size": "long",
+      "poemId": 85954,
+      "model": "gemini-2.5-flash-preview-tts",
+      "mode": "per-request",
+      "latencyMs": 23544,
+      "mime": "audio/L16;codec=pcm;rate=24000",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 646,
+        "output": 1750,
+        "total": 2396
+      },
+      "durationS": 70.01,
+      "wavBytes": 3360570,
+      "costStd": 0.017823,
+      "costBatch": 0.0089115,
+      "files": {
+        "aac48": {
+          "path": "m4a48/side-long-gemini-2.5-flash-preview-tts.m4a",
+          "bytes": 442322
+        },
+        "aac64": {
+          "path": "m4a64/side-long-gemini-2.5-flash-preview-tts.m4a",
+          "bytes": 594409
+        },
+        "opus32": {
+          "path": "opus32/side-long-gemini-2.5-flash-preview-tts.webm",
+          "bytes": 290717
+        },
+        "opus48": {
+          "path": "opus48/side-long-gemini-2.5-flash-preview-tts.webm",
+          "bytes": 428012
+        }
+      },
+      "qa": {
+        "lps": 4.84,
+        "peak": 0.97,
+        "rms": 0.147,
+        "clippedSamples": 0,
+        "tailRatio": 0.005,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 1.45,
+        "internalCount": 26,
+        "flags": [
+          "fast/short: 4.84 letters/s vs median 3.51 (possible dropped text)"
+        ]
+      }
+    },
+    "side-long-gemini-3.8-flash-tts": {
+      "key": "side-long-gemini-3.8-flash-tts",
+      "section": "side",
+      "size": "long",
+      "poemId": 85954,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "per-request",
+      "latencyMs": 17466,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 646,
+        "output": 3043,
+        "total": 3689
+      },
+      "durationS": 121.87,
+      "wavBytes": 5849832,
+      "costStd": 0.02771,
+      "costBatch": 0.013855,
+      "files": {
+        "aac48": {
+          "path": "m4a48/side-long-gemini-3.8-flash-tts.m4a",
+          "bytes": 774590
+        },
+        "aac64": {
+          "path": "m4a64/side-long-gemini-3.8-flash-tts.m4a",
+          "bytes": 1061409
+        },
+        "opus32": {
+          "path": "opus32/side-long-gemini-3.8-flash-tts.webm",
+          "bytes": 517279
+        },
+        "opus48": {
+          "path": "opus48/side-long-gemini-3.8-flash-tts.webm",
+          "bytes": 763497
+        }
+      },
+      "qa": {
+        "lps": 2.78,
+        "peak": 1,
+        "rms": 0.125,
+        "clippedSamples": 11,
+        "tailRatio": 5.419,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 1.13,
+        "internalCount": 38,
+        "flags": [
+          "abrupt end or end burst (last 30 ms RMS 5.419x overall): possible truncation or click",
+          "clipping: 11 samples, peak 1"
+        ]
+      }
+    },
+    "side-long-gemini-3.8-flash-lite-tts": {
+      "key": "side-long-gemini-3.8-flash-lite-tts",
+      "section": "side",
+      "size": "long",
+      "poemId": 85954,
+      "model": "gemini-3.8-flash-lite-tts",
+      "mode": "per-request",
+      "latencyMs": 10574,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 646,
+        "output": 3032,
+        "total": 3678
+      },
+      "durationS": 121.44,
+      "wavBytes": 5829192,
+      "costStd": 0.018515,
+      "costBatch": 0.0092575,
+      "files": {
+        "aac48": {
+          "path": "m4a48/side-long-gemini-3.8-flash-lite-tts.m4a",
+          "bytes": 771010
+        },
+        "aac64": {
+          "path": "m4a64/side-long-gemini-3.8-flash-lite-tts.m4a",
+          "bytes": 1047618
+        },
+        "opus32": {
+          "path": "opus32/side-long-gemini-3.8-flash-lite-tts.webm",
+          "bytes": 513504
+        },
+        "opus48": {
+          "path": "opus48/side-long-gemini-3.8-flash-lite-tts.webm",
+          "bytes": 754892
+        }
+      },
+      "qa": {
+        "lps": 2.79,
+        "peak": 1,
+        "rms": 0.13,
+        "clippedSamples": 8,
+        "tailRatio": 5.156,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 1.07,
+        "internalCount": 31,
+        "flags": [
+          "abrupt end or end burst (last 30 ms RMS 5.156x overall): possible truncation or click",
+          "clipping: 8 samples, peak 1"
+        ]
+      }
+    },
+    "batch-89072": {
+      "key": "batch-89072",
+      "section": "batch",
+      "poemId": 89072,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "batch",
+      "latencyMs": null,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 363,
+        "output": 1066,
+        "total": 1429
+      },
+      "durationS": 42.77,
+      "wavBytes": 2053032,
+      "costStd": 0.0097755,
+      "costBatch": 0.00488775,
+      "files": {
+        "aac48": {
+          "path": "m4a48/batch-89072.m4a",
+          "bytes": 274095
+        },
+        "aac64": {
+          "path": "m4a64/batch-89072.m4a",
+          "bytes": 374260
+        },
+        "opus32": {
+          "path": "opus32/batch-89072.webm",
+          "bytes": 185712
+        },
+        "opus48": {
+          "path": "opus48/batch-89072.webm",
+          "bytes": 272322
+        }
+      },
+      "qa": {
+        "lps": 3.51,
+        "peak": 1,
+        "rms": 0.155,
+        "clippedSamples": 8,
+        "tailRatio": 4.378,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 0.85,
+        "internalCount": 5,
+        "flags": [
+          "abrupt end or end burst (last 30 ms RMS 4.378x overall): possible truncation or click",
+          "clipping: 8 samples, peak 1"
+        ]
+      }
+    },
+    "batch-85330": {
+      "key": "batch-85330",
+      "section": "batch",
+      "poemId": 85330,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "batch",
+      "latencyMs": null,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 299,
+        "output": 743,
+        "total": 1042
+      },
+      "durationS": 29.87,
+      "wavBytes": 1433832,
+      "costStd": 0.0068365,
+      "costBatch": 0.00341825,
+      "files": {
+        "aac48": {
+          "path": "m4a48/batch-85330.m4a",
+          "bytes": 188394
+        },
+        "aac64": {
+          "path": "m4a64/batch-85330.m4a",
+          "bytes": 254054
+        },
+        "opus32": {
+          "path": "opus32/batch-85330.webm",
+          "bytes": 127586
+        },
+        "opus48": {
+          "path": "opus48/batch-85330.webm",
+          "bytes": 188859
+        }
+      },
+      "qa": {
+        "lps": 2.95,
+        "peak": 1,
+        "rms": 0.156,
+        "clippedSamples": 10,
+        "tailRatio": 4.371,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 0.93,
+        "internalCount": 4,
+        "flags": [
+          "abrupt end or end burst (last 30 ms RMS 4.371x overall): possible truncation or click",
+          "clipping: 10 samples, peak 1"
+        ]
+      }
+    },
+    "batch-87778": {
+      "key": "batch-87778",
+      "section": "batch",
+      "poemId": 87778,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "batch",
+      "latencyMs": null,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 498,
+        "output": 1139,
+        "total": 1637
+      },
+      "durationS": 45.71,
+      "wavBytes": 2194152,
+      "costStd": 0.0105,
+      "costBatch": 0.00525,
+      "files": {
+        "aac48": {
+          "path": "m4a48/batch-87778.m4a",
+          "bytes": 288496
+        },
+        "aac64": {
+          "path": "m4a64/batch-87778.m4a",
+          "bytes": 396311
+        },
+        "opus32": {
+          "path": "opus32/batch-87778.webm",
+          "bytes": 194456
+        },
+        "opus48": {
+          "path": "opus48/batch-87778.webm",
+          "bytes": 285207
+        }
+      },
+      "qa": {
+        "lps": 5.69,
+        "peak": 1,
+        "rms": 0.15,
+        "clippedSamples": 8,
+        "tailRatio": 4.512,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 0.91,
+        "internalCount": 8,
+        "flags": [
+          "fast/short: 5.69 letters/s vs median 3.51 (possible dropped text)",
+          "abrupt end or end burst (last 30 ms RMS 4.512x overall): possible truncation or click",
+          "clipping: 8 samples, peak 1"
+        ]
+      }
+    },
+    "batch-6818": {
+      "key": "batch-6818",
+      "section": "batch",
+      "poemId": 6818,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "batch",
+      "latencyMs": null,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 260,
+        "output": 864,
+        "total": 1124
+      },
+      "durationS": 34.71,
+      "wavBytes": 1666152,
+      "costStd": 0.007906,
+      "costBatch": 0.003953,
+      "files": {
+        "aac48": {
+          "path": "m4a48/batch-6818.m4a",
+          "bytes": 222961
+        },
+        "aac64": {
+          "path": "m4a64/batch-6818.m4a",
+          "bytes": 298629
+        },
+        "opus32": {
+          "path": "opus32/batch-6818.webm",
+          "bytes": 148493
+        },
+        "opus48": {
+          "path": "opus48/batch-6818.webm",
+          "bytes": 218148
+        }
+      },
+      "qa": {
+        "lps": 1.64,
+        "peak": 1,
+        "rms": 0.128,
+        "clippedSamples": 10,
+        "tailRatio": 5.284,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 1.34,
+        "internalCount": 4,
+        "flags": [
+          "slow: 1.64 letters/s vs median 3.51 (expected-duration ratio 2.14x too long)",
+          "abrupt end or end burst (last 30 ms RMS 5.284x overall): possible truncation or click",
+          "clipping: 10 samples, peak 1"
+        ]
+      }
+    },
+    "batch-85310": {
+      "key": "batch-85310",
+      "section": "batch",
+      "poemId": 85310,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "batch",
+      "latencyMs": null,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 432,
+        "output": 2214,
+        "total": 2646
+      },
+      "durationS": 88.7,
+      "wavBytes": 4257672,
+      "costStd": 0.020142,
+      "costBatch": 0.010071,
+      "files": {
+        "aac48": {
+          "path": "m4a48/batch-85310.m4a",
+          "bytes": 562927
+        },
+        "aac64": {
+          "path": "m4a64/batch-85310.m4a",
+          "bytes": 763466
+        },
+        "opus32": {
+          "path": "opus32/batch-85310.webm",
+          "bytes": 376557
+        },
+        "opus48": {
+          "path": "opus48/batch-85310.webm",
+          "bytes": 555238
+        }
+      },
+      "qa": {
+        "lps": 2.38,
+        "peak": 1,
+        "rms": 0.088,
+        "clippedSamples": 9,
+        "tailRatio": 7.692,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 1.25,
+        "internalCount": 20,
+        "flags": [
+          "abrupt end or end burst (last 30 ms RMS 7.692x overall): possible truncation or click",
+          "clipping: 9 samples, peak 1"
+        ]
+      }
+    },
+    "batch-20480": {
+      "key": "batch-20480",
+      "section": "batch",
+      "poemId": 20480,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "batch",
+      "latencyMs": null,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 291,
+        "output": 307,
+        "total": 598
+      },
+      "durationS": 12.41,
+      "wavBytes": 595752,
+      "costStd": 0.0029085,
+      "costBatch": 0.00145425,
+      "files": {
+        "aac48": {
+          "path": "m4a48/batch-20480.m4a",
+          "bytes": 78378
+        },
+        "aac64": {
+          "path": "m4a64/batch-20480.m4a",
+          "bytes": 106405
+        },
+        "opus32": {
+          "path": "opus32/batch-20480.webm",
+          "bytes": 53250
+        },
+        "opus48": {
+          "path": "opus48/batch-20480.webm",
+          "bytes": 78070
+        }
+      },
+      "qa": {
+        "lps": 6.37,
+        "peak": 1,
+        "rms": 0.177,
+        "clippedSamples": 12,
+        "tailRatio": 3.812,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 1.08,
+        "internalCount": 2,
+        "flags": [
+          "fast/short: 6.37 letters/s vs median 3.51 (possible dropped text)",
+          "abrupt end or end burst (last 30 ms RMS 3.812x overall): possible truncation or click",
+          "clipping: 12 samples, peak 1"
+        ]
+      }
+    },
+    "batch-27314": {
+      "key": "batch-27314",
+      "section": "batch",
+      "poemId": 27314,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "batch",
+      "latencyMs": null,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 306,
+        "output": 1712,
+        "total": 2018
+      },
+      "durationS": 68.62,
+      "wavBytes": 3293832,
+      "costStd": 0.015561,
+      "costBatch": 0.0077805,
+      "files": {
+        "aac48": {
+          "path": "m4a48/batch-27314.m4a",
+          "bytes": 434453
+        },
+        "aac64": {
+          "path": "m4a64/batch-27314.m4a",
+          "bytes": 600647
+        },
+        "opus32": {
+          "path": "opus32/batch-27314.webm",
+          "bytes": 294099
+        },
+        "opus48": {
+          "path": "opus48/batch-27314.webm",
+          "bytes": 430684
+        }
+      },
+      "qa": {
+        "lps": 1.4,
+        "peak": 1,
+        "rms": 0.145,
+        "clippedSamples": 10,
+        "tailRatio": 4.641,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 1.01,
+        "internalCount": 7,
+        "flags": [
+          "slow: 1.4 letters/s vs median 3.51 (expected-duration ratio 2.51x too long)",
+          "abrupt end or end burst (last 30 ms RMS 4.641x overall): possible truncation or click",
+          "clipping: 10 samples, peak 1"
+        ]
+      }
+    },
+    "batch-85970": {
+      "key": "batch-85970",
+      "section": "batch",
+      "poemId": 85970,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "batch",
+      "latencyMs": null,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 599,
+        "output": 2527,
+        "total": 3126
+      },
+      "durationS": 101.24,
+      "wavBytes": 4859592,
+      "costStd": 0.0230425,
+      "costBatch": 0.01152125,
+      "files": {
+        "aac48": {
+          "path": "m4a48/batch-85970.m4a",
+          "bytes": 644175
+        },
+        "aac64": {
+          "path": "m4a64/batch-85970.m4a",
+          "bytes": 887460
+        },
+        "opus32": {
+          "path": "opus32/batch-85970.webm",
+          "bytes": 432094
+        },
+        "opus48": {
+          "path": "opus48/batch-85970.webm",
+          "bytes": 635274
+        }
+      },
+      "qa": {
+        "lps": 3.53,
+        "peak": 1,
+        "rms": 0.136,
+        "clippedSamples": 11,
+        "tailRatio": 4.895,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 1.25,
+        "internalCount": 21,
+        "flags": [
+          "abrupt end or end burst (last 30 ms RMS 4.895x overall): possible truncation or click",
+          "clipping: 11 samples, peak 1"
+        ]
+      }
+    },
+    "batch-88897": {
+      "key": "batch-88897",
+      "section": "batch",
+      "poemId": 88897,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "batch",
+      "latencyMs": null,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 392,
+        "output": 644,
+        "total": 1036
+      },
+      "durationS": 25.91,
+      "wavBytes": 1243752,
+      "costStd": 0.005992,
+      "costBatch": 0.002996,
+      "files": {
+        "aac48": {
+          "path": "m4a48/batch-88897.m4a",
+          "bytes": 164873
+        },
+        "aac64": {
+          "path": "m4a64/batch-88897.m4a",
+          "bytes": 224188
+        },
+        "opus32": {
+          "path": "opus32/batch-88897.webm",
+          "bytes": 110988
+        },
+        "opus48": {
+          "path": "opus48/batch-88897.webm",
+          "bytes": 162593
+        }
+      },
+      "qa": {
+        "lps": 6.64,
+        "peak": 1,
+        "rms": 0.171,
+        "clippedSamples": 9,
+        "tailRatio": 3.956,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 0.75,
+        "internalCount": 4,
+        "flags": [
+          "fast/short: 6.64 letters/s vs median 3.51 (possible dropped text)",
+          "abrupt end or end burst (last 30 ms RMS 3.956x overall): possible truncation or click",
+          "clipping: 9 samples, peak 1"
+        ]
+      }
+    },
+    "batch-63382": {
+      "key": "batch-63382",
+      "section": "batch",
+      "poemId": 63382,
+      "model": "gemini-3.8-flash-tts",
+      "mode": "batch",
+      "latencyMs": null,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "input": 295,
+        "output": 405,
+        "total": 700
+      },
+      "durationS": 16.33,
+      "wavBytes": 783912,
+      "costStd": 0.0037925,
+      "costBatch": 0.00189625,
+      "files": {
+        "aac48": {
+          "path": "m4a48/batch-63382.m4a",
+          "bytes": 104711
+        },
+        "aac64": {
+          "path": "m4a64/batch-63382.m4a",
+          "bytes": 142997
+        },
+        "opus32": {
+          "path": "opus32/batch-63382.webm",
+          "bytes": 72901
+        },
+        "opus48": {
+          "path": "opus48/batch-63382.webm",
+          "bytes": 107282
+        }
+      },
+      "qa": {
+        "lps": 5.33,
+        "peak": 1,
+        "rms": 0.19,
+        "clippedSamples": 11,
+        "tailRatio": 3.541,
+        "leadSilenceS": 0,
+        "trailSilenceS": 0,
+        "longestInternalS": 0.7,
+        "internalCount": 2,
+        "flags": [
+          "fast/short: 5.33 letters/s vs median 3.51 (possible dropped text)",
+          "abrupt end or end burst (last 30 ms RMS 3.541x overall): possible truncation or click",
+          "clipping: 11 samples, peak 1"
+        ]
+      }
+    }
+  },
+  "batch": {
+    "model": "gemini-3.8-flash-tts",
+    "status": "done",
+    "notes": [],
+    "name": "batches/p80u5dxcr7dtrpxal67ief5kw29sztjx3p6o",
+    "submittedAt": 1795926292422,
+    "finalState": "BATCH_STATE_SUCCEEDED",
+    "turnaroundS": 176,
+    "stats": {
+      "requestCount": "10",
+      "successfulRequestCount": "10"
+    },
+    "itemCount": 10
+  },
+  "poems": {
+    "6818": {
+      "id": 6818,
+      "title": "\u0623\u0633\u0631\u0627\u0631 \u0627\u0644\u0647\u0648\u0649",
+      "titleEn": "The Secrets of Passion",
+      "poet": "\u0627\u0644\u062d\u0644\u0627\u062c",
+      "poetEn": "al-Hallaj",
+      "lines": [
+        "\u0647\u064e\u0645\u0651\u064f\u064a \u0628\u0650\u0647\u0652 \u0648\u064e\u0644\u064e\u0647\u064c \u0639\u064e\u0644\u0651\u064e\u064a\u0652\u0643\u064e",
+        "\u064a\u064e\u0627 \u0645\u064e\u0646\u0651\u0650 \u0625\u0634\u064e\u0627\u0631\u064e\u062a\u064f\u0646\u064e\u0627 \u0625\u0650\u0644\u064e\u064a\u0643\u064e",
+        "\u0631\u064e\u0648\u0652\u062d\u064e\u0627\u0646\u0650 \u0636\u064e\u0645\u0651\u064e\u0647\u064f\u0645\u064e\u0627 \u0627\u0644\u0652\u0647\u064e\u0648\u064e\u0649",
+        "\u0641\u0650\u064a\u0645\u064e\u0627 \u064a\u064e\u0644\u0650\u064a\u0643\u064e \u0648\u064e\u0641\u0650\u064a \u064a\u064e\u062f\u064e\u064a\u0652\u0643\u064e"
+      ],
+      "letters": 57
+    },
+    "20480": {
+      "id": 20480,
+      "title": "\u062f\u0645\u0648\u0639 \u0627\u0644\u0639\u064a\u0646\u064a\u0646 \u0648\u0644\u0645\u0639\u0627\u0646 \u0627\u0644\u0645\u0627\u0621",
+      "titleEn": "The Tears of the Eyes and the Sparkle of Water",
+      "poet": "\u0627\u0628\u0646 \u0645\u064a\u0627\u062f\u0629",
+      "poetEn": "Ibn Mayyada",
+      "lines": [
+        "\u0645\u064f\u0633\u062a\u064e\u0636\u062d\u0650\u0643\u064c \u0628\u0650\u0644\u064e\u0648\u0627\u0645\u0650\u0639\u064d \u0645\u064f\u0633\u062a\u064e\u0639\u0628\u0650\u0631\u064c",
+        "\u0628\u0650\u062f\u064e\u0648\u0627\u0645\u0650\u0639\u064d \u0644\u064e\u0645\u0651\u064e \u062a\u064e\u0645\u0652\u0631\u0650\u0647\u064e\u0627 \u0627\u0644\u0652\u0623\u064e\u0642\u0652\u0630\u064e\u0627\u0621\u064f",
+        "\u0644\u064e\u0648\u0651\u0650 \u0643\u064e\u0627\u0646\u064e \u0641\u0650\u064a \u0644\u064f\u062c\u064e\u062c\u0650 \u0627\u0644\u0633\u0651\u064e\u0648\u064e\u0627\u062d\u0650\u0644\u0650 \u0645\u064e\u0627\u0624\u064f\u0647\u064f",
+        "\u0644\u064e\u0645\u0651\u064e \u064a\u064e\u0628\u0652\u0642\u064e \u0641\u0650\u064a \u0644\u064f\u062c\u064e\u062c\u0650 \u0627\u0644\u0633\u0651\u064e\u0648\u064e\u0627\u062d\u0650\u0644\u0650 \u0645\u064e\u0627\u0621\u064f"
+      ],
+      "letters": 79
+    },
+    "27314": {
+      "id": 27314,
+      "title": "\u0637\u0644\u0628 \u0627\u0644\u0639\u0641\u0648 \u0645\u0646 \u0643\u0631\u064a\u0645",
+      "titleEn": "A Plea for Grace",
+      "poet": "\u0627\u0644\u0645\u062a\u0646\u0628\u064a",
+      "poetEn": "Al-Mutanabbi",
+      "lines": [
+        "\u064a\u064e\u0627 \u0645\u064e\u0646\u0651\u0650 \u0631\u064e\u0623\u064e\u064a\u0652\u062a\u064f \u0627\u0644\u0652\u062d\u064e\u0644\u0650\u064a\u0645\u064e \u0648\u064e\u063a\u064e\u062f\u064b\u0627",
+        "\u0628\u0650\u0647\u0652 \u0648\u064e\u062d\u064f\u0631\u0651\u064e \u0627\u0644\u0652\u0645\u064f\u0644\u064f\u0648\u0643\u0650 \u0639\u064e\u0628\u0652\u062f\u064b\u0627",
+        "\u0645\u064e\u0627\u0644\u064e \u0639\u064e\u0644\u064e\u064a\u0651\u064e \u0627\u0644\u0634\u0651\u064e\u0631\u064e\u0627\u0628\u064f \u062c\u0650\u062f\u0651\u064b\u0627",
+        "\u0648\u064e\u0623\u064e\u0646\u064e\u062a\u064e \u0628\u0650\u0627\u0644\u0652\u0645\u064e\u0643\u0652\u0631\u064f\u0645\u064e\u0627\u062a\u0650 \u0623\u064e\u0647\u0652\u062f\u064e\u0649",
+        "\u0641\u064e\u0625\u0650\u0646 \u062a\u064e\u0641\u064e\u0636\u0651\u064e\u0644\u0652\u062a\u064e \u0628\u0650\u0627\u0650\u0646\u0652\u0635\u0650\u0631\u064e\u0627\u0641\u0650\u064a\u0651\u064d",
+        "\u0639\u064e\u062f\u064e\u062f\u064e\u062a\u064f\u0647\u064f \u0645\u0650\u0646\u0652 \u0644\u064e\u062f\u064f\u0646\u0643\u064e \u0631\u0650\u0641\u0652\u062f\u064b\u0627"
+      ],
+      "letters": 96
+    },
+    "63382": {
+      "id": 63382,
+      "title": "\u0634\u0648\u0642\u064c \u0644\u0644\u062d\u0628\u064a\u0628",
+      "titleEn": "Yearning for the Beloved",
+      "poet": "\u0627\u0628\u0646 \u0627\u0644\u0641\u0627\u0631\u0636",
+      "poetEn": "Ibn al-F\u0101ri\u1e0d",
+      "lines": [
+        "\u0631\u064f\u0648\u062d\u0650\u064a \u0644\u0650\u0644\u064f\u0642\u064e\u0627\u0650\u0643\u064e \u064a\u064e\u0627 \u0645\u064f\u0646\u064e\u0627\u0650\u0647\u064e\u0627 \u0627\u0650\u0634\u0652\u062a\u064e\u0627\u0642\u064e\u062a\u0652",
+        "\u0648\u064e\u0627\u0644\u0652\u0623\u0631\u0652\u0636\u064f \u0639\u064e\u0644\u0650\u064a\u0651\u064c \u0643\u064e\u0627\u0650\u062e\u0652\u062a\u0650\u064a\u064e\u0627\u0644\u0650\u064a \u0636\u064e\u0627\u0642\u064e\u062a\u0652",
+        "\u0648\u064e\u0627\u0644\u0646\u0651\u064e\u0641\u0652\u0633\u064f \u0644\u064e\u0642\u064e\u062f\u0652 \u0630\u064e\u0627\u0628\u064e\u062a\u0652 \u063a\u064e\u0631\u064e\u0627\u0645\u064e\u0627 \u0648\u064e\u062c\u064e\u0648\u064e\u0649",
+        "\u0641\u0650\u064a \u062c\u064e\u0646\u0652\u0628\u0650 \u0631\u0650\u0636\u064e\u0627\u0650\u0643\u064e \u0641\u0650\u064a \u0627\u0644\u0652\u0647\u064e\u0648\u064e\u0649 \u0645\u064e\u0627 \u0644\u064e\u0627\u0642\u064e\u062a\u0652"
+      ],
+      "letters": 87
+    },
+    "85310": {
+      "id": 85310,
+      "title": "\u0634\u062f\u0648\u0627 \u0648\u062b\u0627\u0642\u064a",
+      "titleEn": "Bind My Shackles",
+      "poet": "\u0645\u062d\u0645\u0648\u062f \u062f\u0631\u0648\u064a\u0634",
+      "poetEn": "Mahmoud Darwish",
+      "lines": [
+        "\u0634\u064f\u062f\u0651\u064f\u0648\u0627 \u0648\u064e\u062b\u064e\u0627\u0642\u0650\u064a",
+        "\u0648\u064e\u0627\u0645\u0652\u0646\u064e\u0639\u064f\u0648\u0627 \u0639\u064e\u0646\u0651\u0650\u064a \u0627\u0644\u062f\u0651\u064e\u0641\u064e\u0627\u062a\u0650\u0631\u0652",
+        "\u0648\u064e\u0627\u0644\u0633\u0651\u064e\u062c\u064e\u0627\u0626\u0650\u0631\u0652",
+        "\u0648\u064e\u0636\u064e\u0639\u064f\u0648\u0627 \u0627\u0644\u062a\u0651\u064f\u0631\u064e\u0627\u0628\u064e \u0639\u064e\u0644\u064e\u0649 \u0641\u064e\u0645\u0650\u064a",
+        "\u0641\u064e\u0627\u0644\u0634\u0651\u0650\u0639\u0652\u0631\u064f \u062f\u064e\u0645\u064f \u0627\u0644\u0652\u0642\u064e\u0644\u0652\u0628\u0650",
+        "\u0645\u064e\u0644\u064e\u062d\u064e \u0627\u0644\u062e\u064f\u0628\u0652\u0632\u0650",
+        "\u0645\u064e\u0627\u0621\u064e \u0627\u0644\u0639\u064e\u064a\u0652\u0646\u0650",
+        "\u064a\u064e\u0643\u0652\u062a\u064f\u0628\u064f \u0628\u0650\u0627\u0644\u0623\u064e\u0638\u064e\u0627\u0641\u0650\u0631\u0650 \u0648\u064e\u0627\u0644\u0645\u064e\u062d\u064e\u0627\u062c\u0650\u0631\u0650",
+        "\u0648\u064e\u0627\u0644\u0652\u062d\u064e\u0646\u064e\u0627\u062c\u0650\u0631\u0652",
+        "\u0633\u064e\u0623\u064e\u0642\u064f\u0648\u0644\u064f\u0647\u064e\u0627",
+        "\u0641\u0650\u064a \u063a\u064f\u0631\u0652\u0641\u064e\u0629\u0650 \u0627\u0644\u062a\u0651\u064e\u0648\u0652\u0642\u0650\u064a\u0641\u0650",
+        "\u0641\u0650\u064a \u0627\u0644\u062d\u064e\u0645\u064e\u0627\u0645\u0650",
+        "\u0641\u0650\u064a \u0627\u0644\u0625\u0650\u0633\u0652\u0637\u064e\u0628\u0652\u0644\u0650",
+        "\u062a\u064e\u062d\u0652\u062a\u064e \u0627\u0644\u0633\u0651\u064e\u0648\u0652\u0637\u0650",
+        "\u062a\u064e\u062d\u0652\u062a\u064e \u0627\u0644\u0652\u0642\u064e\u064a\u0652\u062f\u0650 \u0641\u0650\u064a \u0639\u064f\u0646\u0652\u0641\u0650 \u0627\u0644\u0633\u0651\u064e\u0644\u0627\u064e\u0633\u0650\u0644\u0650",
+        "\u0645\u064e\u0644\u0652\u064a\u064f\u0648\u0646\u064e \u0639\u064f\u0635\u0652\u0641\u064f\u0648\u0631\u064f",
+        "\u0639\u064e\u0644\u064e\u0649 \u0623\u064e\u063a\u0652\u0635\u064e\u0627\u0646\u0650 \u0642\u064e\u0644\u0652\u0628\u0650\u064a",
+        "\u064a\u064e\u062e\u0652\u0644\u0650\u0642\u064f \u0627\u0644\u0644\u0651\u064e\u062d\u0652\u0646\u064e \u0627\u0644\u0652\u0645\u064f\u0642\u064e\u0627\u062a\u0650\u0644\u064f"
+      ],
+      "letters": 211
+    },
+    "85330": {
+      "id": 85330,
+      "title": "\u0627\u0644\u062c\u0633\u0645 \u0641\u064a \u0628\u0644\u062f \u0648\u0627\u0644\u0631\u0648\u062d \u0641\u064a \u0628\u0644\u062f",
+      "titleEn": "The Body Is in One Country, the Soul in Another",
+      "poet": "\u0627\u0628\u0646 \u0639\u0628\u062f \u0631\u0628\u0647",
+      "poetEn": "Ibn Abd Rabbih",
+      "lines": [
+        "\u0627\u0644\u0652\u062c\u0650\u0633\u0652\u0645\u064f \u0641\u0650\u064a\u0652 \u0628\u064e\u0644\u064e\u062f\u064d \u0648\u064e\u0627\u0644\u0631\u0651\u064f\u0648\u062d\u064f \u0641\u0650\u064a\u0652 \u0628\u064e\u0644\u064e\u062f\u0650",
+        "\u064a\u064e\u0627 \u0648\u064e\u062d\u0652\u0634\u064e\u0629\u064e \u0627\u0644\u0631\u0651\u064f\u0648\u0652\u062d\u0650 \u0628\u064e\u0644\u0652 \u064a\u064e\u0627 \u063a\u064f\u0631\u0652\u0628\u064e\u0629\u064e \u0627\u0644\u0652\u062c\u064e\u0633\u064e\u062f\u0650",
+        "\u0625\u0650\u0646\u0652 \u062a\u064e\u0628\u0652\u0643\u0650 \u0639\u064e\u064a\u0652\u0646\u064e\u0627\u0643\u0650 \u0644\u0650\u064a \u064a\u064e\u0627 \u0645\u064e\u0646\u0652 \u0643\u064e\u0644\u0650\u0641\u0652\u062a\u064e \u0628\u0650\u0647\u0650",
+        "\u0645\u0650\u0646\u0652 \u0631\u064e\u062d\u0652\u0645\u064e\u0629\u064d \u0641\u064e\u0647\u064f\u0645\u064e\u0627 \u0633\u064e\u0647\u0652\u0645\u064e\u0627\u0646\u0650 \u0641\u0650\u064a \u0643\u064e\u0628\u0650\u062f\u0650\u064a"
+      ],
+      "letters": 88
+    },
+    "85954": {
+      "id": 85954,
+      "title": "\u0625\u0644\u0649 \u0623\u0645\u064a",
+      "titleEn": "To My Mother",
+      "poet": "\u0645\u062d\u0645\u0648\u062f \u062f\u0631\u0648\u064a\u0634",
+      "poetEn": "Mahmoud Darwish",
+      "lines": [
+        "\u0623\u064e\u062d\u0650\u0646\u0651\u064f \u0625\u0650\u0644\u064e\u0649 \u062e\u064f\u0628\u0652\u0632\u0650 \u0623\u064e\u0645\u0651\u0650\u064a",
+        "\u0648\u064e\u0642\u064e\u0647\u0652\u0648\u064e\u0629\u0650 \u0623\u064f\u0645\u0651\u0650\u064a",
+        "\u0648\u064e\u0644\u064e\u0645\u0652\u0633\u064e\u0629\u0650 \u0623\u064f\u0645\u0651\u0650\u064a",
+        "\u0648\u064e\u062a\u064e\u0643\u0652\u0628\u064f\u0631\u064f \u0641\u0650\u064a\u0651\u064e \u0627\u0644\u0637\u0651\u064f\u0641\u064f\u0648\u0644\u064e\u0629\u064f",
+        "\u064a\u064e\u0648\u0652\u0645\u064b\u0627 \u0639\u064e\u0644\u064e\u0649 \u0635\u064e\u062f\u0652\u0631\u0650 \u064a\u064e\u0648\u0652\u0645\u064d",
+        "\u0648\u064e\u0623\u064e\u0639\u0652\u0634\u064e\u0642\u064f \u0639\u064f\u0645\u0652\u0631\u0650\u064a \u0644\u0650\u0623\u064e\u0646\u0651\u0650\u064a",
+        "\u0625\u0650\u0630\u064e\u0627 \u0645\u064f\u062a\u0651\u064f",
+        "\u0623\u064e\u062e\u0652\u062c\u064e\u0644\u064f \u0645\u0650\u0646\u0652 \u062f\u064e\u0645\u0652\u0639\u0650 \u0623\u064f\u0645\u0651\u0650\u064a",
+        "\u062e\u064f\u0630\u0650\u064a\u0646\u0650\u064a \u0625\u0650\u0630\u064e\u0627 \u0639\u064f\u062f\u0652\u062a\u064f \u064a\u064e\u0648\u0652\u0645\u064b\u0627",
+        "\u0648\u0650\u0634\u064e\u0627\u062d\u064b\u0627 \u0644\u0650\u0647\u064f\u062f\u0652\u0628\u0650\u0643\u0650",
+        "\u0648\u064e\u063a\u064e\u0637\u0651\u0650\u064a \u0639\u0650\u0638\u064e\u0627\u0645\u0650\u064a \u0628\u0650\u0639\u064f\u0634\u0652\u0628\u064d",
+        "\u062a\u064e\u0639\u064e\u0645\u0651\u064e\u062f\u064e \u0645\u0650\u0646\u0652 \u0637\u064f\u0647\u0652\u0631\u0650 \u0643\u064e\u0639\u0652\u0628\u0650\u0643\u0650",
+        "\u0634\u064f\u062f\u0651\u0650\u064a \u0648\u064e\u062b\u064e\u0627\u0642\u0650\u064a",
+        "\u0628\u0650\u062e\u064f\u0635\u0652\u0644\u064e\u0629\u0650 \u0634\u064e\u0639\u0652\u0631\u064d",
+        "\u0628\u0650\u062e\u064e\u064a\u0652\u0637\u064d \u064a\u064f\u0644\u064e\u0648\u0651\u0650\u062d\u064f \u0641\u0650\u064a \u0630\u064e\u064a\u0652\u0644\u0650 \u062b\u064e\u0648\u0652\u0628\u0650\u0643\u0650",
+        "\u0639\u064e\u0633\u064e\u0627\u0646\u0650\u064a \u0623\u064e\u0635\u0650\u064a\u0631\u064f \u0625\u0650\u0644\u064e\u0647\u064b\u0627",
+        "\u0625\u0650\u0644\u064e\u0647\u064b\u0627 \u0623\u064e\u0635\u0650\u064a\u0631\u064f",
+        "\u0625\u0650\u0630\u064e\u0627 \u0645\u064e\u0627 \u0644\u064e\u0645\u064e\u0633\u0652\u062a\u064f \u0642\u064e\u0631\u064e\u0627\u0631\u064e\u0629\u064e \u0642\u064e\u0644\u0652\u0628\u0650\u0643\u0650",
+        "\u0636\u064e\u0639\u0650\u064a\u0646\u0650\u064a \u0625\u0650\u0630\u064e\u0627 \u0645\u064e\u0627 \u0631\u064e\u062c\u064e\u0639\u0652\u062a\u064f",
+        "\u0648\u064e\u0642\u064f\u0648\u062f\u064b\u0627 \u0628\u0650\u062a\u064e\u0646\u0651\u064f\u0648\u0631\u0650 \u0646\u064e\u0627\u0631\u0650\u0643\u0650",
+        "\u0648\u064e\u062d\u064e\u0628\u0652\u0644\u064e \u063a\u064e\u0633\u0650\u064a\u0644\u064d \u0639\u064e\u0644\u064e\u0649 \u0633\u064e\u0637\u0652\u062d\u0650 \u062f\u064e\u0627\u0631\u0650\u0643\u0650",
+        "\u0644\u0650\u0623\u064e\u0646\u0651\u0650\u064a \u0641\u064e\u0642\u064e\u062f\u0652\u062a\u064f \u0627\u0644\u0648\u064f\u0642\u064f\u0648\u0641\u064e",
+        "\u0628\u0650\u062f\u064f\u0648\u0646\u0650 \u0635\u064e\u0644\u064e\u0627\u0629\u0650 \u0646\u064e\u0647\u064e\u0627\u0631\u0650\u0643\u0650",
+        "\u0647\u064e\u0631\u0650\u0645\u0652\u062a\u064f \u0641\u064e\u0631\u064f\u062f\u0651\u0650\u064a \u0646\u064f\u062c\u064f\u0648\u0645\u064e \u0627\u0644\u0637\u0651\u064f\u0641\u064f\u0648\u0644\u064e\u0629\u0650",
+        "\u062d\u064e\u062a\u0651\u064e\u0649 \u0623\u064f\u0634\u064e\u0627\u0631\u0650\u0643\u064e",
+        "\u0635\u0650\u063a\u064e\u0627\u0631\u064e \u0627\u0644\u0652\u0639\u064e\u0635\u064e\u0627\u0641\u0650\u064a\u0631\u0650",
+        "\u062f\u064e\u0631\u0652\u0628\u064e \u0627\u0644\u0631\u0651\u064f\u062c\u064f\u0648\u0639\u0650",
+        "\u0644\u0650\u0639\u064f\u0634\u0651\u0650 \u0627\u0646\u0652\u062a\u0650\u0638\u064e\u0627\u0631\u0650\u0643\u0650"
+      ],
+      "letters": 339
+    },
+    "85970": {
+      "id": 85970,
+      "title": "\u0630\u0643\u0631\u064a\u0627\u062a \u0627\u0644\u0637\u0641\u0648\u0644\u0629",
+      "titleEn": "Childhood Memories",
+      "poet": "\u0645\u062d\u0645\u0648\u062f \u062f\u0631\u0648\u064a\u0634",
+      "poetEn": "Mahmoud Darwish",
+      "lines": [
+        "\u0623\u064e\u0646\u064e\u0627 \u0645\u0650\u0646\u0652 \u0647\u064f\u0646\u064e\u0627\u0643\u064e \u0648\u064e\u0644\u0651\u0650\u064a \u0630\u0650\u0643\u0652\u0631\u064e\u064a\u064e\u0627\u062a\u064c \u0648\u064f\u0644\u0650\u062f\u0652\u062a\u064f \u0643\u064e\u0645\u064e\u0627 \u062a\u064f\u0648\u0644\u064e\u062f\u064f \u0627\u0644\u0646\u0651\u064e\u0627\u0633\u064f \u0644\u0650\u064a \u0648\u064e\u0627\u0644\u0650\u062f\u064e\u0629\u0652",
+        "\u0648\u064e\u0628\u064e\u064a\u0652\u062a \u0643\u064e\u062b\u0650\u064a\u0631\u0650 \u0627\u0644\u0646\u0651\u064e\u0648\u064e\u0627\u0641\u0650\u0630\u0650 \u0644\u0650\u064a \u0625\u0650\u062e\u0652\u0648\u064e\u0629\u064f \u0623\u064e\u0635\u0652\u062f\u0650\u0642\u064e\u0627\u0621\u064c \u0648\u064e\u0633\u0650\u062c\u0652\u0646 \u0628\u0650\u0646\u0627\u0641\u0650\u0630\u064e\u0629\u064d \u0628\u064e\u0627\u0631\u0650\u062f\u064e\u0647\u0652",
+        "\u0644\u0650\u064a \u0645\u064e\u0648\u0652\u062c\u064e\u0629\u064c \u062e\u064e\u0637\u0651\u064e\u0641\u064e\u062a\u0652\u0647\u064e\u0627 \u0627\u0644\u0646\u0651\u064e\u0648\u064e\u0627\u0631\u0650\u0633\u064f \u0644\u0650\u064a \u0645\u064e\u0634\u0652\u0647\u064e\u062f\u0650\u064a \u0627\u0644\u062e\u064e\u0627\u0635\u064e \u0644\u0650\u064a \u0639\u064f\u0634\u0652\u0628\u064e\u0629\u064e \u0632\u064e\u0627\u0626\u0650\u062f\u064e\u0647\u0652",
+        "\u0648\u064e\u0644\u0650\u064a \u0642\u064e\u0645\u064e\u0631\u064c \u0641\u0650\u064a \u0623\u064e\u0642\u064e\u0627\u0635\u0650\u064a \u0627\u0644\u0643\u064e\u0644\u0627\u0645\u0650 \u0648\u064e\u0631\u0650\u0632\u0652\u0642\u064f \u0627\u0644\u0637\u0651\u064f\u064a\u0648\u0631\u0650 \u0648\u064e\u0632\u064e\u064a\u0652\u062a\u064f\u0648\u0646\u064e\u0629\u064f \u062e\u064e\u0627\u0644\u0650\u062f\u064e\u0647\u0652",
+        "\u0645\u064e\u0631\u064e\u0631\u0652\u062a\u064f \u0639\u064e\u0644\u064e\u0649 \u0627\u0644\u0623\u064e\u0631\u0652\u0636\u0650 \u0642\u064e\u0628\u0652\u0644\u064e \u0645\u064f\u0631\u064f\u0648\u0631\u0650 \u0627\u0644\u0633\u0651\u064f\u064a\u064f\u0648\u0641\u0650 \u0639\u064e\u0644\u064e\u0649 \u062c\u064e\u0633\u064e\u062f\u064d \u062d\u064e\u0648\u0651\u064e\u0644\u064f\u0648\u0647\u064f \u0625\u0650\u0644\u064e\u0649 \u0645\u064e\u0627\u0626\u0650\u062f\u0650\u0647\u0652",
+        "\u0623\u064e\u0646\u064e\u0627 \u0645\u0650\u0646\u0652 \u0647\u064f\u0646\u064e\u0627\u0643\u064e \u0623\u064f\u0639\u0650\u064a\u062f\u064f \u0627\u0644\u0633\u0651\u064e\u0645\u064e\u0627\u0621\u064e \u0625\u0650\u0644\u064e\u0649 \u0623\u064f\u0645\u0651\u0650\u0647\u064e\u0627 \u062d\u0650\u064a\u0646\u064e \u062a\u064e\u0628\u0652\u0643\u0650\u064a \u0627\u0644\u0633\u0651\u064e\u0645\u064e\u0627\u0621\u064f \u0639\u064e\u0644\u064e\u0649\u0652 \u0623\u064f\u0645\u0651\u0650\u0647\u064e\u0627",
+        "\u0648\u064e\u0623\u064e\u0628\u0652\u0643\u0650\u064a \u0644\u0650\u062a\u064e\u0639\u0652\u0631\u0650\u0641\u064e\u0646\u0650\u064a \u063a\u064e\u064a\u0652\u0645\u064e\u0629 \u0639\u064e\u0627\u0626\u0650\u062f\u064e\u0647\u0652",
+        "\u062a\u064e\u0639\u064e\u0644\u0651\u064e\u0645\u0652\u062a\u064f \u0643\u064f\u0644\u0651\u064e \u0643\u064e\u0644\u0627\u0645\u064d \u064a\u064e\u0644\u0650\u064a\u0642\u064f \u0628\u0650\u0645\u064f\u062d\u0652\u0643\u064e\u0645\u064e\u0629\u0650 \u0627\u0644\u062f\u0651\u064e\u0645\u0650 \u0643\u064e\u064a\u0652 \u0623\u064e\u0643\u0652\u0633\u0650\u0631\u064e \u0627\u0644\u0642\u064e\u0627\u0639\u0650\u062f\u064e\u0647\u0652",
+        "\u062a\u064e\u0639\u064e\u0644\u0651\u064e\u0645\u0652\u062a\u064e \u0643\u064f\u0644\u0651\u064e \u0627\u0644\u0643\u064e\u0644\u0627\u0645\u0650 \u0648\u064e\u0641\u064e\u0643\u0651\u064e\u0643\u0652\u062a\u064f\u0647\u064f \u0643\u064e\u064a\u0652 \u0623\u064e\u0631\u0652\u0643\u0651\u0628\u064e \u0645\u064f\u0641\u0652\u0631\u064e\u062f\u064e\u0629\u064b \u0648\u064e\u0627\u062d\u0650\u062f\u064e\u0647\u0652",
+        "\u0647\u0650\u064a\u064e \u0627\u0644\u0648\u064e\u0637\u064e\u0646\u064f"
+      ],
+      "letters": 357
+    },
+    "86021": {
+      "id": 86021,
+      "title": "\u0623\u0645\u0631\u0651 \u0639\u0644\u0649 \u0627\u0644\u062f\u064a\u0627\u0631",
+      "titleEn": "I Pass by the Dwellings",
+      "poet": "\u0642\u064a\u0633 \u0628\u0646 \u0627\u0644\u0645\u0644\u0648\u062d",
+      "poetEn": "Qays ibn al-Mulawwa\u1e25",
+      "lines": [
+        "\u0623\u064e\u0645\u064f\u0631\u0651\u064f \u0639\u064e\u0644\u064e\u0649 \u0627\u0644\u062f\u0651\u0650\u064a\u064e\u0627\u0631\u0650 \u062f\u0650\u064a\u064e\u0627\u0631\u064e \u0644\u064e\u064a\u0652\u0644\u064e\u0649",
+        "\u0623\u064f\u0642\u064e\u0628\u0651\u0650\u0644\u064f \u0630\u064e\u0627 \u0627\u0644\u0652\u062c\u0650\u062f\u064e\u0627\u0631\u0650 \u0648\u064e\u0630\u064e\u0627 \u0627\u0644\u0652\u062c\u0650\u062f\u064e\u0627\u0631\u064e\u0627",
+        "\u0648\u064e\u0645\u064e\u0627 \u062d\u064f\u0628\u0651\u064f \u0627\u0644\u062f\u0651\u0650\u064a\u064e\u0627\u0631\u0650 \u0634\u064e\u063a\u064e\u0641\u0652\u0646\u064e \u0642\u064e\u0644\u0652\u0628\u0650\u064a",
+        "\u0648\u064e\u0644\u064e\u0643\u0650\u0646\u0652 \u062d\u064f\u0628\u0651\u064e \u0645\u064e\u0646\u0652 \u0633\u064e\u0643\u064e\u0646\u064e \u0627\u0644\u062f\u0651\u0650\u064a\u064e\u0627\u0631\u064e\u0627"
+      ],
+      "letters": 79
+    },
+    "87286": {
+      "id": 87286,
+      "title": "\u0627\u0644\u063a\u0627\u0631\u0642 \u0641\u064a \u0628\u062d\u0631 \u0627\u0644\u062f\u0646\u064a\u0627",
+      "titleEn": "Adrift in Life's Deep Sea",
+      "poet": "\u0623\u0628\u0648 \u0627\u0644\u0639\u0644\u0627\u0621 \u0627\u0644\u0645\u0639\u0631\u064a",
+      "poetEn": "Abu al-Ala al-Ma'arri",
+      "lines": [
+        "\u0631\u064e\u0623\u064e\u064a\u0652\u062a\u064f\u0643\u064e \u0641\u0650\u064a \u0644\u064f\u062c\u0651\u064d \u0645\u0650\u0646\u064e \u0627\u0644\u0628\u064e\u062d\u0652\u0631\u0650 \u0633\u064e\u0627\u0628\u0650\u062d\u064b\u0627",
+        "\u062a\u064e\u0644\u064e\u0648\u0651\u064e\u0645\u064f \u0628\u064e\u0646\u0650\u064a \u0627\u0644\u062f\u0651\u064f\u0646\u0652\u064a\u064e\u0627 \u0648\u064e\u0623\u064e\u0646\u0652\u062a\u064e \u0645\u064e\u0644\u0650\u064a\u0651\u064e\u0645\u064f",
+        "\u064a\u064e\u0642\u064f\u0648\u0644\u064f \u0627\u0644\u062d\u0650\u062c\u064e\u0649 \u0647\u064e\u0644\u0652 \u0644\u0650\u064a \u0625\u0650\u0630\u064b\u0627 \u0645\u064f\u062a\u0651\u064f \u0631\u064e\u0627\u062d\u064e\u0629\u064b",
+        "\u0641\u064e\u0625\u0650\u0646\u0651\u064e \u0639\u064e\u0630\u064e\u0627\u0628\u0650\u064a \u0641\u0650\u064a \u0627\u0644\u0652\u062d\u064e\u064a\u064e\u0627\u0629\u0650 \u0623\u064e\u0644\u0650\u064a\u0652\u0645\u064f",
+        "\u0648\u064e\u0623\u064e\u062c\u0652\u0633\u064e\u0627\u0645\u064f\u0646\u064e\u0627 \u0645\u0650\u062b\u0652\u0644\u064f \u0627\u0644\u062f\u0651\u0650\u064a\u064e\u0627\u0631\u0650 \u0644\u0623\u064e\u0646\u0652\u0641\u064f\u0633\u064d",
+        "\u062c\u064e\u0648\u064e\u0627\u0626\u0650\u0631\u064f \u0645\u0650\u0646\u0652\u0647\u064e\u0627 \u062c\u064e\u0627\u0647\u0650\u0644\u064c \u0648\u064e\u062d\u064e\u0644\u0650\u064a\u0645\u064f",
+        "\u0641\u064e\u0625\u0650\u0645\u0651\u064e\u0627 \u0627\u0646\u0652\u0647\u0650\u062f\u064e\u0627\u0645\u064c \u0642\u064e\u0628\u0652\u0644\u064e \u0631\u0650\u062d\u0652\u0644\u064e\u0629\u0650 \u0638\u064e\u0627\u0639\u0650\u0646\u064d",
+        "\u0648\u064e\u0625\u0650\u0645\u0651\u064e\u0627 \u0631\u064e\u062d\u0650\u064a\u0644\u0652 \u0648\u064e\u0627\u0644\u0645\u064e\u062d\u0652\u0644\u0652 \u0633\u064e\u0644\u0650\u064a\u0645\u064f"
+      ],
+      "letters": 163
+    },
+    "87778": {
+      "id": 87778,
+      "title": "\u0648\u0637\u0646\u064c \u0631\u0627\u0641\u0636\u064c \u0644\u0644\u062d\u0628",
+      "titleEn": "A Homeland Rejecting Love",
+      "poet": "\u0646\u0632\u0627\u0631 \u0642\u0628\u0627\u0646\u064a",
+      "poetEn": "Nizar Qabbani",
+      "lines": [
+        "\u0627\u0644\u064a\u064e\u0648\u0652\u0645\u064e\u064a\u064e\u0627\u062a\u0650",
+        "\u0628\u0650\u0644\u0627\u064e\u062f\u0650\u064a \u062a\u064e\u0631\u0652\u0641\u064f\u0636\u064f \u0627\u0644\u062d\u064f\u0628\u064e\u0627",
+        "\u062a\u064f\u0635\u064e\u0627\u062f\u0650\u0631\u064f\u0647\u064f \u0643\u064e\u0623\u064e\u064a\u0651\u0650 \u0645\u064f\u062e\u0652\u062f\u0650\u0631\u064d \u062e\u064e\u0637\u0650\u0631\u064d",
+        "\u062a\u064f\u0637\u064e\u0627\u0631\u064f\u062f\u064f\u0647\u064f",
+        "\u062a\u064f\u0637\u064e\u0627\u0631\u0650\u062f\u064f \u0630\u064e\u0644\u0650\u0643\u064e \u0627\u0644\u0637\u0651\u0650\u0641\u0652\u0644\u064e \u0627\u0644\u0631\u0651\u064e\u0642\u0650\u064a\u0642\u064e \u0627\u0644\u0652\u062d\u064e\u0627\u0644\u0650\u0645\u064e \u0627\u0644\u0652\u0639\u064e\u0630\u0652\u0628\u064e\u0627",
+        "\u062a\u064e\u0642\u064f\u0635\u0651\u064f \u0644\u064e\u0647\u064f \u062c\u064e\u0646\u064e\u0627\u062d\u064e\u064a\u0652\u0647\u0650",
+        "\u0648\u064e\u062a\u064e\u0645\u0652\u0644\u0623\u064f \u0642\u064e\u0644\u0652\u0628\u064e\u0647\u064f \u0631\u064f\u0639\u0652\u0628\u064e\u0627",
+        "\u0628\u0650\u0644\u0627\u064e\u062f\u0650\u064a\u0652 \u062a\u064e\u0642\u0652\u062a\u064f\u0644\u064f \u0627\u0644\u0631\u0651\u064e\u0628\u0651\u064e \u0627\u0644\u0651\u064e\u0630\u0650\u064a \u0623\u064e\u0647\u0652\u062f\u064e\u0649\u0652 \u0644\u064e\u0647\u064e\u0627 \u0627\u0644\u062e\u064e\u0635\u064e\u0628\u064e\u0627",
+        "\u0648\u064e\u062d\u064e\u0648\u0651\u064e\u0644\u064e \u0635\u064e\u062e\u0652\u0631\u064f\u0647\u064e\u0627 \u0630\u064e\u0647\u064e\u0628\u064e\u0627",
+        "\u0648\u064e\u063a\u064e\u0637\u0651\u064e\u0649 \u0623\u064e\u0631\u0652\u0636\u064e\u0647\u064e\u0627 \u0639\u064f\u0634\u0652\u0628\u064e\u0627",
+        "\u0648\u064e\u0623\u064e\u0639\u0652\u0637\u064e\u0627\u0647\u064e\u0627 \u0643\u064e\u0648\u064e\u0627\u0643\u0650\u0628\u064e\u0647\u064e\u0627",
+        "\u0648\u064e\u0623\u064e\u062c\u0652\u0631\u064e\u0649 \u0645\u064e\u0627\u0621\u064e\u0647\u064e\u0627 \u0627\u0644\u0652\u0639\u064e\u0630\u0652\u0628\u064e\u0627",
+        "\u0628\u0650\u0644\u0627\u064e\u062f\u0650\u064a \u0644\u064e\u0645\u0652 \u064a\u064e\u0632\u064f\u0631\u0652\u0647\u064e\u0627 \u0627\u0644\u0631\u0651\u064e\u0628\u064f",
+        "\u0645\u064f\u0646\u0652\u0630\u064f \u0627\u063a\u0652\u062a\u064e\u0627\u0644\u064e\u062a\u0650 \u0627\u0644\u0631\u0651\u064e\u0628\u064e\u0627",
+        "\u0648\u064e\u0623\u064e\u062c\u0652\u0631\u064e\u0649 \u0645\u064e\u0627\u0621\u064e\u0647\u064e\u0627 \u0627\u0644\u0652\u0639\u064e\u0628\u064e\u0627",
+        "\u0628\u0650\u0644\u0627\u064e\u062f\u0650\u064a \u0644\u064e\u0645\u0652 \u064a\u064e\u0632\u064f\u0631\u0652\u0647\u064e\u0627 \u0627\u0644\u0631\u0651\u064e\u0628\u064f",
+        "\u0645\u064f\u0646\u0652\u0630\u064f \u0627\u063a\u0652\u062a\u064e\u0627\u0644\u064e\u062a\u0650 \u0627\u0644\u0631\u0651\u064e\u0628\u064e\u0627"
+      ],
+      "letters": 260
+    },
+    "88897": {
+      "id": 88897,
+      "title": "\u0627\u0644\u062d\u0628 \u0627\u0644\u0642\u0627\u062a\u0644",
+      "titleEn": "Love's Fatal Grip",
+      "poet": "\u0642\u064a\u0633 \u0628\u0646 \u0627\u0644\u0645\u0644\u0648\u062d",
+      "poetEn": "Qays ibn al-Mulawwa\u1e25",
+      "lines": [
+        "\u0623\u064e\u0644\u0627 \u0623\u064e\u064a\u0651\u064f\u0647\u0627 \u0627\u0644\u0646\u064f\u0648\u0651\u0627\u0645\u064f \u0648\u064e\u064a\u062d\u064e\u0643\u064f\u0645\u0652 \u0647\u064f\u0628\u0651\u0648\u0627",
+        "\u0623\u064f\u0633\u064e\u0627\u0626\u0650\u0644\u064f\u0643\u064f\u0645\u0652 \u0647\u064e\u0644\u0652 \u064a\u064e\u0642\u0652\u062a\u064f\u0644\u064f \u0627\u0644\u0631\u0651\u064e\u062c\u064f\u0644\u064f \u0627\u0644\u062d\u064f\u0628\u0651\u064f",
+        "\u0641\u064e\u0642\u064e\u0627\u0644\u064f\u0648\u0627 \u0646\u064e\u0639\u064e\u0645\u0652 \u062d\u064e\u062a\u0649 \u064a\u064e\u0631\u064f\u0636\u0651\u064e \u0639\u0650\u0638\u064e\u0627\u0645\u064f\u0647\u064f",
+        "\u0648\u064e\u064a\u064e\u062a\u0652\u0631\u064f\u0643\u064f\u0647\u064f \u062d\u064e\u064a\u0652\u0631\u064e\u0627\u0646\u064f \u0644\u064e\u064a\u0652\u0633\u064e \u0644\u064e\u0647\u064f \u0644\u064f\u0628\u0651\u064f",
+        "\u0641\u064e\u064a\u064e\u0627 \u0628\u064e\u0639\u0652\u0644\u064e \u0644\u064e\u064a\u0652\u0644\u064e\u0649 \u0643\u064e\u064a\u0652\u0641\u064e \u064a\u064e\u062c\u0652\u0645\u064e\u0639\u064f \u0634\u064e\u0645\u0652\u0644\u064f\u0646\u064e\u0627",
+        "\u0644\u064e\u062f\u064e\u064a\u0651\u064e \u0648\u064e\u0641\u0650\u064a\u0645\u064e\u0627 \u0628\u064e\u064a\u0652\u0646\u064e\u0646\u064e\u0627 \u0634\u064e\u0628\u0651\u064e\u062a\u0650 \u0627\u0644\u062d\u064e\u0631\u0652\u0628\u064f",
+        "\u0644\u064e\u0647\u064e\u0627 \u0645\u0650\u062b\u0652\u0644\u064f \u0630\u064e\u0646\u0652\u0628\u0650\u064a \u0627\u0644\u0652\u064a\u064e\u0648\u0652\u0645\u064e \u0625\u0650\u0646\u0652 \u0643\u064f\u0646\u0652\u062a\u064f \u0645\u064f\u0630\u0652\u0646\u0650\u0628\u064b\u0627",
+        "\u0648\u064e\u0644\u0627\u064e \u0630\u064e\u0646\u0652\u0628\u064e \u0644\u0650\u064a \u0625\u0650\u0646\u0652 \u0643\u064e\u0627\u0646\u064e \u0644\u064e\u064a\u0652\u0633\u064e \u0644\u064e\u0647\u064e\u0627 \u0630\u064e\u0646\u0652\u0628"
+      ],
+      "letters": 172
+    },
+    "89072": {
+      "id": 89072,
+      "title": "\u0627\u0644\u0635\u0627\u062d\u0628 \u0627\u0644\u0645\u062a\u0646\u0643\u0631",
+      "titleEn": "The Distancing Friend",
+      "poet": "\u0623\u0628\u0648 \u0627\u0644\u0623\u0633\u0648\u062f \u0627\u0644\u062f\u0624\u0644\u064a",
+      "poetEn": "Ab\u016b al-Aswad al-Du\u02beal\u012b",
+      "lines": [
+        "\u0643\u064e\u064a\u0652\u0641\u064e \u0628\u0650\u0635\u064e\u0627\u062d\u0650\u0628\u064d \u0625\u0650\u0646\u0652 \u0623\u064e\u062f\u0652\u0646\u064e \u0645\u0650\u0646\u0652\u0647\u064f",
+        "\u064a\u064e\u0632\u0650\u062f\u0652\u0646\u0650\u064a \u0641\u0650\u064a \u0645\u064f\u0628\u064e\u0627\u0639\u064e\u062f\u064e\u0629\u064d \u0630\u0650\u0631\u064e\u0627\u0639\u064e\u0627",
+        "\u0648\u064e\u0625\u0650\u0646\u0652 \u0623\u064e\u0645\u0652\u062f\u064e\u062f\u0652 \u0644\u064e\u0647\u064f \u0641\u0650\u064a \u0627\u0644\u0648\u064e\u0635\u0652\u0644\u0650 \u0630\u064e\u0631\u0652\u0639\u0650\u064a",
+        "\u064a\u064e\u0632\u0650\u062f\u0652\u0646\u0650\u064a \u0641\u064e\u0648\u0652\u0642\u064e \u0642\u064e\u064a\u0652\u0633\u0650 \u0627\u0644\u0630\u0651\u064e\u0631\u0652\u0639\u0650 \u0628\u064e\u0627\u0639\u064b\u0627",
+        "\u0623\u064e\u0628\u064e\u062a\u0652 \u0646\u064e\u0641\u0652\u0633\u0650\u064a \u0644\u064e\u0647\u064f \u0625\u0650\u0644\u0651\u0627\u0651\u064e \u0648\u0650\u0635\u064e\u0627\u0644\u0627",
+        "\u0648\u064e\u062a\u064e\u0623\u0652\u0628\u064e\u0649 \u0646\u064e\u0641\u0652\u0633\u064f\u0647\u064f \u0625\u0650\u0644\u0627\u0651\u064e \u0627\u0646\u0652\u0642\u0650\u0637\u064e\u0627\u0639\u064e\u0627",
+        "\u0643\u0650\u0644\u0627\u064e\u0646\u064e\u0627 \u062c\u064e\u0627\u0647\u0650\u062f\u064c \u0623\u064e\u062f\u0652\u0646\u064f\u0648 \u0648\u064e\u064a\u064e\u0646\u0652\u0623\u064e\u0649",
+        "\u0643\u064e\u0630\u064e\u0644\u0650\u0643\u064e \u0645\u064e\u0627 \u0627\u0633\u0652\u062a\u064e\u0637\u064e\u0639\u0652\u062a\u064e \u0648\u064e\u0645\u064e\u0627 \u0627\u0633\u0652\u062a\u064e\u0637\u064e\u0627\u0639\u064e\u0627"
+      ],
+      "letters": 150
+    }
+  },
+  "prompt": {
+    "persona": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\n\u0627\u0642\u0631\u0623 \u0647\u0630\u0647 \u0627\u0644\u0642\u0635\u064a\u062f\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u0627\u0644\u0643\u0644\u0627\u0633\u064a\u0643\u064a\u0629 \u0628\u0635\u0648\u062a \u0634\u0627\u0639\u0631 \u0639\u0631\u0628\u064a \u0642\u062f\u064a\u0645 \u2014 \u0628\u0646\u0628\u0631\u0629 \u0645\u0644\u0643\u064a\u0629 \u0631\u0632\u064a\u0646\u0629\u060c \u0648\u0625\u064a\u0642\u0627\u0639 \u0627\u0644\u0645\u0642\u0627\u0637\u0639 \u0627\u0644\u0634\u0639\u0631\u064a\u0629\u060c \u0648\u0639\u0627\u0637\u0641\u0629 \u0635\u0627\u062f\u0642\u0629. \u0623\u0633\u0644\u0648\u0628 \u0627\u0644\u0625\u0644\u0642\u0627\u0621: \u062a\u0645\u0647\u0651\u0644 \u0639\u0646\u062f \u0627\u0644\u0648\u0642\u0641\u0627\u062a\u060c \u0648\u0627\u0631\u0641\u0639 \u0627\u0644\u0635\u0648\u062a \u0639\u0646\u062f \u0627\u0644\u0645\u0634\u0627\u0639\u0631 \u0627\u0644\u0642\u0648\u064a\u0629.",
+    "example": "Read the following Arabic poem aloud, exactly as written, and say nothing else. Reading directions for the voice:\n\nYou are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\n\u0627\u0642\u0631\u0623 \u0647\u0630\u0647 \u0627\u0644\u0642\u0635\u064a\u062f\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u0627\u0644\u0643\u0644\u0627\u0633\u064a\u0643\u064a\u0629 \u0628\u0635\u0648\u062a \u0634\u0627\u0639\u0631 \u0639\u0631\u0628\u064a \u0642\u062f\u064a\u0645 \u2014 \u0628\u0646\u0628\u0631\u0629 \u0645\u0644\u0643\u064a\u0629 \u0631\u0632\u064a\u0646\u0629\u060c \u0648\u0625\u064a\u0642\u0627\u0639 \u0627\u0644\u0645\u0642\u0627\u0637\u0639 \u0627\u0644\u0634\u0639\u0631\u064a\u0629\u060c \u0648\u0639\u0627\u0637\u0641\u0629 \u0635\u0627\u062f\u0642\u0629. \u0623\u0633\u0644\u0648\u0628 \u0627\u0644\u0625\u0644\u0642\u0627\u0621: \u062a\u0645\u0647\u0651\u0644 \u0639\u0646\u062f \u0627\u0644\u0648\u0642\u0641\u0627\u062a\u060c \u0648\u0627\u0631\u0641\u0639 \u0627\u0644\u0635\u0648\u062a \u0639\u0646\u062f \u0627\u0644\u0645\u0634\u0627\u0639\u0631 \u0627\u0644\u0642\u0648\u064a\u0629.\n\nRead only the transcript between the markers. Do not read the markers or these directions.\n\n<<<TRANSCRIPT\n\u0623\u064e\u0645\u064f\u0631\u0651\u064f \u0639\u064e\u0644\u064e\u0649 \u0627\u0644\u062f\u0651\u0650\u064a\u064e\u0627\u0631\u0650 \u062f\u0650\u064a\u064e\u0627\u0631\u064e \u0644\u064e\u064a\u0652\u0644\u064e\u0649\n\u0623\u064f\u0642\u064e\u0628\u0651\u0650\u0644\u064f \u0630\u064e\u0627 \u0627\u0644\u0652\u062c\u0650\u062f\u064e\u0627\u0631\u0650 \u0648\u064e\u0630\u064e\u0627 \u0627\u0644\u0652\u062c\u0650\u062f\u064e\u0627\u0631\u064e\u0627\n\u0648\u064e\u0645\u064e\u0627 \u062d\u064f\u0628\u0651\u064f \u0627\u0644\u062f\u0651\u0650\u064a\u064e\u0627\u0631\u0650 \u0634\u064e\u063a\u064e\u0641\u0652\u0646\u064e \u0642\u064e\u0644\u0652\u0628\u0650\u064a\n\u0648\u064e\u0644\u064e\u0643\u0650\u0646\u0652 \u062d\u064f\u0628\u0651\u064e \u0645\u064e\u0646\u0652 \u0633\u064e\u0643\u064e\u0646\u064e \u0627\u0644\u062f\u0651\u0650\u064a\u064e\u0627\u0631\u064e\u0627\nTRANSCRIPT>>>"
+  },
+  "qaMedianLps": 3.51,
+  "sizesIncludingOgg": "opus32ogg 4.15MB, opus48ogg 6.20MB of 19 clips (measured before removal)"
+}

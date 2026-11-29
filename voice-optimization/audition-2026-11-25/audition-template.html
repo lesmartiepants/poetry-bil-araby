@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose a recitation voice</title>
+<style>
+:root{color-scheme:dark;--bg:#141717;--panel:#1d2220;--border:#3b4641;--ink:#faf1df;--muted:#bfc8bd;--gold:#efc782;--green:#9bd2b1;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:960px;margin:0 auto;padding:30px 20px 44px}
+h1{font-size:clamp(1.8rem,4vw,2.65rem);margin:0;letter-spacing:-.04em}
+h2{margin:0 0 4px;font-size:1.07rem}
+p{margin:.25rem 0;color:var(--muted)}
+.poem{max-height:230px;overflow:auto;overscroll-behavior:contain;font:clamp(1.35rem,3.2vw,2rem)/1.7 "Geeza Pro","Noto Naskh Arabic",Tahoma,serif;text-align:center;color:var(--gold);margin:18px 0 10px}
+.poem p{color:inherit;margin:0}
+.author{text-align:center;margin:0 0 16px}
+.player,.voice{background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.player{padding:12px;margin:14px 0;position:sticky;top:8px;z-index:1}
+.current{font-weight:700}
+.buttons{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+audio{display:block;width:100%;height:34px;margin:7px 0}
+button,input,select{font:inherit;color:inherit;accent-color:var(--gold)}
+select{background:#29312c;border:1px solid var(--border);border-radius:7px;padding:5px 9px;max-width:100%}
+button{cursor:pointer;background:#29312c;border:1px solid var(--border);border-radius:7px;padding:5px 9px;font-size:.88rem}
+button:hover,button[aria-pressed=true]{border-color:var(--gold)}
+button:disabled{cursor:default;opacity:.45}
+button.primary{background:var(--gold);color:#221a0e;border-color:var(--gold);font-weight:700}
+button[aria-pressed=true].star{color:var(--gold)}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#status{min-height:1.3em;font-size:.86rem}
+.prompt-details{margin:6px 0 14px;color:var(--muted);font-size:.9rem}
+.prompt-details summary{cursor:pointer}
+.prompt-details pre{color:var(--ink);font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:var(--panel);border-radius:7px}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.group{min-width:0}
+.voice{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:9px;margin-top:7px}
+.voice[data-playing=true]{border-color:var(--green)}
+.summary{min-width:7.5em}
+.duration,.descriptor{font-size:.79rem;color:var(--muted)}
+.name{display:block;font-weight:680}
+.filter{font-size:.87rem}
+#choice{width:100%;background:var(--bg);border:1px solid var(--border);padding:5px;font-size:.9rem}
+[hidden]{display:none!important}
+@media(max-width:620px){main{padding:18px 12px 30px}.groups{grid-template-columns:minmax(0,1fr)}.player{top:4px}.voice{padding:7px}.summary{min-width:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Choose a recitation voice</h1>
+<p>Choose an excerpt, then use ← and → to audition the previous or next voice.</p>
+<div class="buttons" style="margin-top:12px">
+  <label>Excerpt <select id="excerpt"></select></label>
+</div>
+<div id="poem" class="poem" lang="ar" dir="rtl" tabindex="0" aria-label="Poem text"></div>
+<p class="author" id="poem-credit"></p>
+<div class="buttons">
+  <label>Prompt <select id="prompt"><option value="live">Production Live style</option><option value="audition">Original audition · production REST style</option></select></label>
+</div>
+<details class="prompt-details" id="prompt-details">
+  <summary>Show exact prompt text</summary>
+  <p id="prompt-source"></p>
+  <pre id="prompt-text" dir="auto"></pre>
+  <div id="rest-original" hidden><p>Production REST prompt before the poem:</p><pre id="rest-text" dir="rtl"></pre></div>
+</details>
+<section class="player" aria-label="Audio player">
+  <div class="buttons"><span id="current" class="current">Choose a voice to play</span><span id="time" class="duration"></span></div>
+  <audio id="audio" controls preload="none" aria-label="Voice sample"></audio>
+  <div class="buttons">
+    <button type="button" id="restart" disabled>Replay</button>
+    <button type="button" id="previous" disabled aria-keyshortcuts="ArrowLeft">Previous voice</button>
+    <button type="button" id="next" disabled aria-keyshortcuts="ArrowRight">Next voice</button>
+    <label class="filter"><input type="checkbox" id="shortlist-only"> Shortlisted only</label>
+  </div>
+  <p id="status" role="status"></p>
+  <input id="choice" type="text" aria-label="Selected voice to copy" readonly hidden>
+</section>
+<div class="groups">
+<section class="group" id="group-f"><h2>Female voices</h2><div id="voices-f"></div></section>
+<section class="group" id="group-m"><h2>Male voices</h2><div id="voices-m"></div></section>
+</div>
+<p id="no-favorites" hidden>Shortlist a voice to see it here.</p>
+</main>
+<script type="application/json" id="data">__AUDIO_DATA__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.querySelector('#data').textContent);
+const get=id=>document.getElementById(id);
+const audio=get('audio');
+const choice=get('choice');
+const only=get('shortlist-only');
+const prompt=get('prompt');
+const excerpts=get('excerpt');
+const storageKey='bilaraby-voice-audition-v1';
+const shortlistKey=storageKey+'-confirmed-shortlist';
+const confirmed=['Zephyr','Leda','Autonoe','Sulafat','Orus'];
+let selected;
+let loadedPrompt;
+let loadedExcerpt;
+let activeExcerpt;
+let blob;
+let favorites=new Set(confirmed);
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey) || '[]');
+ if(Array.isArray(saved)&&localStorage.getItem(shortlistKey)==='1') {
+  favorites=new Set(saved);
+ }else{
+  if(Array.isArray(saved)) for(const name of saved) favorites.add(name);
+  localStorage.setItem(storageKey,JSON.stringify([...favorites]));
+  localStorage.setItem(shortlistKey,'1');
+ }
+}catch{}
+const cards=new Map();
+const allExcerpts=[
+ {id:'86021',title:'I Pass by the Dwellings',poet:'Qays ibn al-Mulawwaḥ',mood:'Tender longing',lines:data.lines},
+ ...data.excerpts,
+];
+for(const item of allExcerpts) excerpts.add(new Option(item.title,item.id));
+only.checked=false;
+
+function currentTake(voice,mode=prompt.value){
+ return activeExcerpt.id==='86021' ? voice.takes[mode] : activeExcerpt.takes[voice.name];
+}
+function chooseExcerpt(){
+ activeExcerpt=allExcerpts.find(item=>item.id===excerpts.value);
+ const allowsOriginal=activeExcerpt.id==='86021';
+ prompt.querySelector('option[value="audition"]').disabled=!allowsOriginal;
+ if(!allowsOriginal) prompt.value='live';
+ const poem=get('poem');
+ poem.replaceChildren();
+ poem.scrollTop=0;
+ for(const line of activeExcerpt.lines){
+  const p=document.createElement('p');
+  p.textContent=line;
+  poem.append(p);
+ }
+ const length=activeExcerpt.lines.length;
+ const verseForm=activeExcerpt.form || length/2+' couplets';
+ get('poem-credit').textContent=activeExcerpt.poet+' · '+activeExcerpt.mood+' · '+length+' lines · '+verseForm;
+ refreshPrompt();
+ refresh();
+ if(selected) void play(selected,true);
+}
+
+function addButton(row,label,ariaLabel,fn) {
+ const button=document.createElement('button');
+ button.type='button';
+ button.textContent=label;
+ button.setAttribute('aria-label',ariaLabel);
+ button.addEventListener('click',fn);
+ row.append(button);
+ return button;
+}
+
+for(const voice of data.voices){
+ const row=document.createElement('div');
+ row.className='voice';
+ const summary=document.createElement('div');
+ summary.className='summary';
+ const name=document.createElement('strong');
+ name.className='name';
+ name.textContent=voice.name;
+ const description=document.createElement('span');
+ description.className='descriptor';
+ description.textContent=voice.descriptor;
+ summary.append(name,description);
+ const controls=document.createElement('div');
+ controls.className='buttons';
+ row.append(summary,controls);
+ const playButton=addButton(controls,'Play','Play '+voice.name,()=>play(voice));
+ const star=addButton(controls,'Shortlist','Shortlist '+voice.name,()=>toggleFavorite(voice));
+ star.className='star';
+ addButton(controls,'Pick','Pick '+voice.name,()=>pick(voice));
+ get('voices-'+voice.gender).append(row);
+ cards.set(voice.name,{row,playButton,star,description});
+}
+
+function availableVoices(){
+ return data.voices.filter(voice=>!only.checked||favorites.has(voice.name));
+}
+function refreshPrompt(){
+ const details=data.prompts[prompt.value];
+ get('prompt-source').textContent=details.description;
+ get('prompt-text').textContent=details.style;
+ get('rest-original').hidden=prompt.value!=='audition';
+ get('rest-text').textContent=data.prompts.audition.original;
+}
+function refresh(){
+ for(const voice of data.voices){
+  const {row,playButton,star,description}=cards.get(voice.name);
+  const take=currentTake(voice);
+  description.textContent=voice.descriptor+' · '+Math.round(take.duration)+' s';
+  const active=selected===voice&&loadedPrompt===prompt.value&&loadedExcerpt===activeExcerpt.id&&!audio.paused;
+  const shortlisted=favorites.has(voice.name);
+  row.dataset.playing=String(active);
+  row.hidden=only.checked&&!shortlisted;
+  playButton.textContent=active?'Pause':'Play';
+  playButton.setAttribute('aria-label',(active?'Pause ':'Play ')+voice.name);
+  star.textContent=shortlisted?'Shortlisted':'Shortlist';
+  star.setAttribute('aria-pressed',String(shortlisted));
+ }
+ for(const group of ['f','m']){
+  get('group-'+group).hidden=!data.voices.some(voice=>voice.gender===group&&(!only.checked||favorites.has(voice.name)));
+ }
+ const visible=availableVoices();
+ get('no-favorites').hidden=visible.length>0;
+ get('restart').disabled=!selected;
+ for (const id of ['previous','next']) get(id).disabled=!visible.some(voice=>voice!==selected);
+}
+
+async function play(voice,restart=false){
+ const mode=prompt.value;
+ const excerptId=activeExcerpt.id;
+ const sameTake=selected===voice&&loadedPrompt===mode&&loadedExcerpt===excerptId;
+ if(sameTake&&!audio.paused&&!restart){
+  audio.pause();
+  return;
+ }
+ const take=currentTake(voice,mode);
+ if(!sameTake){
+  audio.pause();
+  if(blob) URL.revokeObjectURL(blob);
+  blob=URL.createObjectURL(new Blob([Uint8Array.from(atob(take.audio),char=>char.charCodeAt(0))],{type:'audio/mp4'}));
+  audio.src=blob;
+  selected=voice;
+  loadedPrompt=mode;
+  loadedExcerpt=excerptId;
+ }else if(restart){
+  audio.currentTime=0;
+ }
+ get('current').textContent=voice.name;
+ get('time').textContent=voice.descriptor+' · '+Math.round(take.duration)+' s';
+ get('status').textContent='';
+ try{await audio.play();}
+ catch(error){
+  if(error.name!=='AbortError'&&selected===voice&&loadedPrompt===mode&&loadedExcerpt===excerptId) get('status').textContent='Audio could not start. Try Play again.';
+ }
+ refresh();
+}
+
+function toggleFavorite(voice){
+ if(favorites.has(voice.name)) favorites.delete(voice.name);
+ else favorites.add(voice.name);
+ try{localStorage.setItem(storageKey,JSON.stringify([...favorites]));}catch{}
+ refresh();
+}
+
+async function pick(voice){
+ choice.hidden=false;
+ choice.value=voice.name;
+ try{
+  await navigator.clipboard.writeText(voice.name);
+  get('status').textContent='Copied '+voice.name+'. Send that name in the chat.';
+ }catch{
+  choice.focus();
+  choice.select();
+  get('status').textContent='Selected '+voice.name+'. Copy the name and send it in the chat.';
+ }
+}
+
+function stepVoice(direction){
+ const voices=availableVoices();
+ if(!voices.length) return;
+ const current=voices.indexOf(selected);
+ const index=current<0 ? (direction>0 ? 0 : voices.length-1) : (current+direction+voices.length)%voices.length;
+ if(voices[index]!==selected) void play(voices[index]);
+}
+get('restart').addEventListener('click',()=>play(selected,true));
+get('previous').addEventListener('click',()=>stepVoice(-1));
+get('next').addEventListener('click',()=>stepVoice(1));
+document.addEventListener('keydown',event=>{
+ if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
+ if(event.target.closest?.('select,input,textarea,audio,[contenteditable]')) return;
+ if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight') return;
+ event.preventDefault();
+ stepVoice(event.key==='ArrowRight'?1:-1);
+});
+prompt.addEventListener('change',()=>{
+ refreshPrompt();
+ refresh();
+ if(selected) void play(selected,true);
+});
+only.addEventListener('change',refresh);
+excerpts.addEventListener('change',chooseExcerpt);
+audio.addEventListener('play',refresh);
+audio.addEventListener('pause',refresh);
+audio.addEventListener('ended',refresh);
+chooseExcerpt();
+</script>
+</body>
+</html>

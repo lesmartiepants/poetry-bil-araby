@@ -1,0 +1,741 @@
+{
+  "tts": 15,
+  "stt": 15,
+  "clips": {
+    "a-Orus-flash": {
+      "key": "a-Orus-flash",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Orus",
+      "poem": "86021",
+      "style": "audition",
+      "origDurationS": 17.380583333333334,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 93,
+        "candidatesTokenCount": 456,
+        "totalTokenCount": 549,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 93
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 456
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 5465,
+      "durationS": 18.37,
+      "file": "repro/a-Orus-flash.m4a",
+      "wav": "repro/wav/a-Orus-flash.wav",
+      "stt": {
+        "text": "أمر على الديار ديار ليلى أقبل ذا الجدار وذا الجدار وما حب الديار شغفن قلبي ولكن حب من سكن الديار",
+        "coverage": 0.9,
+        "extra": 0,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 9,
+        "burstMs": 90,
+        "tailRatio": 3.78
+      },
+      "diffPct": 5.7,
+      "flags": [
+        "end burst 90 ms (tail 3.78x)",
+        "clipping 9 samples"
+      ]
+    },
+    "a-Enceladus-flash": {
+      "key": "a-Enceladus-flash",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Enceladus",
+      "poem": "86021",
+      "style": "audition",
+      "origDurationS": 18.050583333333332,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 93,
+        "candidatesTokenCount": 431,
+        "totalTokenCount": 524,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 93
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 431
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 5239,
+      "durationS": 17.38,
+      "file": "repro/a-Enceladus-flash.m4a",
+      "wav": "repro/wav/a-Enceladus-flash.wav",
+      "stt": {
+        "text": "امر على الديار ديار ليلى اقبل ذا الجدار وذا الجدار وما حب الديار شغفنا قلبي ولكن حب من سكن الديار",
+        "coverage": 0.85,
+        "extra": 0.05,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 10,
+        "burstMs": 90,
+        "tailRatio": 4.69
+      },
+      "diffPct": -3.7,
+      "flags": [
+        "end burst 90 ms (tail 4.69x)",
+        "clipping 10 samples"
+      ]
+    },
+    "a-Iapetus-flash": {
+      "key": "a-Iapetus-flash",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Iapetus",
+      "poem": "86021",
+      "style": "audition",
+      "origDurationS": 17.620583333333332,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 93,
+        "candidatesTokenCount": 440,
+        "totalTokenCount": 533,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 93
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 440
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 5294,
+      "durationS": 17.73,
+      "file": "repro/a-Iapetus-flash.m4a",
+      "wav": "repro/wav/a-Iapetus-flash.wav",
+      "stt": {
+        "text": "امر على الديار ديار ليلى اقبل ذا الجدار وذا الجدار وما حب الديار شغفنا قلبي ولكن حب من سكن الديار",
+        "coverage": 0.85,
+        "extra": 0.05,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 8,
+        "burstMs": 90,
+        "tailRatio": 3.56
+      },
+      "diffPct": 0.6,
+      "flags": [
+        "end burst 90 ms (tail 3.56x)",
+        "clipping 8 samples"
+      ]
+    },
+    "a-Zephyr-flash": {
+      "key": "a-Zephyr-flash",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Zephyr",
+      "poem": "86021",
+      "style": "audition",
+      "origDurationS": 16.990583333333333,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 93,
+        "candidatesTokenCount": 387,
+        "totalTokenCount": 480,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 93
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 387
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 5287,
+      "durationS": 15.61,
+      "file": "repro/a-Zephyr-flash.m4a",
+      "wav": "repro/wav/a-Zephyr-flash.wav",
+      "stt": {
+        "text": "أمر على الديار ديار ليلى أقبل ذا الجدار وذا الجدار وما حب الديار شغفن قلبي ولكن حب من سكن الديارا",
+        "coverage": 0.95,
+        "extra": 0,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 10,
+        "burstMs": 90,
+        "tailRatio": 6.02
+      },
+      "diffPct": -8.1,
+      "flags": [
+        "end burst 90 ms (tail 6.02x)",
+        "clipping 10 samples"
+      ]
+    },
+    "a-Autonoe-flash": {
+      "key": "a-Autonoe-flash",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Autonoe",
+      "poem": "86021",
+      "style": "audition",
+      "origDurationS": 18.970583333333334,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 93,
+        "candidatesTokenCount": 465,
+        "totalTokenCount": 558,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 93
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 465
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 5735,
+      "durationS": 18.75,
+      "file": "repro/a-Autonoe-flash.m4a",
+      "wav": "repro/wav/a-Autonoe-flash.wav",
+      "stt": {
+        "text": "أمر على الديار ديار ليلى أقبل ذا الجدار وذا الجدار وما حب الديار شغفن قلبي ولكن حب من سكن الديار",
+        "coverage": 0.9,
+        "extra": 0,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 12,
+        "burstMs": 90,
+        "tailRatio": 4.33
+      },
+      "diffPct": -1.2,
+      "flags": [
+        "end burst 90 ms (tail 4.33x)",
+        "clipping 12 samples"
+      ]
+    },
+    "a-Sulafat-flash": {
+      "key": "a-Sulafat-flash",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Sulafat",
+      "poem": "86021",
+      "style": "audition",
+      "origDurationS": 17.000583333333335,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 93,
+        "candidatesTokenCount": 404,
+        "totalTokenCount": 497,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 93
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 404
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 5169,
+      "durationS": 16.3,
+      "file": "repro/a-Sulafat-flash.m4a",
+      "wav": "repro/wav/a-Sulafat-flash.wav",
+      "stt": {
+        "text": "أمر على الديار ديار ليلى أقبل ذا الجدار وذا الجدار وما حب الديار شغفن قلبي ولكن حب من سكن الديارا",
+        "coverage": 0.95,
+        "extra": 0,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 9,
+        "burstMs": 90,
+        "tailRatio": 4.87
+      },
+      "diffPct": -4.1,
+      "flags": [
+        "end burst 90 ms (tail 4.87x)",
+        "clipping 9 samples"
+      ]
+    },
+    "x-85909-flash": {
+      "key": "x-85909-flash",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Enceladus",
+      "poem": "85909",
+      "style": "live",
+      "origDurationS": 28.57,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 169,
+        "candidatesTokenCount": 626,
+        "totalTokenCount": 795,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 169
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 626
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 6943,
+      "durationS": 25.18,
+      "file": "repro/x-85909-flash.m4a",
+      "wav": "repro/wav/x-85909-flash.wav",
+      "stt": {
+        "text": "إذا غامرت في شرف مروم فلا تقنع بما دون النجوم فطعم الموت في امر حقير كطعم الموت في امر عظيم ستبكي شجوه فرسي ومهري صفائح دمعها ماء الجسوم قربنا النار ثم نشانا فيها كما نشا العذارى في النعيم",
+        "coverage": 0.92,
+        "extra": 0.08,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 9,
+        "burstMs": 90,
+        "tailRatio": 4.53
+      },
+      "diffPct": -11.9,
+      "flags": [
+        "end burst 90 ms (tail 4.53x)",
+        "clipping 9 samples"
+      ]
+    },
+    "x-69720-flash": {
+      "key": "x-69720-flash",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Enceladus",
+      "poem": "69720",
+      "style": "live",
+      "origDurationS": 46.96,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 343,
+        "candidatesTokenCount": 1355,
+        "totalTokenCount": 1698,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 343
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 1355
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 13449,
+      "durationS": 54.33,
+      "file": "repro/x-69720-flash.m4a",
+      "wav": "repro/wav/x-69720-flash.wav",
+      "stt": {
+        "text": "فقلت وقد انكرت منه مقاله وغرت لها ويلاه من سوء حالها الا طالما كانت اسره ملكها مكلله بالدر قبل زوالها وكم خفقت فيها البنود وكم حوت ملوكا ترى الجوزاء تحت نعالها معظمه في الملتين بحسنها مكرمه في الدولتين بمالها الم تحترم فيها حبيبا نزيلا وما انت لو انصفتني من رجالها وسافرت اذ نافرت في الحال منشدا وعيناي كل اسعدت بسجالها قفا نبكي من ذكرى حبيب ومنزل لقد هزلت حتى بدا منه زالها",
+        "coverage": 0.93,
+        "extra": 0.06,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 10,
+        "burstMs": 90,
+        "tailRatio": 4.8
+      },
+      "diffPct": 15.7,
+      "flags": [
+        "end burst 90 ms (tail 4.8x)",
+        "clipping 10 samples"
+      ]
+    },
+    "x-46151-flash": {
+      "key": "x-46151-flash",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Enceladus",
+      "poem": "46151",
+      "style": "live",
+      "origDurationS": 93.88,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 552,
+        "candidatesTokenCount": 2259,
+        "totalTokenCount": 2811,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 552
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 2259
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 20793,
+      "durationS": 90.49,
+      "file": "repro/x-46151-flash.m4a",
+      "wav": "repro/wav/x-46151-flash.wav",
+      "stt": {
+        "text": "دع عنك لومي فان اللوم اغراء وداوني بالتي كانت هي الداء صفراء لا تنزل الاحزان ساحتها لو مسها حجر مسته سراء من كف ذات حر في زي ذي ذكر لها محبان لوطي وزناء قامت بابريقها والليل معتكر فلاح من وجهها في البيت لاء فارسلت من فم الابريق صافيه كانما اخذها بالعين اغفاء رقت عن الماء حتى ما يلائمها لطافه وجفى عن شكلها الماء فلو مزجت بها نورا لمازجها حتى تولد انوار واضواء دارت على فتيه دان الزمان لهم فما يصيبهم الا بما شاء لتلك ابكي ولا ابكي لمنزله كانت تحل بها هند واسماء حاشا لدره ان تبنى الخيام لها وان تروح عليها الابل والشاء فقل لمن يدعي في العلم فلسفه حفظت شيئا وغابت عنك اشياء لا تحضر العفو ان كنت امرا حريجا فان حضركه في الدين ازراء",
+        "coverage": 0.95,
+        "extra": 0.05,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 9,
+        "burstMs": 90,
+        "tailRatio": 5.56
+      },
+      "diffPct": -3.6,
+      "flags": [
+        "end burst 90 ms (tail 5.56x)",
+        "clipping 9 samples"
+      ]
+    },
+    "x-85954-flash": {
+      "key": "x-85954-flash",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Enceladus",
+      "poem": "85954",
+      "style": "live",
+      "origDurationS": 18.2,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 113,
+        "candidatesTokenCount": 505,
+        "totalTokenCount": 618,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 113
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 505
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 5904,
+      "durationS": 20.33,
+      "file": "repro/x-85954-flash.m4a",
+      "wav": "repro/wav/x-85954-flash.wav",
+      "stt": {
+        "text": "احن الى خبز امي وقهوه امي ولمسه امي وتكبر في الطفوله يوما على صدر يوم واعشق عمري لاني اذا مت اخجل من دمع امي.",
+        "coverage": 1,
+        "extra": 0,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 7,
+        "burstMs": 90,
+        "tailRatio": 6.53
+      },
+      "diffPct": 11.7,
+      "flags": [
+        "end burst 90 ms (tail 6.53x)",
+        "clipping 7 samples"
+      ]
+    },
+    "a-Enceladus-lite": {
+      "key": "a-Enceladus-lite",
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Enceladus",
+      "poem": "86021",
+      "style": "audition",
+      "origDurationS": 18.050583333333332,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 93,
+        "candidatesTokenCount": 373,
+        "totalTokenCount": 466,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 93
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 373
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 2824,
+      "durationS": 15.05,
+      "file": "repro/a-Enceladus-lite.m4a",
+      "wav": "repro/wav/a-Enceladus-lite.wav",
+      "stt": {
+        "text": "امر على الديار ديار ليلى اقبل ذا الجدار وذا الجدار وما حب الديار شغفنا قلبي ولكن حب من سكن الديار",
+        "coverage": 0.85,
+        "extra": 0.05,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 12,
+        "burstMs": 90,
+        "tailRatio": 3.57
+      },
+      "diffPct": -16.6,
+      "flags": [
+        "end burst 90 ms (tail 3.57x)",
+        "clipping 12 samples"
+      ]
+    },
+    "x-85909-lite": {
+      "key": "x-85909-lite",
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Enceladus",
+      "poem": "85909",
+      "style": "live",
+      "origDurationS": 28.57,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 169,
+        "candidatesTokenCount": 768,
+        "totalTokenCount": 937,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 169
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 768
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 4880,
+      "durationS": 30.88,
+      "file": "repro/x-85909-lite.m4a",
+      "wav": "repro/wav/x-85909-lite.wav",
+      "stt": {
+        "text": "إذا غامرت في شرف مروم فلا تقنع بما دون النجوم فطعم الموت في أمر حقير كطعم الموت في أمر عظيم ستبكي شجوها فرسي ومهري صفائح دمعها ماء الجسوم قربنا النار ثم نشأنا فيها كما نشأ العذارى في النعيم",
+        "coverage": 0.95,
+        "extra": 0.05,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 12,
+        "burstMs": 90,
+        "tailRatio": 4.31
+      },
+      "diffPct": 8.1,
+      "flags": [
+        "end burst 90 ms (tail 4.31x)",
+        "clipping 12 samples"
+      ]
+    },
+    "x-69720-lite": {
+      "key": "x-69720-lite",
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Enceladus",
+      "poem": "69720",
+      "style": "live",
+      "origDurationS": 46.96,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 343,
+        "candidatesTokenCount": 1367,
+        "totalTokenCount": 1710,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 343
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 1367
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 7277,
+      "durationS": 54.83,
+      "file": "repro/x-69720-lite.m4a",
+      "wav": "repro/wav/x-69720-lite.wav",
+      "stt": {
+        "text": "فقلت وقد انكرت منه مقاله وغرت لها ويلاه من سوء حالها الا طالما كانت اسره ملكها مكلله بالدر قبل زوالها وكم خفقت فيها البنود وكم حوت ملوكا ترى الجوزاء تحث نعالها معظمه في الملتين بحسنها مكرمه في الدولتين بمالها الم تحترم فيها حبيبا نزلها وما انت لو انصفتني من رجالها وسافرت اذ نافررت في الحال منشدا وعيناي كلا اسعدت بسجالها قفا نبكي من ذكرى حبيب ومنزل لقد هزلت حتى بدا منه زالها",
+        "coverage": 0.89,
+        "extra": 0.1,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 11,
+        "burstMs": 90,
+        "tailRatio": 5.12
+      },
+      "diffPct": 16.8,
+      "flags": [
+        "end burst 90 ms (tail 5.12x)",
+        "clipping 11 samples"
+      ]
+    },
+    "x-46151-lite": {
+      "key": "x-46151-lite",
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Enceladus",
+      "poem": "46151",
+      "style": "live",
+      "origDurationS": 93.88,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 552,
+        "candidatesTokenCount": 2083,
+        "totalTokenCount": 2635,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 552
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 2083
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 10277,
+      "durationS": 83.46,
+      "file": "repro/x-46151-lite.m4a",
+      "wav": "repro/wav/x-46151-lite.wav",
+      "stt": {
+        "text": "دع عنك لومي فان اللوم اغراء وداوني بالتي كانت هي الداء صفراء لا تنزل الاحزان ساحتها لو مسها حجر مسته سراء من كف ذات حر في زيد ذكر لها محبان لوطي وزناء قامت بابريقها والليل معتكر فلاح من وجهها في البيت لاء فارسلت من فم الابريق صافي كانما اخذها بالعين اغفاء رقت عن الماء حتى ما يلائمها لطافه وجفا عن شكلها الماء فلو مزجت بها نورا لمازجها حتى تولد انوار واضواء دارت على فتيه دان الزمان لهم فما يصيبهم الا بما شاءوا لتلك ابكي ولا ابكي لمنزله كانت تحلو بها هند واسماء حاشا لدره ان تبنى الخيام لها وان تروح عليها الابل والشاه فقل لمن يدعي في العلم فلسفه حفظت شيئا وغابت عنك اشياء لا تحضر العفو ان كان امرا حرجا فان حضرك هو في الدين ازراء",
+        "coverage": 0.92,
+        "extra": 0.08,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 8,
+        "burstMs": 90,
+        "tailRatio": 4.86
+      },
+      "diffPct": -11.1,
+      "flags": [
+        "end burst 90 ms (tail 4.86x)",
+        "clipping 8 samples"
+      ]
+    },
+    "x-85954-lite": {
+      "key": "x-85954-lite",
+      "model": "gemini-3.8-flash-lite-tts",
+      "voice": "Enceladus",
+      "poem": "85954",
+      "style": "live",
+      "origDurationS": 18.2,
+      "mime": "audio/wav",
+      "finishReason": "STOP",
+      "usage": {
+        "promptTokenCount": 113,
+        "candidatesTokenCount": 491,
+        "totalTokenCount": 604,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 113
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "AUDIO",
+            "tokenCount": 491
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "latencyMs": 3377,
+      "durationS": 19.77,
+      "file": "repro/x-85954-lite.m4a",
+      "wav": "repro/wav/x-85954-lite.wav",
+      "stt": {
+        "text": "أحن إلى خبز أمي وقهوة أمي ولمسة أمي وتكبر في الطفولة يوما على صدر يوم وأعشق عمري لأني إذا مت أخجل من دمع أمي",
+        "coverage": 1,
+        "extra": 0,
+        "flags": []
+      },
+      "qa": {
+        "peak": 1,
+        "clipped": 10,
+        "burstMs": 90,
+        "tailRatio": 5.14
+      },
+      "diffPct": 8.6,
+      "flags": [
+        "end burst 90 ms (tail 5.14x)",
+        "clipping 10 samples"
+      ]
+    }
+  }
+}

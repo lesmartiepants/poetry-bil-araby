@@ -1,0 +1,1 @@
+{"voice":"Laomedeia","model":"gemini-3.8-flash-tts","revision":"production-live-style","duration":13.470583333333334,"usage":{"promptTokenCount":93,"candidatesTokenCount":333,"totalTokenCount":426,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":333}],"serviceTier":"standard"}}

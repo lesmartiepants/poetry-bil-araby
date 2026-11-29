@@ -1,0 +1,1 @@
+{"voice":"Algenib","model":"gemini-3.8-flash-tts","revision":"production-live-style","duration":15.960583333333334,"usage":{"promptTokenCount":93,"candidatesTokenCount":395,"totalTokenCount":488,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":395}],"serviceTier":"standard"}}

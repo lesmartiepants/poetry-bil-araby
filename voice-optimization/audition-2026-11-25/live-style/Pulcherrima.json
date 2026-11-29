@@ -1,0 +1,1 @@
+{"voice":"Pulcherrima","model":"gemini-3.8-flash-tts","revision":"production-live-style","duration":14.090583333333333,"usage":{"promptTokenCount":93,"candidatesTokenCount":349,"totalTokenCount":442,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":349}],"serviceTier":"standard"}}

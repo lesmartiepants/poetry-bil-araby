@@ -1,0 +1,1 @@
+{"voice":"Charon","model":"gemini-3.8-flash-tts","revision":"structured-style","duration":16.620583333333332,"usage":{"promptTokenCount":93,"candidatesTokenCount":412,"totalTokenCount":505,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":412}],"serviceTier":"standard"}}

@@ -1,0 +1,1 @@
+{"voice":"Zubenelgenubi","model":"gemini-3.8-flash-tts","revision":"structured-style","duration":18.010583333333333,"usage":{"promptTokenCount":93,"candidatesTokenCount":447,"totalTokenCount":540,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":447}],"serviceTier":"standard"}}

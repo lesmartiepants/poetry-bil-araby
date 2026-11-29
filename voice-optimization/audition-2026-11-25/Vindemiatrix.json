@@ -1,0 +1,1 @@
+{"voice":"Vindemiatrix","model":"gemini-3.8-flash-tts","revision":"structured-style","duration":18.540583333333334,"usage":{"promptTokenCount":93,"candidatesTokenCount":460,"totalTokenCount":553,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":460}],"serviceTier":"standard"}}

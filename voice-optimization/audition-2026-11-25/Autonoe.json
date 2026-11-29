@@ -1,0 +1,1 @@
+{"voice":"Autonoe","model":"gemini-3.8-flash-tts","revision":"structured-style","duration":18.970583333333334,"usage":{"promptTokenCount":93,"candidatesTokenCount":471,"totalTokenCount":564,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":471}],"serviceTier":"standard"}}

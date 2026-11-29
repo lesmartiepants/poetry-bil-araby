@@ -1,0 +1,1 @@
+{"voice":"Aoede","model":"gemini-3.8-flash-tts","revision":"production-live-style","duration":14.590583333333333,"usage":{"promptTokenCount":93,"candidatesTokenCount":361,"totalTokenCount":454,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":361}],"serviceTier":"standard"}}

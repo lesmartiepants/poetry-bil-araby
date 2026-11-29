@@ -1,0 +1,1 @@
+{"voice":"Enceladus","model":"gemini-3.8-flash-tts","revision":"production-live-style","duration":14.940583333333333,"usage":{"promptTokenCount":93,"candidatesTokenCount":370,"totalTokenCount":463,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":370}],"serviceTier":"standard"}}

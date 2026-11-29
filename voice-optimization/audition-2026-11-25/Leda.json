@@ -1,0 +1,1 @@
+{"voice":"Leda","model":"gemini-3.8-flash-tts","revision":"structured-style","duration":18.510583333333333,"usage":{"promptTokenCount":93,"candidatesTokenCount":459,"totalTokenCount":552,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":459}],"serviceTier":"standard"}}

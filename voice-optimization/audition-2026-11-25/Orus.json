@@ -1,0 +1,1 @@
+{"voice":"Orus","model":"gemini-3.8-flash-tts","revision":"structured-style","duration":17.380583333333334,"usage":{"promptTokenCount":93,"candidatesTokenCount":431,"totalTokenCount":524,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":431}],"serviceTier":"standard"}}

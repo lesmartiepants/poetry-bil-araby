@@ -1,0 +1,1 @@
+{"voice":"Alnilam","model":"gemini-3.8-flash-tts","revision":"structured-style","duration":15.970583333333334,"usage":{"promptTokenCount":93,"candidatesTokenCount":396,"totalTokenCount":489,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":396}],"serviceTier":"standard"}}

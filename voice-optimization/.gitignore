@@ -1,0 +1,7 @@
+# Audio and the large self-contained preview stay on disk but are not tracked.
+*.wav
+*.m4a
+*.webm
+*.ogg
+recitation-voice-preview.html
+# Any other generated page over 5 MB: add it here by name.

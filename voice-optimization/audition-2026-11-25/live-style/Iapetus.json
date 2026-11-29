@@ -1,0 +1,1 @@
+{"voice":"Iapetus","model":"gemini-3.8-flash-tts","revision":"production-live-style","duration":14.220583333333334,"usage":{"promptTokenCount":93,"candidatesTokenCount":352,"totalTokenCount":445,"promptTokensDetails":[{"modality":"TEXT","tokenCount":93}],"candidatesTokensDetails":[{"modality":"AUDIO","tokenCount":352}],"serviceTier":"standard"}}

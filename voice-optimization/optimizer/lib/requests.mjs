@@ -4,13 +4,17 @@ import { API, LIVE_WS } from './config.mjs';
 
 export const candidateText = (c) => c.style ?? c.systemInstruction;
 
-export function trackABody(lines, style, voiceName) {
+/** extra: {temperature, seed}. A null/undefined field is omitted entirely, so the default body stays the chooser recipe byte for byte. */
+export function trackABody(lines, style, voiceName, extra = {}) {
+  const gc = {
+    responseModalities: ['AUDIO'],
+    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
+  };
+  if (extra.temperature != null) gc.temperature = extra.temperature;
+  if (extra.seed != null) gc.seed = extra.seed;
   return {
     contents: [{ parts: [{ text: lines.join('\n'), speech_metadata: { style } }] }],
-    generationConfig: {
-      responseModalities: ['AUDIO'],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
-    },
+    generationConfig: gc,
   };
 }
 export const trackAUrl = (model) => `${API}/models/${model}:generateContent`;

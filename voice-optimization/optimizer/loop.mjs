@@ -19,7 +19,7 @@ import {
 import { CapReached, used } from './lib/budget.mjs';
 import { post } from './lib/http.mjs';
 import { redact, log } from './lib/redact.mjs';
-import { loadPoems } from './lib/poems.mjs';
+import { loadPoems, loadPoemsFile } from './lib/poems.mjs';
 import { candidateText, trackABody, trackAUrl, trackBMessages } from './lib/requests.mjs';
 import { wavFromPcm, rawPcm, rateFromMime, encodeM4a, endBurst } from './lib/audio.mjs';
 import { liveOnce } from './lib/live.mjs';
@@ -38,8 +38,11 @@ const candFile = opt('candidates');
 const dryRun = flag('dry-run');
 const heldout = flag('heldout');
 const maxCalls = Number(opt('max-calls', DEFAULT_MAX_CALLS));
+const poemsArg = opt('poems'); // explicit poem ids, comma separated; needs --poems-file
+const poemsFile = opt('poems-file');
+const takesPer = Number(opt('takes', TAKES_PER_POEM));
 if (!TRACKS[track] || !Number.isInteger(round) || round < 1 || !candFile) {
-  console.error('usage: loop.mjs --track A|B --round N --candidates <file.json> [--dry-run] [--max-calls K] [--heldout]');
+  console.error('usage: loop.mjs --track A|B --round N --candidates <file.json> [--dry-run] [--max-calls K] [--heldout] [--poems id,id --poems-file f.json] [--takes N]');
   process.exit(2);
 }
 if (!dryRun && !process.env.GEMINI_API_KEY) {
@@ -56,9 +59,13 @@ for (const c of candidates) {
 }
 
 // ---------------------------------------------------------------- plan (deterministic rotation)
-const { poems, missing } = loadPoems();
+const explicit = poemsArg ? poemsArg.split(',').map((x) => x.trim()).filter(Boolean) : null;
+if (explicit && !poemsFile) throw new Error('--poems needs --poems-file');
+const { poems, missing } = explicit ? { poems: loadPoemsFile(poemsFile), missing: [] } : loadPoems();
 if (missing.length) console.error(`WARNING: poems not found: ${missing.join(', ')}`);
-const poemIds = heldout
+const poemIds = explicit
+  ? explicit
+  : heldout
   ? [HELDOUT_POEM]
   : Array.from({ length: POEMS_PER_ROUND }, (_, i) => TRAIN_POEMS[(2 * (round - 1) + i) % TRAIN_POEMS.length]);
 const voice = VOICES[(round - 1) % VOICES.length];
@@ -67,14 +74,17 @@ for (const id of poemIds) if (!poems[id]) throw new Error(`poem ${id} not found`
 const calls = [];
 for (const c of candidates)
   for (const poemId of poemIds)
-    for (let t = 1; t <= TAKES_PER_POEM; t += 1) {
+    for (let t = 1; t <= takesPer; t += 1) {
       const lines = poems[poemId].lines;
-      const takeId = `${track}r${round}-${c.id}-${poemId}-${voice}-t${t}`;
+      const v = c.voice || voice; // a candidate voice overrides the rotation voice
+      const temperature = c.temperature ?? null; // null: field omitted, body identical to the recipe
+      const seed = c.seed ?? null;
+      const takeId = `${track}r${round}-${c.id}-${poemId}-${v}-t${t}`;
       const request =
         track === 'A'
-          ? { url: trackAUrl(c.model), body: trackABody(lines, candidateText(c), voice) }
-          : trackBMessages(lines, candidateText(c), voice, c.model);
-      calls.push({ takeId, candidateId: c.id, model: c.model, poemId, voice, take: t, request });
+          ? { url: trackAUrl(c.model), body: trackABody(lines, candidateText(c), v, { temperature, seed }) }
+          : trackBMessages(lines, candidateText(c), v, c.model);
+      calls.push({ takeId, candidateId: c.id, model: c.model, poemId, voice: v, temperature, seed, take: t, request });
     }
 
 const runDir = path.join(RUNS, `${track}-r${round}`);
@@ -85,7 +95,7 @@ const plan = {
   plannedGenerationCalls: calls.length, willRun: Math.min(calls.length, maxCalls),
   sttCallsIfAllPass: Math.min(calls.length, maxCalls),
   dailyUsed: Object.fromEntries([...TRACKS[track].models, STT_MODEL].map((m) => [m, `${used(m)}/${DAILY_CEILING}`])),
-  calls: calls.map((c) => ({ takeId: c.takeId, model: c.model, poemId: c.poemId, voice: c.voice, take: c.take })),
+  calls: calls.map((c) => ({ takeId: c.takeId, model: c.model, poemId: c.poemId, voice: c.voice, ...(c.temperature != null ? { temperature: c.temperature } : {}), ...(c.seed != null ? { seed: c.seed } : {}), take: c.take })),
 };
 fs.writeFileSync(path.join(runDir, 'plan.json'), JSON.stringify(plan, null, 2));
 log(`${track}-r${round}: ${calls.length} planned calls (cap ${maxCalls}), voice ${voice}, poems ${poemIds.join(',')}`);
@@ -98,7 +108,8 @@ if (dryRun) {
 const manifestPath = path.join(runDir, 'manifest.json');
 const manifest = fs.existsSync(manifestPath)
   ? JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
-  : { track, round, voice, poems: poemIds, heldout, createdAt: new Date().toISOString(), candidates: candidates.map(({ id, model, notes }) => ({ id, model, notes })), takes: [] };
+  : { track, round, voice, poems: poemIds, heldout, createdAt: new Date().toISOString(), candidates: candidates.map(({ id, model, notes, voice, temperature, seed }) => ({ id, model, notes, ...(voice ? { voice } : {}), temperature: temperature ?? null, ...(seed != null ? { seed } : {}) })),
+      poemMeta: explicit ? Object.fromEntries(poemIds.map((id) => [id, { title: poems[id].title, poet: poems[id].poet, mood: poems[id].mood, moodGroup: poems[id].moodGroup }])) : undefined, takes: [] };
 const save = () => fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 const run = { max: maxCalls, tts: 0, sttModel: STT_MODEL };
 
@@ -142,7 +153,7 @@ for (const call of calls) {
   log(`take ${call.takeId}`);
   try {
     const { gen, pcm, rate, lines } = await generate(call);
-    const rec = { takeId: call.takeId, candidateId: call.candidateId, model: call.model, poemId: call.poemId, voice: call.voice, take: call.take, gen };
+    const rec = { takeId: call.takeId, candidateId: call.candidateId, model: call.model, poemId: call.poemId, voice: call.voice, temperature: call.temperature, seed: call.seed, take: call.take, gen };
     if (pcm) {
       const base = path.join(runDir, call.takeId);
       fs.writeFileSync(`${base}.wav`, wavFromPcm(pcm, rate));
@@ -165,7 +176,7 @@ for (const call of calls) {
       break;
     }
     log(`  failed: ${redact(e.message)}`);
-    manifest.takes.push({ takeId: call.takeId, candidateId: call.candidateId, model: call.model, poemId: call.poemId, voice: call.voice, take: call.take, pass: false, score: null, gen: { error: redact(e.message) } });
+    manifest.takes.push({ takeId: call.takeId, candidateId: call.candidateId, model: call.model, poemId: call.poemId, voice: call.voice, temperature: call.temperature, seed: call.seed, take: call.take, pass: false, score: null, gen: { error: redact(e.message) } });
     save();
   }
 }

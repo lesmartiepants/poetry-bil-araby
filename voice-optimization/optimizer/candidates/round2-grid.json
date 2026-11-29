@@ -1,0 +1,103 @@
+{
+  "track": "A",
+  "note": "Round 2 grid: 4 voices x 3 temperatures, baseline style, no seed. temperature null = field omitted.",
+  "candidates": [
+    {
+      "id": "Zephyr-t05",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Zephyr",
+      "temperature": 0.5,
+      "style": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\nاقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.",
+      "notes": "baseline style, voice Zephyr, temperature 0.5"
+    },
+    {
+      "id": "Zephyr-tdef",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Zephyr",
+      "temperature": null,
+      "style": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\nاقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.",
+      "notes": "baseline style, voice Zephyr, temperature default (omitted)"
+    },
+    {
+      "id": "Zephyr-t14",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Zephyr",
+      "temperature": 1.4,
+      "style": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\nاقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.",
+      "notes": "baseline style, voice Zephyr, temperature 1.4"
+    },
+    {
+      "id": "Orus-t05",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Orus",
+      "temperature": 0.5,
+      "style": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\nاقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.",
+      "notes": "baseline style, voice Orus, temperature 0.5"
+    },
+    {
+      "id": "Orus-tdef",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Orus",
+      "temperature": null,
+      "style": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\nاقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.",
+      "notes": "baseline style, voice Orus, temperature default (omitted)"
+    },
+    {
+      "id": "Orus-t14",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Orus",
+      "temperature": 1.4,
+      "style": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\nاقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.",
+      "notes": "baseline style, voice Orus, temperature 1.4"
+    },
+    {
+      "id": "Enceladus-t05",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Enceladus",
+      "temperature": 0.5,
+      "style": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\nاقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.",
+      "notes": "baseline style, voice Enceladus, temperature 0.5"
+    },
+    {
+      "id": "Enceladus-tdef",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Enceladus",
+      "temperature": null,
+      "style": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\nاقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.",
+      "notes": "baseline style, voice Enceladus, temperature default (omitted)"
+    },
+    {
+      "id": "Enceladus-t14",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Enceladus",
+      "temperature": 1.4,
+      "style": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\nاقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.",
+      "notes": "baseline style, voice Enceladus, temperature 1.4"
+    },
+    {
+      "id": "Sulafat-t05",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Sulafat",
+      "temperature": 0.5,
+      "style": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\nاقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.",
+      "notes": "baseline style, voice Sulafat, temperature 0.5"
+    },
+    {
+      "id": "Sulafat-tdef",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Sulafat",
+      "temperature": null,
+      "style": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\nاقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.",
+      "notes": "baseline style, voice Sulafat, temperature default (omitted)"
+    },
+    {
+      "id": "Sulafat-t14",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Sulafat",
+      "temperature": 1.4,
+      "style": "You are a passionate Arabic speaker, reciting Arabic poetry. You don't slow down unnecessarily and do this with the authority of a poet that is well practiced. It flows, and sounds serious. Even when you read this quicker, you take breaths that are audible. It's like you're pausing to think about what you're going to say, then it comes out heavy and hard.\n\nاقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.",
+      "notes": "baseline style, voice Sulafat, temperature 1.4"
+    }
+  ],
+  "variants": []
+}

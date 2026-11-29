@@ -6,6 +6,12 @@ import { VO_DIR, TRAIN_POEMS, HELDOUT_POEM } from './config.mjs';
 
 const ORIG = path.join(VO_DIR, 'audition-2026-11-25');
 
+/** Poems from a round poems file ({poems:[{id,title,lines,mood,moodGroup,...}]}), keyed by id. */
+export function loadPoemsFile(file) {
+  const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+  return Object.fromEntries((j.poems || j).map((p) => [String(p.id), { ...p, id: String(p.id) }]));
+}
+
 export function loadPoems(ids = [...TRAIN_POEMS, HELDOUT_POEM]) {
   const out = {};
   const audition = JSON.parse(fs.readFileSync(path.join(ORIG, 'poem.json'), 'utf8'));

@@ -577,7 +577,8 @@ export function registerRedesign2(
               out = await tts({ lines, voice });
               if (!out) return null;
               duration = Math.round((out.pcm.length / 2 / PCM_RATE) * 100) / 100;
-              const ok = plausibleDuration(lines, duration);
+              // TTS_FAKE tones run two seconds a line, whatever the text: the guard is for real takes.
+              const ok = process.env.TTS_FAKE === '1' || plausibleDuration(lines, duration);
               const note = `recitation ${id}:${voice} take ${attempt}: ${duration}s, expected about ${expected.toFixed(1)}s${ok ? '' : ' (off)'}`;
               (ok ? log.info : log.error)?.('V2', note);
               if (ok) break;

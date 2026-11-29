@@ -46,30 +46,37 @@ const all=D.groups.flatMap(g=>g.takes);
 let gi=0;try{gi=Math.min(D.groups.length-1,Math.max(0,+(localStorage.getItem(KEY+'-i')||0)))}catch(e){}
 const answered=()=>all.filter(t=>st.ship[t.id]!=null).length;
 const players=[];
-function render(){const g=D.groups[gi];
+const cards=[];
+function head(){const g=D.groups[gi];
   $('counter').textContent='ship answered '+answered()+'/'+all.length;
   $('pbar').style.width=(100*answered()/Math.max(1,all.length))+'%';
-  $('where').textContent='Poem '+(gi+1)+' of '+D.groups.length+' | '+g.poemId+(g.title?' - '+g.title:'')+(g.poet?' ('+g.poet+')':'')+' | answered here '+g.takes.filter(t=>st.ship[t.id]!=null).length+'/'+g.takes.length;
+  $('where').textContent='Poem '+(gi+1)+' of '+D.groups.length+' | '+g.poemId+(g.title?' - '+g.title:'')+(g.poet?' ('+g.poet+')':'')+' | answered here '+g.takes.filter(t=>st.ship[t.id]!=null).length+'/'+g.takes.length;}
+function paint(){head();const g=D.groups[gi];for(const r of cards){const v=st.ship[r.id];
+  r.c.className='clip '+(v===true?'yes':v===false?'no':'unans');r.q.textContent='Ship it?'+(v==null?' (needed)':'');
+  r.yes.className='y'+(v===true?' on':'');r.no.className='n'+(v===false?' on':'');
+  const best=st.best[g.poemId]===r.id;r.sb.className='star'+(best?' on':'');r.sb.textContent=best?'Best for this poem':'Best? (optional)';
+  const cur=st.chips[r.id]||[];r.chips.forEach(b=>{b.className=cur.includes(b.textContent)?'on':''})}}
+function render(){const g=D.groups[gi];head();
   $('feel').textContent='Feeling: '+(g.feeling||'');
   $('poem').textContent=g.lines.join('\\n');$('en').textContent=(g.english||[]).join('\\n');$('en').hidden=!(g.english||[]).length;
-  const host=$('clips');players.length=0;host.textContent='';
+  const host=$('clips');players.length=0;host.textContent='';cards.length=0;
   g.takes.forEach((t,ix)=>{const v=st.ship[t.id];
     const c=document.createElement('div');c.className='clip '+(v===true?'yes':v===false?'no':'unans');
     const h=document.createElement('h3');const nm=document.createElement('span');nm.textContent='Clip '+(ix+1);h.append(nm);
     const sb=document.createElement('button');sb.className='star'+(st.best[g.poemId]===t.id?' on':'');sb.textContent=st.best[g.poemId]===t.id?'Best for this poem':'Best? (optional)';
-    sb.onclick=()=>{if(st.best[g.poemId]===t.id)delete st.best[g.poemId];else st.best[g.poemId]=t.id;save();render()};h.append(sb);c.append(h);
+    sb.onclick=()=>{if(st.best[g.poemId]===t.id)delete st.best[g.poemId];else st.best[g.poemId]=t.id;save();paint()};h.append(sb);c.append(h);
     const a=document.createElement('audio');a.controls=true;a.preload='none';a.src=t.src;a.addEventListener('play',()=>players.forEach(p=>{if(p!==a)p.pause()}));players.push(a);c.append(a);
     const q=document.createElement('div');q.className='q';q.textContent='Ship it?'+(v==null?' (needed)':'');c.append(q);
     const sh=document.createElement('div');sh.className='ship';
-    for(const [val,txt,cl] of [[true,'YES, ship it','y'],[false,'NO','n']]){const b=document.createElement('button');b.className=cl+(v===val?' on':'');b.textContent=txt;
-      b.onclick=()=>{if(st.ship[t.id]===val)delete st.ship[t.id];else st.ship[t.id]=val;save();render()};sh.append(b)}
+    const btn={};for(const [val,txt,cl] of [[true,'YES, ship it','y'],[false,'NO','n']]){const b=document.createElement('button');b.className=cl+(v===val?' on':'');b.textContent=txt;
+      b.onclick=()=>{if(st.ship[t.id]===val)delete st.ship[t.id];else st.ship[t.id]=val;save();paint()};sh.append(b);btn[cl]=b}
     c.append(sh);
-    const ch=document.createElement('div');ch.className='chips';const cur=st.chips[t.id]||(st.chips[t.id]=[]);
+    const ch=document.createElement('div');ch.className='chips';const cur=st.chips[t.id]||(st.chips[t.id]=[]);const chipBtns=[];
     for(const name of CHIPS){const b=document.createElement('button');b.textContent=name;if(cur.includes(name))b.className='on';
-      b.onclick=()=>{const k=cur.indexOf(name);if(k>=0)cur.splice(k,1);else cur.push(name);save();render()};ch.append(b)}
+      b.onclick=()=>{const k=cur.indexOf(name);if(k>=0)cur.splice(k,1);else cur.push(name);save();paint()};ch.append(b);chipBtns.push(b)}
     c.append(ch);
     const n=document.createElement('textarea');n.className='note';n.rows=1;n.placeholder='Note (optional)';n.value=st.notes[t.id]||'';n.oninput=()=>{st.notes[t.id]=n.value;save()};c.append(n);
-    host.append(c)});
+    cards.push({id:t.id,c,q,sb,yes:btn.y,no:btn.n,chips:chipBtns});host.append(c)});
   $('prev').disabled=gi===0;$('next').disabled=gi===D.groups.length-1;
   try{localStorage.setItem(KEY+'-i',gi)}catch(e){}}
 const go=d=>{const j=gi+d;if(j>=0&&j<D.groups.length){players.forEach(p=>p.pause());gi=j;render();scrollTo(0,0)}};

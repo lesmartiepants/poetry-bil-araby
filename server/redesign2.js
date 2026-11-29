@@ -136,6 +136,22 @@ export function pcmToWav(pcm, rate = PCM_RATE) {
   return Buffer.concat([head, pcm]);
 }
 
+// A recitation that runs far too long (the model reads the directions aloud, or pads) or far too short is not stored:
+// one bad take would be served from the cache forever. Recitation speed is about 3.5 Arabic letters a second.
+export const LETTERS_PER_SECOND = 3.5;
+export const TTS_MAX_RATIO = 2.2; // longer than this many times the expected length is rejected
+export const TTS_MIN_RATIO = 0.4; // shorter than this fraction is rejected
+
+const letterCount = (line) => Math.max(1, line.replace(/[\sً-ٰٟـ]/g, '').length);
+/** Roughly how long the lines take to recite, in seconds. */
+export const expectedSeconds = (lines) =>
+  lines.reduce((n, l) => n + letterCount(l), 0) / LETTERS_PER_SECOND;
+/** Is this duration plausible for these lines? */
+export const plausibleDuration = (lines, seconds) => {
+  const expected = expectedSeconds(lines);
+  return seconds <= expected * TTS_MAX_RATIO && seconds >= expected * TTS_MIN_RATIO;
+};
+
 /** Where each line starts, in seconds: the total length shared out by letters per line (REST TTS returns no timings). */
 export function lineStartsFor(lines, seconds) {
   const weight = lines.map((l) => Math.max(1, l.replace(/[\sً-ٰٟـ]/g, '').length));
@@ -540,9 +556,21 @@ export function registerRedesign2(
         ttsInflight.set(
           k,
           (async () => {
-            const out = await tts({ lines, voice });
-            if (!out) return null;
-            const duration = Math.round((out.pcm.length / 2 / PCM_RATE) * 100) / 100;
+            // Two takes at most; both durations are logged, and a take that is still off is not stored.
+            let out = null;
+            let duration = 0;
+            const expected = expectedSeconds(lines);
+            for (let attempt = 1; attempt <= 2; attempt++) {
+              out = await tts({ lines, voice });
+              if (!out) return null;
+              duration = Math.round((out.pcm.length / 2 / PCM_RATE) * 100) / 100;
+              const ok = plausibleDuration(lines, duration);
+              const note = `recitation ${id}:${voice} take ${attempt}: ${duration}s, expected about ${expected.toFixed(1)}s${ok ? '' : ' (off)'}`;
+              (ok ? log.info : log.error)?.('V2', note);
+              if (ok) break;
+              out = null;
+            }
+            if (!out) return null; // answered below with 503 "Recitation unavailable": the client offers Try again
             const row = {
               audio: pcmToWav(out.pcm),
               lineStarts: lineStartsFor(lines, duration),

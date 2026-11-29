@@ -2,6 +2,7 @@
 // route handlers with an in-memory pool and a stubbed generator. No Gemini key is ever used.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  expectedSeconds,
   geminiTts,
   lineStartsFor,
   pcmToWav,
@@ -9,7 +10,7 @@ import {
   supabaseRecitations,
 } from '../../server/redesign2.js';
 
-function harness({ tts, putUrl, poems = { 7: 'سطر أول * سطر ثان * سطر ثالث' } } = {}) {
+function harness({ tts, putUrl, log = { error: () => {}, info: () => {} }, poems = { 7: 'سطر أول * سطر ثان * سطر ثالث' } } = {}) {
   const routes = {};
   const app = { get: (path, fn) => (routes[path] = fn) };
   const pool = {
@@ -33,7 +34,7 @@ function harness({ tts, putUrl, poems = { 7: 'سطر أول * سطر ثان * س
   registerRedesign2(app, {
     recitations,
     pool,
-    log: { error: () => {} },
+    log,
     contentExpr: () => 'p.content',
     servingFilters: () => '',
     tts,
@@ -56,7 +57,10 @@ function harness({ tts, putUrl, poems = { 7: 'سطر أول * سطر ثان * س
   };
 }
 
-const stub = () => vi.fn(async () => ({ pcm: Buffer.alloc(24000 * 2 * 6), model: 'stub' })); // six seconds
+const pcmOf = (seconds) => Buffer.alloc(Math.round(24000 * seconds) * 2);
+// A take of the length the text calls for, so it passes the length check.
+const stub = () =>
+  vi.fn(async ({ lines }) => ({ pcm: pcmOf(expectedSeconds(lines)), model: 'stub' }));
 
 describe('recitation', () => {
   afterEach(() => {
@@ -70,8 +74,8 @@ describe('recitation', () => {
     const first = await h.recitation(7, { voice: 'Orus' });
     expect(first.body).toMatchObject({
       url: '/api/v2/poems/7/recitation.wav?voice=Orus',
-      duration: 6,
     });
+    expect(first.body.duration).toBeCloseTo(expectedSeconds(['سطر أول', 'سطر ثان', 'سطر ثالث']), 1);
     expect(first.body.lineStarts).toHaveLength(3);
     expect(first.body.lineStarts[0]).toBe(0);
     const again = await h.recitation(7, { voice: 'Orus' });
@@ -82,6 +86,42 @@ describe('recitation', () => {
     const wav = await h.wav(7, { voice: 'Orus' });
     expect(wav.headers['Content-Type']).toBe('audio/wav');
     expect(wav.sent.subarray(0, 4).toString()).toBe('RIFF');
+  });
+
+  it('retries once when the first take is far too long, and stores the good one', async () => {
+    const tts = vi
+      .fn()
+      .mockImplementationOnce(async ({ lines }) => ({ pcm: pcmOf(expectedSeconds(lines) * 5), model: 'stub' }))
+      .mockImplementationOnce(async ({ lines }) => ({ pcm: pcmOf(expectedSeconds(lines)), model: 'stub' }));
+    const info = vi.fn();
+    const h = harness({ tts, log: { error: vi.fn(), info } });
+    const r = await h.recitation(7, { voice: 'Orus' });
+    expect(r.status).toBe(200);
+    expect(tts).toHaveBeenCalledTimes(2);
+    expect(r.body.duration).toBeCloseTo(expectedSeconds(['سطر أول', 'سطر ثان', 'سطر ثالث']), 1);
+    expect(h.audio.size).toBe(1);
+  });
+
+  it('logs both takes, answers 503 and stores nothing when the retry is still off', async () => {
+    const tts = vi.fn(async ({ lines }) => ({ pcm: pcmOf(expectedSeconds(lines) * 5), model: 'stub' }));
+    const error = vi.fn();
+    const h = harness({ tts, log: { error, info: vi.fn() } });
+    const r = await h.recitation(7, { voice: 'Orus' });
+    expect(r.status).toBe(503);
+    expect(r.body).toEqual({ error: 'Recitation unavailable' });
+    expect(tts).toHaveBeenCalledTimes(2);
+    expect(error.mock.calls.filter(([, m]) => /take [12]/.test(m))).toHaveLength(2);
+    expect(h.audio.size).toBe(0);
+    // A later request tries again: nothing bad was cached.
+    tts.mockImplementation(async ({ lines }) => ({ pcm: pcmOf(expectedSeconds(lines)), model: 'stub' }));
+    expect((await h.recitation(7, { voice: 'Orus' })).status).toBe(200);
+  });
+
+  it('also rejects a take that is far too short', async () => {
+    const tts = vi.fn(async ({ lines }) => ({ pcm: pcmOf(expectedSeconds(lines) * 0.2), model: 'stub' }));
+    const h = harness({ tts, log: { error: vi.fn(), info: vi.fn() } });
+    expect((await h.recitation(7, { voice: 'Orus' })).status).toBe(503);
+    expect(h.audio.size).toBe(0);
   });
 
   it('generates once when two listeners ask at the same moment', async () => {

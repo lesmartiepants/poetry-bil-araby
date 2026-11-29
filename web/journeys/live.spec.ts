@@ -136,9 +136,9 @@ test.describe('@live V3 against the real API', () => {
     expect((await request.get(`${API}/api/v2/poems/999999/recitation?voice=Orus`)).status()).toBe(404);
   });
 
-  test('@live 3.2 a stored recording plays first, line by line to the end', async ({ page, request }) => {
+  test('@live 3.2 with REST chosen, a stored recording plays first, line by line to the end', async ({ page, request }) => {
     expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Zephyr`)).status()).toBe(200); // makes it exist
-    await fresh(page);
+    await fresh(page, { 'mock.prefs': JSON.stringify({ recitationSource: 'rest' }) });
     let streamed = false;
     page.on('request', (r) => { if (r.url().includes('/api/ai/live-tts')) streamed = true; });
     await page.goto('./p/24');
@@ -193,6 +193,19 @@ test.describe('@live V3 against the real API', () => {
     await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 1 OF 3')).toBeVisible();
   });
 
+  // Under TTS_FAKE the Orus stream refuses ("I'm just a language model...") after a second of tone, like Gemini Live sometimes does.
+  test('@live 3.2 a Live stream that answers with a refusal is stopped and the REST recitation plays instead', async ({ page }) => {
+    await fresh(page);
+    await chooseVoice(page, 'Orus');
+    const wav = page.waitForResponse((r) => r.url().includes('/recitation.wav'));
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    expect((await wav).status()).toBe(200);
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    await expect(player.getByText('LINE 1 OF 3')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __listening: () => { path: string } }).__listening().path)).toBe('file');
+    await expect(page.getByRole('button', { name: /won’t load/ })).toHaveCount(0);
+  });
+
   test('@live 3.8 a recitation that will not load offers Try again, and it recovers', async ({ page }) => {
     await fresh(page);
     await page.route('**/recitation?*', (route) => route.fulfill({ status: 500, json: { error: 'x' } }));
@@ -206,6 +219,31 @@ test.describe('@live V3 against the real API', () => {
     await note.click();
     await expect(page.getByRole('navigation', { name: 'Now playing' })).toBeVisible();
   });
+  test('@live 3.3 the voice panel switches Live and REST, and each calls its own path', async ({ page, request }) => {
+    expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Zephyr`)).status()).toBe(200); // a stored recording exists
+    await fresh(page);
+    const hits = { live: 0, rest: 0 };
+    page.on('request', (r) => {
+      if (r.url().includes('/api/ai/live-tts')) hits.live++;
+      if (/\/recitation(\.wav)?\?voice=Zephyr(?!&stored)/.test(r.url())) hits.rest++;
+    });
+    const listen = async () => {
+      await page.goto('./p/24');
+      await page.getByRole('button', { name: /LISTEN/ }).click();
+      await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 1 OF 3')).toBeVisible();
+    };
+    await listen(); // Live is the default, and it streams even though a recording is stored
+    await expect.poll(() => hits.live).toBeGreaterThan(0);
+    expect(hits.rest).toBe(0);
+    const streams = hits.live;
+    await page.getByRole('button', { name: /ZEPHYR/ }).click();
+    await page.getByRole('radio', { name: 'REST' }).click();
+    await expect(page.getByRole('radio', { name: 'REST' })).toBeChecked();
+    await listen(); // remembered across a reload
+    await expect.poll(() => hits.rest).toBeGreaterThan(0);
+    expect(hits.live).toBe(streams); // REST never opens the stream
+  });
+
   // The flake (2 CI runs in ~20) was not the audio. This is the last live test, and by then the suite had spent the API's
   // per-address limit (100 a minute), so the recitation request came back 429 "Too many requests". CI now raises the
   // limit (web.yml). The check below says so if it repeats, and a failure attaches the engine state.

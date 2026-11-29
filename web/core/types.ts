@@ -115,8 +115,13 @@ export interface Prefs {
   // 12.6 listening
   silentMode: boolean; // play through the phone's silent switch (native app; the web always plays)
   pauseLines: boolean; // a breath after each bayt
+  recitationSource: RecitationSource; // 3.3: where the sound comes from
   displayName?: string;
 }
+
+/** live: always the Gemini Live stream. rest: a stored recording, else generated through REST and stored. */
+export type RecitationSource = 'live' | 'rest';
+export const RECITATION_SOURCES: readonly RecitationSource[] = ['live', 'rest'];
 
 export interface UserList {
   id: string;

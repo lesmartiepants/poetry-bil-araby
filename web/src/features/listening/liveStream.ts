@@ -53,7 +53,7 @@ function toInt16(b64: string): Int16Array {
   return new Int16Array(bytes.buffer, 0, Math.floor(bin.length / 2));
 }
 
-type Event = { meta?: unknown; chunk?: string; done?: boolean; error?: string };
+type Event = { meta?: unknown; chunk?: string; transcript?: string; done?: boolean; error?: string };
 async function readEvents(body: ReadableStream<Uint8Array>, on: (e: Event) => void) {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -87,6 +87,8 @@ export interface LiveStream {
   complete(): boolean;
   /** Fires once, when the last scheduled sound has played. */
   onEnded(cb: () => void): void;
+  /** Fires once if the audio turns out not to be the recitation (a refusal, or far too short). The stream has already stopped. */
+  onFail(cb: () => void): void;
   /** The whole recitation as a WAV once complete and read from line 0, otherwise null. */
   wav(): { blob: Blob; starts: number[] } | null;
   stop(): void;
@@ -116,6 +118,9 @@ export async function openLiveStream(lines: string[], fromLine: number, voice: s
   let stopped = false;
   let ended = false;
   let endCb: (() => void) | null = null;
+  let failCb: (() => void) | null = null;
+  let heard = '';
+  const expected = lines.slice(fromLine).reduce((n, l) => n + letters(l), 0) / 3.5; // seconds, at about 3.5 letters a second
   const sources = new Set<AudioBufferSourceNode>();
   const out = audio.createGain();
   out.connect(audio.destination);
@@ -170,6 +175,7 @@ export async function openLiveStream(lines: string[], fromLine: number, voice: s
       return fromLine + idx;
     },
     onEnded: (cb) => { endCb = cb; },
+    onFail: (cb) => { failCb = cb; },
     wav: () => {
       if (!inputDone || fromLine !== 0 || !samples) return null;
       const all = new Int16Array(samples);
@@ -192,9 +198,15 @@ export async function openLiveStream(lines: string[], fromLine: number, voice: s
       if (e.chunk) {
         push(toInt16(e.chunk));
         if (!first) { first = true; stream.firstSoundMs = Math.round(performance.now() - t0); ok(); }
+      } else if (e.transcript) {
+        heard += e.transcript;
+        // A recitation is Arabic. Plain English words mean the model declined and read out an apology.
+        if (/[A-Za-z]{4,}/.test(heard) && first) { stream.stop(); failCb?.(); }
       } else if (e.done) {
         inputDone = true;
         if (!first) bad(new Error('live: no audio'));
+        // Backstop: audio far shorter than the poem needs (a quarter of the expected length) is not the poem.
+        else if (!stopped && samples / RATE < expected * 0.2) { stream.stop(); failCb?.(); return; }
         maybeEnd();
       } else if (e.error) {
         if (!first) bad(new Error(e.error));

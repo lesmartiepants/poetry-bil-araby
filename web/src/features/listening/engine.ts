@@ -7,14 +7,14 @@ import { usePrefs } from '@core/hooks';
 import { api } from '@core/api';
 import { sourceOf } from '@core/sources';
 import { words } from '@core/logic/arabic';
-import type { Poem } from '@core/types';
+import type { Poem, RecitationSource } from '@core/types';
 import { openLiveStream, unlockAudio, type LiveStream } from './liveStream';
 
 const WORD_MS = 420;
 const BREATH_MS = 900; // pauseLines: the rest after each bayt
 
 let audio: HTMLAudioElement | null = null;
-let loaded: { poemId: string; voice: string; starts: number[]; objectUrl: string } | null = null;
+let loaded: { poemId: string; voice: string; mode: RecitationSource; starts: number[]; objectUrl: string } | null = null;
 
 /** A tenth of a second of silence. Playing it inside the tap that starts listening unlocks the element on iOS Safari. */
 function silence() {
@@ -29,7 +29,7 @@ const element = () => (audio ??= Object.assign(new Audio(), { preload: 'auto' })
 const lineAt = (starts: number[], t: number) => starts.reduce((acc, s, i) => (s <= t + 0.05 ? i : acc), 0);
 
 /** Puts a recording (a URL the browser can fetch, or a ready blob) into the element and waits until it can play. */
-async function loadFile(poemId: string, voice: string, starts: number[], source: string | Blob) {
+async function loadFile(poemId: string, voice: string, mode: RecitationSource, starts: number[], source: string | Blob) {
   let blob: Blob;
   if (typeof source === 'string') {
     const res = await fetch(source);
@@ -45,7 +45,7 @@ async function loadFile(poemId: string, voice: string, starts: number[], source:
     a.load();
   });
   if (loaded) URL.revokeObjectURL(loaded.objectUrl);
-  loaded = { poemId, voice, starts, objectUrl };
+  loaded = { poemId, voice, mode, starts, objectUrl };
 }
 
 /** What the player drives, whichever way the sound arrives: the stored file or the Live stream. */
@@ -74,7 +74,9 @@ const streamTrack = (s: LiveStream): Track => ({
   onEnded(cb) { s.onEnded(cb); return () => s.onEnded(() => undefined); },
 });
 
-let stream: { poemId: string; voice: string; s: LiveStream } | null = null;
+/** Poems whose Live stream was refused or cut short: they play through REST from then on. */
+let restOnly: { poemId: string; voice: string } | null = null;
+let stream: { poemId: string; voice: string; mode: RecitationSource; s: LiveStream } | null = null;
 function dropStream() {
   stream?.s.stop();
   stream = null;
@@ -96,7 +98,9 @@ if (typeof window !== 'undefined' && (import.meta.env.DEV || navigator.webdriver
 
 export function useEngine(poem: Poem | undefined) {
   const { status, line, word, poemId, voice, hasTimings, send } = usePlayback();
-  const pauseLines = usePrefs().data?.pauseLines ?? false;
+  const prefs = usePrefs().data;
+  const pauseLines = prefs?.pauseLines ?? false;
+  const mode = prefs?.recitationSource ?? 'live';
   const lineRef = useRef(line);
   lineRef.current = line;
   const breath = useRef<number | null>(null);
@@ -111,7 +115,7 @@ export function useEngine(poem: Poem | undefined) {
     const a = element();
     const silent = silence();
     unlockAudio(); // inside the tap: iOS only lets sound start from a gesture
-    const have = () => !!loaded && loaded.poemId === poem.id && loaded.voice === voice;
+    const have = () => !!loaded && loaded.poemId === poem.id && loaded.voice === voice && loaded.mode === mode;
     if (!have()) {
       a.src = silent;
       a.play().catch(() => undefined);
@@ -119,26 +123,38 @@ export function useEngine(poem: Poem | undefined) {
     const lines = poem.lines.map((l) => l.ar);
     (async () => {
       // A stream that finished for this poem and voice becomes a plain file, so replays and seeks cost nothing.
-      if (!have() && stream && stream.poemId === poem.id && stream.voice === voice) {
+      if (!have() && stream && stream.poemId === poem.id && stream.voice === voice && stream.mode === mode) {
         const w = stream.s.wav();
-        if (w) await loadFile(poem.id, voice, w.starts, w.blob);
+        if (w) await loadFile(poem.id, voice, mode, w.starts, w.blob);
       }
       if (!have()) {
         dropStream();
-        const stored = await api.tts.stored(poem.id, voice).catch(() => null);
+        // live: always the stream, even when a recording is stored. rest: the stored recording, else generate.
+        const rest = mode === 'rest' || (restOnly?.poemId === poem.id && restOnly.voice === voice);
+        const stored = !rest ? null : await api.tts.stored(poem.id, voice).catch(() => null);
         if (dead) return;
-        if (stored) await loadFile(poem.id, voice, stored.lineStarts, stored.url!);
+        const viaRest = async () => {
+          const r = await api.tts.recitation(poem.id, voice); // generates and stores on a miss
+          if (!r.url) throw new Error('no audio');
+          await loadFile(poem.id, voice, mode, r.lineStarts, r.url);
+        };
+        if (stored) await loadFile(poem.id, voice, mode, stored.lineStarts, stored.url!);
+        else if (rest) await viaRest();
         else {
           try {
             const s = await openLiveStream(lines, lineRef.current, voice, abort);
             if (dead) { s.stop(); return; }
-            stream = { poemId: poem.id, voice, s };
+            stream = { poemId: poem.id, voice, mode, s };
+            // Live sometimes answers with an apology instead of the poem. Stop it and play the REST recitation.
+            s.onFail(() => {
+              dropStream();
+              element().pause();
+              restOnly = { poemId: poem.id, voice };
+              send({ type: 'SEEK_LINE', line: lineRef.current });
+            });
           } catch {
             if (dead) return;
-            // REST fallback: generates (or fetches) the whole recording on the server.
-            const r = await api.tts.recitation(poem.id, voice);
-            if (!r.url) throw new Error('no audio');
-            await loadFile(poem.id, voice, r.lineStarts, r.url);
+            await viaRest();
           }
         }
       } else dropStream();
@@ -148,7 +164,7 @@ export function useEngine(poem: Poem | undefined) {
       send({ type: 'LOADED', hasTimings: false });
     })().catch(() => { if (!dead) send({ type: 'LOAD_FAILED' }); }).finally(() => URL.revokeObjectURL(silent));
     return () => { dead = true; if (!adopted) abort.abort(); };
-  }, [live, status, poem, poemId, voice, send]);
+  }, [live, status, poem, poemId, voice, mode, send]);
 
   // Live: play and pause follow the status; the verse follows the clock.
   useEffect(() => {

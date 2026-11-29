@@ -2259,8 +2259,14 @@ app.post('/api/ai/live-tts', async (req, res) => {
     if (typeof res.flushHeaders === 'function') res.flushHeaders();
     const send = (o) => res.write(`data: ${JSON.stringify(o)}\n\n`);
     let n = 0;
+    // The fake Orus refuses, the way Gemini Live sometimes does: audio arrives, and the words say so.
+    const refuses = voiceName === 'Orus';
     send({ meta: { sampleRate: rate, mimeType: 'audio/pcm;rate=24000' } });
     const timer = setInterval(() => {
+      if (refuses && n === 1) {
+        n++;
+        return send({ transcript: "I'm just a language model and can't help with that." });
+      }
       if (n < parts.length) return send({ chunk: parts[n++] });
       clearInterval(timer);
       send({ done: true, chunks: n, reason: 'complete' });
@@ -2521,6 +2527,8 @@ app.post('/api/ai/live-tts', async (req, res) => {
         sse({ meta: { sampleRate: 24000, mimeType: mime || 'audio/pcm;rate=24000' } }),
       onChunk: (b64) => sse({ chunk: b64 }),
       onTranscript: (frags, total) => {
+        // The raw words, so the client can tell a refusal ("I'm just a language model...") from a recitation.
+        sse({ transcript: frags[frags.length - 1]?.text ?? '' });
         const partial = buildLiveWordTimings(frags, total);
         if (partial.length) sse({ partialTimings: partial });
       },

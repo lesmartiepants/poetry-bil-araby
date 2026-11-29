@@ -388,8 +388,7 @@ function EndOfPoem({ poem }: { poem: Poem }) {
   const readRef = useMarkReadAtEnd(poem.id, () => setAtEnd(true));
   const journey = useJourneyStep(atEnd);
   const end = <p className="end__mark">END · <span lang="ar" className="ar" style={{ fontSize: 14, letterSpacing: 0 }}>تمّت</span></p>;
-  // A journey step ends in step complete (9.7). Every other poem, Tonight's included, ends in the guide's doors (2.17);
-  // Tonight's adds a quiet way to stop for the night (2.18).
+  // A journey step ends in step complete (9.7). Every other poem, Tonight's included (2.18), ends in the guide's doors (2.17).
   if (journey) {
     return (
       <>
@@ -402,19 +401,11 @@ function EndOfPoem({ poem }: { poem: Poem }) {
       </>
     );
   }
-  const tonight = new URLSearchParams(location.search).get('from') === 'tonight';
-  return (
-    <>
-      <div ref={readRef} data-testid="read-sentinel" />
-      <GuideDoors poem={poem}>
-        {tonight ? <Link href="/journey" className="end__enough">ENOUGH FOR TONIGHT</Link> : null}
-      </GuideDoors>
-    </>
-  );
+  return <><div ref={readRef} data-testid="read-sentinel" /><GuideDoors poem={poem} /></>;
 }
 
-/** 2.17 Every other poem ends with the guide's three doors (V3, replacing V1's Next poem); 2.18 Tonight's adds Enough for tonight. */
-function GuideDoors({ poem, children }: { poem: Poem; children?: ReactNode }) {
+/** 2.17 Every other poem, Tonight's included (2.18), ends with the guide's three doors (V3, replacing V1's Next poem). */
+function GuideDoors({ poem }: { poem: Poem }) {
   const d = useDoors(poem.id);
   return (
     <section className="end end--doors" aria-label="Where the guide would take you next">
@@ -423,7 +414,6 @@ function GuideDoors({ poem, children }: { poem: Poem; children?: ReactNode }) {
       {d.error ? <MarginNote message="The guide’s doors didn’t open." onRetry={() => d.refetch()} />
         : d.data ? d.data.map((door) => <DoorCard key={door.poem.id} door={door} />)
         : <div className="end__doors-wait"><Skeleton lines={3} /></div>}
-      {children}
     </section>
   );
 }

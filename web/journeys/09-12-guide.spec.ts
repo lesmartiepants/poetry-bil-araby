@@ -119,7 +119,7 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     expect(Math.abs(label.cy - (box.y + box.height / 2))).toBeLessThan(6);
   });
 
-  test('2.18 Tonight’s poem ends like any poem, in three doors with reasons, plus enough for tonight', async ({ page }) => {
+  test('2.18 Tonight’s poem ends like any poem, in three doors with reasons', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/qadhan?from=tonight');
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
@@ -133,8 +133,8 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
       'Tears, from grief to love',
       'Abu Firas',
     ]);
-    await page.getByRole('link', { name: 'ENOUGH FOR TONIGHT' }).click();
-    await expect(page).toHaveURL(/\/journey$/);
+    // Nothing extra under the doors: the tab bar is the way out.
+    await expect(page.getByRole('link', { name: /enough for tonight/i })).toHaveCount(0);
   });
 
   test('10.2 a collection can be saved and continued', async ({ page }) => {

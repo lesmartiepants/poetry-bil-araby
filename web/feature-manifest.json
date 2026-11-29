@@ -186,7 +186,7 @@
       "name": "The guide's doors",
       "version": "V3.2",
       "journeys": [
-        "09-12-guide.spec.ts › 2.18 Tonight’s poem ends like any poem, in three doors with reasons, plus enough for tonight",
+        "09-12-guide.spec.ts › 2.18 Tonight’s poem ends like any poem, in three doors with reasons",
         "09-12-guide.spec.ts › 9.5 and 2.18 the doors on Pathways and at the end of Tonight’s poem follow the guide’s settings"
       ]
     },

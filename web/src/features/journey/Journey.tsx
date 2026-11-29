@@ -43,7 +43,7 @@ export function TonightScreen() {
   const name = usePrefs().data?.displayName?.trim();
   if (tab === 'pathways') return <Pathways onTonight={() => setTab('tonight')} />;
   const step = t.data?.journeyStep;
-  // A journey step opens as that step (its end completes it, 9.7); otherwise it ends in the guide’s doors and Enough for tonight (2.18).
+  // A journey step opens as that step (its end completes it, 9.7); otherwise it ends in the guide’s doors like any poem (2.18).
   const href = !t.data ? '/' : step ? `/p/${t.data.poem.slug}?journey=${step.slug}&step=${step.index}` : `/p/${t.data.poem.slug}?from=tonight`;
   const era = eras?.find((e) => e.slug === t.data?.poem.eraKey);
   const minutes = poem ? Math.max(1, Math.round(poem.lines.length / 4)) : 0;

@@ -229,15 +229,6 @@
 .end__doors-wait {
   min-height: 216px;
 }
-/* 2.18 Under Tonight's doors: a quiet way to stop for the night. */
-.end__enough {
-  align-self: center;
-  padding: 10px;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: var(--c-muted);
-  text-decoration: none;
-}
 .end__rule {
   display: flex;
   align-items: center;

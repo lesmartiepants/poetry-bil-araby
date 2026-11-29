@@ -63,7 +63,7 @@
       "frame": "2.5",
       "file": "NInsights",
       "route": "/p/amurru",
-      "steps": [{ "click": "[aria-label=Insights]" }, { "wait": 400 }]
+      "steps": [{ "click": "nav[aria-label=\"Poem actions\"] button:has-text(\"INSIGHTS\")" }, { "wait": 400 }]
     },
     {
       "frame": "2.6",

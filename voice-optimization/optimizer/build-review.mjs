@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Build a blind review page from a round manifest.
- *   node voice-optimization/optimizer/build-review.mjs --track A --round 1 [--dir <run dir>]
+ *   node voice-optimization/optimizer/build-review.mjs --track A --round 1 [--dir <run dir>] [--mode pairwise|stars]
+ * pairwise (default): A-vs-B comparisons from a balanced schedule, reference hidden in the pool as candidate 'ref'.
  * Writes <run dir>/review.html: per poem, the liked reference clip first, then that poem's candidate
  * takes unlabelled and shuffled (fixed seed, stable order). The take -> candidate key is hidden in the
  * page data and only comes back out in the copied JSON. Self-contained apart from the audio files.
@@ -10,12 +11,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RUNS, MAIN_VO } from './lib/config.mjs';
 import { loadPoems } from './lib/poems.mjs';
+import { schedulePairs, pairwiseHtml } from './lib/pairwise.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => {
   const i = argv.indexOf(`--${n}`);
   return i >= 0 ? argv[i + 1] : d;
 };
+const mode = opt('mode', 'pairwise'); // pairwise (default) or stars
+if (!['pairwise', 'stars'].includes(mode)) throw new Error('--mode must be pairwise or stars');
 const track = opt('track');
 const round = Number(opt('round'));
 const dir = opt('dir') || path.join(RUNS, `${track}-r${round}`);
@@ -71,7 +75,7 @@ const groups = poemIds.map((id) => {
 const key = Object.fromEntries(sorted.map((t) => [t.takeId, t.candidateId]));
 const data = { round: R, track: T, groups, key };
 
-const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voice review ${T}-r${R}</title><style>
+const starsHtml = () => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voice review ${T}-r${R}</title><style>
 :root{--bg:#121212;--card:#1d1d1d;--line:#333;--fg:#eee;--dim:#9a9a9a;--acc:#e0b84c;--bad:#ff6b6b;--ok:#6fcf86}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;padding:16px;max-width:760px;margin:0 auto}
 h1{font-size:20px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}.sub{color:var(--dim);font-size:13px}
@@ -123,10 +127,23 @@ document.getElementById('copy').onclick=async()=>{
   catch(e){const ta=el('textarea');ta.value=txt;document.body.append(ta);ta.select();try{document.execCommand('copy');m.textContent='Copied '+ratings.length+' ratings'}catch(_){m.textContent='Copy failed, see console';console.log(txt)}ta.remove()}
 };
 </script></body></html>`;
+// pairwise: per poem the pool is the take set plus the hidden liked reference (candidate 'ref')
+const pwData = {
+  round: R,
+  track: T,
+  groups: groups.map((g) => {
+    const items = g.takes.map((t) => ({ id: t.takeId, cand: key[t.takeId], src: t.src }));
+    if (g.ref) items.push({ id: `ref-${g.poemId}`, cand: 'ref', src: g.ref.src });
+    const pairs = schedulePairs(items, `${T}-${R}-${g.poemId}`).map(([x, y]) => [x.id, y.id]);
+    return { poemId: g.poemId, title: g.title, lines: g.lines, items, pairs };
+  }),
+};
+const html = mode === 'stars' ? starsHtml() : pairwiseHtml(pwData);
 const out = path.join(dir, 'review.html');
 fs.writeFileSync(out, html);
 // verify every audio path resolves
 const missing = [];
+if (mode === 'pairwise') console.log(`pairwise: ${pwData.groups.map((g) => `${g.poemId}=${g.items.length} clips/${g.pairs.length} pairs`).join(', ')}`);
 for (const g of groups) for (const s of [g.ref?.src, ...g.takes.map((t) => t.src)].filter(Boolean)) if (!fs.existsSync(path.join(dir, decodeURIComponent(s)))) missing.push(s);
 console.log(`${out}: ${takes.length} takes, ${groups.length} poems, ${groups.filter((g) => g.ref).length} references, ${missing.length} unresolved audio paths`);
 if (missing.length) {

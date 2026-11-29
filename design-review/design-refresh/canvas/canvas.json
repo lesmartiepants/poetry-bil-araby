@@ -396,7 +396,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "2.18 · You finished · three doors, or enough for tonight",
+      "title": "2.18 · Tonight’s poem ends in the doors, like any poem",
       "w": 390,
       "x": 470,
       "y": 21904
@@ -2311,7 +2311,7 @@
     "fl_NFinished": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: swiping up past the end of a poem (2.17), when the poem isn't part of a journey. A journey poem gets 9.7 instead.\nNext: ← back to the poem (2.17, at its last lines) · a door → that poem (2.1) · Enough for tonight → Journey tab (9.4), which says tomorrow brings a new poem · tabs to leave. The poem is behind you now, so the bottom nav returns.",
+      "text": "From: reading Tonight's poem (9.4) to its last verse, when it isn't part of a journey. A journey poem gets 9.7 instead.\nSame end as every poem (2.17): the guide's three doors under the last verse, nothing extra. No separate You finished screen and no Enough for tonight link: the tab bar is the way out.",
       "w": 390,
       "x": 470,
       "y": 22788

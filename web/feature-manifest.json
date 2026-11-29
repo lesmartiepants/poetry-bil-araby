@@ -177,7 +177,6 @@
       "journeys": [
         "02-reading.spec.ts › 2.17 a shared image connects poems with different feelings",
         "02-reading.spec.ts › 2.17 the end of the poem offers three different doors, and the guide’s settings change them",
-        "09-12-guide.spec.ts › 2.17 the end-of-Tonight button is a centred pill, not a bare link",
         "live.spec.ts › 2.17 with the guide live, every poem ends with three doors that have reasons",
         "prod.spec.ts › 2.17 a poem ends with three doors, and a door opens its poem"
       ]
@@ -187,8 +186,8 @@
       "name": "The guide's doors",
       "version": "V3.2",
       "journeys": [
-        "09-12-guide.spec.ts › 2.18 Tonight’s poem, read to the end, offers three doors with reasons, or enough for tonight",
-        "09-12-guide.spec.ts › 9.5 and 2.18 the doors on Pathways and You finished follow the guide’s settings"
+        "09-12-guide.spec.ts › 2.18 Tonight’s poem ends like any poem, in three doors with reasons",
+        "09-12-guide.spec.ts › 9.5 and 2.18 the doors on Pathways and at the end of Tonight’s poem follow the guide’s settings"
       ]
     },
     {
@@ -699,7 +698,7 @@
       "version": "V3.1",
       "journeys": [
         "09-12-guide.spec.ts › 9.5 Pathways shows the doors of the last poem finished, and none before the first",
-        "09-12-guide.spec.ts › 9.5 and 2.18 the doors on Pathways and You finished follow the guide’s settings",
+        "09-12-guide.spec.ts › 9.5 and 2.18 the doors on Pathways and at the end of Tonight’s poem follow the guide’s settings",
         "live.spec.ts › 9.5–9.6 Pathways lists the published journeys and opens one"
       ]
     },
@@ -718,7 +717,8 @@
       "name": "First run, Tonight and journeys",
       "version": "V3.1",
       "journeys": [
-        "09-12-guide.spec.ts › 9.6–9.7 reading a journey step to its end completes it and shows the next"
+        "09-12-guide.spec.ts › 9.6–9.7 reading a journey step to its end completes it and shows the next",
+        "09-12-guide.spec.ts › 9.7 the end-of-step button is a centred pill, not a bare link"
       ]
     },
     {

@@ -21,7 +21,7 @@ export const TRACKS = {
 export const TRAIN_POEMS = ['86021', '85909', '69720', '46151'];
 export const HELDOUT_POEM = '85954';
 export const VOICES = ['Orus', 'Zephyr', 'Enceladus'];
-export const DAILY_CEILING = 80; // per model per day
+export const DAILY_CEILING = Number(process.env.VOICE_DAILY_CEILING) || 80; // per model per day; override per run with VOICE_DAILY_CEILING
 export const DEFAULT_MAX_CALLS = 20;
 export const SECONDS_PER_LETTER_DIV = 3.5; // Arabic letters / 3.5 = expected seconds
 export const LEN_MIN = 0.4;

@@ -29,6 +29,9 @@
 .verse--dim .verse__en {
   opacity: 0.4;
 }
+.verse--active .verse__ar {
+  text-shadow: 0 0 12px rgba(201, 168, 76, 0.35);
+}
 .verse--active .verse__en {
   color: var(--c-accent);
   opacity: 0.9;

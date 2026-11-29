@@ -10,6 +10,11 @@ test.describe('Area 3 · Listening', () => {
     await expect(player.getByText('LINE 1 OF 4')).toBeVisible();
     await expect(page.locator('.word--now')).toHaveCount(1, { timeout: 3000 });
     await expect(player.getByText('LINE 2 OF 4')).toBeVisible({ timeout: 6000 });
+    // The whole Arabic line glows, not only the word being said, and it follows the line.
+    await expect(page.locator('.verse--active')).toHaveCount(1);
+    await expect(page.locator('.verse--active .verse__ar')).toHaveCSS('text-shadow', /rgba\(201, 168, 76, 0\.35\)/);
+    await expect(page.locator('.verse--active')).toHaveAttribute('data-line', '1');
+    await expect(page.locator('.verse:not(.verse--active) .verse__ar').first()).toHaveCSS('text-shadow', 'none');
   });
 
   test('3.3 switching voice restarts the current line and becomes the default', async ({ page }) => {

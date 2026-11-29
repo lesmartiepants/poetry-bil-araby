@@ -23,6 +23,8 @@ const OUT = process.env.TTS_LAB_OUT || '/Users/siraj/.claude/jobs/0510d406/tmp/t
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 const VOICE = 'Enceladus';
 const CALL_CAP = 36; // round 2 budget, STT and Live included
+// Round 3 (Live 3.8) sets state.round3Base and gets 8 more calls on top of it.
+const capNow = (state) => (state.round3Base != null ? state.round3Base + 8 : CALL_CAP);
 const STT_MODEL = 'gemini-2.5-flash';
 const WAV_SIZE_BUDGET = 60 * 1024 * 1024;
 
@@ -53,6 +55,7 @@ const MODELS = [
 // Live API (WebSocket), same model/setup as POST /api/ai/live-tts in server.js. Priced per
 // audio minute: $0.018/min output (= $12 per 1M audio tokens), $0.75 per 1M text input tokens.
 const LIVE = { id: 'gemini-3.1-flash-live-preview', label: 'Live 3.1 Flash', std: [0.75, 12] };
+const LIVE38 = { id: 'gemini-3.8-live', label: 'Live 3.8', std: [0.75, 12] };
 const SIDE_IDS = { short: 86021, medium: 87286, long: 85954 };
 const BATCH_IDS = [89072, 85330, 87778, 6818, 85310, 20480, 27314, 85970, 88897, 63382];
 
@@ -105,7 +108,8 @@ async function gemini(state, method, url, body) {
   const key = await geminiKey();
   for (let attempt = 0; ; attempt += 1) {
     if (method === 'POST') {
-      if ((state.round2Calls || 0) >= CALL_CAP) throw new Error(`Call cap ${CALL_CAP} reached`);
+      if ((state.round2Calls || 0) >= capNow(state))
+        throw new Error(`Call cap ${capNow(state)} reached`);
       state.round2Calls = (state.round2Calls || 0) + 1;
       saveState(state);
     }
@@ -247,7 +251,7 @@ function wavFromPcm(pcm, rate = 24000) {
 }
 
 function cost(model, usage, durationS, mode) {
-  const price = [...MODELS, LIVE].find((m) => m.id === model)[mode];
+  const price = [...MODELS, LIVE, LIVE38].find((m) => m.id === model)[mode];
   const inTok = usage?.input ?? 0;
   const outTok = usage?.output ?? Math.round(durationS * 25);
   return (inTok * price[0] + outTok * price[1]) / 1e6;
@@ -487,7 +491,7 @@ async function stageBatch(state, modelId = 'gemini-3.8-flash-tts') {
 }
 
 // ---------------------------------------------------------------- Live API (mirrors server.js /api/ai/live-tts)
-async function liveOnce(state, lines) {
+async function liveOnce(state, lines, liveModel) {
   const key = await geminiKey();
   const text = lines.join('\n'); // raw Arabic, no delivery prefix (getLiveContent)
   return new Promise((resolve) => {
@@ -528,7 +532,7 @@ async function liveOnce(state, lines) {
       ws.send(
         JSON.stringify({
           setup: {
-            model: `models/${LIVE.id}`,
+            model: `models/${liveModel.id}`,
             generationConfig: gen,
             systemInstruction: { parts: [{ text: PERSONA }] },
             outputAudioTranscription: {},
@@ -580,23 +584,24 @@ async function liveOnce(state, lines) {
   });
 }
 
-async function stageLive(state) {
+async function stageLive(state, liveModel = LIVE, prefix = 'live') {
   for (const [size, id] of Object.entries(SIDE_IDS)) {
-    const key = `live-${size}`;
+    const key = `${prefix}-${size}`;
     if (state.clips[key]?.durationS) continue;
-    if ((state.round2Calls || 0) >= CALL_CAP) throw new Error(`Call cap ${CALL_CAP} reached`);
+    if ((state.round2Calls || 0) >= capNow(state))
+      throw new Error(`Call cap ${capNow(state)} reached`);
     state.round2Calls = (state.round2Calls || 0) + 1;
     saveState(state);
     log(`live ${size}`);
-    const r = await liveOnce(state, state.poems[id].lines);
+    const r = await liveOnce(state, state.poems[id].lines, liveModel);
     const rate = Number(r.mime?.match(/rate=(\d+)/)?.[1] || 24000);
     if (!r.pcm.length) {
       state.clips[key] = {
         key,
-        section: 'live',
+        section: prefix,
         size,
         poemId: id,
-        model: LIVE.id,
+        model: liveModel.id,
         failed: true,
         error: `${r.reason} ${r.error || ''}`,
       };
@@ -613,10 +618,10 @@ async function stageLive(state) {
       : null;
     state.clips[key] = {
       key,
-      section: 'live',
+      section: prefix,
       size,
       poemId: id,
-      model: LIVE.id,
+      model: liveModel.id,
       mode: 'live-websocket',
       approach: 'systemInstruction = LIVE_SYSTEM_INSTRUCTION, content = raw poem lines',
       mime: r.mime,
@@ -627,7 +632,7 @@ async function stageLive(state) {
       latencyMs: r.totalMs,
       firstChunkMs: r.firstChunkMs,
       liveTranscript: r.transcript,
-      costStd: cost(LIVE.id, usage, durationS, 'std'),
+      costStd: cost(liveModel.id, usage, durationS, 'std'),
     };
     saveState(state);
     await sleep(3000);
@@ -652,7 +657,7 @@ async function stageStt(state, which) {
       !c.stt &&
       (which === 'all' ||
         c.model.includes('3.8') ||
-        (which === 'live' && c.section === 'live') ||
+        (which === 'live' && c.section.startsWith('live')) ||
         (which === 'v25' && c.model.includes('2.5')))
   );
   for (const c of clips) {
@@ -899,7 +904,9 @@ function stagePage(state) {
   const modelLabel = (id) => MODELS.find((m) => m.id === id)?.label || id;
   const side = Object.values(state.clips).filter((c) => c.section === 'side');
   const batch = Object.values(state.clips).filter((c) => c.section === 'batch');
-  const live = Object.values(state.clips).filter((c) => c.section === 'live');
+  const live = Object.values(state.clips).filter(
+    (c) => c.section === 'live' || c.section === 'live38'
+  );
   const sttLine = (c) =>
     c.stt
       ? `<details><summary>STT: ${c.stt.flags?.length ? `<span class="flag">${c.stt.flags.map(esc).join('; ')}</span>` : `<span class="ok">matches poem (${Math.round(c.stt.coverage * 100)}% of words)</span>`}</summary><div dir="rtl" class="stt">${esc(c.stt.text || c.stt.error)}</div></details>`
@@ -940,6 +947,10 @@ function stagePage(state) {
         [
           state.clips[`live-${size}`],
           'Live API (WebSocket), gemini-3.1-flash-live-preview, systemInstruction = LIVE_SYSTEM_INSTRUCTION, raw poem',
+        ],
+        [
+          state.clips[`live38-${size}`],
+          'Live API (WebSocket), gemini-3.8-live, same setup as 3.1 Live',
         ],
         [
           state.clips[`side-${size}-gemini-2.5-flash-preview-tts`],
@@ -1062,6 +1073,10 @@ const run = {
   side: () => stageSide(state, process.argv[3]),
   stt: () => stageStt(state, process.argv[3]),
   live: () => stageLive(state),
+  live38: () => {
+    state.round3Base ??= state.round2Calls || 0;
+    return stageLive(state, LIVE38, 'live38');
+  },
   batch: () => stageBatch(state, process.argv[3]),
   encode: async () => stageEncode(state),
   qa: async () => stageQa(state),

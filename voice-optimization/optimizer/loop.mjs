@@ -41,6 +41,7 @@ const maxCalls = Number(opt('max-calls', DEFAULT_MAX_CALLS));
 const poemsArg = opt('poems'); // explicit poem ids, comma separated; needs --poems-file
 const poemsFile = opt('poems-file');
 const takesPer = Number(opt('takes', TAKES_PER_POEM));
+const onlyIds = opt('only') ? opt('only').split(',') : null; // run just these candidate ids
 if (!TRACKS[track] || !Number.isInteger(round) || round < 1 || !candFile) {
   console.error('usage: loop.mjs --track A|B --round N --candidates <file.json> [--dry-run] [--max-calls K] [--heldout] [--poems id,id --poems-file f.json] [--takes N]');
   process.exit(2);
@@ -52,7 +53,7 @@ if (!dryRun && !process.env.GEMINI_API_KEY) {
 
 // ---------------------------------------------------------------- candidates
 const raw = JSON.parse(fs.readFileSync(candFile, 'utf8'));
-const candidates = (Array.isArray(raw) ? raw : [...(raw.candidates || []), ...(raw.variants || [])]).map((c) => ({ ...c }));
+const candidates = (Array.isArray(raw) ? raw : [...(raw.candidates || []), ...(raw.variants || [])]).map((c) => ({ ...c })).filter((c) => !onlyIds || onlyIds.includes(c.id));
 for (const c of candidates) {
   if (!c.id || !c.model || !candidateText(c)) throw new Error(`candidate ${c.id} needs id, model and style|systemInstruction`);
   if (!TRACKS[track].models.includes(c.model)) throw new Error(`candidate ${c.id}: model ${c.model} is not a Track ${track} model`);
@@ -73,8 +74,8 @@ for (const id of poemIds) if (!poems[id]) throw new Error(`poem ${id} not found`
 
 const calls = [];
 for (const c of candidates)
-  for (const poemId of poemIds)
-    for (let t = 1; t <= takesPer; t += 1) {
+  for (const poemId of c.poems ? c.poems.map(String) : poemIds)
+    for (let t = 1; t <= (c.takes ?? takesPer); t += 1) { // a candidate may carry its own poem subset and take count
       const lines = poems[poemId].lines;
       const v = c.voice || voice; // a candidate voice overrides the rotation voice
       const temperature = c.temperature ?? null; // null: field omitted, body identical to the recipe
@@ -84,7 +85,7 @@ for (const c of candidates)
         track === 'A'
           ? { url: trackAUrl(c.model), body: trackABody(lines, candidateText(c), v, { temperature, seed }) }
           : trackBMessages(lines, candidateText(c), v, c.model);
-      calls.push({ takeId, candidateId: c.id, model: c.model, poemId, voice: v, temperature, seed, take: t, request });
+      calls.push({ takeId, candidateId: c.id, arm: c.arm || c.id, via: 'rest', model: c.model, poemId, voice: v, temperature, seed, take: t, request });
     }
 
 const runDir = path.join(RUNS, `${track}-r${round}`);
@@ -108,8 +109,11 @@ if (dryRun) {
 const manifestPath = path.join(runDir, 'manifest.json');
 const manifest = fs.existsSync(manifestPath)
   ? JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
-  : { track, round, voice, poems: poemIds, heldout, createdAt: new Date().toISOString(), candidates: candidates.map(({ id, model, notes, voice, temperature, seed }) => ({ id, model, notes, ...(voice ? { voice } : {}), temperature: temperature ?? null, ...(seed != null ? { seed } : {}) })),
-      poemMeta: explicit ? Object.fromEntries(poemIds.map((id) => [id, { title: poems[id].title, poet: poems[id].poet, mood: poems[id].mood, moodGroup: poems[id].moodGroup }])) : undefined, takes: [] };
+  : { track, round, voice, poems: poemIds, heldout, createdAt: new Date().toISOString(), candidates: [],
+      poemMeta: explicit ? Object.fromEntries(poemIds.map((id) => [id, { title: poems[id].title, poet: poems[id].poet, mood: poems[id].mood, feeling: poems[id].feeling, moodGroup: poems[id].moodGroup }])) : undefined, takes: [] };
+for (const { id, arm, model, notes, voice: cv, temperature, seed } of candidates) {
+  if (!manifest.candidates.some((x) => x.id === id)) manifest.candidates.push({ id, arm: arm || id, model, notes, ...(cv ? { voice: cv } : {}), temperature: temperature ?? null, ...(seed != null ? { seed } : {}) });
+}
 const save = () => fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 const run = { max: maxCalls, tts: 0, sttModel: STT_MODEL };
 
@@ -153,7 +157,7 @@ for (const call of calls) {
   log(`take ${call.takeId}`);
   try {
     const { gen, pcm, rate, lines } = await generate(call);
-    const rec = { takeId: call.takeId, candidateId: call.candidateId, model: call.model, poemId: call.poemId, voice: call.voice, temperature: call.temperature, seed: call.seed, take: call.take, gen };
+    const rec = { takeId: call.takeId, candidateId: call.candidateId, model: call.model, poemId: call.poemId, voice: call.voice, temperature: call.temperature, seed: call.seed, arm: call.arm, via: call.via, take: call.take, gen };
     if (pcm) {
       const base = path.join(runDir, call.takeId);
       fs.writeFileSync(`${base}.wav`, wavFromPcm(pcm, rate));
@@ -176,7 +180,7 @@ for (const call of calls) {
       break;
     }
     log(`  failed: ${redact(e.message)}`);
-    manifest.takes.push({ takeId: call.takeId, candidateId: call.candidateId, model: call.model, poemId: call.poemId, voice: call.voice, temperature: call.temperature, seed: call.seed, take: call.take, pass: false, score: null, gen: { error: redact(e.message) } });
+    manifest.takes.push({ takeId: call.takeId, candidateId: call.candidateId, model: call.model, poemId: call.poemId, voice: call.voice, temperature: call.temperature, seed: call.seed, arm: call.arm, via: call.via, take: call.take, pass: false, score: null, gen: { error: redact(e.message) } });
     save();
   }
 }

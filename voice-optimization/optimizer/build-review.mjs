@@ -11,7 +11,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RUNS, MAIN_VO } from './lib/config.mjs';
 import { loadPoems, loadPoemsFile } from './lib/poems.mjs';
-import { schedulePairs, scheduleBalanced, pairwiseHtml } from './lib/pairwise.mjs';
+import { schedulePairs, scheduleBalanced, pairwiseHtml, mulberry } from './lib/pairwise.mjs';
+import { shipHtml } from './lib/shipreview.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => {
@@ -19,7 +20,7 @@ const opt = (n, d) => {
   return i >= 0 ? argv[i + 1] : d;
 };
 const mode = opt('mode', 'pairwise'); // pairwise (default) or stars
-if (!['pairwise', 'stars'].includes(mode)) throw new Error('--mode must be pairwise or stars');
+if (!['pairwise', 'stars', 'ship'].includes(mode)) throw new Error('--mode must be pairwise, stars or ship');
 const track = opt('track');
 const round = Number(opt('round'));
 const dir = opt('dir') || path.join(RUNS, `${track}-r${round}`);
@@ -149,11 +150,33 @@ const pwData = {
     return { poemId: g.poemId, title: g.title, mood: meta.mood || '', moodGroup: meta.moodGroup || '', lines: g.lines, english: g.english || [], items, pairs };
   }),
 };
-const html = mode === 'stars' ? starsHtml() : pairwiseHtml(pwData);
+// ship mode (round 3): per poem, every passing take shuffled and unlabelled, with a big Ship it Yes/No on each
+function shipData() {
+  // poems in the order of the poems file (object keys would sort numerically)
+  const fileOrder = poemsFile ? JSON.parse(fs.readFileSync(poemsFile, 'utf8')).poems.map((p) => String(p.id)) : Object.keys(manifest.poemMeta || {});
+  const order = fileOrder.filter((id) => poemIds.includes(id));
+  return {
+    round: R,
+    track: T,
+    groups: order.map((id) => {
+      const rand = mulberry(`${T}-${R}-${id}-ship`);
+      const ts = sorted.filter((t) => String(t.poemId) === id).map((t) => ({ id: t.takeId, src: encodeURIComponent(t.file), arm: t.arm || t.candidateId, voice: t.voice, temp: t.temperature == null ? 'default' : String(t.temperature), model: t.model, via: t.via || 'rest', take: t.take }));
+      for (let i = ts.length - 1; i > 0; i -= 1) {
+        const k = Math.floor(rand() * (i + 1));
+        [ts[i], ts[k]] = [ts[k], ts[i]];
+      }
+      const meta = manifest.poemMeta[id] || {};
+      return { poemId: id, title: poems[id]?.title || '', poet: poems[id]?.poet || '', feeling: meta.feeling || meta.mood || '', lines: g_lines(id), english: poems[id]?.english || [], takes: ts };
+    }),
+  };
+}
+const g_lines = (id) => poems[id]?.lines || [];
+const html = mode === 'stars' ? starsHtml() : mode === 'ship' ? shipHtml(shipData()) : pairwiseHtml(pwData);
 const out = path.join(dir, 'review.html');
 fs.writeFileSync(out, html);
 // verify every audio path resolves
 const missing = [];
+if (mode === 'ship') console.log(`ship: ${shipData().groups.map((g) => `${g.poemId}=${g.takes.length} clips`).join(', ')}`);
 if (mode === 'pairwise') console.log(`pairwise: ${pwData.groups.map((g) => `${g.poemId}=${g.items.length} clips/${g.pairs.length} pairs`).join(', ')}`);
 for (const g of groups) for (const s of [g.ref?.src, ...g.takes.map((t) => t.src)].filter(Boolean)) if (!fs.existsSync(path.join(dir, decodeURIComponent(s)))) missing.push(s);
 console.log(`${out}: ${takes.length} takes, ${groups.length} poems, ${groups.filter((g) => g.ref).length} references, ${missing.length} unresolved audio paths`);

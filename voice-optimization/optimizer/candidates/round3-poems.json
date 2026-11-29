@@ -1,0 +1,249 @@
+{
+  "note": "Round 3 poem choice: eight distinct feelings, none used in earlier rounds except 86021 (requested). Source: production API (served set). Lines = first 8 hemistichs; english = cachedTranslation split on '*', aligned.",
+  "poems": [
+    {
+      "id": "86021",
+      "title": "I Pass by the Dwellings",
+      "poet": "Qays ibn al-Mulawwaḥ",
+      "feeling": "devotional love",
+      "mood": "devotional love",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "yearning",
+      "emotionalIntensity": 95,
+      "totalLines": 4,
+      "reason": "Majnun Layla, \"I Pass by the Dwellings\": love for the beloved that extends to her walls. The user asked for this one (it is only 4 lines, all used).",
+      "lines": [
+        "أَمُرُّ عَلَى الدِّيَارِ دِيَارَ لَيْلَى",
+        "أُقَبِّلُ ذَا الْجِدَارِ وَذَا الْجِدَارَا",
+        "وَمَا حُبُّ الدِّيَارِ شَغَفْنَ قَلْبِي",
+        "وَلَكِنْ حُبَّ مَنْ سَكَنَ الدِّيَارَا"
+      ],
+      "english": [
+        "I pass by the ruins, the ruins of Layla,",
+        "kissing this wall and then that wall.",
+        "It is not the love of these stones that has seized my heart,",
+        "but the love of the one who used to dwell in them."
+      ]
+    },
+    {
+      "id": "19081",
+      "title": "The Vast Grave for the Departed",
+      "poet": "Ibn Durayd al-Azdi",
+      "feeling": "grief / elegy",
+      "mood": "grief / elegy",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "grief",
+      "emotionalIntensity": 85,
+      "totalLines": 8,
+      "reason": "Ibn Durayd, \"The Vast Grave for the Departed\": an address to the grave that holds the dead (grief, intensity 85). Classic rithaa.",
+      "lines": [
+        "بِنَفْسِي ثَرَى ضَاجَعْتَ فِي بَيْتِهِ الْبِلَى",
+        "لَقَدَْ ضَمَّ مِنْكَ الْغَيْثَ وَاللَّيْثَ وَالْبَدْرَا",
+        "فَلَوِّ أَنَّ حَيًّا كَانَ قَبْرًا لِمَيِّتٍ",
+        "لَصَيَّرْتُ أحْشَائِي لِأَعْظُمِهِ قَبْرًا",
+        "وَلَوِّ أَنَّ عُمَرَي كَانَ طَوْعَ إِرَادَتِي",
+        "وَسَاعَدَنِي الْمَقْدُورُ قَاسَمْتُكَ الْعُمْرَا",
+        "وَمَا خِلْتُ قَبْرًا وَهوَ أَرْبَعَ أَذْرُعٍ",
+        "يَضُمُّ ثِقالَ المُزنِ وَالطَّوْدُ وَالْبَحْرَا"
+      ],
+      "english": [
+        "May I ransom the dust whose home you share with decay,",
+        "for it has closed over the downpour, the lion, and the full moon.",
+        "If ever a living soul could serve as a grave for the dead,",
+        "I would have turned my own belly into a tomb for his bones.",
+        "And if my lifespan had bowed to my will,",
+        "and fate had lent its help, I would have split my life with you.",
+        "I never imagined that a grave of only four arm-lengths",
+        "could hold the heavy rainclouds, the great mountain, and the sea."
+      ]
+    },
+    {
+      "id": "62403",
+      "title": "Chiding Time, Kin's Deceit",
+      "poet": "'Antarah ibn Shaddad",
+      "feeling": "pride / boast",
+      "mood": "pride / boast",
+      "moodGroup": "bold",
+      "apiMoodPrimary": "defiance",
+      "emotionalIntensity": 85,
+      "totalLines": 22,
+      "reason": "Antarah ibn Shaddad, \"Chiding Time, Kin's Deceit\": the proud warrior-poet reproaching fate and false kin (defiance, intensity 85).",
+      "lines": [
+        "أَعَاتَبَ دَهْرًا لَا يَلِينَ لِعَاتِبِ",
+        "وَأَطْلُبُ أَمْنًا مِن صُرُوفِ النَّوَائِبِ",
+        "وَتَوَعَّدَنِي الْأَيَّامُ وعَدَا تُغِرْنِي",
+        "وَأَعْلَمُ حَقًّا أَنّهُ وَعْدَ كَاذِبَ",
+        "خَدَّمَتْ أَنَاسًا وَاِتَّخَذَتْ أَقَارَبَا",
+        "لِعُونِيَ ولَكِنّ أَصَبَّحُوا كَالْعَقَارِبِ",
+        "يُنَادُونَنِي فِي السُّلَّمِ يَا اِبْنِ زَبيبَةٍ",
+        "وعِنْد صَدَّامُ الْخَيْلِ يَا اِبْنِ الْأَطَايِبِ"
+      ],
+      "english": [
+        "Do I blame a fate that never softens for anyone who blames it,",
+        "and seek safety from the shifts of sudden disasters?",
+        "The days make me a promise to deceive me,",
+        "yet I know for certain it is a liar’s promise.",
+        "I served people and took them as kin",
+        "to help me, but they turned into scorpions.",
+        "In peacetime they call me the son of Zabiba,",
+        "and when the warhorses clash, the son of noble lords."
+      ]
+    },
+    {
+      "id": "45284",
+      "title": "The Cup's Clarity, The Pleasure of Intoxication",
+      "poet": "Abu Nuwas",
+      "feeling": "wit / wine",
+      "mood": "wit / wine",
+      "moodGroup": "bold",
+      "apiMoodPrimary": "joy",
+      "emotionalIntensity": 80,
+      "totalLines": 12,
+      "reason": "Abu Nuwas, \"The Cup's Clarity, The Pleasure of Intoxication\": the tavern-and-garden pleasure poem, light and playful. Not 46151.",
+      "lines": [
+        "مَا لَذَّةُ الْعَيْشِ إِلَّا شُرْبُ صَافِيَةٍ",
+        "فِي بَيْتِ خَمَّارَةٍ أَوِّ ظِلُّ بُسْتَانِ",
+        "صَفْرَاءُ كَرخِيَّةٌ حَمْرَاءُ إِذ مُزِجَتْ",
+        "كَأَنَّهَا وَجِلٌ يَعْلُوهُ لَوْنَانِ",
+        "يَسْعَى بِهَا خَنِثٌ فِي زِي جَارِيَةٍ",
+        "مُطَيَّبٌ صُدْغُهُ فِي طَيِّبِ الْبَانِ",
+        "حَيَّا نَدَامَاِي بِالتَقبيلِ حَيِّنَّ سَعَى",
+        "بِالْكَأْسِ يَحْبُو نَشِيطَا غَيَّرَ كَسَلَانِ"
+      ],
+      "english": [
+        "Life holds no true pleasure except drinking pure wine",
+        "inside a tavern-keeper’s house or in the shade of a garden,",
+        "a yellow vintage of al-Karkh, turning red when mixed with water,",
+        "as if it were a frightened man whose face wears two colors at once.",
+        "A boy dressed like a slave-girl pours it for us,",
+        "his temples perfumed with sweet ben oil.",
+        "He greeted my drinking companions with kisses as he came",
+        "carrying the cup, moving eagerly and without a trace of sloth."
+      ]
+    },
+    {
+      "id": "87421",
+      "title": "Lightness of the World",
+      "poet": "Abu al-Atahiya",
+      "feeling": "wisdom / renunciation (zuhd)",
+      "mood": "wisdom / renunciation (zuhd)",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "contemplation",
+      "emotionalIntensity": 75,
+      "totalLines": 8,
+      "reason": "Abu al-Atahiya, \"Lightness of the World\": the canonical zuhd poet urging the reader to travel light (contemplation).",
+      "lines": [
+        "تَخَفَّفْ مِنَ الدُّنْيَا لَعَلَّكِ تَفَلَتْ",
+        "وَإِلا فَإِنِّي لا أَظُنُّكَ تَثْبُتُ",
+        "أَلَمْ تَرَ أَنَّ الْحُلْمَ لِلْجَهْلِ قَاطِعٌ",
+        "وَأَنَّ لِسَانَ الرُّشْدِ لِلْغَيِّ مُسْكَتْ",
+        "لِكُلِّ امْرِئٍ مِنْ سَكْرَةِ الْمَوْتِ سَكْرَة",
+        "وَأَيُّ امْرِئٍ مِنْ سَكْرَةِ المَوْتِ يُفْلِتِ",
+        "عَجِبْتُ لِمَنْ قَرَّتْ مَعَ المَوْتِ عَيْنَهُ",
+        "لِحَصْدِ الرَّدَى مَا ظَلَّتِ الأَرْضُ تَنْبِتْ"
+      ],
+      "english": [
+        "Lighten your load from the world, that perhaps you might escape",
+        "And if not, then I do not believe you will stand firm",
+        "Do you not see that forbearace cuts through ignorance",
+        "And that the tongue of rectitude silences transgression",
+        "For every single person, from death's intoxication, is an intoxication",
+        "And what person from death's intoxication escapes",
+        "I marvel at the one whose eye finds comfort despite death",
+        "For death's harvest, as long as the earth continues to grow."
+      ]
+    },
+    {
+      "id": "87520",
+      "title": "Paradise of Andalusia",
+      "poet": "Ibn Khafāja",
+      "feeling": "description / nature (wasf)",
+      "mood": "description / nature (wasf)",
+      "moodGroup": "bold",
+      "apiMoodPrimary": "joy",
+      "emotionalIntensity": 78,
+      "totalLines": 6,
+      "reason": "Ibn Khafaja, \"Paradise of Andalusia\": the great Andalusi nature poet praising water, shade, rivers and trees (joy). All 6 lines.",
+      "lines": [
+        "يَأَهْلَ أَنْدَلُسٍ لِلَّهِ دَرُّكُمْ",
+        "مَاءٌ وَظِلٌّ وَأَنْهَارٌ وَأَشْجَارُ",
+        "مَا جَنَّةُ الْخُلْدِ إِلاَّ فِي دِيَارِكُمْ",
+        "وَلَوْ تَخَيَّرْتُ هَذَا كُنْتُ أَخْتَارُ",
+        "لاتَخْتَشُوا بَعْدَ ذَا أَنْ تَدْخُلُوا سَقْرَا",
+        "فَلَيْسَ تَدْخُلُ بَعْدَ الْجَنَّةِ النَّارْ"
+      ],
+      "english": [
+        "People of Andalus, what a wonder God has made in you:",
+        "water, shade, rivers, and trees.",
+        "The Garden of Eternity is nowhere if not in your lands,",
+        "and if I were given the choice, this is what I would choose.",
+        "Do not fear after this that you will enter hellfire;",
+        "no one enters the fire after living in paradise."
+      ]
+    },
+    {
+      "id": "86339",
+      "title": "The Moon's Touch",
+      "poet": "Badr Shakir al-Sayyab",
+      "feeling": "modern free verse",
+      "mood": "modern free verse",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "despair",
+      "emotionalIntensity": 92,
+      "totalLines": 23,
+      "reason": "Badr Shakir al-Sayyab, \"The Moon's Touch\": uneven free-verse lines by the pioneer of the form; tender and sorrowful (despair 23 lines, first 8).",
+      "lines": [
+        "يَدُ القَمَرِ النَّدِيَّةِ بِالشَّذَى مَرَّتْ عَلَى جُرْحِي",
+        "يَدُ الْقَمَرِ النَّدِيَّةِ مِثْلُ أَعْشَابِ الرَّبِيعِ لَهَا إِلَى الصُّبْحِ",
+        "خَفُوقُ فَوْقَ وَجْهِي كَفَّ طِفْلَتِي الصَّغِيرَة كَفُّ آلاءِ",
+        "وَ هَمْس حَوْلَ جُرْحِي كَفُّ الكَبِيرَةِ كَفٌّ غَيْدَاءُ",
+        "تُدَغْدِغُنِي وَ نَحْنُ عَلَى السَّرِيرِ مَعًا عَلَى السَّطْحِ",
+        "هُنَاكَ وَ آهَ مِنْ ذَاكَ الْمَدَى النَّائِي",
+        "لأَقْرَبَ مِنْهُ مَجْمَرَةَ الثُّرَيَّا وَ هْيَ تَلْتَهِبُ",
+        "بَعِيدَ يَوْم فِيهِ أَمْشِي دُونَ عُكَّازٍ عَلَى قَدَمَي"
+      ],
+      "english": [
+        "The moon’s hand, damp with fragrance, passed over my wound,",
+        "The moon’s hand, damp like spring grass, reaching until dawn,",
+        "Fluttering over my face: the palm of my little girl, the palm of Ala’,",
+        "And whispering around my wound: the palm of the older one, the palm of Ghayda’,",
+        "Tickling me while we were together on the bed upon the roof,",
+        "Over there—and oh, for that far-off distance!",
+        "Nearer to me than that is the censer of the Pleiades as it burns.",
+        "Distant is the day when I walk without crutches upon my feet;"
+      ]
+    },
+    {
+      "id": "89253",
+      "title": "Bewildered by Excessive Love",
+      "poet": "Ibn al-Fāriḍ",
+      "feeling": "mystical / Sufi",
+      "mood": "mystical / Sufi",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "passion",
+      "emotionalIntensity": 88,
+      "totalLines": 22,
+      "reason": "Ibn al-Farid, \"Bewildered by Excessive Love\": the Sufi love-lyric, bewilderment before the beloved (passion).",
+      "lines": [
+        "دُنِي بِفَرْطِ الحُبِّ فِيكَ تَحَيَّرَا",
+        "ارْحَمْ حَشًى بِلَظَى هَوَاكِ تَسَعَّرَا",
+        "إِذَا سَأَلْتُكَ أَنْ أَرَاكِ حَقِيقَةً",
+        "اسْمَحْ وَلا تَجْعَلْ جَوَابِي لَنْ تَرَى",
+        "ا قَلْب أَنْتَ وَعَدْتَنِي فِي حُبِّهِمْ",
+        "بَرًّا فَحَاذِرْ أَنْ تَضِيقَ وَتَضْجَرَا",
+        "نَ الغَرَامُ هُوَ الْحَيَاةُ فَمُتْ بِهِ",
+        "بًا فَحَقُّكَ أَنْ تَمُوتَ وَتَعَذَّرَا"
+      ],
+      "english": [
+        "Lead me on, for excess of love for you has left me bewildered.",
+        "Pity the burning core inside me, blazing in the fire of your passion.",
+        "If I ask to see you in your true reality,",
+        "Grant it, and do not make your answer: you will never see me.",
+        "O heart, you promised me patience when loving them,",
+        "So beware of growing weary or breaking under the weight.",
+        "Passionate love is life itself, so die in it",
+        "Desiring; it is your duty to die and be excused."
+      ]
+    }
+  ]
+}

@@ -57,3 +57,7 @@ voice-optimization/optimizer/            (tracked)
 ```
 
 Audio and manifests are written under the main checkout's `voice-optimization/optimizer/runs/` whichever worktree runs the loop (override with `OPT_RUNS`).
+
+## Round 3 (ship mode)
+
+`bash voice-optimization/optimizer/run-round3.sh` runs the REST arms (`loop.mjs` with per-candidate `voice`, `temperature`, `poems`, `takes`, `--only`), the batch-parity arm (`batch.mjs`, one `batchGenerateContent` job with arm 1's exact body, resumable from `runs/A-r3/batch.json`), then builds `runs/A-r3/review.html` (`build-review.mjs --mode ship`). Paste the copied results into `ship-report.mjs` for ship rates by arm, male vs female, normal vs batch, 0.1 vs default, Lite vs Flash and take consistency.

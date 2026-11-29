@@ -2242,6 +2242,33 @@ app.post('/api/ai/live-tts', async (req, res) => {
   if (!text || typeof text !== 'string' || !text.trim()) {
     return res.status(400).json({ error: 'Missing or empty "text" field' });
   }
+  // TTS_FAKE=1 (CI, local runs with no key): a quiet tone shaped like the real stream, two seconds a line.
+  if (process.env.TTS_FAKE === '1') {
+    const rate = 24000;
+    const seconds = Math.max(2, text.split('\n').filter((l) => l.trim()).length * 2);
+    const pcm = Buffer.alloc(Math.round(seconds * rate) * 2);
+    for (let i = 0; i < pcm.length / 2; i++)
+      pcm.writeInt16LE(Math.round(Math.sin((i / rate) * 2 * Math.PI * 220) * 600), i * 2);
+    const parts = [];
+    for (let at = 0; at < pcm.length; at += rate)
+      parts.push(pcm.subarray(at, at + rate).toString('base64'));
+    if (req.query.stream !== '1' && req.query.stream !== 'sse')
+      return res.json({ audioData: pcm.toString('base64') });
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    if (typeof res.flushHeaders === 'function') res.flushHeaders();
+    const send = (o) => res.write(`data: ${JSON.stringify(o)}\n\n`);
+    let n = 0;
+    send({ meta: { sampleRate: rate, mimeType: 'audio/pcm;rate=24000' } });
+    const timer = setInterval(() => {
+      if (n < parts.length) return send({ chunk: parts[n++] });
+      clearInterval(timer);
+      send({ done: true, chunks: n, reason: 'complete' });
+      res.end();
+    }, 40);
+    res.on('close', () => clearInterval(timer));
+    return;
+  }
   if (!GEMINI_API_KEY) {
     return res.status(503).json({ error: 'AI features unavailable: no API key configured' });
   }

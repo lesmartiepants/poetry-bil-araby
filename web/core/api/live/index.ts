@@ -7,6 +7,14 @@ import { steerQuery } from '../../logic/guide';
 import type { Band, Collection, Door, Era, Explanation, FeaturedPoet, Feeling, Gloss, Poem, PoemSummary, Poet, SearchResults, Tonight } from '../../types';
 
 let base = '';
+/** The old app's Live persona (src/prompts.js), unchanged: the raw Arabic is the content and this is the system instruction. */
+const LIVE_SYSTEM_INSTRUCTION =
+  'You are a passionate Arabic speaker, reciting Arabic poetry. You don\'t slow down unnecessarily ' +
+  'and do this with the authority of a poet that is well practiced. It flows, and sounds serious. ' +
+  'Even when you read this quicker, you take breaths that are audible. It\'s like you\'re pausing ' +
+  'to think about what you\'re going to say, then it comes out heavy and hard.\n\n' +
+  'اقرأ هذه القصيدة العربية الكلاسيكية بصوت شاعر عربي قديم — بنبرة ملكية رزينة، وإيقاع المقاطع الشعرية، وعاطفة صادقة. ' +
+  'أسلوب الإلقاء: تمهّل عند الوقفات، وارفع الصوت عند المشاعر القوية.';
 type PerUser = ReturnType<typeof import('../supabase').makeSupabaseApi>;
 let perUser: PerUser | null = null;
 /** Per-user domains (profile, keeps, lists, library, progress) come from Supabase when it is configured. */
@@ -44,6 +52,21 @@ export const liveApi: Api = {
     async recitation(poemId, voice) {
       const r = await getJSON<Recitation>(`/api/v2/poems/${encodeURIComponent(poemId)}/recitation?voice=${encodeURIComponent(voice)}`, 'recitation');
       return { ...r, url: r.url ? (/^https?:/.test(r.url) ? r.url : `${base}${r.url}`) : null };
+    },
+    async stored(poemId, voice) {
+      const r = await getJSON<Recitation & { cached?: boolean }>(`/api/v2/poems/${encodeURIComponent(poemId)}/recitation?voice=${encodeURIComponent(voice)}&stored=1`, 'recitation');
+      if (!r.cached || !r.url) return null;
+      return { ...r, url: /^https?:/.test(r.url) ? r.url : `${base}${r.url}` };
+    },
+    async live(text, voice, signal) {
+      const res = await fetch(`${base}/api/ai/live-tts?stream=1`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, voiceName: voice, systemInstruction: LIVE_SYSTEM_INSTRUCTION }),
+        signal,
+      });
+      if (!res.ok || !res.body) throw new Error(`live ${res.status}`);
+      return res;
     },
   },
   ai: {

@@ -31,7 +31,12 @@ export interface Recitation {
   duration: number;
 }
 export interface TtsApi {
+  /** The recording for this poem and voice, generating it on a miss (the REST fallback). */
   recitation(poemId: string, voice: string): Promise<Recitation>;
+  /** The stored recording if there is one. Never generates. */
+  stored(poemId: string, voice: string): Promise<Recitation | null>;
+  /** Opens the Gemini Live stream (server-sent events of PCM chunks) for these lines. Rejects when it cannot start. */
+  live(text: string, voice: string, signal: AbortSignal): Promise<Response>;
 }
 export interface PoetsApi {
   list(): Promise<Poet[]>;

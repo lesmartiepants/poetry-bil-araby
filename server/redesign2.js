@@ -520,6 +520,8 @@ export function registerRedesign2(
     try {
       const store = pickStore();
       const hit = await store.get(id, voice);
+      // ?stored=1: a cheap lookup that never generates. The player asks first, then streams from Live on a miss.
+      if (!hit && req.query.stored === '1') return res.json({ cached: false });
       if (hit)
         return res.json({
           url: hit.url ?? url,

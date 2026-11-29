@@ -1,0 +1,90 @@
+{
+  "note": "Round 2 poem choice. Source: production API /api/poems/by-category (served set: quality_score>=75, <=24 lines). Lines = first 8 hemistichs split on '*', as the lab's excerpts do.",
+  "excluded": [86021, 85909, 69720, 46151, 85954, 87286],
+  "poems": [
+    {
+      "id": "48961",
+      "title": "Loss of Loved Ones in the Dust",
+      "poet": "al-Khansa",
+      "moodGroup": "grave",
+      "mood": "elegy / grief",
+      "apiMoodPrimary": "grief",
+      "emotionalIntensity": 90,
+      "totalLines": 12,
+      "reason": "al-Khansa is the canonical Arabic elegist; this is a lament for her brother Sakhr (grief, intensity 90). Clear-cut elegiac register, unlike the longing-for-a-mother Darwish poem.",
+      "lines": [
+        "أَرَى الدَّهْرَ أَفْنَى مَعْشَرُي وَبَني أَبَي",
+        "فَأَمْسَيْتُ عَبرَى لَا يَجِفَّ بُكَائِيًّا",
+        "أَيَا صَخِرُ هَلٍّ يُغَنِّي الْبُكَاءُ أَوِّ الأَسى",
+        "عَلَى مَيِّتٍ بِالْقَبْرِ أَصْبَحَ ثاوِيا",
+        "فَلًّا يُبْعِدَنَّ اللهُ صَخِرًا وَعَهْدَهُ",
+        "وَلا يُبْعِدَنَّ اللهُ رَبِّي مُعاوِيا",
+        "وَلا يُبْعِدَنَّ اللهُ صَخِرًا فَإِنَّهُ",
+        "أَخَوٍ الْجُودِ يَبْنِي لِلْفَعَّالِ العَوالِيا"
+      ]
+    },
+    {
+      "id": "10455",
+      "title": "Stranger's Longing for Home",
+      "poet": "Al-Ṭughrāʾī",
+      "moodGroup": "grave",
+      "mood": "longing in exile (nostalgia)",
+      "apiMoodPrimary": "nostalgia",
+      "emotionalIntensity": 82,
+      "totalLines": 16,
+      "reason": "al-Tughra'i, a well-known classical poet; a stranger pining for those he cannot reach (nostalgia, intensity 82). Pure longing, different poet and era from the Darwish and Majnun poems.",
+      "lines": [
+        "كَفَى حَزَنًا بأَنّ تَمَضِّي اللَّيَالِي",
+        "ولَيْس إِلَى لِقَائِكُمُ سَبِيلُ",
+        "أُعَيِّشُ تَجَلُّدًا وَأُمَوِّتُ شَوْقًا",
+        "وَحَظِّي مَنِّكُمُ أبَدًا قَلِيلُ",
+        "إِذَا الْعَذْبُ الزُّلَالُ كَرَعْتُ فيهِ",
+        "شَرِقْتُ بُهْ ولَم يُرْوَ الْغَلِيلُ",
+        "ألَا مِن لِلْغَرِيبَ يَنالُ مِنهُ",
+        "جَوًى مَا بَيْن أَضْلُعِهِ دَخِيلُ"
+      ]
+    },
+    {
+      "id": "62403",
+      "title": "Chiding Time, Kin's Deceit",
+      "poet": "'Antarah ibn Shaddad",
+      "moodGroup": "bold",
+      "mood": "defiant, declamatory",
+      "apiMoodPrimary": "defiance",
+      "emotionalIntensity": 85,
+      "totalLines": 22,
+      "reason": "Antarah ibn Shaddad, the archetype of the proud warrior-poet; the opening lines reproach Time and kin, then turn on false relatives (defiance, intensity 85). Clear declamatory register.",
+      "lines": [
+        "أَعَاتَبَ دَهْرًا لَا يَلِينَ لِعَاتِبِ",
+        "وَأَطْلُبُ أَمْنًا مِن صُرُوفِ النَّوَائِبِ",
+        "وَتَوَعَّدَنِي الْأَيَّامُ وعَدَا تُغِرْنِي",
+        "وَأَعْلَمُ حَقًّا أَنّهُ وَعْدَ كَاذِبَ",
+        "خَدَّمَتْ أَنَاسًا وَاِتَّخَذَتْ أَقَارَبَا",
+        "لِعُونِيَ ولَكِنّ أَصَبَّحُوا كَالْعَقَارِبِ",
+        "يُنَادُونَنِي فِي السُّلَّمِ يَا اِبْنِ زَبيبَةٍ",
+        "وعِنْد صَدَّامُ الْخَيْلِ يَا اِبْنِ الْأَطَايِبِ"
+      ]
+    },
+    {
+      "id": "74886",
+      "title": "Pride in the Tribe's Arms",
+      "poet": "Jarīr",
+      "moodGroup": "bold",
+      "mood": "boastful, combative pride",
+      "apiMoodPrimary": "satire",
+      "emotionalIntensity": 88,
+      "totalLines": 10,
+      "reason": "Jarir, one of the three great Umayyad poets; a tribal boast that answers insult with the sword (satire/pride, intensity 88). Punchy and playful in its taunts.",
+      "lines": [
+        "تُغَطِّي نُمَيرٌ بِالْعَمَائِمِ لُؤْمَهَا",
+        "وَكَيَّفَ يُغَطِّي اللُّؤْمَ طَي الْعَمَائِمِ",
+        "فَإِن تَضْرِبُونَا بِالسِّيَاطِ فَإِنَّنَا",
+        "ضَرَبْنَاكُمُ بِالْمُرْهَفَاتِ الصَّوَارِمِ",
+        "وَإِن تَحْلِقُوا مِنَّا رُؤوساً فَإِنَّنَا",
+        "حَلَّقَنَا رُؤوساً بِالقَنا وَالغَلاصِمِ",
+        "وَإِن تَمْنَعُوا مِنَّا السِّلَاَحَ فَعِندَنَا",
+        "سِلَاَحٌ لَنَا لَا يُشْتَرَى بِالدَّرَاهِمِ"
+      ]
+    }
+  ]
+}

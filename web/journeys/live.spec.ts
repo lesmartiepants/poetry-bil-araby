@@ -186,17 +186,17 @@ test.describe('@live V3 against the real API', () => {
   test('@live 3.2 a Live stream that fails falls back to the REST recitation', async ({ page }) => {
     await fresh(page);
     await page.route('**/api/ai/live-tts*', (route) => route.fulfill({ status: 503, json: { error: 'no key' } }));
-    await chooseVoice(page, 'Iapetus');
+    await chooseVoice(page, 'Autonoe');
     const wav = page.waitForResponse((r) => r.url().includes('/recitation.wav'));
     await page.getByRole('button', { name: /LISTEN/ }).click();
     expect((await wav).status()).toBe(200);
     await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 1 OF 3')).toBeVisible();
   });
 
-  // Under TTS_FAKE the Enceladus stream refuses ("I'm just a language model...") after a second of tone, like Gemini Live sometimes does.
+  // Under TTS_FAKE the Iapetus stream refuses ("I'm just a language model...") after a second of tone, like Gemini Live sometimes does.
   test('@live 3.2 AUTO: a Live stream that answers with a refusal is stopped and the REST recitation plays instead', async ({ page }) => {
     await fresh(page);
-    await chooseVoice(page, 'Enceladus');
+    await chooseVoice(page, 'Iapetus');
     const wav = page.waitForResponse((r) => r.url().includes('/recitation.wav'));
     await page.getByRole('button', { name: /LISTEN/ }).click();
     expect((await wav).status()).toBe(200);
@@ -207,7 +207,7 @@ test.describe('@live V3 against the real API', () => {
   });
 
   test('@live 3.2 LIVE: a refusal stops the sound and offers Try again, with no fallback', async ({ page }) => {
-    await fresh(page, { 'mock.prefs': JSON.stringify({ recitationSource: 'live', voice: 'Enceladus' }) });
+    await fresh(page, { 'mock.prefs': JSON.stringify({ recitationSource: 'live', voice: 'Iapetus' }) });
     let wav = false;
     page.on('request', (r) => { if (r.url().includes('/recitation.wav')) wav = true; });
     await page.goto('./p/24');

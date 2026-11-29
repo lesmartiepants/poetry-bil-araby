@@ -141,6 +141,7 @@ export function pcmToWav(pcm, rate = PCM_RATE) {
 export const LETTERS_PER_SECOND = 3.5;
 export const TTS_MAX_RATIO = 2.2; // longer than this many times the expected length is rejected
 export const TTS_MIN_RATIO = 0.4; // shorter than this fraction is rejected
+export const TTS_NEGATIVE_TTL_MS = 10 * 60_000; // a poem+voice whose two takes were both refused is not retried for this long
 
 const letterCount = (line) => Math.max(1, line.replace(/[\sً-ٰٟـ]/g, '').length);
 /** Roughly how long the lines take to recite, in seconds. */
@@ -501,6 +502,7 @@ export function registerRedesign2(
   // GET /api/v2/poems/:id/recitation.wav?voice=  -> the audio itself (immutable, so browsers keep it)
   const ttsIp = new Map(); // ip -> recent generation times (only cache misses count)
   const ttsDay = { day: '', n: 0 };
+  const ttsRefused = new Map(); // "poem:voice" -> when the pair may be tried again (both takes were off)
   const TTS_PER_IP = Number(process.env.TTS_PER_IP_HOUR) || 6;
   const TTS_PER_DAY = Number(process.env.TTS_DAILY_CAP) || 200;
   const ttsAllowed = (ip) => {
@@ -551,6 +553,10 @@ export function registerRedesign2(
       const lines = splitLines(rows[0].arabic);
       const k = `${id}:${voice}`;
       if (!ttsInflight.has(k)) {
+        // Both takes were refused a moment ago: answer straight away, no Gemini call, no budget spent.
+        if ((ttsRefused.get(k) ?? 0) > Date.now())
+          return res.status(503).json({ error: 'Recitation unavailable' });
+        ttsRefused.delete(k);
         if (!ttsAllowed(req.ip))
           return res.status(429).json({ error: 'Too many recitations. Try again later.' });
         ttsInflight.set(
@@ -561,6 +567,11 @@ export function registerRedesign2(
             let duration = 0;
             const expected = expectedSeconds(lines);
             for (let attempt = 1; attempt <= 2; attempt++) {
+              // The first take was counted above; the retry is a Gemini call too, so it is counted (per visitor and per day).
+              if (attempt === 2 && !ttsAllowed(req.ip)) {
+                log.error?.('V2', `recitation ${id}:${voice}: no budget left for a retry`);
+                return null;
+              }
               out = await tts({ lines, voice });
               if (!out) return null;
               duration = Math.round((out.pcm.length / 2 / PCM_RATE) * 100) / 100;
@@ -570,7 +581,11 @@ export function registerRedesign2(
               if (ok) break;
               out = null;
             }
-            if (!out) return null; // answered below with 503 "Recitation unavailable": the client offers Try again
+            if (!out) {
+              ttsRefused.set(k, Date.now() + TTS_NEGATIVE_TTL_MS);
+              return null;
+            }
+            // A refused pair answers 503 "Recitation unavailable" (the client offers Try again).
             const row = {
               audio: pcmToWav(out.pcm),
               lineStarts: lineStartsFor(lines, duration),

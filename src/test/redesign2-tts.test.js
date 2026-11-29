@@ -4,13 +4,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   expectedSeconds,
   geminiTts,
+  TTS_NEGATIVE_TTL_MS,
   lineStartsFor,
   pcmToWav,
   registerRedesign2,
   supabaseRecitations,
 } from '../../server/redesign2.js';
 
-function harness({ tts, putUrl, log = { error: () => {}, info: () => {} }, poems = { 7: 'سطر أول * سطر ثان * سطر ثالث' } } = {}) {
+function harness({
+  tts,
+  putUrl,
+  log = { error: () => {}, info: () => {} },
+  poems = { 7: 'سطر أول * سطر ثان * سطر ثالث' },
+} = {}) {
   const routes = {};
   const app = { get: (path, fn) => (routes[path] = fn) };
   const pool = {
@@ -91,8 +97,14 @@ describe('recitation', () => {
   it('retries once when the first take is far too long, and stores the good one', async () => {
     const tts = vi
       .fn()
-      .mockImplementationOnce(async ({ lines }) => ({ pcm: pcmOf(expectedSeconds(lines) * 5), model: 'stub' }))
-      .mockImplementationOnce(async ({ lines }) => ({ pcm: pcmOf(expectedSeconds(lines)), model: 'stub' }));
+      .mockImplementationOnce(async ({ lines }) => ({
+        pcm: pcmOf(expectedSeconds(lines) * 5),
+        model: 'stub',
+      }))
+      .mockImplementationOnce(async ({ lines }) => ({
+        pcm: pcmOf(expectedSeconds(lines)),
+        model: 'stub',
+      }));
     const info = vi.fn();
     const h = harness({ tts, log: { error: vi.fn(), info } });
     const r = await h.recitation(7, { voice: 'Orus' });
@@ -103,7 +115,10 @@ describe('recitation', () => {
   });
 
   it('logs both takes, answers 503 and stores nothing when the retry is still off', async () => {
-    const tts = vi.fn(async ({ lines }) => ({ pcm: pcmOf(expectedSeconds(lines) * 5), model: 'stub' }));
+    const tts = vi.fn(async ({ lines }) => ({
+      pcm: pcmOf(expectedSeconds(lines) * 5),
+      model: 'stub',
+    }));
     const error = vi.fn();
     const h = harness({ tts, log: { error, info: vi.fn() } });
     const r = await h.recitation(7, { voice: 'Orus' });
@@ -112,13 +127,60 @@ describe('recitation', () => {
     expect(tts).toHaveBeenCalledTimes(2);
     expect(error.mock.calls.filter(([, m]) => /take [12]/.test(m))).toHaveLength(2);
     expect(h.audio.size).toBe(0);
-    // A later request tries again: nothing bad was cached.
-    tts.mockImplementation(async ({ lines }) => ({ pcm: pcmOf(expectedSeconds(lines)), model: 'stub' }));
-    expect((await h.recitation(7, { voice: 'Orus' })).status).toBe(200);
+  });
+
+  const tooLong = () =>
+    vi.fn(async ({ lines }) => ({ pcm: pcmOf(expectedSeconds(lines) * 5), model: 'stub' }));
+
+  it('does not retry when the visitor has no budget left, and counts both takes', async () => {
+    vi.stubEnv('TTS_PER_IP_HOUR', '1');
+    const tts = tooLong();
+    const h = harness({ tts });
+    const r = await h.recitation(7, { voice: 'Orus' }, '5.5.5.5');
+    expect(r.status).toBe(503);
+    expect(tts).toHaveBeenCalledTimes(1); // the first take used the only call; no second Gemini call
+  });
+
+  it('counts the retry against the daily cap too', async () => {
+    vi.stubEnv('TTS_DAILY_CAP', '2');
+    const tts = tooLong();
+    const poems = { 7: 'سطر أول * سطر ثان', 8: 'سطر أول * سطر ثان' };
+    const h = harness({ tts, poems });
+    expect((await h.recitation(7, { voice: 'Orus' }, 'a')).status).toBe(503); // two takes: the cap is spent
+    expect(tts).toHaveBeenCalledTimes(2);
+    expect((await h.recitation(8, { voice: 'Orus' }, 'b')).status).toBe(429);
+    expect(tts).toHaveBeenCalledTimes(2);
+  });
+
+  it('remembers a refused poem and voice for a while: no third call inside the TTL, generation again after it', async () => {
+    vi.useFakeTimers();
+    try {
+      const tts = tooLong();
+      const h = harness({ tts });
+      expect((await h.recitation(7, { voice: 'Orus' }, 'a')).status).toBe(503);
+      expect(tts).toHaveBeenCalledTimes(2);
+      vi.advanceTimersByTime(TTS_NEGATIVE_TTL_MS - 1000);
+      expect((await h.recitation(7, { voice: 'Orus' }, 'b')).status).toBe(503);
+      expect(tts).toHaveBeenCalledTimes(2); // answered from memory, Gemini not called
+      expect((await h.recitation(7, { voice: 'Iapetus' }, 'b')).status).toBe(503); // another voice is its own pair
+      expect(tts).toHaveBeenCalledTimes(4);
+      vi.advanceTimersByTime(2000);
+      tts.mockImplementation(async ({ lines }) => ({
+        pcm: pcmOf(expectedSeconds(lines)),
+        model: 'stub',
+      }));
+      expect((await h.recitation(7, { voice: 'Orus' }, 'c')).status).toBe(200);
+      expect(h.audio.size).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('also rejects a take that is far too short', async () => {
-    const tts = vi.fn(async ({ lines }) => ({ pcm: pcmOf(expectedSeconds(lines) * 0.2), model: 'stub' }));
+    const tts = vi.fn(async ({ lines }) => ({
+      pcm: pcmOf(expectedSeconds(lines) * 0.2),
+      model: 'stub',
+    }));
     const h = harness({ tts, log: { error: vi.fn(), info: vi.fn() } });
     expect((await h.recitation(7, { voice: 'Orus' })).status).toBe(503);
     expect(h.audio.size).toBe(0);

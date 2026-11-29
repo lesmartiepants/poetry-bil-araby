@@ -10,8 +10,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { RUNS, MAIN_VO } from './lib/config.mjs';
-import { loadPoems } from './lib/poems.mjs';
-import { schedulePairs, pairwiseHtml } from './lib/pairwise.mjs';
+import { loadPoems, loadPoemsFile } from './lib/poems.mjs';
+import { schedulePairs, scheduleBalanced, pairwiseHtml } from './lib/pairwise.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => {
@@ -52,7 +52,9 @@ sorted.forEach((t, i) => {
 });
 
 const poemIds = [...new Set(sorted.map((t) => String(t.poemId)))];
-const { poems } = loadPoems([...new Set([...poemIds, ...poemIds])]);
+const poemsFile = opt('poems-file');
+const { poems: oldPoems } = loadPoems([...new Set(poemIds)]);
+const poems = { ...oldPoems, ...(manifest.poemMeta && poemsFile ? loadPoemsFile(poemsFile) : {}) };
 const rel = (abs) => path.relative(dir, abs).split(path.sep).map(encodeURIComponent).join('/');
 
 function pickRef(poemId, voice) {
@@ -128,14 +130,21 @@ document.getElementById('copy').onclick=async()=>{
 };
 </script></body></html>`;
 // pairwise: per poem the pool is the take set plus the hidden liked reference (candidate 'ref')
+const factorial = !!manifest.poemMeta; // round 2 style: voice x temperature pool, no reference clip
+const tempLabel = (t) => (t == null ? 'default' : String(t));
 const pwData = {
   round: R,
   track: T,
   groups: groups.map((g) => {
-    const items = g.takes.map((t) => ({ id: t.takeId, cand: key[t.takeId], src: t.src }));
-    if (g.ref) items.push({ id: `ref-${g.poemId}`, cand: 'ref', src: g.ref.src });
-    const pairs = schedulePairs(items, `${T}-${R}-${g.poemId}`).map(([x, y]) => [x.id, y.id]);
-    return { poemId: g.poemId, title: g.title, lines: g.lines, items, pairs };
+    const meta = manifest.poemMeta?.[g.poemId] || {};
+    const items = g.takes.map((t) => {
+      const full = sorted.find((x) => x.takeId === t.takeId);
+      return { id: t.takeId, cand: key[t.takeId], src: t.src, ...(factorial ? { voice: full.voice, temp: tempLabel(full.temperature) } : {}) };
+    });
+    if (g.ref && !factorial) items.push({ id: `ref-${g.poemId}`, cand: 'ref', src: g.ref.src });
+    const sched = factorial ? scheduleBalanced : schedulePairs;
+    const pairs = sched(items, `${T}-${R}-${g.poemId}`).map(([x, y]) => [x.id, y.id]);
+    return { poemId: g.poemId, title: g.title, mood: meta.mood || '', moodGroup: meta.moodGroup || '', lines: g.lines, items, pairs };
   }),
 };
 const html = mode === 'stars' ? starsHtml() : pairwiseHtml(pwData);

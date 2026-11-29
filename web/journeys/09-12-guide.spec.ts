@@ -70,7 +70,7 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await expect(last.getByRole('link', { name: /Dry-eyed, I see Tears, from grief to love/ })).toBeVisible();
   });
 
-  test('9.5 and 2.18 the doors on Pathways and You finished follow the guide’s settings', async ({ page }) => {
+  test('9.5 and 2.18 the doors on Pathways and at the end of Tonight’s poem follow the guide’s settings', async ({ page }) => {
     await fresh(page, { 'mock.lastRead': JSON.stringify('1002') });
     await page.goto('./journey');
     await expect(page.getByText(/A poem about loving a place/)).toBeVisible();
@@ -83,24 +83,25 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await page.getByRole('radio', { name: 'PATHWAYS' }).click();
     await expect(doors).toHaveCount(3);
     await expect.poll(async () => (await doors.allTextContents()).join('|')).not.toBe(before.join('|'));
-    // You finished asks the same guide, with the same settings.
+    // The end of Tonight's poem asks the same guide, with the same settings.
     const finished = async () => {
       await page.goto('./p/qadhan?from=tonight');
       await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
-      await page.getByRole('link', { name: 'Tonight’s poem, finished' }).click();
-      await expect(page.locator('.door-card--finished')).toHaveCount(3);
-      return (await page.locator('.door-card--finished').allTextContents()).join('|');
+      const end = page.getByRole('region', { name: 'Where the guide would take you next' }).locator('.door-card');
+      await expect(end).toHaveCount(3);
+      return (await end.allTextContents()).join('|');
     };
     const modern = await finished();
     await page.evaluate(() => localStorage.setItem('mock.prefs', JSON.stringify({ classicalModern: 0 })));
     expect(await finished()).not.toBe(modern);
   });
 
-  test('2.17 the end-of-Tonight button is a centred pill, not a bare link', async ({ page }) => {
+  test('9.7 the end-of-step button is a centred pill, not a bare link', async ({ page }) => {
     await fresh(page);
-    await page.goto('./p/qadhan?from=tonight');
+    await page.goto('./journey/your-first-seven');
+    await page.getByRole('link', { name: /HEAVEN 3/ }).last().click();
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
-    const button = page.getByRole('link', { name: 'Tonight’s poem, finished' });
+    const button = page.getByRole('link', { name: 'Heaven 3 complete' });
     await expect(button).toBeVisible();
     await expect(button).toHaveCSS('height', '52px');
     await expect(button).toHaveCSS('justify-content', 'center');
@@ -118,14 +119,13 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     expect(Math.abs(label.cy - (box.y + box.height / 2))).toBeLessThan(6);
   });
 
-  test('2.18 Tonight’s poem, read to the end, offers three doors with reasons, or enough for tonight', async ({ page }) => {
+  test('2.18 Tonight’s poem ends like any poem, in three doors with reasons, plus enough for tonight', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/qadhan?from=tonight');
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
-    await page.getByRole('link', { name: 'Tonight’s poem, finished' }).click();
-    await expect(page.getByRole('heading', { name: 'You finished A mote in your eye.' })).toBeVisible();
-    await expect(page.getByText('The guide would take you to one of these next.')).toBeVisible();
-    const doors = page.locator('.door-card--finished');
+    // No detour through a separate screen: the doors are right under the last verse.
+    await expect(page.getByRole('link', { name: 'Tonight’s poem, finished' })).toHaveCount(0);
+    const doors = page.getByRole('region', { name: 'Where the guide would take you next' }).locator('.door-card');
     await expect(doors).toHaveCount(3);
     const image = doors.filter({ hasText: 'Tears, from grief to love' });
     await expect(image.locator('.door-card__text > span')).toHaveText([
@@ -133,7 +133,7 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
       'Tears, from grief to love',
       'Abu Firas',
     ]);
-    await page.getByRole('button', { name: 'ENOUGH FOR TONIGHT' }).click();
+    await page.getByRole('link', { name: 'ENOUGH FOR TONIGHT' }).click();
     await expect(page).toHaveURL(/\/journey$/);
   });
 

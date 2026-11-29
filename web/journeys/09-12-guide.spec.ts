@@ -96,6 +96,28 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     expect(await finished()).not.toBe(modern);
   });
 
+  test('2.17 the end-of-Tonight button is a centred pill, not a bare link', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/qadhan?from=tonight');
+    await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
+    const button = page.getByRole('link', { name: 'Tonight’s poem, finished' });
+    await expect(button).toBeVisible();
+    await expect(button).toHaveCSS('height', '52px');
+    await expect(button).toHaveCSS('justify-content', 'center');
+    await expect(button).toHaveCSS('align-items', 'center');
+    await expect(button).toHaveCSS('text-decoration-line', 'none');
+    // The label sits in the middle of the pill, not in its top-left corner.
+    const box = (await button.boundingBox())!;
+    const label = await button.evaluate((el) => {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const b = r.getBoundingClientRect();
+      return { cx: b.x + b.width / 2, cy: b.y + b.height / 2 };
+    });
+    expect(Math.abs(label.cx - (box.x + box.width / 2))).toBeLessThan(4);
+    expect(Math.abs(label.cy - (box.y + box.height / 2))).toBeLessThan(6);
+  });
+
   test('2.18 Tonight’s poem, read to the end, offers three doors with reasons, or enough for tonight', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/qadhan?from=tonight');

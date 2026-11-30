@@ -377,7 +377,7 @@
       "journeys": [
         "04-explore-05-poet.spec.ts › 5.1 every poet in Explore opens a page of their poems; 5.3 the poet tab shows the bio",
         "04-explore-05-poet.spec.ts › 5.3 a poet with no bio or region yet says so, and the page still works",
-        "live.spec.ts › 5.3 the poet tab shows where to find the poet",
+        "live.spec.ts › 5.3 the poet tab shows the English bio and where to find the poet",
         "prod.spec.ts › 4.1 → 5.3 the poet of the week has a bio on the poet tab"
       ]
     },

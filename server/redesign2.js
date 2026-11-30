@@ -100,10 +100,19 @@ export function devEventsMiddleware(req, res, next) {
   next();
 }
 
+// Existing poem notes may quote an Arabic title inside otherwise English prose.
+function poetInsight(note, bioEn) {
+  const latinLetters =
+    typeof note === 'string' ? (note.match(/\p{Script=Latin}/gu)?.length ?? 0) : 0;
+  const arabicLetters =
+    typeof note === 'string' ? (note.match(/\p{Script=Arabic}/gu)?.length ?? 0) : 0;
+  return latinLetters > arabicLetters ? note.trim() : (bioEn?.trim() ?? '');
+}
+
 // ── Gemini, server-side only (no key ever reaches the client) ──────────────
 const PROMPTS = {
   explanation: ({ arabic, poet }) =>
-    `You are a guide to Arabic poetry for English readers. Poem by ${poet}:\n${arabic.join('\n')}\n\nReturn JSON {"meaning": string (one paragraph, plain English, what the poem says and how), "poet": string (two sentences on the poet)}.`,
+    `You are a guide to Arabic poetry for English readers. Poem by ${poet}:\n${arabic.join('\n')}\n\nReturn JSON {"meaning": string (one paragraph, plain English, what the poem says and how)}.`,
   gloss: ({ arabic, line, word }) =>
     `Arabic verse line: ${arabic[line]}\nWord number ${word + 1} (counting from the right): ${(arabic[line] ?? '').split(/\s+/)[word]}\nReturn JSON {"word": the word with vowel marks, "translit": simple transliteration, "root": the three root letters separated by spaces, "partOfSpeech": short, e.g. "noun · object of kiss", "meaning": its meaning in this line, one sentence, "otherSenses": one sentence}.`,
 };
@@ -498,19 +507,30 @@ export function registerRedesign2(
       // Older clients can still request recommendations through this route.
       if (kind === 'doors') return res.json(await doors(id, parseSteer(req.query)));
       const hit = await pool.query(
-        'SELECT payload FROM poem_ai_text WHERE poem_id = $1 AND kind = $2 AND key = $3',
+        `SELECT a.payload, po.bio_en
+         FROM poem_ai_text a
+         LEFT JOIN poems p ON p.id = a.poem_id AND a.kind = 'explanation'
+         LEFT JOIN poets po ON po.id = p.poet_id
+         WHERE a.poem_id = $1 AND a.kind = $2 AND a.key = $3`,
         [id, kind, key]
       );
-      if (hit.rows.length) return res.json({ ...hit.rows[0].payload, cached: true });
+      if (hit.rows.length) {
+        const { payload, bio_en } = hit.rows[0];
+        return res.json({
+          ...payload,
+          ...(kind === 'explanation' ? { poet: poetInsight(payload.poet, bio_en) } : {}),
+          cached: true,
+        });
+      }
       const { rows } = await pool.query(
-        `SELECT p.id, ${contentExpr()} AS arabic, p.cached_explanation, p.cached_author_bio, po.bio AS poet_bio, COALESCE(po.name_en, po.name) AS poet_en FROM poems p JOIN poets po ON po.id = p.poet_id WHERE p.id = $1`,
+        `SELECT p.id, ${contentExpr()} AS arabic, p.cached_explanation, po.bio_en, COALESCE(po.name_en, po.name) AS poet_en FROM poems p JOIN poets po ON po.id = p.poet_id WHERE p.id = $1`,
         [id]
       );
       if (!rows.length) return res.status(404).json({ error: 'Poem not found' });
       const r = rows[0];
       let payload = null;
       if (kind === 'explanation' && r.cached_explanation) {
-        payload = { meaning: r.cached_explanation, poet: r.poet_bio || r.cached_author_bio || '' };
+        payload = { meaning: r.cached_explanation };
       } else if (gemini) {
         payload = await gemini(kind, {
           arabic: splitLines(r.arabic),
@@ -518,15 +538,17 @@ export function registerRedesign2(
           line: Number(req.query.line) || 0,
           word: Number(req.query.word) || 0,
         });
-        if (kind === 'explanation' && payload && !payload.poet)
-          payload.poet = r.poet_bio || r.cached_author_bio || '';
       }
       if (!payload) return res.status(503).json({ error: 'AI text unavailable' });
+      // The profile fallback belongs in the response so a bio edit reaches old insights.
+      if (kind === 'explanation') payload = { meaning: payload.meaning };
       await pool.query(
         'INSERT INTO poem_ai_text (poem_id, kind, key, payload, model) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING',
         [id, kind, key, payload, gemini ? 'gemini' : 'cached']
       );
-      res.json(payload);
+      res.json(
+        kind === 'explanation' ? { ...payload, poet: poetInsight(null, r.bio_en) } : payload
+      );
     } catch (e) {
       fail(res, 'ai', e);
     }
@@ -683,7 +705,7 @@ export function registerRedesign2(
 
   // ── Poets ────────────────────────────────────────────────────────────────
   const POET_SELECT = `
-    SELECT po.slug, po.name AS name_ar, COALESCE(po.name_en, po.name) AS name_en, e.slug AS era_key, po.region, po.bio,
+    SELECT po.slug, po.name AS name_ar, COALESCE(po.name_en, po.name) AS name_en, e.slug AS era_key, po.region, po.bio_en,
            po.birth_year, po.death_year, po.active_year,
            (SELECT COUNT(*)::int FROM poems p WHERE p.poet_id = po.id AND p.full_poem_id IS NULL) AS poem_count
     FROM poets po LEFT JOIN eras e ON e.id = po.era_id`;
@@ -701,7 +723,7 @@ export function registerRedesign2(
           : r.active_year
             ? `fl. ${r.active_year}`
             : '',
-    bio: r.bio ?? '',
+    bio: r.bio_en?.trim() ?? '',
     poemCount: r.poem_count,
     initial: [...(r.name_ar ?? 'ش').replace(/^(ال|أبو |ابن )/, '')][0] ?? 'ش',
   });

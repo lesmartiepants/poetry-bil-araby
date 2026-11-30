@@ -59,7 +59,10 @@ test.describe('@live V1 against the real API', () => {
     await page.goto('./p/24');
     await expect(page.getByText('A second line made for testing')).toBeVisible();
     await page.getByRole('button', { name: 'Insights' }).click();
-    await expect(page.getByRole('dialog', { name: 'Insights' }).getByText('A fixture explanation')).toBeVisible();
+    const insights = page.getByRole('dialog', { name: 'Insights' });
+    await expect(insights.getByText('A fixture explanation')).toBeVisible();
+    await insights.getByRole('radio', { name: 'THE POET' }).click();
+    await expect(insights.getByText('The eighth fixture poet appears in the test reader.')).toBeVisible();
   });
 
   test('@live 2.17 with the guide live, every poem ends with three doors that have reasons', async ({ page }) => {
@@ -119,9 +122,10 @@ test.describe('@live V3 against the real API', () => {
     await expect(page.getByRole('link', { name: /POEM 01/ })).toBeVisible();
   });
 
-  test('@live 5.3 the poet tab shows where to find the poet', async ({ page }) => {
+  test('@live 5.3 the poet tab shows the English bio and where to find the poet', async ({ page }) => {
     await fresh(page);
     await page.goto('./poet/test-poet-five/about');
+    await expect(page.locator('.poet-bio__lead')).toHaveText('This fixture poet appears in the test journey.');
     await expect(page.getByText(/FIND TEST POET FIVE IN/)).toBeVisible();
     await expect(page.getByRole('link', { name: /Fixture journey/ })).toBeVisible();
   });

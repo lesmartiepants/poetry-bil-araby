@@ -108,13 +108,15 @@ const PROMPTS = {
     `"translit": simple transliteration, ` +
     `"root": the root letters separated by spaces, ` +
     `"rootMeaning": the root's core meaning in 1-3 English words, e.g. "barking", ` +
-    `"built": how the word is built, in plain English, at most 12 words, no grammar jargon (no "participle", "preposition", "genitive"), e.g. "the one who makes a dog bark, with li-, \\"to\\"", ` +
+    `"built": the added bits and the sense, in plain English, at most 12 words, no grammar jargon (no "participle", "preposition", "genitive"). Write it as "<added bits>: <sense>", e.g. "li-, \\"to\\": the one who makes dogs bark"; if nothing is added to the root, just the sense, ` +
+    `"family": 2 or 3 common Arabic words from the same root (not this word), each {"ar": the word with vowel marks, "en": 1-3 English words}, e.g. [{"ar": "نَبَحَ", "en": "it barked"}, {"ar": "نُباح", "en": "barking"}], ` +
     `"partOfSpeech": short, e.g. "noun · object of kiss", ` +
     `"meaning": its meaning in this line, one sentence, ` +
     `"otherSenses": one sentence}.`,
 };
-/** A gloss is current when it carries the short translation and the plain-English build line. */
-export const glossComplete = (g) => !!(g && g.translation && g.rootMeaning && g.built);
+/** A gloss is current when it carries the short translation, the plain-English build line and the root family. */
+export const glossComplete = (g) =>
+  !!(g && g.translation && g.rootMeaning && g.built && Array.isArray(g.family) && g.family.length);
 export async function geminiText(kind, input) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;

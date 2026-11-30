@@ -107,9 +107,10 @@
       "version": "V1.3",
       "journeys": [
         "02-reading.spec.ts › 2.6 Hear this word only plays a take matching the selected word",
-        "02-reading.spec.ts › 2.6 tap a word shows its root and meaning in this line",
+        "02-reading.spec.ts › 2.6 tap a word shows its translation and its meaning in this line, with the grammar folded",
         "02-reading.spec.ts › 2.6 the word sheet leads with its English translation",
-        "02-reading.spec.ts › 2.6 the word sheet has no footer sentence, a real play button, and fits a 390px screen with the longest word",
+        "02-reading.spec.ts › 2.6 How it’s built unfolds the root, its family, how the word is put together, and other senses",
+        "02-reading.spec.ts › 2.6 the sheet fits a 390px screen with the longest word, folded and unfolded, and Hear this word is a real button",
         "03-listening.spec.ts › 2.6 a word that will not play says so quietly and the button returns to play",
         "03-listening.spec.ts › 2.6 the gloss leads with the translation; Hear this word pauses the recitation and closing stops it"
       ]

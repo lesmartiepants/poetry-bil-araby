@@ -8,11 +8,11 @@ import { transliterate } from '@core/logic/transliterate';
 import { glossTranslation } from '@core/logic/gloss';
 import { words } from '@core/logic/arabic';
 import { followTarget, initialFold, nextFold, shouldFollow, type FoldState } from '@core/logic/scroll';
-import type { Poem } from '@core/types';
+import type { Gloss, Poem } from '@core/types';
 import { DEFAULT_VOICE } from '@core/voices';
 import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch } from '@ds/primitives';
 import { TAB_ROOTS, arrivedByTab, clearTabArrival, readerOwner, useGoBack } from '@components/navigation';
-import { Back, Heart, Lamp, Mark, Pause, Play, Share, Spinner, Stop } from '@ds/icons';
+import { Back, Chevron, Close, Heart, Lamp, Mark, Pause, Play, Share, Spinner, Stop } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
 import { useOverlay } from '@components/overlays';
 import { usePlayback } from '@components/playback';
@@ -389,35 +389,80 @@ function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: 
   const hearLabel = hear === 'loading' ? 'Loading' : hear === 'playing' ? 'Stop' : 'Hear this word';
   return (
     <Sheet label="Word meaning" onClose={onClose}>
-      <div className="sheet__head">
-        {g.data ? <h2 className="gloss__translation">{glossTranslation(g.data)}</h2> : <span className="gloss__translation gloss__translation--wait" aria-hidden>…</span>}
-        <button className="icon-btn icon-btn--muted" aria-label="Close" onClick={onClose}>×</button>
+      <div className="gloss__top">
+        {g.data ? <span lang="ar" className={`ar gloss__ar${g.data.word.length > 9 ? ' gloss__ar--long' : ''}`}>{g.data.word}</span> : <span />}
+        <div className="gloss__actions">
+          {g.data && (
+            <button className="gloss__hear" aria-label={hearLabel} onClick={hearWord}>
+              {hear === 'loading' ? <Spinner size={18} /> : hear === 'playing' ? <Stop size={16} /> : <Play size={16} />}
+            </button>
+          )}
+          <button className="icon-btn icon-btn--muted" aria-label="Close" onClick={onClose}><Close size={18} /></button>
+        </div>
       </div>
       {g.isLoading && <Skeleton lines={3} />}
       {g.error && <MarginNote message="The meaning didn’t load." onRetry={() => g.refetch()} />}
       {g.data && (
-        <div className="stack gap-10">
-          <div className="row between" style={{ gap: 14, alignItems: 'center' }}>
-            <button className="gloss__hear" aria-label={hearLabel} onClick={hearWord}>
-              {hear === 'loading' ? <Spinner size={18} /> : hear === 'playing' ? <Stop size={16} /> : <Play size={16} />}
-            </button>
-            <div className="gloss__word">
-              <span lang="ar" className={`ar gloss__ar${g.data.word.length > 9 ? ' gloss__ar--long' : ''}`}>{g.data.word}</span>
-              <span className="gloss__translit">{g.data.translit}</span>
-            </div>
+        <div className="gloss__body">
+          <div className="gloss__title">
+            <h2 className="gloss__translation">{glossTranslation(g.data)}</h2>
+            <span className="gloss__translit">{g.data.translit}</span>
           </div>
           {hear === 'failed' && <p className="t-note" role="status">Couldn’t play that word.</p>}
-          <div className="gloss__chips">
-            <span className="chip chip--sm">ROOT <span lang="ar" className="ar" style={{ letterSpacing: 2 }}>{g.data.root}</span></span>
-            <span className="chip chip--sm">{g.data.partOfSpeech.toUpperCase()}</span>
-          </div>
-          <p className="t-eyebrow">IN THIS LINE</p>
-          <p className="t-lede" style={{ fontSize: 20, color: 'var(--c-text)', marginTop: -4 }}>{g.data.meaning}</p>
-          <p className="t-eyebrow">OTHER SENSES</p>
-          <p className="t-small" style={{ marginTop: -4 }}>{g.data.otherSenses}</p>
+          <p className="gloss__meaning">{g.data.meaning}</p>
+          <GlossBuilt g={g.data} />
         </div>
       )}
     </Sheet>
+  );
+}
+
+/** The folded "How it's built" area: the root with its family, how this word is put together, and other senses. */
+function GlossBuilt({ g }: { g: Gloss }) {
+  const [open, setOpen] = useState(false);
+  const letters = g.root.includes(' ') ? g.root.split(/\s+/).filter(Boolean) : [...g.root];
+  const family = (g.family ?? []).slice(0, 2);
+  const tiles = family.length ? [...family.map((f) => ({ ...f, here: false })), { ar: g.word, en: glossTranslation(g), here: true }] : [];
+  const sep = g.built?.indexOf(': ') ?? -1;
+  return (
+    <div className="gloss__fold">
+      <button className="gloss__foldbtn" aria-expanded={open} aria-controls="gloss-built" onClick={() => setOpen(!open)}>
+        <span className="gloss__foldlabel">
+          <span lang="ar" className="ar gloss__rootmini">{letters.join(' ')}</span>
+          <span>How it’s built</span>
+        </span>
+        <Chevron size={16} style={{ transform: open ? 'rotate(-90deg)' : 'rotate(90deg)' }} />
+      </button>
+      {open && (
+        <div id="gloss-built" className="gloss__open">
+          <div className="gloss__root">
+            <span className="t-eyebrow">THE ROOT{g.rootMeaning ? ` · ${g.rootMeaning.toUpperCase()}` : ''}</span>
+            <div lang="ar" dir="rtl" className="gloss__letters">{letters.map((l, i) => <span key={i}>{l}</span>)}</div>
+            {tiles.length > 0 && (
+              <div className="gloss__tiles" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
+                {tiles.map((t, i) => (
+                  <div key={i} className={`gloss__tile${t.here ? ' gloss__tile--here' : ''}`} data-here={t.here || undefined}>
+                    <span lang="ar" className="ar gloss__tilear">{t.ar}</span>
+                    <span className="gloss__tileen">{t.en}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="gloss__here">
+              {g.built
+                ? sep > 0
+                  ? <>Here with {g.built.slice(0, sep)}: <b>{g.built.slice(sep + 2)}</b></>
+                  : <>Here: <b>{g.built}</b></>
+                : g.partOfSpeech ? <>Here: <b>{g.partOfSpeech.charAt(0).toLowerCase() + g.partOfSpeech.slice(1)}</b></> : null}
+            </p>
+          </div>
+          <div className="gloss__other">
+            <span className="t-eyebrow">OTHER SENSES</span>
+            <p className="t-small">{g.otherSenses}</p>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

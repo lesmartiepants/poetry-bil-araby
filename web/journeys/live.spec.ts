@@ -229,7 +229,7 @@ test.describe('@live V3 against the real API', () => {
     await note.click();
     await expect(page.getByRole('navigation', { name: 'Now playing' })).toBeVisible();
   });
-  test('@live 3.3 the voice panel changes the source of an open player', async ({ page, request }) => {
+  test('@live 3.3 the voice panel switches AUTO, LIVE and REST, and each calls its own path', async ({ page, request }) => {
     expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Orus`)).status()).toBe(200);
     await fresh(page);
     const hits = { live: 0, file: 0 };

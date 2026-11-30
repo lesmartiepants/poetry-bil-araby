@@ -51,7 +51,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "2.6 · Tap a word · its meaning in this line",
+      "title": "2.6 · Tap a word · How it’s built open: the root and its family",
       "w": 390,
       "x": 2350,
       "y": 4048
@@ -414,7 +414,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "2.2 · Scrolling · dock folds into the mark",
+      "title": "2.2 · Scrolling · dock folds into the mark, tab bar goes too",
       "w": 390,
       "x": 470,
       "y": 4048
@@ -1889,6 +1889,51 @@
       "w": 1020,
       "x": 4230,
       "y": 4048
+    },
+    "FRWordGlossFolded.dc.html": {
+      "h": 844,
+      "page": "bottom",
+      "radius": 44,
+      "title": "2.6a · Tap a word · meaning first, How it’s built folded",
+      "w": 390,
+      "x": 5340,
+      "y": 4048
+    },
+    "ContinueStripJourney.dc.html": {
+      "h": 844,
+      "page": "bottom",
+      "radius": 44,
+      "title": "#820 · Continue reading · Journey (Tonight): resume strip",
+      "w": 390,
+      "x": 3290,
+      "y": 9520
+    },
+    "ContinueStripExplore.dc.html": {
+      "h": 844,
+      "page": "bottom",
+      "radius": 44,
+      "title": "#820 · Continue reading · Explore: resume strip",
+      "w": 390,
+      "x": 3760,
+      "y": 9520
+    },
+    "ContinueStripHub.dc.html": {
+      "h": 844,
+      "page": "bottom",
+      "radius": 44,
+      "title": "#820 · Continue reading · Library hub: resume strip",
+      "w": 390,
+      "x": 4230,
+      "y": 9520
+    },
+    "ContinueHeroPoems.dc.html": {
+      "h": 844,
+      "page": "bottom",
+      "radius": 44,
+      "title": "#820 · Continue reading · Library → Poems: hero card",
+      "w": 390,
+      "x": 4700,
+      "y": 9520
     }
   },
   "createdOnFiles": {
@@ -2038,7 +2083,9 @@
     "arcErrInl",
     "fl_flow10a",
     "brErr",
-    "numbering"
+    "numbering",
+    "frN0a",
+    "fl_Continue820"
   ],
   "notes": {
     "frN14": {
@@ -2081,7 +2128,7 @@
       "w": 390,
       "x": 2350,
       "y": 4932,
-      "text": "From: tapping any Arabic word on the reading screen (2.1), or MEANING after tapping a word while listening (3.7).\nThe word lifts in gold; the sheet's header is the word's short English translation in this line (here \"the wall\"), then the word, its sounds, its root, its sense in this line, and other senses. The play button, Hear this word, recites just that word; if the recitation is playing it pauses first. Glosses are written by the guide (Gemini) once per word in its line and cached.\nSwipe down or × closes, back to 2.1 in place."
+      "text": "From: tapping any Arabic word on the reading screen (2.1), or MEANING after tapping a word while listening (3.7).\nMeaning first, grammar folded. Top row: the word, a round Hear this word button and close. Then the translation in this line as the header (here “to the night caller”), its sounds, and the meaning in this line as body text. Then How it’s built ⌄ with the root letters; folded, that is 2.6a.\nOpen (this frame): THE ROOT · BARKING with the large root letters, the root’s family in tiles (it barked, barking, and this word highlighted, “makes dogs bark”) and “Here with li-, ‘to’: the one who makes dogs bark”; then OTHER SENSES. Hear this word recites just that word, pausing the recitation first. Glosses are written by the guide (Gemini) once per word in its line and cached.\nSwipe down or × closes, back to 2.1 in place."
     },
     "frN1": {
       "page": "bottom",
@@ -2109,7 +2156,7 @@
       "w": 390,
       "x": 2820,
       "y": 8580,
-      "text": "While listening, tapping a word highlights the whole word, as in reading mode, and frames its verse with two chips: PLAY FROM HERE jumps the recitation to that verse (the player shows LINE 3 OF 4), and MEANING opens 2.6 for the word tapped. Closing the menu clears the highlight. Not listening: a tap goes straight to 2.6."
+      "text": "While listening, tapping a word highlights the whole word, as in reading mode, and frames its verse with two chips: PLAY FROM HERE jumps the recitation to that verse (the player shows LINE 3 OF 4), and MEANING opens the sheet for the word tapped, folded (2.6a); How it’s built opens it (2.6). Closing the menu clears the highlight. Not listening: a tap goes straight to 2.6a."
     },
     "frN5": {
       "page": "bottom",
@@ -2264,7 +2311,7 @@
     "fl_NCollection": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: a collection in Explore (4.1) or Library (8.15).\nCover, intro, numbered list; any row → that poem. The shared progress bar sits above the tabs: segments, '1 of 12', and Continue → the next unread poem (2.1). Same bar as journeys (9.6).",
+      "text": "From: a collection in Explore (4.1) or Library (8.15).\nCover, intro, numbered list; any row → that poem. The shared progress bar sits above the tabs: segments, '1 of 12', and Continue → the next unread poem (2.1); each poem ends inline with the next in the collection (9.7). Same bar as journeys (9.6).",
       "w": 390,
       "x": 470,
       "y": 28260
@@ -2288,7 +2335,7 @@
     "fl_NEnd": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: reading past the last line.\nNext: a door → that poem (2.1) · swipe up → 2.18 (You finished) · Journey tab.",
+      "text": "From: reading past the last line.\nNext: a door → that poem (2.1) · swipe up → 2.18 (You finished) · Journey tab.\nThe tab bar always shows at the end of a poem.",
       "w": 390,
       "x": 0,
       "y": 22788
@@ -2312,7 +2359,7 @@
     "fl_NFan": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: tap the mark (2.2).\nThe five actions: Listen, Insights, Keep, Share, Aa (text and page settings → 2.4). Aa lives here now, not in the header corner.\nNext: an action · tap the mark again or outside → 2.2.",
+      "text": "From: tap the mark (2.2), or the mark on the player (3.4).\nThe tap opens the fan and brings up the tab bar, so the mark is also the way out: the bar rides over the scrim and stays tappable. The fan opens above the bar.\nThe five actions: Listen, Insights, Keep, Share, Aa (text and page settings → 2.4). The text action is called Aa everywhere.\nNext: an action · tap the mark again or outside → 2.2 (the bar stays until the next scroll down) · a tab → that tab.",
       "w": 390,
       "x": 940,
       "y": 4932
@@ -2320,7 +2367,7 @@
     "fl_NFinished": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: reading Tonight's poem (9.4) to its last verse, when it isn't part of a journey. A journey poem gets 9.7 instead.\nSame end as every poem (2.17): the guide's three doors under the last verse, nothing extra. Use the tab bar to leave the reader.",
+      "text": "From: reading Tonight's poem (9.4) to its last verse, when it isn't part of a journey. A journey poem gets 9.7 instead.\nSame end as every poem (2.17): the guide's three doors under the last verse, nothing extra. The tab bar is showing, so it is the way out.",
       "w": 390,
       "x": 470,
       "y": 22788
@@ -2328,7 +2375,7 @@
     "fl_NHeavenDone": {
       "fill": "gray",
       "page": "bottom",
-      "text": "Below the last verse, show the path title and a preview of the next poem. Use “NEXT IN THIS JOURNEY” for journeys and “NEXT IN THIS COLLECTION” for collections.\nRead opens the next poem at its first verse. See all opens the full list.",
+      "text": "The poem's own end, inline: below the last verse, the path title and a preview of the next poem. Use “NEXT IN THIS JOURNEY” for journeys and “NEXT IN THIS COLLECTION” for collections.\nRead opens the next poem at its first verse. See all opens the full list. There is no separate “poem complete” screen; the old step-done address just redirects to the poem.\nThe tab bar shows at the end, and the lit tab never changes mid-flow: Pathways → journey → step → end → next keeps Journey lit (a collection opened from Explore keeps Explore lit).",
       "w": 390,
       "x": 3290,
       "y": 26436
@@ -2336,7 +2383,7 @@
     "fl_NImmersed": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: scrolling down in 2.1, when nothing is playing.\nNext: any small scroll up → dock returns (2.1) · tap the mark → 2.3.\nWhile listening, nothing folds: the full player stays at every scroll position (3.4).",
+      "text": "From: scrolling down in 2.1.\nPast 80 px the dock folds into the mark and the tab bar goes with it, so the poem has the whole screen. Any small scroll up brings both back (2.1), and at the end of the poem the bar always shows (2.17). Scrolls the app makes itself (restoring a place, following the voice) never toggle it.\nNext: tap the mark → 2.3 (the fan opens and the tab bar comes up with it).\nWhile listening the dock is the player, which never folds (3.4); the tab bar still follows the scroll.",
       "w": 390,
       "x": 470,
       "y": 4932
@@ -2352,7 +2399,7 @@
     "fl_NJourney": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: a journey in Pathways (9.5).\nPath of seven heavens; locked ones show who's coming. The shared progress bar sits above the tabs: segments, '2 of 7', and Continue → the next heaven's poem (2.1). Same bar as collections (10.2).",
+      "text": "From: a journey in Pathways (9.5).\nPath of seven heavens; locked ones show who's coming. The shared progress bar sits above the tabs: segments, '2 of 7', and Continue → the next heaven's poem (2.1); that poem ends inline with the next one (9.7). Same bar as collections (10.2).",
       "w": 390,
       "x": 2820,
       "y": 26436
@@ -2360,7 +2407,7 @@
     "fl_NJourneyDone": {
       "fill": "gray",
       "page": "bottom",
-      "text": "Below the final verse of the last poem, show “All [count], complete.” Suggest the next journeys and offer links to the full list and back to Tonight.",
+      "text": "The final poem ends in the same place, inline: below the last verse, “All [count], complete.” Suggest the next journeys and offer links to the full list and back to Tonight. No separate completion screen; the Journey tab stays lit.",
       "w": 390,
       "x": 3760,
       "y": 26436
@@ -2472,7 +2519,7 @@
     "fl_NListenAnim": {
       "fill": "gray",
       "page": "bottom",
-      "text": "8 s loop. From the full player (3.4), tap the mark → a gold ripple, the player fades away, the night sky fades in, the mark grows into the fan's centre and the five actions (Listen, Insights, Keep, Share, Aa) spring out with a 60 ms stagger. Tap the centre to close: the same motion in reverse, back to the player.\nAudio never stops. Reduced motion: the fan simply appears.",
+      "text": "8 s loop. From the full player (3.4), tap the mark → a gold ripple, the player fades away, the night sky fades in, the mark grows into the fan's centre and the five actions (Listen, Insights, Keep, Share, Aa) spring out with a 60 ms stagger, above the tab bar, which stays in view. Tap the centre to close: the same motion in reverse, back to the player.\nAudio never stops. Reduced motion: the fan simply appears.",
       "w": 390,
       "x": 1880,
       "y": 8580
@@ -2488,7 +2535,7 @@
     "fl_NListenFan": {
       "fill": "gray",
       "page": "bottom",
-      "text": "Same five as 2.3: Listen, Insights, Keep, Share, Aa. While playing, Listen shows a pause ring; tapping it pauses. Audio keeps playing while the fan is open. The read-along stays visible, dimmed, behind the fan. Closing the fan returns to the full player (3.4).",
+      "text": "Same five as 2.3: Listen, Insights, Keep, Share, Aa. The mark also brings up the tab bar, which rides over the scrim; the fan opens above it. While playing, Listen shows a pause ring; tapping it pauses. Audio keeps playing while the fan is open. The read-along stays visible, dimmed, behind the fan. Closing the fan returns to the full player (3.4).",
       "w": 390,
       "x": 2350,
       "y": 8580
@@ -2496,7 +2543,7 @@
     "fl_NListenPill": {
       "fill": "gray",
       "page": "bottom",
-      "text": "While listening, the full player stays at every scroll position: the mark, LINE n OF m, VOICE ▾, the segments and the play/pause button. Nothing collapses.\nThe page follows the voice: the verse being recited scrolls into view, and holds still for a few seconds after you scroll by hand. Reduced motion jumps instead. Read along continues mid-poem: the word being recited keeps glowing as the page follows it.\nNext: the mark → 3.6 · VOICE → 3.3.",
+      "text": "While listening, the full player stays at every scroll position: the mark, LINE n OF m, VOICE ▾, the segments and the play/pause button. Nothing collapses.\nThe tab bar still follows the scroll: it goes on the way down, so the player drops to the bottom edge as here, and it returns on any scroll up with the player riding 8 px above it (3.1).\nThe page follows the voice: the verse being recited scrolls into view, and holds still for a few seconds after you scroll by hand. Reduced motion jumps instead. Read along continues mid-poem: the word being recited keeps glowing as the page follows it.\nNext: the mark → 3.6 · VOICE → 3.3. Switching tabs stops the audio; the poem comes back paused with Resume (3.1).",
       "w": 390,
       "x": 1410,
       "y": 8580
@@ -2544,7 +2591,7 @@
     "fl_NReading": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: Begin on Journey (9.4), a pathway (9.5), Explore, or Library.\nNext: scroll → 2.2 · Listen → 3.1 (the dock becomes the player, in place) · Insights → 2.5 · Save → 6.1 · Share → 7.1 · last line → 2.17 · ← back to where you came from.\nHeader: back and the mark only. Aa moved into the mark's fan.",
+      "text": "From: Begin on Journey (9.4), a pathway (9.5), Explore, or Library.\nThe tab bar shows when a poem opens, lit on the tab that opened the poem (here Journey), and the dock rides 8 px above it.\nNext: scroll → 2.2 · Listen → 3.1 (the dock becomes the player, in place) · Insights → 2.5 · Save → 6.1 · Share → 7.1 · last line → 2.17 · a tab → that tab · ← back to where you came from.\nHeader: back and the mark only. Aa lives in the mark's fan (2.3). Other reader frames (errors, keep, loading) draw the dock without the tab bar to keep the state in focus; in the app the bar is there whenever 2.1 shows it.",
       "w": 390,
       "x": 0,
       "y": 4932
@@ -2720,7 +2767,7 @@
     "fl_RaMix": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: Listen in the reading dock (2.1) or the fan (2.3).\nThe dock becomes the player in place. Read along: words still to come stay white, the word being recited glows gold, words already recited fade to 45%. The English line for the verse being recited turns gold; the others sit at 40%. LINE n OF 4, four progress segments, VOICE ▾ (3.3), pause.\nWhile the recitation loads, the main button shows a circular spinner instead of pause; tap it to cancel and the dock returns. If it fails, the button reads Try again (3.8).\nThe page follows the voice; the player stays whole as you scroll (3.4). Next: the mark → 3.6 · voice → 3.3.",
+      "text": "From: Listen in the reading dock (2.1) or the fan (2.3).\nThe dock becomes the player in place, 8 px above the tab bar. Read along: words still to come stay white, the word being recited glows gold, words already recited fade to 45%. The English line for the verse being recited turns gold; the others sit at 40%. LINE n OF 4, four progress segments, VOICE ▾ (3.3), pause.\nWhile the recitation loads, the main button shows a circular spinner instead of pause; tap it to cancel and the dock returns. If it fails, the button reads Try again (3.8).\nThe page follows the voice; the player stays whole as you scroll (3.4). Leaving for another tab stops the audio; coming back to the poem shows the player paused at that line, with Resume. Opening a different poem, or the recitation ending, forgets the place.\nNext: the mark → 3.6 · voice → 3.3.",
       "w": 390,
       "x": 0,
       "y": 8580
@@ -3330,7 +3377,7 @@
       "w": 390,
       "x": 2820,
       "y": 3108,
-      "text": "The reading screen has no tab bar, so the same toggle lives on the action dock: long-press the dock, or the mark once the dock has folded into it (2.2), for about 0.8 s. The heart has no long-press, so nothing clashes."
+      "text": "On a poem the tab bar comes and goes with the scroll, so the same toggle lives on the action dock: long-press the dock, or the mark once the dock has folded into it (2.2), for about 0.8 s. The heart has no long-press, so nothing clashes."
     },
     "frN26": {
       "page": "bottom",
@@ -3578,6 +3625,20 @@
       "y": 0,
       "fill": "blue",
       "text": "NUMBERING · N.x\nN is the feature area and never changes: 1 Shell and developer panel · 2 Reading · 3 Listening · 4 Explore · 5 Poet pages · 6 Keep and lists · 7 Share · 8 Library · 9 Journey and first run · 10 Collections · 11 Search · 12 You.\nA later version continues its area's sequence: V1 reading ends at 2.16, V3 adds 2.17 and 2.18. A new feature takes the next free number in its area; a new area takes the next free N."
+    },
+    "frN0a": {
+      "page": "bottom",
+      "w": 390,
+      "x": 5340,
+      "y": 4932,
+      "text": "From: tapping a word (2.1), or MEANING while listening (3.7).\nThe sheet always opens like this: the Arabic word, Hear this word and close, the translation, the sounds and the meaning in this line. How it’s built shows only the root letters; tapping the row opens it (2.6), tapping again folds it."
+    },
+    "fl_Continue820": {
+      "page": "bottom",
+      "w": 860,
+      "x": 3290,
+      "y": 10404,
+      "text": "Continue reading (#820): designed, not built yet.\nTapping a tab opens that tab's top screen. If your last place was an unfinished poem, a resume strip docked just above the tab bar offers to pick it up on Journey (Tonight), Explore and the Library hub; on Library → Poems a hero card at the top does the same, with START OVER beside CONTINUE.\nCONTINUE (the arrow) reopens the poem at that line (2.1, with the tab you came from lit). The strip hides after Continue, after ×, or when the poem is finished, and it is not shown on a poem or a sheet. Same rule in all four frames; there is no strip when there is nothing unfinished."
     }
   },
   "order": [
@@ -3794,7 +3855,12 @@
     "FRV1End.dc.html",
     "FRYouV1.dc.html",
     "FRExploreDiff.dc.html",
-    "FRDeleteAccount.dc.html"
+    "FRDeleteAccount.dc.html",
+    "FRWordGlossFolded.dc.html",
+    "ContinueStripJourney.dc.html",
+    "ContinueStripExplore.dc.html",
+    "ContinueStripHub.dc.html",
+    "ContinueHeroPoems.dc.html"
   ],
   "pages": [
     {

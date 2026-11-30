@@ -2319,7 +2319,7 @@
     "fl_NHeavenDone": {
       "fill": "gray",
       "page": "bottom",
-      "text": "Below the last verse of a journey or collection poem, show the path title and one mark per poem. Completed steps are gold and the current poem is ringed.\nRead opens the next poem at its first verse. See all opens the full list.",
+      "text": "Below the last verse, show the path title and a preview of the next poem. Journey previews are headed “Next in this journey.”\nRead opens the next poem at its first verse. See all opens the full list.",
       "w": 390,
       "x": 3290,
       "y": 26436
@@ -2351,7 +2351,7 @@
     "fl_NJourneyDone": {
       "fill": "gray",
       "page": "bottom",
-      "text": "Below the final verse of the last poem, show the full row of marks and “All [count], complete.” Suggest the next journeys and offer links to the full list and back to Tonight.",
+      "text": "Below the final verse of the last poem, show “All [count], complete.” Suggest the next journeys and offer links to the full list and back to Tonight.",
       "w": 390,
       "x": 3760,
       "y": 26436

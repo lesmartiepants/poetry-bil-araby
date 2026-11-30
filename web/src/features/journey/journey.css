@@ -473,27 +473,6 @@
   margin: 0;
   text-align: center;
 }
-.step-done__marks {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin: 16px 0 20px;
-}
-.step-done__marks > span {
-  display: flex;
-  padding: 3px;
-  border-radius: 50%;
-}
-.step-done__marks > span.is-now {
-  box-shadow: 0 0 0 1.5px var(--c-accent);
-}
-.step-done__marks .step-mark {
-  width: 28px;
-  height: 28px;
-  background: none;
-  box-shadow: none;
-}
 .step-done__next {
   display: grid;
   gap: 10px;

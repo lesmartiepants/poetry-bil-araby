@@ -275,14 +275,10 @@ const resetScroll = () => requestAnimationFrame(() => window.scrollTo(0, 0));
 function StepContinuation({ j, step, atEnd }: { j: Collection; step: number; atEnd: boolean }) {
   const of = j.poemIds.length;
   const progress = useProgress().data?.find((p) => p.slug === j.slug);
-  const read = Math.min(of, Math.max(progress?.position ?? 0, atEnd ? step : 0));
-  const finished = read === of && step === of;
+  const finished = step === of && (atEnd || (progress?.position ?? 0) >= of);
   return (
     <section className="step-done" aria-label={`${j.titleEn} progress`}>
       <h2 className="t-eyebrow step-done__name">{j.titleEn.toUpperCase()}</h2>
-      <div className="step-done__marks" role="img" aria-label={`${read} of ${of} read, current ${j.stepEn.toLowerCase()} ${step}`}>
-        {j.poemIds.map((_, i) => <span key={i} className={i === step - 1 ? 'is-now' : ''}><StepMark state={i < read ? 'read' : 'later'} /></span>)}
-      </div>
       {step < of ? <NextStep j={j} step={step} /> : finished ? <JourneyCompletion j={j} /> : null}
       <Link href={collectionHref(j)} className="step-done__all" onClick={resetScroll}>See all {word(of)}<Chevron /></Link>
       {finished ? <Link className="step-done__tonight" href="/journey" onClick={resetScroll}>BACK TO TONIGHT</Link> : null}
@@ -296,7 +292,7 @@ function NextStep({ j, step }: { j: Collection; step: number }) {
   const label = j.stepEn.toUpperCase();
   return (
     <div className="step-done__next">
-      <h3 className="t-eyebrow t-eyebrow--accent">THE NEXT {label}</h3>
+      <h3 className="t-eyebrow t-eyebrow--accent">{j.kind === 'journey' ? 'NEXT IN THIS JOURNEY' : 'THE NEXT POEM'}</h3>
       {!next.data ? <Pending of={next} lines={3} /> : (
         <Link href={stepHref(j, step, next.data.slug)} className="next-step panel" onClick={resetScroll} style={{ background: j.colour }}>
           <Pattern {...collectionArt(j)} scale={0.7} scrim={0.78} />

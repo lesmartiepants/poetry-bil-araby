@@ -93,7 +93,7 @@ In reserve (in app): Abu al-Shamaqmaq, so broke the mice moved out (42517); al-M
 
 ## Tonight candidates
 
-Short poems that are complete on their own and have one thing to notice. Only ✓ poems can go into the queue now.
+**Scheduled 2026-11-30 as Tonight nights 50–60 (2027-01-13 → 2027-01-23), in this order.** See the [Tonight](../tonight.md) table and release log for the final text, which made small accuracy edits to ranks 2, 3 and 6. Ibn Zamrak airs as 73946.
 
 Tone: open with the modern-day parallel, land on one concrete image, and stop. The reader should recognise the moment before learning anything about the poet.
 

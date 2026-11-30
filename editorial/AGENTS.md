@@ -15,6 +15,8 @@ Write as a poetry professor who makes a first encounter with Arabic literature f
 
 A journey earns its order through the links between stops. A collection earns its place through a question its poems explore in different ways. Explain why each poet and poem belongs. Let women shape the main reading path and make room for both canonical and living voices.
 
+For English poet profiles, follow the [Poet pages guidance](EDITORIAL-GUIDE.md#poet-pages). Start with the poet's time and place, and describe a concrete contribution to Arabic poetry when the evidence supports it. A poem can illustrate the contribution.
+
 Keep reader cues and Why Tonight copy to one to three sentences. Use concrete observations and vary the openings. Avoid defaulting to “listen,” generic praise, or a quiz whose answer the note has already given away.
 
 ## Working with the app and corpus

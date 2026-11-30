@@ -43,13 +43,17 @@ Use the same observation at three scales. **Tonight** offers the gesture and lea
 
 ## Poet pages
 
-Give each poet a short English profile in `poets.bio_en`. Place the poet in a time and place when the record supports it, then explain what makes this person's work or life worth knowing. Use dates when they are known, an approximate period when that is all the evidence supports, and make uncertain attributions clear. A poem can illustrate a point about the poet. Use the strongest detail in the record to guide the profile. [Author insight prompt](../src/prompts.js)
+Write two to four short sentences in English for `poets.bio_en`. Speak as a poetry professor introducing this poet to someone who may be meeting Arabic literature for the first time. [Author insight prompt](../src/prompts.js)
 
-Keep the original biography in `poets.bio`. The reader's **The Poet** tab can add context specific to the poem, such as how it found an audience or where it fits in the poet's work.
+- **Give the reader their bearings.** Open with a supported place and time. Keep historical names and explain unfamiliar places in a few words, as in “the Arabian kingdom of Kinda” or “Najd, the highlands of central Arabia.” Use known years, an approximate period if that is what the evidence supports, and an activity date if we only know when the poet was writing.
+- **Say what made the poet matter.** Explain what the poet changed, what later writers took from them, or why their work has stayed in readers' lives. A claim about influence should name the achievement and have a source. For a thinner record, use one telling detail about the poet's life, literary circle, work, or how their verse reached us. Make uncertain dates and attributions clear.
+- **Make the achievement tangible.** A single detail can carry it. When the old ode asked a poet to weep at an abandoned campsite, Abu Nuwas asked for the nearest tavern. A poem is optional evidence for the profile. The reader's **The Poet** tab can give context specific to the poem.
+- **Keep a source record.** Preserve the original biography in `poets.bio`. Record the evidence consulted under the poet's slug in the [bio source register](poet-bio-sources.csv). The columns point to the original biography, a matching Arabic name in the [date review sheet](../docs/data/poet-dates.csv), representative corpus poem IDs, and any external references checked. Add a specific reference for new claims about influence and priority where possible. Use the editorial note to flag conflicts in the sources. Keep source references out of the profile prose.
 
 ## Editorial files
 
 - [Card template and examples](CARD-TEMPLATE.md)
+- [Poet bio source register](poet-bio-sources.csv)
 - [Tonight](tonight.md)
 - [Your First Seven](journeys/your-first-seven.md)
 - [Twelve Poems, Centuries of Arabic Verse](journeys/twelve-poems-centuries-of-arabic-verse.md)

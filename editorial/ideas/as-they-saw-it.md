@@ -1,5 +1,17 @@
 # As They Saw It · كما رأوها — idea backlog
 
+## Where this came from
+
+It started with one poem. Reading al-Sayyab's _The Moon's Touch_ (86339), Siraj could _see_ it: a man lying on a roof under the sky, his daughters' small hands on his face. And then came the questions any curious reader would ask. Where were they? What era was this? Is that really what he's saying?
+
+The answers make the poem better. In southern Iraq, families carried their beds onto the flat roofs on summer nights to sleep in the cooler air, and many still do. Al-Sayyab wrote the poem around 1963–64 from a hospital bed far from home. The rooftop is a memory, and he says it now feels further away than the stars.
+
+That moment led to the idea behind this series. Some poems work like windows. They show you how people saw the world around them: their streets, rooftops, skies, jobs and homes. They also show the lived experience underneath, which is that these were people in the same way people are today. They played and giggled, flirted and gossiped, made fun of themselves, missed home, worried about their kids, and got stuck indoors. The goal is to **bridge that far-away world to the present day in a way that feels deeply relatable**, so a reader meets a person first and a period second.
+
+What Siraj responded to most were the moments with a direct modern parallel: a baker's hands like a street-food video, verses worn on a sleeve like a slogan tee, a poet roasting his own reflection like a selfie, a blind poet at home for decades reading like lockdown. That tone sets the voice for the whole series.
+
+## The idea
+
 A proposed series of collections. Each poem should **show you something before it tells you anything**: a gesture, a job, a room, a joke. The aim is ambition #3 of the [Editorial Guide](../EDITORIAL-GUIDE.md): a reader today recognises a person, not a period piece.
 
 Status: **ideas for Siraj to choose from.** None of these are cards yet. When one moves forward, give it its own file in `collections/` built from the [Card Template](../CARD-TEMPLATE.md), and add it to the Editorial Guide's file list.

@@ -40,12 +40,11 @@ export function trackBMessages(lines, systemInstruction, voiceName, model) {
 }
 
 /**
- * The Live request production sends: src/stores/actions/togglePlay.js posts {text: poem.arabic, voiceName, temperature: 0.35
- * (uiStore liveTemperature), systemInstruction: LIVE_SYSTEM_INSTRUCTION} to /api/ai/live-tts, and server.js turns that into
+ * The Live request production sends: src/stores/actions/togglePlay.js posts {text: poem.arabic, voiceName, temperature (the old app sent 0.35; /new sends none, so server.js uses 0 and omits it), systemInstruction: LIVE_SYSTEM_INSTRUCTION} to /api/ai/live-tts, and server.js turns that into
  * setup{model, generationConfig{responseModalities, speechConfig, temperature}, systemInstruction, outputAudioTranscription:{}}
  * followed by clientContent{turns:[user text], turnComplete:true}. Only `model` varies between arms.
  */
-export const PROD_LIVE_TEMPERATURE = 0.35;
+export const PROD_LIVE_TEMPERATURE = 0; // /new sends none; server.js then omits the field from generationConfig (temp 0 = not sent)
 export function liveProdMessages(lines, voiceName, model) {
   return {
     url: LIVE_WS,
@@ -55,7 +54,7 @@ export function liveProdMessages(lines, voiceName, model) {
         generationConfig: {
           responseModalities: ['AUDIO'],
           speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
-          temperature: PROD_LIVE_TEMPERATURE,
+          ...(PROD_LIVE_TEMPERATURE !== 0 ? { temperature: PROD_LIVE_TEMPERATURE } : {}), // same rule as server.js
         },
         systemInstruction: { parts: [{ text: LIVE_SYSTEM_INSTRUCTION }] },
         outputAudioTranscription: {},

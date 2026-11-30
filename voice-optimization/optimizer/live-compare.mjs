@@ -42,7 +42,7 @@ for (const poemId of POEM_IDS) for (const voice of VOICES) for (const m of MODEL
   calls.push({ takeId: `Blc-${m.id}-${poemId}-${voice}-t${t}`, candidateId: m.id, model: m.model, poemId, voice, take: t, lines: poems[poemId].lines, request: liveProdMessages(poems[poemId].lines, voice, m.model) });
 }
 fs.writeFileSync(path.join(runDir, 'requests.json'), JSON.stringify({
-  note: 'Each entry is the exact Live request for one take: WebSocket url (the API key is appended as ?key= at connect time and never stored), the setup message, then the turn message. Identical across models except setup.setup.model. Mirrors server.js /api/ai/live-tts as the production client calls it (systemInstruction = LIVE_SYSTEM_INSTRUCTION from src/prompts.js, temperature 0.35 = uiStore liveTemperature, outputAudioTranscription {}, clientContent turnComplete true).',
+  note: 'Each entry is the exact Live request for one take: WebSocket url (the API key is appended as ?key= at connect time and never stored), the setup message, then the turn message. Identical across models except setup.setup.model. Mirrors server.js /api/ai/live-tts as the production client calls it (systemInstruction = LIVE_SYSTEM_INSTRUCTION from src/prompts.js, no temperature field (production /new sends none, server.js temp 0 omits it), outputAudioTranscription {}, clientContent turnComplete true).',
   requests: calls.map((c) => ({ takeId: c.takeId, ...c.request })),
 }, null, 2));
 const plan = { track: 'B', round: 1, kind: 'live-compare', models: MODELS, voices: VOICES, poems: POEM_IDS, takesPerCell: 2, planned: calls.length, maxCalls, endRule: 'turnComplete, or generationComplete (+1.5 s grace), else idle 25 s after the last audio chunk', calls: calls.map(({ takeId, model, poemId, voice, take }) => ({ takeId, model, poemId, voice, take })) };
@@ -53,7 +53,7 @@ if (dryRun) process.exit(0);
 const manifestPath = path.join(runDir, 'manifest.json');
 const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {
   track: 'B', round: 1, kind: 'live-compare', createdAt: new Date().toISOString(),
-  notes: 'Blind comparison of production Live (gemini-3.1-flash-live-preview) vs gemini-3.8-live. Request identical except the model name: the production setup (LIVE_SYSTEM_INSTRUCTION persona, temperature 0.35, outputAudioTranscription, clientContent+turnComplete). The 2026-11-29 3.8 Orus takes used the lab persona with no temperature, so they were moved to old-2026-11-29/ and the 3.8 Orus takes were regenerated under the production setup. Takes that fail a gate are kept; the user rates everything.',
+  notes: 'Blind comparison of production Live (gemini-3.1-flash-live-preview) vs gemini-3.8-live. Request identical except the model name: the production /new setup (LIVE_SYSTEM_INSTRUCTION persona, temperature 0 which server.js omits from generationConfig, outputAudioTranscription, clientContent+turnComplete). The 2026-11-29 3.8 Orus takes used the lab persona with no temperature, so they were moved to old-2026-11-29/ and the 3.8 Orus takes were regenerated under the production setup. Takes that fail a gate are kept; the user rates everything.',
   models: MODELS, voices: VOICES, poems: POEM_IDS,
   poemMeta: Object.fromEntries(POEM_IDS.map((id) => [id, { title: poems[id].title, poet: poems[id].poet }])),
   candidates: MODELS.map((m) => ({ id: m.id, model: m.model })), takes: [],

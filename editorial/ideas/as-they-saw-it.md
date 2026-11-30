@@ -8,7 +8,7 @@ The answers make the poem better. In southern Iraq, families carried their beds 
 
 That moment led to the idea behind this series. Some poems work like windows. They show you how people saw the world around them: their streets, rooftops, skies, jobs and homes. They also show the lived experience underneath, which is that these were people in the same way people are today. They played and giggled, flirted and gossiped, made fun of themselves, missed home, worried about their kids, and got stuck indoors. The goal is to **bridge that far-away world to the present day in a way that feels deeply relatable**, so a reader meets a person first and a period second.
 
-What Siraj responded to most were the moments with a direct modern parallel: a baker's hands like a street-food video, verses worn on a sleeve like a slogan tee, a poet roasting his own reflection like a selfie, a blind poet at home for decades reading like lockdown. That tone sets the voice for the whole series.
+What Siraj responded to most were the moments with a direct modern parallel: a baker's hands like a street-food video, verses worn on a sleeve like a slogan T-shirt, a poet roasting his own reflection like a selfie, a blind poet at home for decades reading like lockdown. That tone sets the voice for the whole series.
 
 ## The idea
 
@@ -62,7 +62,7 @@ Gap: needs more surviving places: the Umayyad Mosque, the Damascus Ghouta, Córd
 
 ## C. They Were Just People · كانوا بشراً مثلنا
 
-**Question:** Where does a life from centuries ago look exactly like ours? The selfie roast, the slogan tee, lockdown, gossip: parallels a reader today recognises before they know anything else about the poet.
+**Question:** Where does a life from centuries ago look exactly like ours? The selfie roast, the slogan T-shirt, lockdown, gossip: parallels a reader today recognises before they know anything else about the poet.
 
 | Poem                                                                                            | Corpus  | Why it belongs                                                                                                                                                                                 |
 | ----------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -97,7 +97,7 @@ Gap: needs more "that's us" moments (flirting, showing off, sick days, being bro
 
 ## F. Stuck at Home · حبيس البيت (merged into C)
 
-Folded into _They Were Just People_: al-Ma'arri's "lockdown" reads best next to the selfie roast and the slogan tee, as another moment that looks like ours.
+Folded into _They Were Just People_: al-Ma'arri's "lockdown" reads best next to the selfie roast and the slogan T-shirt, as another moment that looks like ours.
 
 ---
 
@@ -107,12 +107,12 @@ Short poems that are complete on their own and have one thing to notice. Only �
 
 Tone: open with the modern-day parallel, land on one concrete image, and stop. The reader should recognise the moment before learning anything about the poet.
 
-| Rank | Poem                                                           | Corpus  | Draft Why Tonight                                                                                                                                                                                |
-| ---- | -------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1    | Ibn al-Rumi, _The Swift Baker_                                 | ✓ 86112 | A 9th-century street-food video. A Baghdad baker turns a ball of dough into a full moon in the time it takes a ripple to spread across a pond.                                                   |
-| 2    | Wallada bint al-Mustakfi, _By God, I Was Made for High Things_ | ✓ 86612 | The medieval slogan tee. A princess in Córdoba is said to have had these lines embroidered on her sleeves, so the whole city could read them as she walked by.                                   |
-| 3    | Abd al-Rahman I, the palm in Córdoba                           | ✓ 86103 | Homesick in a new country. A prince who fled across the Mediterranean spots a single palm tree in Spain and finds he has a fellow exile.                                                         |
-| 4    | Badr Shakir al-Sayyab, _The Moon's Touch_                      | ✓ 86339 | Iraqi families still drag their beds onto the roof on hot nights. Al-Sayyab remembers his daughters tickling his face up there, from a hospital bed far away. Heavy, so better on a quiet night. |
-| —    | Al-Hutay'a, the self-roast                                     | source  | A 7th-century selfie roast. He caught his reflection in the water and wrote an insult poem about his own face.                                                                                   |
-| —    | Al-Ma'arri, the two prisons                                    | source  | Lockdown, a thousand years early. Blind and at home for decades, al-Ma'arri called himself a prisoner of both.                                                                                   |
-| —    | Hittan ibn al-Mu'alla, "our children are our hearts"           | source  | Every parent's 3 a.m. worry, in two lines: our children are our hearts walking around outside us.                                                                                                |
+| Rank | Poem                                                           | Corpus  | Draft Why Tonight                                                                                                                                                                                       |
+| ---- | -------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Ibn al-Rumi, _The Swift Baker_                                 | ✓ 86112 | A 9th-century street-food video. A Baghdad baker turns a ball of dough into a full moon in the time it takes a ripple to spread across a pond.                                                          |
+| 2    | Wallada bint al-Mustakfi, _By God, I Was Made for High Things_ | ✓ 86612 | The medieval slogan T-shirt. A princess in Córdoba is said to have had these lines embroidered on her sleeves, so the whole city could read them as she walked by.                                      |
+| 3    | Abd al-Rahman I, the palm in Córdoba                           | ✓ 86103 | Homesick in a new country. A prince who fled across the Mediterranean spots a single palm tree in Spain and finds he has a fellow exile.                                                                |
+| 4    | Badr Shakir al-Sayyab, _The Moon's Touch_                      | ✓ 86339 | Iraqi families still drag their beds onto the roof on hot nights. Al-Sayyab remembers his daughters tickling his face up there, from a hospital bed far away.                                           |
+| —    | Al-Hutay'a, the self-roast                                     | source  | A 7th-century selfie roast. He caught his reflection in the water and wrote an insult poem about his own face.                                                                                          |
+| —    | Al-Ma'arri, the two prisons                                    | source  | Lockdown, a thousand years early. Blind and at home for decades, al-Ma'arri called himself a prisoner of two prisons: his blindness and his house.                                                      |
+| —    | Hittan ibn al-Mu'alla, "our children are our hearts"           | source  | If you've ever checked on a sleeping child twice, you know this feeling. Our children are our hearts walking on the earth, and if even the wind brushes one of them, he can't close his eyes all night. |

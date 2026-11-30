@@ -74,8 +74,11 @@
       "journeys": [
         "02-reading.spec.ts › 2.2 a remembered copy of the current poem still lets the reader switch tabs",
         "02-reading.spec.ts › 2.2 returning to a poem from another tab restores its original tab and can exit the reader",
-        "02-reading.spec.ts › 2.2 scrolling up restores the action bar and hides the bottom tabs",
-        "02-reading.spec.ts › 2.2–2.3 the folded mark glides up to open the fan and bottom tabs"
+        "02-reading.spec.ts › 2.2–2.3 the folded mark glides up to open the fan and bottom tabs",
+        "13-navigation.spec.ts › 2.2 a poem opened from a collection shows the tab bar; down hides it, a small scroll up and the end show it",
+        "13-navigation.spec.ts › 2.2 a reload mid-poem keeps the scroll position",
+        "02-reading.spec.ts › 2.2 scrolling down folds the dock; a small scroll up brings it back, jitter does not",
+        "02-reading.spec.ts › 2.2 scrolling up restores the action bar and brings the bottom tabs back"
       ]
     },
     {
@@ -83,7 +86,8 @@
       "name": "Reader and Appearance",
       "version": "V1.2",
       "journeys": [
-        "02-reading.spec.ts › 2.2–2.3 the folded mark glides up to open the fan and bottom tabs"
+        "02-reading.spec.ts › 2.2–2.3 the folded mark glides up to open the fan and bottom tabs",
+        "13-navigation.spec.ts › 2.3 tapping the mark opens the fan and brings up the tab bar, with no overlap"
       ]
     },
     {
@@ -111,7 +115,15 @@
       "id": "2.6",
       "name": "Tap a word",
       "version": "V1.3",
-      "journeys": ["02-reading.spec.ts › 2.6 tap a word shows its root and meaning in this line"]
+      "journeys": [
+        "02-reading.spec.ts › 2.6 Hear this word only plays a take matching the selected word",
+        "02-reading.spec.ts › 2.6 tap a word shows its translation and its meaning in this line, with the grammar folded",
+        "02-reading.spec.ts › 2.6 the word sheet leads with its English translation",
+        "02-reading.spec.ts › 2.6 How it’s built unfolds the root, its family, how the word is put together, and other senses",
+        "02-reading.spec.ts › 2.6 the sheet fits a 390px screen with the longest word, folded and unfolded, and Hear this word is a real button",
+        "03-listening.spec.ts › 2.6 a word that will not play says so quietly and the button returns to play",
+        "03-listening.spec.ts › 2.6 the gloss leads with the translation; Hear this word pauses the recitation and closing stops it"
+      ]
     },
     {
       "id": "2.7",
@@ -203,6 +215,8 @@
       "version": "V1.4",
       "journeys": [
         "03-listening.spec.ts › 3.1 Listen turns the dock into the player and the glow advances",
+        "03-listening.spec.ts › 3.1 loading shows a spinner, then Pause once playing",
+        "03-listening.spec.ts › 3.1 tapping the spinner stops the load and brings the dock back",
         "live.spec.ts › 3.1 a recitation is generated once, stored, and served as audio"
       ]
     },
@@ -250,7 +264,8 @@
       "name": "Listening",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full listening bar and the recitation keeps going"
+        "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full listening bar and the recitation keeps going",
+        "13-navigation.spec.ts › 3.6 listening, switching tabs and coming back shows the player paused at that line; Resume plays"
       ]
     },
     {
@@ -258,7 +273,9 @@
       "name": "Play from a verse",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.7 tapping a verse while listening offers Play from here"
+        "03-listening.spec.ts › 3.7 closing the verse menu clears the tapped word",
+        "03-listening.spec.ts › 3.7 tapping a verse while listening offers Play from here",
+        "03-listening.spec.ts › 3.7 while listening, tapping a word highlights it and Meaning opens that word"
       ]
     },
     {
@@ -267,6 +284,7 @@
       "version": "V1.4",
       "journeys": [
         "03-listening.spec.ts › 3.8 a recitation that won’t load offers Try again",
+        "03-listening.spec.ts › 3.8 the player button reads Try again and restarts the recitation",
         "live.spec.ts › 3.8 a recitation that will not load offers Try again, and it recovers"
       ]
     },
@@ -730,7 +748,9 @@
       "version": "V3.1",
       "journeys": [
         "09-12-guide.spec.ts › 9.6–9.7 reading a journey step to its end completes it and shows the next",
-        "09-12-guide.spec.ts › 9.7 an existing step completion link still opens the next step"
+        "09-12-guide.spec.ts › 9.7 an existing step completion link still opens the next step",
+        "13-navigation.spec.ts › 9.7 an old /journey/:slug/done/:n link redirects to that step’s poem",
+        "13-navigation.spec.ts › 9.7 the lit tab stays Journey through Pathways → journey → step → end → next step"
       ]
     },
     {
@@ -771,7 +791,9 @@
         "10-collections-11-search.spec.ts › 10.2 a long collection lists five, then names who the rest reach",
         "10-collections-11-search.spec.ts › 10.2 a saved collection resumes at the next unread poem, after a reload; 8.15 it shows in the Library",
         "live.spec.ts › 10.2 a collection lists its poems in order",
-        "prod.spec.ts › 10.1 → 10.2 a published collection opens with its poems in order"
+        "prod.spec.ts › 10.1 → 10.2 a published collection opens with its poems in order",
+        "13-navigation.spec.ts › 10.2 a collection poem ends inline with the next poem and See all, and the step is recorded",
+        "13-navigation.spec.ts › 10.2 the lit tab stays Explore through Explore → collection → poem → end → next poem → See all"
       ]
     },
     {

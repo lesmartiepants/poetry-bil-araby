@@ -42,6 +42,17 @@ a {
   }
 }
 
+/* Loading ring (3.1, 2.6): turns in the accent colour; reduced motion leaves it still, as a partial ring. */
+.spinner {
+  color: var(--c-accent);
+  animation: spinner-turn 0.9s linear infinite;
+}
+@keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* The app is phone-shaped; on wide screens it sits centred (Later: desktop). */
 .app-frame {
   max-width: 430px;
@@ -507,6 +518,9 @@ a {
     transform 380ms cubic-bezier(0.21, 0.76, 0.34, 1.19),
     opacity 150ms var(--motion-ease);
 }
+.tabbar--raised {
+  z-index: 43; /* over the fan's scrim: while the fan is open the bar is still the way out */
+}
 .tabbar--reader .tabbar__tab {
   opacity: 0;
   transition: opacity 145ms var(--motion-ease);
@@ -561,7 +575,9 @@ a {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
-  transition: opacity var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease);
+  transition:
+    opacity var(--motion-base) var(--motion-ease),
+    transform var(--motion-base) var(--motion-ease);
 }
 .walkthrough-hint button {
   border: 0;
@@ -580,7 +596,9 @@ a {
 .walkthrough-hint .walkthrough-hint__close {
   height: 44px;
   color: var(--c-muted);
-  font: 22px/1 system-ui, sans-serif;
+  font:
+    22px/1 system-ui,
+    sans-serif;
 }
 
 /* Sheets */

@@ -114,8 +114,21 @@ const PROMPTS = {
   explanation: ({ arabic, poet }) =>
     `You are a guide to Arabic poetry for English readers. Poem by ${poet}:\n${arabic.join('\n')}\n\nReturn JSON {"meaning": string (one paragraph, plain English, what the poem says and how)}.`,
   gloss: ({ arabic, line, word }) =>
-    `Arabic verse line: ${arabic[line]}\nWord number ${word + 1} (counting from the right): ${(arabic[line] ?? '').split(/\s+/)[word]}\nReturn JSON {"word": the word with vowel marks, "translit": simple transliteration, "root": the three root letters separated by spaces, "partOfSpeech": short, e.g. "noun · object of kiss", "meaning": its meaning in this line, one sentence, "otherSenses": one sentence}.`,
+    `Arabic verse line: ${arabic[line]}\nWord number ${word + 1} (counting from the right): ${(arabic[line] ?? '').split(/\s+/)[word]}\n` +
+    `Return JSON {"word": the word with vowel marks, ` +
+    `"translation": the shortest natural English rendering of this word in this line: 1-4 words, a word or short phrase, never a sentence or clause, no trailing punctuation. Arabic often has no one-word equivalent, so use a short phrase, e.g. "gave up", "clouds", "to kiss on the head", "deeply remembered", "the night traveller", ` +
+    `"translit": simple transliteration, ` +
+    `"root": the root letters separated by spaces, ` +
+    `"rootMeaning": the root's core meaning in 1-3 English words, e.g. "barking", ` +
+    `"built": the added bits and the sense, in plain English, at most 12 words, no grammar jargon (no "participle", "preposition", "genitive"). Write it as "<added bits>: <sense>", e.g. "li-, \\"to\\": the one who makes dogs bark"; if nothing is added to the root, just the sense, ` +
+    `"family": 2 or 3 common Arabic words from the same root (not this word), each {"ar": the word with vowel marks, "en": 1-3 English words}, e.g. [{"ar": "نَبَحَ", "en": "it barked"}, {"ar": "نُباح", "en": "barking"}], ` +
+    `"partOfSpeech": short, e.g. "noun · object of kiss", ` +
+    `"meaning": its meaning in this line, one sentence, ` +
+    `"otherSenses": one sentence}.`,
 };
+/** A gloss is current when it carries the short translation, the plain-English build line and the root family. */
+export const glossComplete = (g) =>
+  !!(g && g.translation && g.rootMeaning && g.built && Array.isArray(g.family) && g.family.length);
 export async function geminiText(kind, input) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
@@ -514,7 +527,10 @@ export function registerRedesign2(
          WHERE a.poem_id = $1 AND a.kind = $2 AND a.key = $3`,
         [id, kind, key]
       );
-      if (hit.rows.length) {
+      // Glosses cached before translation/rootMeaning/built existed are regenerated once and the row
+      // updated, so old glosses heal on first open. If regeneration fails the stale one is still served.
+      const stale = hit.rows.length && kind === 'gloss' && !glossComplete(hit.rows[0].payload);
+      if (hit.rows.length && !stale) {
         const { payload, bio_en } = hit.rows[0];
         return res.json({
           ...payload,
@@ -539,11 +555,16 @@ export function registerRedesign2(
           word: Number(req.query.word) || 0,
         });
       }
+      if (!payload && stale) return res.json({ ...hit.rows[0].payload, cached: true });
       if (!payload) return res.status(503).json({ error: 'AI text unavailable' });
       // The profile fallback belongs in the response so a bio edit reaches old insights.
       if (kind === 'explanation') payload = { meaning: payload.meaning };
       await pool.query(
-        'INSERT INTO poem_ai_text (poem_id, kind, key, payload, model) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING',
+        `INSERT INTO poem_ai_text (poem_id, kind, key, payload, model) VALUES ($1, $2, $3, $4, $5) ON CONFLICT ${
+          stale
+            ? '(poem_id, kind, key) DO UPDATE SET payload = EXCLUDED.payload, model = EXCLUDED.model'
+            : 'DO NOTHING'
+        }`,
         [id, kind, key, payload, gemini ? 'gemini' : 'cached']
       );
       res.json(

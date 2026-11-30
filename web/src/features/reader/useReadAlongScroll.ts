@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { markProgrammaticScroll } from '@components/navigation';
 
 const READING_INSET = 16;
 const MANUAL_SCROLL_GRACE_MS = 700;
@@ -172,6 +173,7 @@ export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: n
       scroll.current = null;
     }
     const move = (top: number) => {
+      markProgrammaticScroll(300); // the read-along's own scrolls never move the tab bar or the dock
       const before = window.scrollY;
       window.scrollTo({ top, behavior: 'instant' });
       if (window.scrollY !== before) autoScrollY.current = window.scrollY;

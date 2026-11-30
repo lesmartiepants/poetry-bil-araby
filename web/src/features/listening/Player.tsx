@@ -1,6 +1,6 @@
 // The player that takes the dock's place while listening (3.1–3.11).
 import { useState, type HTMLAttributes } from 'react';
-import { Mark, Pause, Play } from '@ds/icons';
+import { Mark, Pause, Play, Retry, Spinner } from '@ds/icons';
 import { Segmented, Sheet, Toast } from '@ds/primitives';
 import { usePlayback } from '@components/playback';
 import { usePrefs, useSetPrefs } from '@core/hooks';
@@ -9,18 +9,21 @@ import type { Poem, RecitationSource, Voice } from '@core/types';
 import { useEngine } from './engine';
 import './listening.css';
 
-export interface PlayerProps { poem: Poem; onMark: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
+export interface PlayerProps { poem: Poem; onMark: () => void; onRetry: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
 
-export function Player({ poem, onMark, devLongPress }: PlayerProps) {
+export function Player({ poem, onMark, onRetry, devLongPress }: PlayerProps) {
   useEngine(poem);
   const pb = usePlayback();
   const [voiceOpen, setVoiceOpen] = useState(false);
-  const playing = pb.status === 'playing';
+  // One button, four faces: spinner while loading (tap cancels), pause while playing, retry on error, play otherwise.
+  const main = pb.status === 'loading'
+    ? { label: 'Loading', icon: <Spinner />, act: () => pb.send({ type: 'STOP' }) }
+    : pb.status === 'error'
+      ? { label: 'Try again', icon: <Retry />, act: onRetry }
+      : pb.status === 'playing'
+        ? { label: 'Pause', icon: <Pause />, act: () => pb.send({ type: 'PAUSE' }) }
+        : { label: 'Play', icon: <Play />, act: () => pb.send({ type: 'RESUME' }) };
   const loading = pb.status === 'loading';
-  const toggle = () => {
-    if (pb.status === 'error') pb.send({ type: 'SEEK_LINE', line: pb.line });
-    else pb.send(playing ? { type: 'PAUSE' } : { type: 'RESUME' });
-  };
   const segs = poem.lines.length;
 
   return (
@@ -40,15 +43,7 @@ export function Player({ poem, onMark, devLongPress }: PlayerProps) {
             {poem.lines.map((_, i) => <span key={i} className={i < pb.line ? 'seg-done' : i === pb.line ? 'seg-now' : ''} />)}
           </div>
         </div>
-        <button className="player__pp" aria-label={loading ? 'Preparing audio' : playing ? 'Pause' : 'Play'} disabled={loading} onClick={toggle}>
-          {loading ? (
-            <span className="player__loading" aria-hidden="true">
-              <svg viewBox="0 0 22 22" width="22" height="22">
-                <path d="M11 1 L13.3 5.6 L18 4 L16.4 8.7 L21 11 L16.4 13.3 L18 18 L13.3 16.4 L11 21 L8.7 16.4 L4 18 L5.6 13.3 L1 11 L5.6 8.7 L4 4 L8.7 5.6 Z" />
-              </svg>
-            </span>
-          ) : playing ? <Pause /> : <Play />}
-        </button>
+        <button className="player__pp" aria-label={main.label} onClick={main.act}>{main.icon}</button>
       </nav>
       {voiceOpen && <VoiceSheet onClose={() => setVoiceOpen(false)} />}
       <PlaybackNotices />

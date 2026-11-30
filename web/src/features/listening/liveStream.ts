@@ -3,6 +3,7 @@
 // scheduled into Web Audio the moment it arrives, so the first sound does not wait for the whole recitation.
 // Live sends no word timings here, so the verse is estimated from the audio clock and Arabic letter counts.
 import { api } from '@core/api';
+import { normalizeArabic } from '@core/logic/arabic';
 
 const RATE = 24000;
 /** Seconds per Arabic letter while the length is still unknown; replaced by the real figure once the stream ends. */
@@ -53,7 +54,7 @@ function toInt16(b64: string): Int16Array {
   return new Int16Array(bytes.buffer, 0, Math.floor(bin.length / 2));
 }
 
-type Event = { meta?: unknown; chunk?: string; transcript?: string; done?: boolean; error?: string };
+type Event = { meta?: unknown; chunk?: string; transcript?: string; done?: boolean; reason?: string; error?: string };
 async function readEvents(body: ReadableStream<Uint8Array>, on: (e: Event) => void) {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -72,6 +73,73 @@ async function readEvents(body: ReadableStream<Uint8Array>, on: (e: Event) => vo
       }
     }
   }
+}
+
+const WORD_INSTRUCTION = 'Pronounce the single Arabic word in the user message exactly once. Use clear Modern Standard Arabic and respect its vowel marks. Begin directly with the word and stop after it. No introduction, explanation, translation, repetition, or extra speech.';
+const wordText = (text: string) => text.trim().replace(/^\p{P}+|\p{P}+$/gu, '');
+const comparableWord = (text: string) => normalizeArabic(wordText(text).replace(/\p{Cf}/gu, ''));
+
+/** Buffer the word until the transcript confirms that no other speech would play. */
+export async function openWordStream(word: string, voice: string, abort: AbortController, audio: AudioContext) {
+  const text = wordText(word);
+  const expected = comparableWord(text);
+  if (!/^\p{Script=Arabic}+$/u.test(expected)) throw new Error('Expected one Arabic word');
+
+  const { signal } = abort;
+  const res = await api.tts.live(text, voice, signal, WORD_INSTRUCTION);
+  const chunks: Int16Array[] = [];
+  let samples = 0;
+  let transcript = '';
+  let complete = false;
+  let streamError: string | undefined;
+  await readEvents(res.body!, (event) => {
+    if (signal.aborted) return;
+    if (event.chunk) {
+      const chunk = toInt16(event.chunk);
+      samples += chunk.length;
+      if (samples > RATE * 6) { abort.abort(); return; }
+      chunks.push(chunk);
+    } else if (event.transcript) {
+      transcript += event.transcript;
+    } else if (event.done) {
+      complete = !event.reason || event.reason === 'complete';
+    } else if (event.error) {
+      streamError = event.error;
+    }
+  });
+  signal.throwIfAborted();
+  if (streamError || !complete || !samples || comparableWord(transcript) !== expected) {
+    throw new Error('The recording did not finish with just the selected word');
+  }
+
+  const buffer = audio.createBuffer(1, samples, RATE);
+  const channel = buffer.getChannelData(0);
+  let offset = 0;
+  for (const chunk of chunks) {
+    for (const sample of chunk) channel[offset++] = sample / 32768;
+  }
+
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+  let playing = false;
+  let ended: (() => void) | undefined;
+  let failed: (() => void) | undefined;
+  source.onended = () => { playing = false; ended?.(); };
+  return {
+    play() {
+      source.connect(audio.destination);
+      source.start();
+      playing = true;
+      void audio.resume().catch(() => failed?.());
+    },
+    stop() {
+      source.onended = null;
+      if (playing) { source.stop(); playing = false; }
+      source.disconnect();
+    },
+    onEnded(cb: () => void) { ended = cb; },
+    onFail(cb: () => void) { failed = cb; },
+  };
 }
 
 export interface LiveStream {

@@ -131,15 +131,15 @@ Key:
 
 ## CI shape
 
-| Workflow and job                                         | Runs on                                                                                                              | Gating                                          | Budget              |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------- |
+| Workflow and job                                         | Runs on                                                                                               | Gating                                          | Budget              |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------- |
 | `web.yml` check (types, lint, unit, build)               | `web/**`, `server.js`, `server/**`, `supabase/**`, `scripts/db-*.sh`, root `package*.json`, `web.yml` | yes                                             | ~2 min              |
-| `web.yml` journeys (mock) + mock QA                      | same                                                                                                                 | journeys yes; QA advisory (artifact)            | ~3 min, suite ~20 s |
-| `web.yml` live-smoke (Postgres + rules SQL)              | same                                                                                                                 | yes                                             | ~4 min              |
-| `web.yml` live-supabase (`@supabase`) **NEW**            | same                                                                                                                 | advisory until green on a few runs, then gating | ~6 min              |
-| `web-prod-smoke.yml` **NEW**                             | after each successful Vercel Production deployment; or by hand with a URL                                            | reports, never blocks                           | ~3 min              |
-| `ci.yml` old app                                         | `src/**`, `index.html`, `server.js`, `e2e/**`, root configs, `design-review/**`             | until cut-over                                  | ~12 min             |
-| Database Reconstruct, manifest gates, actionlint, CodeQL | unchanged                                                                                                            | yes                                             |                     |
+| `web.yml` journeys (mock) + mock QA                      | same                                                                                                  | journeys yes; QA advisory (artifact)            | ~3 min, suite ~20 s |
+| `web.yml` live-smoke (Postgres + rules SQL)              | same                                                                                                  | yes                                             | ~4 min              |
+| `web.yml` live-supabase (`@supabase`) **NEW**            | same                                                                                                  | advisory until green on a few runs, then gating | ~6 min              |
+| `web-prod-smoke.yml` **NEW**                             | after each successful Vercel Production deployment; or by hand with a URL                             | reports, never blocks                           | ~3 min              |
+| `ci.yml` old app                                         | `src/**`, `index.html`, `server.js`, `e2e/**`, root configs, `design-review/**`                       | until cut-over                                  | ~12 min             |
+| Database Reconstruct, manifest gates, actionlint, CodeQL | unchanged                                                                                             | yes                                             |                     |
 
 What changed in this branch:
 

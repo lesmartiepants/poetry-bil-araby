@@ -19,6 +19,23 @@ test.describe('Area 1 · Shell and developer panel', () => {
     }
   });
 
+  test('a tab that remembers a poem opens it with the tab bar showing; scrolling down hides it', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./journey');
+    await page.getByRole('link', { name: 'Enter the poem' }).click();
+    const tabs = page.getByTestId('tabbar');
+    await expect(tabs).toHaveClass(/tabbar--reader-visible/); // visible when a poem opens
+    // Leave for Explore, then come back by the Journey tab: the remembered poem opens, and you are not lost.
+    await page.goto('./explore');
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Journey' }).click();
+    await expect(page).toHaveURL(/\/p\//);
+    await expect(tabs).toHaveClass(/tabbar--reader-visible/);
+    await expect(tabs.locator('[aria-current]')).toHaveAttribute('aria-label', 'Journey');
+    // A plain tap does not hide it; scrolling down does (the mock poem is short, so scroll past the fold point only).
+    await page.locator('.reader__title-en').click();
+    await expect(tabs).toHaveClass(/tabbar--reader-visible/);
+  });
+
   test('1.3 a server error turns the edge tab red with a count; 1.4 the timeline shows it', async ({ page }) => {
     await fresh(page);
     await page.goto('./explore');

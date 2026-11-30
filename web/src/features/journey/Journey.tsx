@@ -1,13 +1,13 @@
 // Area 9 · Journey and first run (9.1–9.10).
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useSearch } from 'wouter';
+import { Link, Redirect, useLocation, useSearch } from 'wouter';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { api } from '@core/api';
 import { qk, useCollection, useCollections, useDoors, useEras, useLastRead, usePoem, usePrefs, useProgress, useSetPrefs, useSetProgress, useTonight } from '@core/hooks';
 import type { Collection } from '@core/types';
 import { Header, Pending, Segmented } from '@ds/primitives';
 import { useGoBack } from '@components/navigation';
-import { Back, Bookmark, Chevron, Mark } from '@ds/icons';
+import { Bookmark, Chevron, Mark } from '@ds/icons';
 import { Pattern } from '@ds/Pattern';
 import { collectionArt, DoorCard, PathDock } from '@components/index';
 import './journey.css';
@@ -197,9 +197,9 @@ export function JourneyScreen({ slug }: { slug: string }) {
       } />
       <main className="journey__main">
         {saveProgress.isError && <p role="alert">Couldn’t update this journey. Try again.</p>}
-        <div className="row between" style={{ alignItems: 'baseline' }}>
+        <div className="journey__head">
           <p className="t-eyebrow t-eyebrow--accent">JOURNEY · {pos} OF {of} READ</p>
-          <span lang="ar" className="journey__ar">{j.titleAr}</span>
+          <span lang="ar" dir="rtl" className="journey__ar">{j.titleAr}</span>
         </div>
         <h1 className="journey__title">{j.titleEn}</h1>
         <p className="journey__intro">{j.intro}</p>
@@ -249,23 +249,13 @@ export function JourneyReaderEnd({ slug, step, atEnd }: { slug: string; step: nu
   return <StepContinuation j={j} step={step} atEnd={atEnd} />;
 }
 
-/** Keep the standalone completion route available for existing links. */
+/** The old step-done address still works: it opens that step's poem, whose end now says the same, inline. */
 export function StepDone({ slug, step }: { slug: string; step: number }) {
   const collection = useCollection(slug);
-  const goBack = useGoBack();
   const j = collection.data;
-  if (!j) return <main className="screen pad" style={{ paddingTop: 120 }}><Pending of={collection} lines={5} /></main>;
-  const href = collectionHref(j);
-  return (
-    <div className="screen journey">
-      <header className="step-done__top">
-        <button className="icon-btn" aria-label="Back to the poem" onClick={() => goBack(href)}><Back /></button>
-      </header>
-      {Number.isInteger(step) && step > 0 && step <= j.poemIds.length
-        ? <StepContinuation j={j} step={step} atEnd />
-        : <Link className="step-done__all pad" href={href}>{j.titleEn}<Chevron /></Link>}
-    </div>
-  );
+  if (!j) return collection.isError ? <Redirect to={`/journey/${slug}`} replace /> : <main className="screen pad" style={{ paddingTop: 120 }} aria-busy="true"><Pending of={collection} lines={5} /></main>;
+  const i = Math.min(Math.max(Number.isInteger(step) ? step : 1, 1), j.poemIds.length) - 1;
+  return <Redirect to={`/p/${j.poemIds[i]}?journey=${j.slug}&step=${i + 1}`} replace />;
 }
 
 const collectionHref = (j: Collection) => `/${j.kind}/${j.slug}`;

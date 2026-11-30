@@ -67,7 +67,7 @@
       "steps": [
         { "scroll": 250 },
         { "click": "[aria-label=Actions]" },
-        { "click": "[aria-label=Text]" }
+        { "click": "[aria-label=Aa]" }
       ]
     },
     {
@@ -82,6 +82,17 @@
     {
       "frame": "2.6",
       "file": "FRWordGloss",
+      "route": "/p/amurru",
+      "steps": [
+        { "click": "[data-line='1'] [data-word='2']" },
+        { "wait": 300 },
+        { "click": "button[aria-expanded]:has-text(\"built\")" },
+        { "wait": 200 }
+      ]
+    },
+    {
+      "frame": "2.6a",
+      "file": "FRWordGlossFolded",
       "route": "/p/amurru",
       "steps": [{ "click": "[data-line='1'] [data-word='2']" }, { "wait": 300 }]
     },
@@ -131,7 +142,7 @@
       "frame": "3.4",
       "file": "NListenPill",
       "route": "/p/amurru",
-      "steps": [{ "click": "text=LISTEN" }, { "wait": 500 }, { "scroll": 250 }]
+      "steps": [{ "click": "text=LISTEN" }, { "wait": 1400 }, { "scroll": 250 }, { "wait": 300 }]
     },
     {
       "frame": "3.7",
@@ -141,6 +152,17 @@
         { "click": "text=LISTEN" },
         { "wait": 500 },
         { "click": "[data-line='2'] [data-word='0']" }
+      ]
+    },
+    {
+      "frame": "3.8",
+      "file": "NListenError",
+      "route": "/p/amurru",
+      "steps": [
+        { "storage": { "local": { "mock.ttsFail": "1" } } },
+        { "reload": true },
+        { "click": "text=LISTEN" },
+        { "wait": 900 }
       ]
     },
     {
@@ -349,13 +371,15 @@
       "frame": "9.7",
       "file": "NHeavenDone",
       "route": "/p/qadhan?journey=your-first-seven&step=3",
-      "steps": [{ "scroll": 250 }]
+      "steps": [{ "scroll": 250 }],
+      "note": "The mock lights Journey (arrived from Pathways); a direct URL lights Explore. The old /journey/:slug/done/:step address now redirects to the poem."
     },
     {
       "frame": "9.8",
       "file": "NJourneyDone",
       "route": "/p/amurru?journey=your-first-seven&step=7",
-      "steps": [{ "scroll": 438 }, { "scroll": 438 }]
+      "steps": [{ "scroll": 438 }, { "scroll": 438 }],
+      "note": "The mock lights Journey (arrived from Pathways); a direct URL lights Explore."
     },
     { "frame": "10.1", "file": "NCollectionsAll", "route": "/explore/collections" },
     { "frame": "10.2", "file": "NCollection", "route": "/collection/women-who-wrote-the-canon" },

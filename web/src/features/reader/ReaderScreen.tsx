@@ -14,6 +14,7 @@ import { DoorCard, Verse } from '@components/index';
 import { useOverlay } from '@components/overlays';
 import { usePlayback } from '@components/playback';
 import { logEvent } from '@components/devlog';
+import { useReadAlongScroll } from './useReadAlongScroll';
 import './reader.css';
 
 export interface PlayerSlotProps { poem: Poem; onMark: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
@@ -32,6 +33,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const [sheet, setSheet] = useState<'none' | 'aa' | 'insights' | 'fan'>('none');
   const [gloss, setGloss] = useState<{ line: number; word: number } | null>(null);
   const [verseMenu, setVerseMenu] = useState<number | null>(null);
+  const reader = useRef<HTMLDivElement>(null);
   const poemEnd = useRef<HTMLDivElement>(null);
   const [endInView, setEndInView] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -75,6 +77,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   useEffect(() => () => pb.send({ type: 'STOP' }), [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const poemId = poemQ.data?.id;
+  useReadAlongScroll(reader, poemId && pb.poemId === poemId && pb.status === 'playing' ? pb.line : null);
   const openedPoem = useRef<string>();
   useEffect(() => {
     if (!poemId || poemId === openedPoem.current) return;
@@ -128,7 +131,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   };
 
   return (
-    <div className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}${foldedFanOpen ? ' reader--folded-fan' : ''}`} data-testid="reader">
+    <div ref={reader} className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}${foldedFanOpen ? ' reader--folded-fan' : ''}`} data-testid="reader">
       <ReaderBackdrop />
       <header className="reader__top">
         <button className="icon-btn reader__back" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>

@@ -92,6 +92,35 @@ test.describe('Area 3 · Listening', () => {
     await expect(player.getByText(/LINE [2-4] OF 4/)).toBeVisible({ timeout: 6000 });
   });
 
+  test('3.4 read-along follows verses and stops at the poem end', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 620 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    const scrollY = () => page.evaluate(() => window.scrollY);
+    await expect(player.getByText('LINE 2 OF 4')).toBeVisible();
+    await expect.poll(scrollY).toBeGreaterThan(20);
+
+    await page.mouse.move(100, 280);
+    await page.mouse.wheel(0, -800);
+    await expect.poll(scrollY).toBe(0);
+    await expect(player.getByText('LINE 3 OF 4')).toBeVisible();
+    await expect.poll(scrollY).toBe(0);
+
+    await player.getByRole('button', { name: 'Pause', exact: true }).click();
+    await player.getByRole('button', { name: 'Play', exact: true }).click();
+    const lastVerse = page.locator('[data-line="3"]');
+    await expect.poll(() => lastVerse.evaluate((verse) =>
+      document.querySelector('.player')!.getBoundingClientRect().top - verse.getBoundingClientRect().bottom,
+    )).toBeGreaterThanOrEqual(15);
+    const endScroll = await scrollY();
+    await expect(player.getByText('LINE 4 OF 4')).toBeVisible();
+    await expect.poll(scrollY).toBe(endScroll);
+  });
+
   test('3.9 a recitation that stalls says where it stopped and resumes from there', async ({ page }) => {
     await fresh(page, { 'mock.stall': '1' });
     await page.goto('./p/amurru');

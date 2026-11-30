@@ -186,7 +186,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(page.getByRole('link', { name: 'Enter the poem' })).toBeVisible();
   });
 
-  test('2.2–2.3 the folded mark opens the fan and bottom tabs in place', async ({ page }) => {
+  test('2.2–2.3 the folded mark glides up to open the fan and bottom tabs', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 550 });
     await fresh(page);
     await page.goto('./p/amurru');
@@ -199,15 +199,19 @@ test.describe('Area 2 · Reading', () => {
     const journey = tabs.getByRole('link', { name: 'Journey' });
     await expect(mark).toBeInViewport({ ratio: 1 });
     await expect(tabs).toHaveCount(0);
-    const anchor = await mark.boundingBox();
+    const anchor = (await mark.boundingBox())!;
+    expect(anchor.y + anchor.height).toBe(550 - 46);
 
     await mark.tap();
     await expect(page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Insights' })).toBeVisible();
     await expect(journey).toBeInViewport();
-    expect(await close.boundingBox()).toEqual(anchor);
+    await expect.poll(async () => (await close.boundingBox())?.y).toBe(anchor.y - 76);
+    expect((await close.boundingBox())?.x).toBe(anchor.x);
+    const nav = (await tabs.boundingBox())!;
+    expect(anchor.y - 76 + anchor.height).toBeLessThan(nav.y);
     await close.tap();
     await expect(tabs).toHaveCount(0);
-    expect(await mark.boundingBox()).toEqual(anchor);
+    await expect.poll(() => mark.boundingBox()).toEqual(anchor);
 
     await mark.tap();
     await journey.tap();

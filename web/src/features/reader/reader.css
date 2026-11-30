@@ -1,10 +1,15 @@
 .screen.reader {
-  --reader-mark-bottom: 122px;
+  --reader-mark-bottom: 46px;
+  --reader-lift-distance: -76px;
   padding-bottom: 186px;
   min-height: calc(100dvh + 160px);
 }
 .reader--end-navigation {
-  --reader-tab-lift: -76px;
+  --reader-tab-lift: var(--reader-lift-distance);
+}
+.reader--end-navigation,
+.reader--folded-fan {
+  --reader-mark-lift: var(--reader-lift-distance);
 }
 .reader__top {
   display: flex;
@@ -58,7 +63,7 @@
 .reader__fold {
   position: fixed;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, var(--reader-mark-lift, 0px));
   bottom: var(--reader-mark-bottom);
   display: flex;
   justify-content: center;
@@ -157,6 +162,7 @@
 }
 .fan {
   --fan-close-bottom: 34px;
+  --fan-mark-left: 167px;
   position: fixed;
   left: 50%;
   transform: translate(-50%, var(--reader-tab-lift, 0px));
@@ -168,21 +174,30 @@
 }
 .fan--folded {
   bottom: calc(var(--reader-mark-bottom) - var(--fan-close-bottom));
-  transform: translateX(-50%);
+  transform: translate(-50%, var(--reader-mark-lift, 0px));
 }
+.reader--folded-fan:not(.reader--end-navigation) .fan--folded {
+  animation: fan-lift 310ms var(--motion-ease);
+}
+@keyframes fan-lift {
+  from { transform: translateX(-50%); }
+}
+.reader__fold,
 .dock,
 .fan {
   transition: transform 310ms var(--motion-ease);
 }
 .fan__item {
   position: absolute;
+  left: var(--fan-item-left);
+  bottom: var(--fan-item-bottom);
   width: 56px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
   pointer-events: auto;
-  animation: rise-in var(--motion-base) var(--motion-ease) both;
+  animation: fan-unfold 400ms cubic-bezier(0.22, 0.28, 0.23, 1) both;
 }
 .fan__btn {
   width: 56px;
@@ -203,7 +218,7 @@
 }
 .fan__close {
   position: absolute;
-  left: 167px;
+  left: var(--fan-mark-left);
   bottom: var(--fan-close-bottom);
   width: 56px;
   height: 56px;
@@ -215,9 +230,12 @@
   justify-content: center;
   pointer-events: auto;
 }
-@keyframes rise-in {
+@keyframes fan-unfold {
   from {
-    transform: translateY(16px);
+    transform: translate(
+      calc((var(--fan-mark-left) - var(--fan-item-left)) * 0.666),
+      calc((var(--fan-item-bottom) - var(--fan-close-bottom)) * 0.666)
+    ) scale(0.78);
     opacity: 0;
   }
   to {

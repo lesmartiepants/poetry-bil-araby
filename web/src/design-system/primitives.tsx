@@ -87,6 +87,19 @@ export function Sheet({ label, onClose, children, height }: { label: string; onC
   );
 }
 
+/** A non-modal, contextual introduction to an action. Position it above its trigger. */
+export function WalkthroughHint({ visible, children, onAction, onDismiss }: {
+  visible: boolean; children: ReactNode; onAction: () => void; onDismiss: () => void;
+}) {
+  return (
+    <div className="walkthrough-hint" data-visible={visible || undefined} aria-hidden={!visible || undefined}
+      {...(!visible ? { inert: '' } : {})}>
+      <button type="button" className="walkthrough-hint__copy" onClick={onAction}>{children}</button>
+      <button type="button" className="walkthrough-hint__close" aria-label="Dismiss hint" onClick={onDismiss}>×</button>
+    </div>
+  );
+}
+
 export function Toast({ children, action, onAction, undo, alert, mark }: {
   children: ReactNode; action?: string; onAction?: () => void; undo?: () => void; alert?: boolean; mark?: boolean;
 }) {

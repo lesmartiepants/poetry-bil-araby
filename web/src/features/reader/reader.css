@@ -131,11 +131,14 @@
   font-size: 12px;
   letter-spacing: 0.14em;
 }
-.dock__btn--main {
-  background: var(--c-accent);
-  color: var(--c-on-accent);
-  font-weight: 600;
-  padding: 0 18px;
+.dock__insights {
+  position: relative;
+}
+.dock__insights .walkthrough-hint {
+  position: absolute;
+  bottom: calc(100% + 24px);
+  left: 50%;
+  translate: -50% 0;
 }
 .dock__btn {
   font-size: 13px;

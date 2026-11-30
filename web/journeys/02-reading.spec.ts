@@ -44,6 +44,53 @@ test.describe('Area 2 · Reading', () => {
     await expect(page.getByRole('heading', { name: 'أمرُّ على الديار' })).toBeVisible();
   });
 
+  test('2.5 the first-use Insights hint opens the sheet and stays dismissed on later poems', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 560 });
+    await fresh(page);
+    await page.goto('./journey');
+    const enter = page.getByRole('link', { name: 'Enter the poem' });
+    await enter.scrollIntoViewIfNeeded();
+    await enter.tap();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    const hint = page.getByRole('button', { name: 'See what the poem means and learn about who wrote it.' });
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await hint.tap();
+    const sheet = page.getByRole('dialog', { name: 'Insights' });
+    await expect(sheet.getByText(/kisses the walls/)).toBeVisible();
+    await sheet.getByRole('button', { name: 'Done' }).click();
+    await expect(page.getByRole('button', { name: /^insights$/i })).toBeFocused();
+    await page.goto('./p/qifa');
+    await expect(page.getByRole('button', { name: /^insights$/i })).toBeVisible();
+    await expect(page.locator('.walkthrough-hint')).toHaveAttribute('aria-hidden', 'true');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('reader.insightsHint.v1'))).toBe('true');
+  });
+
+  test('2.5 closing the first-use hint leaves the dock available', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 570 });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    const hint = page.getByRole('button', { name: 'See what the poem means and learn about who wrote it.' });
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await page.getByRole('button', { name: 'Dismiss hint' }).tap();
+    await expect(hint).toHaveCount(0);
+    const insights = page.getByRole('button', { name: /^insights$/i });
+    await expect(insights).toBeFocused();
+    await insights.tap();
+    await expect(page.getByRole('dialog', { name: 'Insights' })).toBeVisible();
+  });
+
+  test('2.5 scrolling dismisses the first-use hint and it stays hidden when the dock returns', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    const hint = page.getByRole('button', { name: 'See what the poem means and learn about who wrote it.' });
+    await expect(hint).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 130));
+    await expect(hint).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.getByRole('button', { name: /^insights$/i })).toBeVisible();
+    await expect(page.locator('.walkthrough-hint')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   test('2.6 tap a word shows its root and meaning in this line', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');

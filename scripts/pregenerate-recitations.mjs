@@ -18,6 +18,9 @@
  * Flags: --dry-run  --limit N  --retries N (default 3)  --voices Orus,Sulafat  --overrides FILE
  *        --keep-old (treat a row from any model as stored; default replaces rows not made by gemini-3.8-flash-tts)
  *        --poll-sec N (default 60)  --max-wait-min N (default 240)  --db-env NAME (default DATABASE_URL)
+ *        --responses FILE: import round 1 from a finished batch saved as JSONL instead of fetching it. A batch of
+ *          ~260 takes returns one ~1.7 GB JSON, too big to fetch in 2 min or JSON.parse in Node: download it with
+ *          curl, write one {metadata:{key}, response} per line, then re-run with --responses.
  * Needs DATABASE_URL (Supabase pooler), and for a real run GEMINI_API_KEY, SUPABASE_PROJECT_URL, SUPABASE_SECRET_KEY.
  * Resumable: pairs already stored are skipped, and an in-flight batch job is resumed from scripts/.pregen-state.json.
  */
@@ -124,7 +127,25 @@ async function gemini(method, url, body) {
 }
 
 /** Submit (or resume) one batch job for these requests [{ key, lines, voice }] and return Map(key -> parsed take). */
-async function runBatch(requests, { round, pollSec, maxWaitMin }) {
+async function runBatch(requests, { round, pollSec, maxWaitMin, responsesFile }) {
+  if (responsesFile) {
+    // A finished batch's result saved as JSONL, one {metadata:{key}, response|error} per line. Large batches
+    // (~260 takes is ~1.7 GB of JSON) are too big to fetch and JSON.parse in one go.
+    const { createReadStream } = await import('node:fs');
+    const { createInterface } = await import('node:readline');
+    const out = new Map();
+    for await (const line of createInterface({ input: createReadStream(responsesFile) })) {
+      if (!line.trim()) continue;
+      const item = JSON.parse(line);
+      out.set(
+        item.metadata?.key,
+        item.error ? { pcm: null, problem: 'refusal' } : parseTtsResponse(item.response)
+      );
+    }
+    console.log(`read ${out.size} responses from ${responsesFile}`);
+    rmSync(STATE_FILE, { force: true });
+    return out;
+  }
   let job = existsSync(STATE_FILE) ? JSON.parse(readFileSync(STATE_FILE, 'utf8')) : null;
   if (!job) {
     const r = await gemini('POST', `${API}/models/${TTS_MODEL}:batchGenerateContent`, {
@@ -264,6 +285,7 @@ export async function main(argv) {
         round,
         pollSec: Number(opt('poll-sec', 60)),
         maxWaitMin: Number(opt('max-wait-min', 240)),
+        responsesFile: round === 1 ? opt('responses', null) : null,
       });
       const failed = [];
       for (const p of todo) {

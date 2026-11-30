@@ -6,7 +6,7 @@ These instructions apply to the Markdown workspace under `editorial/`. The repos
 
 - Read the [Editorial Guide](EDITORIAL-GUIDE.md) for the role, purpose, and publication checklist.
 - Use the [Card Template](CARD-TEMPLATE.md) for card structure, field mappings, and worked examples.
-- Follow [Your First Seven](journeys/your-first-seven.md) and [Women Who Wrote the Canon](collections/women-who-wrote-the-canon.md) for full examples. Keep the nightly reading queue in [Tonight](tonight.md).
+- Follow [Your First Seven](journeys/your-first-seven.md) and [Women Who Wrote the Canon](collections/women-who-wrote-the-canon.md) for full examples. Keep the nightly reading queue in [Tonight](tonight.md). Record every Tonight addition there: add the nights to its table and a row to its **Release log**, following its "Adding the next batch" steps.
 - Update the **Editorial files** list in the [Editorial Guide](EDITORIAL-GUIDE.md) in the same change whenever you add, rename, or remove a card.
 
 ## Voice and intent

@@ -51,6 +51,7 @@ Use the same observation at three scales. **Tonight** offers the gesture and lea
 - [The Foundational Voices](collections/the-foundational-voices.md)
 - [At the Ruins, We Begin](collections/at-the-ruins-we-begin.md)
 - [The Canon That Exists Through Music](collections/the-canon-that-exists-through-music.md)
+- Idea backlog (not cards yet): [As They Saw It](ideas/as-they-saw-it.md)
 
 ## Before a selection goes live
 

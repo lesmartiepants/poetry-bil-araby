@@ -547,7 +547,7 @@ export function registerRedesign2(
   const ttsParse = (req) => {
     const id = Number(req.params.id);
     const voice = String(req.query.voice ?? 'Enceladus');
-    return Number.isInteger(id) && TTS_VOICES.includes(voice) ? { id, voice } : null;
+    return Number.isInteger(id) && id > 0 && TTS_VOICES.includes(voice) ? { id, voice } : null;
   };
   app.get('/api/v2/poems/:id/recitation', async (req, res) => {
     const q = ttsParse(req);
@@ -564,7 +564,8 @@ export function registerRedesign2(
       if (!hit && req.query.stored === '1') return res.json({ cached: false });
       const poemLines = async () => {
         const { rows } = await pool.query(
-          `SELECT ${contentExpr()} AS arabic FROM poems p WHERE p.id = $1 AND ${servable('p')}`,
+          // The reader opens excerpts by ID, including ones excluded from discovery.
+          `SELECT ${contentExpr()} AS arabic FROM poems p WHERE p.id = $1`,
           [id]
         );
         return rows.length ? splitLines(rows[0].arabic) : null;

@@ -230,38 +230,45 @@ test.describe('@live V3 against the real API', () => {
     await expect(page.getByRole('navigation', { name: 'Now playing' })).toBeVisible();
   });
   test('@live 3.3 the voice panel switches AUTO, LIVE and REST, and each calls its own path', async ({ page, request }) => {
-    expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Orus`)).status()).toBe(200); // a stored recording exists
+    expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Orus`)).status()).toBe(200);
     await fresh(page);
-    const hits = { live: 0, wav: 0, generate: 0 };
+    const hits = { live: 0, file: 0 };
     page.on('request', (r) => {
-      const u = r.url();
-      if (u.includes('/api/ai/live-tts')) hits.live++;
-      if (u.includes('/recitation.m4a?voice=Orus')) hits.wav++;
-      if (/\/recitation\?voice=Orus$/.test(u)) hits.generate++;
+      if (r.url().includes('/api/ai/live-tts')) hits.live++;
+      if (r.url().includes('/recitation.m4a?voice=Orus')) hits.file++;
     });
-    const listen = async () => {
-      await page.goto('./p/24');
-      await page.getByRole('button', { name: /LISTEN/ }).click();
-      await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 1 OF 3')).toBeVisible();
-    };
+    const player = page.getByRole('navigation', { name: 'Now playing' });
     const choose = async (name: string) => {
-      await page.getByRole('button', { name: /ORUS/ }).click();
-      await page.getByRole('radio', { name: name, exact: true }).click();
-      await expect(page.getByRole('radio', { name, exact: true })).toBeChecked();
+      await player.getByRole('button', { name: /ORUS/ }).click();
+      const source = page.getByRole('radio', { name, exact: true });
+      await source.click();
+      await expect(source).toBeChecked();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog', { name: 'Choose a voice' })).toHaveCount(0);
     };
-    await listen(); // AUTO is the default: the stored recording plays, the stream stays closed
-    await expect.poll(() => hits.wav).toBeGreaterThan(0);
-    expect(hits.live).toBe(0);
+
+    await page.goto('./p/24');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    await expect(player.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+    expect(hits).toEqual({ live: 0, file: 1 });
+
     await choose('LIVE');
-    const wavs = hits.wav;
-    await listen(); // LIVE streams even though a recording is stored
-    await expect.poll(() => hits.live).toBeGreaterThan(0);
-    expect(hits.wav).toBe(wavs);
+    await expect.poll(() => hits.live).toBe(1);
+    const sounding = () => page.evaluate(() => (window as unknown as {
+      __listening: () => { path: string; streamElapsed: number; audioPaused: boolean };
+    }).__listening());
+    await expect.poll(async () => (await sounding()).streamElapsed).toBeGreaterThan(0);
+
+    await player.getByRole('button', { name: 'Pause', exact: true }).click();
     await choose('REST');
-    const streams = hits.live;
-    await listen(); // REST plays the stored recording and never opens the stream
-    await expect.poll(() => hits.wav).toBeGreaterThan(wavs);
-    expect(hits.live).toBe(streams);
+    await expect(player.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+    expect(hits.file).toBe(1);
+
+    await player.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect.poll(() => hits.file).toBe(2);
+    await expect(player.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+    await expect.poll(sounding).toMatchObject({ path: 'file', audioPaused: false });
+    expect(hits.live).toBe(1);
   });
 
   // The flake (2 CI runs in ~20) was not the audio. This is the last live test, and by then the suite had spent the API's

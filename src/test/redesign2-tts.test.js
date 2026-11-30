@@ -28,14 +28,17 @@ function harness({
   align,
   log = { error: () => {}, info: () => {} },
   poems = { 7: 'سطر أول * سطر ثان * سطر ثالث' },
+  excerpts = [],
 } = {}) {
   const routes = {};
   const app = { get: (path, fn) => (routes[path] = fn) };
   const pool = {
     query: async (sql, args = []) => {
       if (sql.includes('width_bucket')) return { rows: [] };
-      if (sql.includes('WHERE p.id = $1'))
-        return { rows: poems[args[0]] ? [{ arabic: poems[args[0]] }] : [] };
+      if (sql.includes('WHERE p.id = $1')) {
+        const excluded = excerpts.includes(args[0]) && sql.includes('p.full_poem_id IS NULL');
+        return { rows: poems[args[0]] && !excluded ? [{ arabic: poems[args[0]] }] : [] };
+      }
       throw new Error(`unexpected query: ${sql.slice(0, 80)}`);
     },
   };
@@ -317,7 +320,7 @@ describe('recitation', () => {
     });
   });
 
-  it('returns alignment on the first play and stored plays, with verse fallback after a text edit', async () => {
+  it('returns alignment for an excerpt on first and stored plays, with verse fallback after a text edit', async () => {
     const tts = stub();
     const poems = { 7: 'سطر أول * سطر ثان * سطر ثالث' };
     const wordStarts = [
@@ -331,7 +334,7 @@ describe('recitation', () => {
       lineStarts: [0, 1, 2],
       wordStarts,
     }));
-    const h = harness({ tts, poems, align });
+    const h = harness({ tts, poems, align, excerpts: [7] });
     expect((await h.recitation(7, { stored: '1' })).body).toEqual({ cached: false });
     expect(align).not.toHaveBeenCalled();
     expect((await h.recitation(7)).body).toMatchObject({ lineStarts: [0, 1, 2], wordStarts });

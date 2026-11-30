@@ -200,18 +200,26 @@ export function useEngine(poem: Poem | undefined) {
   // Playback and highlighting follow the active track.
   useEffect(() => {
     if (!live || !poem || poemId !== poem.id) return;
-    const track = stream && stream.poemId === poem.id && stream.voice === voice ? streamTrack(stream.s) : fileTrack();
+    const a = element();
+    const activeStream = stream?.poemId === poem.id && stream.voice === voice ? stream : null;
+    const activeFile = loaded?.poemId === poem.id && loaded.voice === voice && loaded.objectUrl === a.src ? loaded : null;
+    const track = activeStream ? streamTrack(activeStream.s) : fileTrack();
     if (status !== 'playing') {
-      if (breath.current) { window.clearTimeout(breath.current); breath.current = null; }
       if (status !== 'loading') track.pause();
       return;
     }
-    if (stream) element().pause(); // the iOS silence must not keep sounding under a stream
-    void Promise.resolve(track.play()).catch(() => send({ type: 'STALL' }));
+    // A paused take stays paused when the preference changes. On resume, load the requested source.
+    if ((activeStream ?? activeFile)?.mode !== mode) {
+      track.pause();
+      send({ type: 'SEEK_LINE', line: lineRef.current });
+      return;
+    }
+    if (activeStream) a.pause(); // the iOS silence must not keep sounding under a stream
+    let active = true;
+    const onStall = () => { if (active) send({ type: 'STALL' }); };
+    void Promise.resolve(track.play()).catch(onStall);
     const offEnded = track.onEnded(() => send({ type: 'ENDED' }));
-    const onStall = () => send({ type: 'STALL' });
-    const a = element();
-    if (!stream) a.addEventListener('error', onStall);
+    if (!activeStream) a.addEventListener('error', onStall);
     const update = () => {
       if (breath.current) return;
       const at = track.position();
@@ -220,13 +228,22 @@ export function useEngine(poem: Poem | undefined) {
       send({ type: 'TICK', ...at });
       if (nextLine && pauseLines && !track.ended()) {
         track.pause();
-        breath.current = window.setTimeout(() => { breath.current = null; void Promise.resolve(track.play()).catch(() => send({ type: 'STALL' })); }, BREATH_MS);
+        breath.current = window.setTimeout(() => { breath.current = null; void Promise.resolve(track.play()).catch(onStall); }, BREATH_MS);
       }
     };
     update();
     const tick = window.setInterval(update, hasTimings ? 32 : 80);
-    return () => { window.clearInterval(tick); offEnded(); a.removeEventListener('error', onStall); };
-  }, [live, status, poem, poemId, voice, pauseLines, hasTimings, send]);
+    return () => {
+      active = false;
+      window.clearInterval(tick);
+      if (breath.current !== null) {
+        window.clearTimeout(breath.current);
+        breath.current = null;
+      }
+      offEnded();
+      a.removeEventListener('error', onStall);
+    };
+  }, [live, status, poem, poemId, voice, mode, pauseLines, hasTimings, send]);
 
   // Leaving the player stops the sound.
   useEffect(() => () => { if (live) { element().pause(); dropStream(); if (breath.current) window.clearTimeout(breath.current); } }, [live]);

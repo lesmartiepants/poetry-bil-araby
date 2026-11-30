@@ -1,0 +1,6 @@
+{
+  "opt1_gemini": { "files_valid": 30, "files": 31, "nonincreasing_words": 1 },
+  "opt2_fastconformer_t1": { "files_valid": 31, "files": 31, "nonincreasing_words": 0 },
+  "opt3_parseh_t1": { "files_valid": 31, "files": 31, "nonincreasing_words": 0 },
+  "opt4_mms_t1": { "files_valid": 31, "files": 31, "nonincreasing_words": 0 }
+}

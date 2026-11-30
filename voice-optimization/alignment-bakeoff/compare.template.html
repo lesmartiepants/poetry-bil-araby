@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word timing bake-off</title>
+<style>
+:root{--bg:#fff;--fg:#1c1b19;--mut:#6f6a60;--line:#e4dfd3;--hi:#b45309;--hib:#fde9c8;--card:#faf7f0}
+@media (prefers-color-scheme:dark){:root{--bg:#161512;--fg:#efe9db;--mut:#a39c8c;--line:#2e2b25;--hi:#fbbf6a;--hib:#4a3512;--card:#1e1c18}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--hi);background:var(--hib);font-weight:600}
+kbd{font-family:ui-monospace,monospace;background:var(--line);border-radius:4px;padding:0 5px;margin-right:6px}
+audio{width:100%;margin:8px 0}
+#poem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;direction:rtl;text-align:right;font:28px/2.1 'Amiri','Noto Naskh Arabic','Geeza Pro',serif}
+.line{margin:2px 0}.w{padding:0 3px;border-radius:6px;cursor:pointer;transition:background .06s}
+.w.on{background:var(--hib);color:var(--hi)}.w.nocue{opacity:.55;text-decoration:underline dotted}
+.mut{color:var(--mut);font-size:13px}
+</style></head><body><main>
+<h1>Word timing bake-off</h1>
+<p class="mut">Play, then press <b>0&ndash;4</b> to switch which method drives the highlight while the audio keeps playing. Space toggles play, click a word to jump there. Words with a dotted underline have no cue in the current method. <b>Judge by ear</b>: the stored reference is itself model output.</p>
+<div class="row" id="recs"></div>
+<audio id="a" controls preload="auto"></audio>
+<div class="row" id="srcs"></div>
+<div class="row"><span class="mut">Speed</span><button data-r="0.5">0.5x</button><button data-r="0.75">0.75x</button><button data-r="1" aria-pressed="true">1x</button></div>
+<div id="poem" lang="ar" dir="rtl"></div>
+<p class="mut" id="stat"></p>
+<script>
+const DATA=/*DATA*/[];
+const $=s=>document.querySelector(s),a=$('#a');let rec,src=0,els=[],flat=[];
+function load(i){rec=DATA[i];a.src='audio/'+rec.id+'.m4a';
+ $('#recs').innerHTML='';DATA.forEach((r,j)=>{const b=document.createElement('button');b.textContent=r.id.replace('_',' ')+' ('+Math.round(r.duration)+'s)';b.setAttribute('aria-pressed',j===i);b.onclick=()=>load(j);$('#recs').append(b)});
+ $('#srcs').innerHTML='';rec.sources.forEach((s,j)=>{const b=document.createElement('button');b.innerHTML='<kbd>'+s.key+'</kbd>'+s.name;b.setAttribute('aria-pressed',j===src);b.onclick=()=>pick(j);b.dataset.j=j;$('#srcs').append(b)});
+ const p=$('#poem');p.innerHTML='';els=[];rec.lines.forEach(l=>{const d=document.createElement('div');d.className='line';l.trim().split(/\s+/).forEach(w=>{const s=document.createElement('span');s.className='w';s.textContent=w+' ';d.append(s);els.push(s)});p.append(d)});
+ els.forEach((e,k)=>e.onclick=()=>{const t=rec.sources[src].starts.flat()[k];if(t!=null){a.currentTime=t;a.play()}});pick(src);}
+function pick(j){src=j;flat=rec.sources[j].starts.flat();document.querySelectorAll('#srcs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.j==j));
+ els.forEach((e,k)=>e.classList.toggle('nocue',flat[k]==null));const n=flat.filter(x=>x!=null).length;$('#stat').textContent=rec.sources[j].name+': '+n+' of '+flat.length+' words have a cue';cur=-1}
+let cur=-1;function tick(){const t=a.currentTime;let k=-1;for(let i=0;i<flat.length;i++){if(flat[i]!=null&&flat[i]<=t)k=i;}
+ if(k!==cur){if(cur>=0)els[cur].classList.remove('on');if(k>=0){els[k].classList.add('on');els[k].scrollIntoView({block:'nearest'})}cur=k}requestAnimationFrame(tick)}
+addEventListener('keydown',e=>{if(e.key>='0'&&e.key<='4')pick(+e.key);else if(e.code==='Space'){e.preventDefault();a.paused?a.play():a.pause()}});
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{a.playbackRate=+b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+a.addEventListener('ratechange',()=>{});load(0);tick();
+</script></main></body></html>

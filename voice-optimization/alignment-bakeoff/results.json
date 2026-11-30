@@ -1,0 +1,1288 @@
+{
+  "opt1_gemini": {
+    "n_compared": 1510,
+    "median_ms": 52,
+    "p90_ms": 113,
+    "within100_pct": 84.2,
+    "within200_pct": 97.1,
+    "coverage_pct": 98.8,
+    "signed_median_ms": -52,
+    "files": 31,
+    "per_file": {
+      "1037_Sulafat": {
+        "median_ms": 52,
+        "p90_ms": 93,
+        "wall_s": 2.501,
+        "audio_s": 15.55
+      },
+      "1037_Zephyr": {
+        "median_ms": 53,
+        "p90_ms": 93,
+        "wall_s": 2.349,
+        "audio_s": 12.81
+      },
+      "16677_Zephyr": {
+        "median_ms": 53,
+        "p90_ms": 112,
+        "wall_s": 2.96,
+        "audio_s": 42.52
+      },
+      "27314_Orus": {
+        "median_ms": 1482,
+        "p90_ms": 2084,
+        "wall_s": 2.563,
+        "audio_s": 19.93
+      },
+      "35501_Zephyr": {
+        "median_ms": 53,
+        "p90_ms": 113,
+        "wall_s": 3.752,
+        "audio_s": 82.23
+      },
+      "49036_Orus": {
+        "median_ms": 72,
+        "p90_ms": 152,
+        "wall_s": 3.294,
+        "audio_s": 52.8
+      },
+      "6768_Orus": {
+        "median_ms": 48,
+        "p90_ms": 101,
+        "wall_s": 2.566,
+        "audio_s": 17.52
+      },
+      "6768_Sulafat": {
+        "median_ms": 73,
+        "p90_ms": 126,
+        "wall_s": 2.444,
+        "audio_s": 19.96
+      },
+      "6818_Orus": {
+        "median_ms": 32,
+        "p90_ms": 108,
+        "wall_s": 2.273,
+        "audio_s": 13.32
+      },
+      "6818_Sulafat": {
+        "median_ms": 52,
+        "p90_ms": 87,
+        "wall_s": 2.199,
+        "audio_s": 10.81
+      },
+      "6818_Zephyr": {
+        "median_ms": 33,
+        "p90_ms": 114,
+        "wall_s": 2.237,
+        "audio_s": 13.39
+      },
+      "69720_Orus": {
+        "median_ms": 52,
+        "p90_ms": 113,
+        "wall_s": 3.044,
+        "audio_s": 51.59
+      },
+      "69720_Sulafat": {
+        "median_ms": 33,
+        "p90_ms": 113,
+        "wall_s": 3.418,
+        "audio_s": 51.13
+      },
+      "75173_Sulafat": {
+        "median_ms": 33,
+        "p90_ms": 136,
+        "wall_s": 2.273,
+        "audio_s": 14.55
+      },
+      "75173_Zephyr": {
+        "median_ms": 32,
+        "p90_ms": 112,
+        "wall_s": 2.077,
+        "audio_s": 14.81
+      },
+      "85366_Orus": {
+        "median_ms": 73,
+        "p90_ms": 153,
+        "wall_s": 2.06,
+        "audio_s": 14.19
+      },
+      "85954_Iapetus": {
+        "median_ms": 52,
+        "p90_ms": 113,
+        "wall_s": 3.337,
+        "audio_s": 65.23
+      },
+      "85954_Sulafat": {
+        "median_ms": 33,
+        "p90_ms": 92,
+        "wall_s": 3.526,
+        "audio_s": 63.18
+      },
+      "87421_Orus": {
+        "median_ms": 33,
+        "p90_ms": 73,
+        "wall_s": 2.193,
+        "audio_s": 29.49
+      },
+      "87856_Orus": {
+        "median_ms": 52,
+        "p90_ms": 93,
+        "wall_s": 3.381,
+        "audio_s": 62.72
+      },
+      "88842_Enceladus": {
+        "median_ms": 52,
+        "p90_ms": 112,
+        "wall_s": 2.552,
+        "audio_s": 26.65
+      },
+      "88842_Iapetus": {
+        "median_ms": 72,
+        "p90_ms": 113,
+        "wall_s": 2.584,
+        "audio_s": 28.97
+      },
+      "88842_Orus": {
+        "median_ms": 53,
+        "p90_ms": 122,
+        "wall_s": 2.708,
+        "audio_s": 28.06
+      },
+      "88842_Sulafat": {
+        "median_ms": 52,
+        "p90_ms": 93,
+        "wall_s": 2.556,
+        "audio_s": 24.62
+      },
+      "88842_Zephyr": {
+        "median_ms": 63,
+        "p90_ms": 122,
+        "wall_s": 2.519,
+        "audio_s": 30.66
+      },
+      "89330_Sulafat": {
+        "median_ms": 73,
+        "p90_ms": 132,
+        "wall_s": 3.871,
+        "audio_s": 77.84
+      },
+      "89749_Enceladus": {
+        "median_ms": 33,
+        "p90_ms": 93,
+        "wall_s": 3.17,
+        "audio_s": 62.4
+      },
+      "89749_Iapetus": {
+        "median_ms": 33,
+        "p90_ms": 96,
+        "wall_s": 3.591,
+        "audio_s": 59.97
+      },
+      "89749_Orus": {
+        "median_ms": 72,
+        "p90_ms": 113,
+        "wall_s": 3.323,
+        "audio_s": 63.85
+      },
+      "89749_Sulafat": {
+        "median_ms": 33,
+        "p90_ms": 93,
+        "wall_s": 3.222,
+        "audio_s": 58.01
+      },
+      "89749_Zephyr": {
+        "median_ms": 53,
+        "p90_ms": 113,
+        "wall_s": 3.772,
+        "audio_s": 52.92
+      }
+    },
+    "summary": {
+      "option": "opt1_gemini",
+      "calls": 31,
+      "audio_min": 19.694666666666667,
+      "audio_tok": 29574,
+      "out_tok": 3086,
+      "think_tok": 0,
+      "cost_usd": 0.09618,
+      "cost_per_audio_min_usd": 0.004883555615733532,
+      "median_latency_s": 2.584,
+      "max_latency_s": 3.871
+    }
+  },
+  "opt2_fastconformer_t1": {
+    "n_compared": 1529,
+    "median_ms": 53,
+    "p90_ms": 167,
+    "within100_pct": 72.7,
+    "within200_pct": 95.8,
+    "coverage_pct": 100.0,
+    "signed_median_ms": -13,
+    "files": 31,
+    "per_file": {
+      "1037_Sulafat": {
+        "median_ms": 72,
+        "p90_ms": 171,
+        "wall_s": 0.13708782196044922,
+        "audio_s": 15.573375
+      },
+      "1037_Zephyr": {
+        "median_ms": 73,
+        "p90_ms": 160,
+        "wall_s": 0.10548114776611328,
+        "audio_s": 12.8426875
+      },
+      "16677_Zephyr": {
+        "median_ms": 53,
+        "p90_ms": 133,
+        "wall_s": 0.40428590774536133,
+        "audio_s": 42.5386875
+      },
+      "27314_Orus": {
+        "median_ms": 1362,
+        "p90_ms": 2078,
+        "wall_s": 0.16146206855773926,
+        "audio_s": 19.968
+      },
+      "35501_Zephyr": {
+        "median_ms": 52,
+        "p90_ms": 145,
+        "wall_s": 0.953434944152832,
+        "audio_s": 82.261375
+      },
+      "49036_Orus": {
+        "median_ms": 68,
+        "p90_ms": 152,
+        "wall_s": 0.5023210048675537,
+        "audio_s": 52.821375
+      },
+      "6768_Orus": {
+        "median_ms": 53,
+        "p90_ms": 120,
+        "wall_s": 0.1473391056060791,
+        "audio_s": 17.536
+      },
+      "6768_Sulafat": {
+        "median_ms": 67,
+        "p90_ms": 162,
+        "wall_s": 0.1649789810180664,
+        "audio_s": 19.968
+      },
+      "6818_Orus": {
+        "median_ms": 82,
+        "p90_ms": 174,
+        "wall_s": 0.10566306114196777,
+        "audio_s": 13.3546875
+      },
+      "6818_Sulafat": {
+        "median_ms": 50,
+        "p90_ms": 114,
+        "wall_s": 0.08517098426818848,
+        "audio_s": 10.837375
+      },
+      "6818_Zephyr": {
+        "median_ms": 88,
+        "p90_ms": 161,
+        "wall_s": 0.10725927352905273,
+        "audio_s": 13.397375
+      },
+      "69720_Orus": {
+        "median_ms": 52,
+        "p90_ms": 113,
+        "wall_s": 0.4854762554168701,
+        "audio_s": 51.6266875
+      },
+      "69720_Sulafat": {
+        "median_ms": 52,
+        "p90_ms": 150,
+        "wall_s": 0.4827101230621338,
+        "audio_s": 51.157375
+      },
+      "75173_Sulafat": {
+        "median_ms": 57,
+        "p90_ms": 115,
+        "wall_s": 0.1162118911743164,
+        "audio_s": 14.592
+      },
+      "75173_Zephyr": {
+        "median_ms": 53,
+        "p90_ms": 153,
+        "wall_s": 0.11738801002502441,
+        "audio_s": 14.848
+      },
+      "85366_Orus": {
+        "median_ms": 33,
+        "p90_ms": 132,
+        "wall_s": 0.11264491081237793,
+        "audio_s": 14.208
+      },
+      "85954_Iapetus": {
+        "median_ms": 53,
+        "p90_ms": 153,
+        "wall_s": 0.6712119579315186,
+        "audio_s": 65.28
+      },
+      "85954_Sulafat": {
+        "median_ms": 68,
+        "p90_ms": 152,
+        "wall_s": 0.6309168338775635,
+        "audio_s": 63.232
+      },
+      "87421_Orus": {
+        "median_ms": 67,
+        "p90_ms": 152,
+        "wall_s": 0.24635696411132812,
+        "audio_s": 29.525375
+      },
+      "87856_Orus": {
+        "median_ms": 53,
+        "p90_ms": 173,
+        "wall_s": 0.6262619495391846,
+        "audio_s": 62.72
+      },
+      "88842_Enceladus": {
+        "median_ms": 52,
+        "p90_ms": 137,
+        "wall_s": 0.21905303001403809,
+        "audio_s": 26.6666875
+      },
+      "88842_Iapetus": {
+        "median_ms": 60,
+        "p90_ms": 137,
+        "wall_s": 0.24321818351745605,
+        "audio_s": 28.9706875
+      },
+      "88842_Orus": {
+        "median_ms": 53,
+        "p90_ms": 157,
+        "wall_s": 0.23384904861450195,
+        "audio_s": 28.0746875
+      },
+      "88842_Sulafat": {
+        "median_ms": 48,
+        "p90_ms": 149,
+        "wall_s": 0.20343804359436035,
+        "audio_s": 24.661375
+      },
+      "88842_Zephyr": {
+        "median_ms": 53,
+        "p90_ms": 160,
+        "wall_s": 0.25656867027282715,
+        "audio_s": 30.677375
+      },
+      "89330_Sulafat": {
+        "median_ms": 53,
+        "p90_ms": 148,
+        "wall_s": 0.8429360389709473,
+        "audio_s": 77.8666875
+      },
+      "89749_Enceladus": {
+        "median_ms": 53,
+        "p90_ms": 172,
+        "wall_s": 0.6166248321533203,
+        "audio_s": 62.421375
+      },
+      "89749_Iapetus": {
+        "median_ms": 53,
+        "p90_ms": 175,
+        "wall_s": 0.5824651718139648,
+        "audio_s": 59.989375
+      },
+      "89749_Orus": {
+        "median_ms": 48,
+        "p90_ms": 165,
+        "wall_s": 0.6431269645690918,
+        "audio_s": 63.872
+      },
+      "89749_Sulafat": {
+        "median_ms": 53,
+        "p90_ms": 173,
+        "wall_s": 0.5606088638305664,
+        "audio_s": 58.0266875
+      },
+      "89749_Zephyr": {
+        "median_ms": 52,
+        "p90_ms": 148,
+        "wall_s": 0.5009989738464355,
+        "audio_s": 52.949375
+      }
+    },
+    "summary": {
+      "option": "opt2_fastconformer_t1",
+      "load_s": 0.1981370449066162,
+      "peak_rss_mb": 1783.28125,
+      "audio_s": 1182.4646875,
+      "wall_s": 11.26655101776123
+    }
+  },
+  "opt2_fastconformer_t1_chunk10": {
+    "n_compared": 1529,
+    "median_ms": 53,
+    "p90_ms": 167,
+    "within100_pct": 72.7,
+    "within200_pct": 95.9,
+    "coverage_pct": 100.0,
+    "signed_median_ms": -13,
+    "files": 31,
+    "per_file": {
+      "1037_Sulafat": {
+        "median_ms": 72,
+        "p90_ms": 171,
+        "wall_s": 0.1647040843963623,
+        "audio_s": 15.573375
+      },
+      "1037_Zephyr": {
+        "median_ms": 73,
+        "p90_ms": 160,
+        "wall_s": 0.10223603248596191,
+        "audio_s": 12.8426875
+      },
+      "16677_Zephyr": {
+        "median_ms": 53,
+        "p90_ms": 143,
+        "wall_s": 0.4596240520477295,
+        "audio_s": 42.5386875
+      },
+      "27314_Orus": {
+        "median_ms": 1362,
+        "p90_ms": 2078,
+        "wall_s": 0.18629789352416992,
+        "audio_s": 19.968
+      },
+      "35501_Zephyr": {
+        "median_ms": 52,
+        "p90_ms": 145,
+        "wall_s": 0.8913180828094482,
+        "audio_s": 82.261375
+      },
+      "49036_Orus": {
+        "median_ms": 68,
+        "p90_ms": 146,
+        "wall_s": 0.5691399574279785,
+        "audio_s": 52.821375
+      },
+      "6768_Orus": {
+        "median_ms": 67,
+        "p90_ms": 132,
+        "wall_s": 0.171522855758667,
+        "audio_s": 17.536
+      },
+      "6768_Sulafat": {
+        "median_ms": 67,
+        "p90_ms": 162,
+        "wall_s": 0.1857008934020996,
+        "audio_s": 19.968
+      },
+      "6818_Orus": {
+        "median_ms": 82,
+        "p90_ms": 174,
+        "wall_s": 0.1046299934387207,
+        "audio_s": 13.3546875
+      },
+      "6818_Sulafat": {
+        "median_ms": 50,
+        "p90_ms": 114,
+        "wall_s": 0.08374667167663574,
+        "audio_s": 10.837375
+      },
+      "6818_Zephyr": {
+        "median_ms": 88,
+        "p90_ms": 161,
+        "wall_s": 0.10476899147033691,
+        "audio_s": 13.397375
+      },
+      "69720_Orus": {
+        "median_ms": 53,
+        "p90_ms": 113,
+        "wall_s": 0.5569758415222168,
+        "audio_s": 51.6266875
+      },
+      "69720_Sulafat": {
+        "median_ms": 53,
+        "p90_ms": 152,
+        "wall_s": 0.555056095123291,
+        "audio_s": 51.157375
+      },
+      "75173_Sulafat": {
+        "median_ms": 57,
+        "p90_ms": 173,
+        "wall_s": 0.14640522003173828,
+        "audio_s": 14.592
+      },
+      "75173_Zephyr": {
+        "median_ms": 68,
+        "p90_ms": 153,
+        "wall_s": 0.14662599563598633,
+        "audio_s": 14.848
+      },
+      "85366_Orus": {
+        "median_ms": 33,
+        "p90_ms": 132,
+        "wall_s": 0.14261507987976074,
+        "audio_s": 14.208
+      },
+      "85954_Iapetus": {
+        "median_ms": 53,
+        "p90_ms": 168,
+        "wall_s": 0.6956620216369629,
+        "audio_s": 65.28
+      },
+      "85954_Sulafat": {
+        "median_ms": 67,
+        "p90_ms": 152,
+        "wall_s": 0.683027982711792,
+        "audio_s": 63.232
+      },
+      "87421_Orus": {
+        "median_ms": 67,
+        "p90_ms": 152,
+        "wall_s": 0.2922639846801758,
+        "audio_s": 29.525375
+      },
+      "87856_Orus": {
+        "median_ms": 53,
+        "p90_ms": 173,
+        "wall_s": 0.6752300262451172,
+        "audio_s": 62.72
+      },
+      "88842_Enceladus": {
+        "median_ms": 52,
+        "p90_ms": 136,
+        "wall_s": 0.26897478103637695,
+        "audio_s": 26.6666875
+      },
+      "88842_Iapetus": {
+        "median_ms": 52,
+        "p90_ms": 137,
+        "wall_s": 0.2864949703216553,
+        "audio_s": 28.9706875
+      },
+      "88842_Orus": {
+        "median_ms": 60,
+        "p90_ms": 140,
+        "wall_s": 0.2782151699066162,
+        "audio_s": 28.0746875
+      },
+      "88842_Sulafat": {
+        "median_ms": 48,
+        "p90_ms": 149,
+        "wall_s": 0.25311803817749023,
+        "audio_s": 24.661375
+      },
+      "88842_Zephyr": {
+        "median_ms": 50,
+        "p90_ms": 160,
+        "wall_s": 0.3229198455810547,
+        "audio_s": 30.677375
+      },
+      "89330_Sulafat": {
+        "median_ms": 53,
+        "p90_ms": 152,
+        "wall_s": 0.8238368034362793,
+        "audio_s": 77.8666875
+      },
+      "89749_Enceladus": {
+        "median_ms": 53,
+        "p90_ms": 172,
+        "wall_s": 0.674752950668335,
+        "audio_s": 62.421375
+      },
+      "89749_Iapetus": {
+        "median_ms": 53,
+        "p90_ms": 170,
+        "wall_s": 0.6209180355072021,
+        "audio_s": 59.989375
+      },
+      "89749_Orus": {
+        "median_ms": 48,
+        "p90_ms": 153,
+        "wall_s": 0.6847629547119141,
+        "audio_s": 63.872
+      },
+      "89749_Sulafat": {
+        "median_ms": 53,
+        "p90_ms": 173,
+        "wall_s": 0.6037018299102783,
+        "audio_s": 58.0266875
+      },
+      "89749_Zephyr": {
+        "median_ms": 52,
+        "p90_ms": 148,
+        "wall_s": 0.5665490627288818,
+        "audio_s": 52.949375
+      }
+    },
+    "summary": {
+      "option": "opt2_fastconformer_t1_chunk10",
+      "load_s": 0.19279813766479492,
+      "peak_rss_mb": 565.4375,
+      "audio_s": 1182.4646875,
+      "wall_s": 12.301796197891235
+    }
+  },
+  "opt3_parseh_t1": {
+    "n_compared": 1529,
+    "median_ms": 0,
+    "p90_ms": 1,
+    "within100_pct": 98.6,
+    "within200_pct": 98.6,
+    "coverage_pct": 100.0,
+    "signed_median_ms": 0,
+    "files": 31,
+    "per_file": {
+      "1037_Sulafat": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 3.4473350048065186,
+        "audio_s": 15.573375
+      },
+      "1037_Zephyr": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 2.7370691299438477,
+        "audio_s": 12.8426875
+      },
+      "16677_Zephyr": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 9.635429859161377,
+        "audio_s": 42.5386875
+      },
+      "27314_Orus": {
+        "median_ms": 1379,
+        "p90_ms": 1976,
+        "wall_s": 4.1719138622283936,
+        "audio_s": 19.968
+      },
+      "35501_Zephyr": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 18.62481188774109,
+        "audio_s": 82.261375
+      },
+      "49036_Orus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 11.963371992111206,
+        "audio_s": 52.821375
+      },
+      "6768_Orus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 3.8866779804229736,
+        "audio_s": 17.536
+      },
+      "6768_Sulafat": {
+        "median_ms": 0,
+        "p90_ms": 12,
+        "wall_s": 5.581658124923706,
+        "audio_s": 19.968
+      },
+      "6818_Orus": {
+        "median_ms": 1,
+        "p90_ms": 1,
+        "wall_s": 3.4854648113250732,
+        "audio_s": 13.3546875
+      },
+      "6818_Sulafat": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 2.1038711071014404,
+        "audio_s": 10.837375
+      },
+      "6818_Zephyr": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 3.0616211891174316,
+        "audio_s": 13.397375
+      },
+      "69720_Orus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 11.841961145401001,
+        "audio_s": 51.6266875
+      },
+      "69720_Sulafat": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 12.011655807495117,
+        "audio_s": 51.157375
+      },
+      "75173_Sulafat": {
+        "median_ms": 0,
+        "p90_ms": 3,
+        "wall_s": 3.2044098377227783,
+        "audio_s": 14.592
+      },
+      "75173_Zephyr": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 3.233555316925049,
+        "audio_s": 14.848
+      },
+      "85366_Orus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 3.1123459339141846,
+        "audio_s": 14.208
+      },
+      "85954_Iapetus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 14.887279033660889,
+        "audio_s": 65.28
+      },
+      "85954_Sulafat": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 14.587536096572876,
+        "audio_s": 63.232
+      },
+      "87421_Orus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 6.48767614364624,
+        "audio_s": 29.525375
+      },
+      "87856_Orus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 14.494042158126831,
+        "audio_s": 62.72
+      },
+      "88842_Enceladus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 6.0640270709991455,
+        "audio_s": 26.6666875
+      },
+      "88842_Iapetus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 6.424339056015015,
+        "audio_s": 28.9706875
+      },
+      "88842_Orus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 6.307551860809326,
+        "audio_s": 28.0746875
+      },
+      "88842_Sulafat": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 5.441928148269653,
+        "audio_s": 24.661375
+      },
+      "88842_Zephyr": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 6.719970941543579,
+        "audio_s": 30.677375
+      },
+      "89330_Sulafat": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 18.42603302001953,
+        "audio_s": 77.8666875
+      },
+      "89749_Enceladus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 15.063470125198364,
+        "audio_s": 62.421375
+      },
+      "89749_Iapetus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 15.234825134277344,
+        "audio_s": 59.989375
+      },
+      "89749_Orus": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 15.486274003982544,
+        "audio_s": 63.872
+      },
+      "89749_Sulafat": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 13.712650060653687,
+        "audio_s": 58.0266875
+      },
+      "89749_Zephyr": {
+        "median_ms": 0,
+        "p90_ms": 1,
+        "wall_s": 12.605257034301758,
+        "audio_s": 52.949375
+      }
+    },
+    "summary": {
+      "option": "opt3_parseh_t1",
+      "load_s": 0.1835629940032959,
+      "peak_rss_mb": 1419.0625,
+      "audio_s": 1182.4646875,
+      "wall_s": 274.04601287841797
+    }
+  },
+  "opt4_mms_t1": {
+    "n_compared": 1529,
+    "median_ms": 1,
+    "p90_ms": 21,
+    "within100_pct": 95.8,
+    "within200_pct": 96.5,
+    "coverage_pct": 100.0,
+    "signed_median_ms": 0,
+    "files": 31,
+    "per_file": {
+      "1037_Sulafat": {
+        "median_ms": 1,
+        "p90_ms": 21,
+        "wall_s": 1.189629077911377,
+        "audio_s": 15.573375
+      },
+      "1037_Zephyr": {
+        "median_ms": 19,
+        "p90_ms": 21,
+        "wall_s": 0.818936824798584,
+        "audio_s": 12.8426875
+      },
+      "16677_Zephyr": {
+        "median_ms": 10,
+        "p90_ms": 40,
+        "wall_s": 2.9013400077819824,
+        "audio_s": 42.5386875
+      },
+      "27314_Orus": {
+        "median_ms": 1379,
+        "p90_ms": 1976,
+        "wall_s": 1.268880844116211,
+        "audio_s": 19.968
+      },
+      "35501_Zephyr": {
+        "median_ms": 19,
+        "p90_ms": 20,
+        "wall_s": 5.64757513999939,
+        "audio_s": 82.261375
+      },
+      "49036_Orus": {
+        "median_ms": 1,
+        "p90_ms": 21,
+        "wall_s": 3.610715866088867,
+        "audio_s": 52.821375
+      },
+      "6768_Orus": {
+        "median_ms": 1,
+        "p90_ms": 21,
+        "wall_s": 1.1107902526855469,
+        "audio_s": 17.536
+      },
+      "6768_Sulafat": {
+        "median_ms": 19,
+        "p90_ms": 21,
+        "wall_s": 1.2469062805175781,
+        "audio_s": 19.968
+      },
+      "6818_Orus": {
+        "median_ms": 1,
+        "p90_ms": 34,
+        "wall_s": 0.9507739543914795,
+        "audio_s": 13.3546875
+      },
+      "6818_Sulafat": {
+        "median_ms": 0,
+        "p90_ms": 19,
+        "wall_s": 0.6108019351959229,
+        "audio_s": 10.837375
+      },
+      "6818_Zephyr": {
+        "median_ms": 1,
+        "p90_ms": 21,
+        "wall_s": 0.9005062580108643,
+        "audio_s": 13.397375
+      },
+      "69720_Orus": {
+        "median_ms": 10,
+        "p90_ms": 21,
+        "wall_s": 3.4908998012542725,
+        "audio_s": 51.6266875
+      },
+      "69720_Sulafat": {
+        "median_ms": 19,
+        "p90_ms": 38,
+        "wall_s": 3.4501030445098877,
+        "audio_s": 51.157375
+      },
+      "75173_Sulafat": {
+        "median_ms": 0,
+        "p90_ms": 23,
+        "wall_s": 0.9952356815338135,
+        "audio_s": 14.592
+      },
+      "75173_Zephyr": {
+        "median_ms": 0,
+        "p90_ms": 20,
+        "wall_s": 1.0236310958862305,
+        "audio_s": 14.848
+      },
+      "85366_Orus": {
+        "median_ms": 19,
+        "p90_ms": 73,
+        "wall_s": 1.0916080474853516,
+        "audio_s": 14.208
+      },
+      "85954_Iapetus": {
+        "median_ms": 1,
+        "p90_ms": 21,
+        "wall_s": 6.031370162963867,
+        "audio_s": 65.28
+      },
+      "85954_Sulafat": {
+        "median_ms": 1,
+        "p90_ms": 21,
+        "wall_s": 5.0761878490448,
+        "audio_s": 63.232
+      },
+      "87421_Orus": {
+        "median_ms": 0,
+        "p90_ms": 21,
+        "wall_s": 2.03879714012146,
+        "audio_s": 29.525375
+      },
+      "87856_Orus": {
+        "median_ms": 1,
+        "p90_ms": 23,
+        "wall_s": 4.3132452964782715,
+        "audio_s": 62.72
+      },
+      "88842_Enceladus": {
+        "median_ms": 19,
+        "p90_ms": 21,
+        "wall_s": 1.859787940979004,
+        "audio_s": 26.6666875
+      },
+      "88842_Iapetus": {
+        "median_ms": 20,
+        "p90_ms": 27,
+        "wall_s": 2.0013198852539062,
+        "audio_s": 28.9706875
+      },
+      "88842_Orus": {
+        "median_ms": 1,
+        "p90_ms": 30,
+        "wall_s": 1.9384398460388184,
+        "audio_s": 28.0746875
+      },
+      "88842_Sulafat": {
+        "median_ms": 0,
+        "p90_ms": 21,
+        "wall_s": 1.740886926651001,
+        "audio_s": 24.661375
+      },
+      "88842_Zephyr": {
+        "median_ms": 0,
+        "p90_ms": 21,
+        "wall_s": 1.9833800792694092,
+        "audio_s": 30.677375
+      },
+      "89330_Sulafat": {
+        "median_ms": 19,
+        "p90_ms": 21,
+        "wall_s": 5.37743878364563,
+        "audio_s": 77.8666875
+      },
+      "89749_Enceladus": {
+        "median_ms": 1,
+        "p90_ms": 21,
+        "wall_s": 4.487457752227783,
+        "audio_s": 62.421375
+      },
+      "89749_Iapetus": {
+        "median_ms": 1,
+        "p90_ms": 21,
+        "wall_s": 4.233102083206177,
+        "audio_s": 59.989375
+      },
+      "89749_Orus": {
+        "median_ms": 1,
+        "p90_ms": 20,
+        "wall_s": 4.358020782470703,
+        "audio_s": 63.872
+      },
+      "89749_Sulafat": {
+        "median_ms": 1,
+        "p90_ms": 37,
+        "wall_s": 3.9058520793914795,
+        "audio_s": 58.0266875
+      },
+      "89749_Zephyr": {
+        "median_ms": 1,
+        "p90_ms": 21,
+        "wall_s": 3.6064066886901855,
+        "audio_s": 52.949375
+      }
+    },
+    "summary": {
+      "option": "opt4_mms_t1",
+      "load_s": 0.2925300598144531,
+      "peak_rss_mb": 3008.78125,
+      "audio_s": 1182.4646875,
+      "wall_s": 83.26002740859985
+    }
+  },
+  "_pairwise": {
+    "ref~gemini": {
+      "median_ms": 52,
+      "p90_ms": 113,
+      "within100_pct": 84.2
+    },
+    "ref~fastconformer": {
+      "median_ms": 53,
+      "p90_ms": 167,
+      "within100_pct": 72.7
+    },
+    "ref~parseh": {
+      "median_ms": 0,
+      "p90_ms": 1,
+      "within100_pct": 98.6
+    },
+    "ref~mms": {
+      "median_ms": 1,
+      "p90_ms": 21,
+      "within100_pct": 95.8
+    },
+    "gemini~fastconformer": {
+      "median_ms": 80,
+      "p90_ms": 180,
+      "within100_pct": 59.7
+    },
+    "gemini~parseh": {
+      "median_ms": 53,
+      "p90_ms": 113,
+      "within100_pct": 85.0
+    },
+    "gemini~mms": {
+      "median_ms": 53,
+      "p90_ms": 113,
+      "within100_pct": 85.4
+    },
+    "fastconformer~parseh": {
+      "median_ms": 53,
+      "p90_ms": 153,
+      "within100_pct": 73.5
+    },
+    "fastconformer~mms": {
+      "median_ms": 53,
+      "p90_ms": 153,
+      "within100_pct": 73.9
+    },
+    "parseh~mms": {
+      "median_ms": 0,
+      "p90_ms": 21,
+      "within100_pct": 97.3
+    }
+  },
+  "_all_disagree_with_ref_200ms": {
+    "count": 22,
+    "of": 1529,
+    "examples": [
+      {
+        "id": "27314_Orus",
+        "word_index": 0,
+        "word": "يَا",
+        "ref": 0.372,
+        "gemini": 0.0,
+        "fastconformer": 0.08,
+        "mms": 0.053
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 1,
+        "word": "مَنِّ",
+        "ref": 0.932,
+        "gemini": 0.4,
+        "fastconformer": 0.32,
+        "mms": 0.333
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 2,
+        "word": "رَأَيْتُ",
+        "ref": 1.232,
+        "gemini": 0.6,
+        "fastconformer": 0.64,
+        "mms": 0.612
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 3,
+        "word": "الْحَلِيمَ",
+        "ref": 1.893,
+        "gemini": 1.1,
+        "fastconformer": 1.28,
+        "mms": 1.172
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 4,
+        "word": "وَغَدًا",
+        "ref": 2.873,
+        "gemini": 1.9,
+        "fastconformer": 1.92,
+        "mms": 1.932
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 5,
+        "word": "بِهْ",
+        "ref": 4.152,
+        "gemini": 3.2,
+        "fastconformer": 3.12,
+        "mms": 3.213
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 6,
+        "word": "وَحُرَّ",
+        "ref": 4.673,
+        "gemini": 3.5,
+        "fastconformer": 3.52,
+        "mms": 3.573
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 7,
+        "word": "الْمُلُوكِ",
+        "ref": 5.253,
+        "gemini": 4.1,
+        "fastconformer": 4.32,
+        "mms": 4.173
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 8,
+        "word": "عَبْدًا",
+        "ref": 6.213,
+        "gemini": 5.0,
+        "fastconformer": 5.12,
+        "mms": 5.113
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 9,
+        "word": "مَالَ",
+        "ref": 7.992,
+        "gemini": 6.6,
+        "fastconformer": 6.64,
+        "mms": 6.713
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 10,
+        "word": "عَلَيَّ",
+        "ref": 8.572,
+        "gemini": 7.1,
+        "fastconformer": 7.2,
+        "mms": 7.173
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 11,
+        "word": "الشَّرَابُ",
+        "ref": 9.092,
+        "gemini": 7.6,
+        "fastconformer": 7.84,
+        "mms": 7.732
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 12,
+        "word": "جِدًّا",
+        "ref": 10.133,
+        "gemini": 8.5,
+        "fastconformer": 8.56,
+        "mms": 8.512
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 13,
+        "word": "وَأَنَتَ",
+        "ref": 11.252,
+        "gemini": 9.6,
+        "fastconformer": 9.6,
+        "mms": 9.672
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 14,
+        "word": "بِالْمَكْرُمَاتِ",
+        "ref": 11.832,
+        "gemini": 10.2,
+        "fastconformer": 10.24,
+        "mms": 10.292
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 16,
+        "word": "فَإِن",
+        "ref": 15.232,
+        "gemini": 13.0,
+        "fastconformer": 12.96,
+        "mms": 13.053
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 17,
+        "word": "تَفَضَّلْتَ",
+        "ref": 15.652,
+        "gemini": 13.5,
+        "fastconformer": 13.52,
+        "mms": 13.572
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 18,
+        "word": "بِاِنْصِرَافِيٍّ",
+        "ref": 16.512,
+        "gemini": 14.5,
+        "fastconformer": 14.56,
+        "mms": 14.572
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 19,
+        "word": "عَدَدَتُهُ",
+        "ref": 18.492,
+        "gemini": 16.4,
+        "fastconformer": 16.4,
+        "mms": 16.512
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 20,
+        "word": "مِنْ",
+        "ref": 19.352,
+        "gemini": 17.7,
+        "fastconformer": 17.68,
+        "mms": 17.732
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 21,
+        "word": "لَدُنكَ",
+        "ref": 19.593,
+        "gemini": 18.0,
+        "fastconformer": 17.92,
+        "mms": 17.992
+      },
+      {
+        "id": "27314_Orus",
+        "word_index": 22,
+        "word": "رِفْدًا",
+        "ref": 20.372,
+        "gemini": 18.6,
+        "fastconformer": 18.64,
+        "mms": 18.692
+      }
+    ]
+  }
+}

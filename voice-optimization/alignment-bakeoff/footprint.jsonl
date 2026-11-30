@@ -1,0 +1,3 @@
+{"module": "opt2_fastconformer", "item": "89749_Enceladus", "audio_s": 62.421375, "rss_after_load_mb": 280, "peak_rss_mb": 812, "wall_s": 0.66, "rtf": 0.011}
+{"module": "opt3_parseh", "item": "89749_Enceladus", "audio_s": 62.421375, "rss_after_load_mb": 560, "peak_rss_mb": 1248, "wall_s": 14.43, "rtf": 0.231}
+{"module": "opt4_mms", "item": "89749_Enceladus", "audio_s": 62.421375, "rss_after_load_mb": 472, "peak_rss_mb": 2714, "wall_s": 4.58, "rtf": 0.073}

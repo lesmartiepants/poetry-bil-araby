@@ -1,0 +1,26 @@
+[
+  {
+    "id": "6818_Zephyr",
+    "audio_s": 13.397333333333334,
+    "wall_s": 1.1604270935058594,
+    "rtf": 0.08661627389822796,
+    "max_diff_vs_stored_ms": 0.0,
+    "null_match": true
+  },
+  {
+    "id": "16677_Zephyr",
+    "audio_s": 42.538666666666664,
+    "wall_s": 2.8043482303619385,
+    "rtf": 0.06592468570622662,
+    "max_diff_vs_stored_ms": 0.0,
+    "null_match": true
+  },
+  {
+    "id": "49036_Orus",
+    "audio_s": 52.821333333333335,
+    "wall_s": 3.493819236755371,
+    "rtf": 0.06614409399148143,
+    "max_diff_vs_stored_ms": 0.0,
+    "null_match": true
+  }
+]

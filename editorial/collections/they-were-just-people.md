@@ -1,4 +1,4 @@
-# They Were Just People · كانوا بشراً مثلنا
+# Some Things Never Change · ما أشبه الليلة بالبارحة
 
 ## The professor’s perspective
 
@@ -8,19 +8,21 @@ The shelf asks **where does a life from centuries ago look exactly like ours?** 
 
 ## App card
 
-| Field                     | Value                                                                   |
-| ------------------------- | ----------------------------------------------------------------------- |
-| Kind and slug             | `collection` · `they-were-just-people`                                  |
-| English and Arabic titles | They Were Just People · كانوا بشراً مثلنا                               |
-| Step labels               | Poem · قصيدة                                                            |
-| Artwork                   | `#8C3A1E` · `pajarita`                                                  |
-| Card count                | 7 poems, derived from the ordered poem IDs                              |
-| Detail route              | `/new/collection/they-were-just-people`                                 |
-| Release                   | Published 2026-11-30; English for five poems is a draft awaiting review |
+| Field                     | Value                                                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Kind and slug             | `collection` · `they-were-just-people`                                                                                         |
+| English and Arabic titles | Some Things Never Change · ما أشبه الليلة بالبارحة (first published as _They Were Just People_ · كانوا بشراً مثلنا; slug kept) |
+| Step labels               | Poem · قصيدة                                                                                                                   |
+| Artwork                   | `#8C3A1E` · `pajarita`                                                                                                         |
+| Card count                | 7 poems, derived from the ordered poem IDs                                                                                     |
+| Detail route              | `/new/collection/they-were-just-people`                                                                                        |
+| Release                   | Published 2026-11-30; English for five poems is a draft awaiting review                                                        |
 
 **Collection intro**
 
-> A poet wakes up wanting to insult someone and settles for his own face. A princess in Córdoba wears her verses where everyone can read them, and a blind poet falls for a voice before a face. Seven poems where a life from centuries ago looks exactly like yours.
+> A 7th-century selfie roast. A poet memeing the most famous opening in Arabic verse. A princess wearing her lines like a slogan T-shirt, a breakup diss track, three sisters gossiping, and a crush on a voice note. And remember how you felt during lockdown? One poet stayed home for fifty years. Seven poems from people who were exactly like us.
+
+The intro names one modern parallel per poem, in reading order. History: v1 published 2026-11-30; v2 led with the parallels ([seed](../../supabase/seed/they-were-just-people-intro-v2.sql)); v3 retitled the card and made the lockdown line a question to the reader ([seed](../../supabase/seed/they-were-just-people-title-v3.sql)). The Arabic title is the proverb "how much tonight is like last night."
 
 **Subtitle**
 

@@ -111,14 +111,14 @@ export const mockApi: Api = {
       // Line 3, word 1 stands in for the longest case: a long word, transliteration, part of speech and build line.
       if (line === 2 && word === 0) {
         return wait({
-          word: 'لِلْمُسْتَنْبِحِ', translation: 'to the one who barks for', translit: 'lil-mustanbiḥi bi-l-ʿaqabāti', root: 'ن ب ح', rootMeaning: 'barking',
+          word: 'لِلْمُسْتَنْبِحِ', translation: 'to the night caller', translit: 'lil-mustanbiḥi', root: 'ن ب ح', rootMeaning: 'barking',
           built: 'li-, “to”: the one who makes dogs bark', family: [{ ar: 'نَبَحَ', en: 'it barked' }, { ar: 'نُباح', en: 'barking' }], partOfSpeech: 'preposition + active participle · indirect object',
-          meaning: 'to the one who makes the dogs bark to call a guest: here, the host who answers a stranger in the night.',
+          meaning: 'The lost traveller who barks into the dark so the camp dogs answer and lead him to a fire and a meal.',
           otherSenses: 'one who seeks hospitality by calling out in the dark.',
         }, 150);
       }
       return wait({
-        word: w, translation: 'the wall', translit: 'al-jidāra', root: 'ج د ر', rootMeaning: 'being solid', built: 'al-, “the”: a wall, something standing firm', family: [{ ar: 'جَدُرَ', en: 'to be fit' }, { ar: 'جَديرٌ', en: 'worthy' }], partOfSpeech: 'noun · object of “kiss”',
+        word: w, translation: 'the wall', translit: 'al-jidāra', root: 'ج د ر', rootMeaning: 'being solid', built: 'al-, “the”: a standing wall', family: [{ ar: 'جَدُرَ', en: 'to be fit' }, { ar: 'جَديرٌ', en: 'worthy' }], partOfSpeech: 'noun · object of “kiss”',
         meaning: 'the wall: here, the walls of Layla’s empty home, which he kisses one after another.',
         otherSenses: 'an enclosure; a partition. From the same root, جدير: worthy, fit for.',
       }, 150);

@@ -422,8 +422,11 @@ function GlossBuilt({ g }: { g: Gloss }) {
   const [open, setOpen] = useState(false);
   const letters = g.root.includes(' ') ? g.root.split(/\s+/).filter(Boolean) : [...g.root];
   const family = (g.family ?? []).slice(0, 2);
-  const tiles = family.length ? [...family.map((f) => ({ ...f, here: false })), { ar: g.word, en: glossTranslation(g), here: true }] : [];
   const sep = g.built?.indexOf(': ') ?? -1;
+  // This word's tile stays short: the sense after ": " in `built`, at most four words, else the translation.
+  const sense = sep > 0 ? g.built!.slice(sep + 2) : '';
+  const hereTile = sense ? sense.trim().replace(/^(the one who|one who|the|an?)\s+/i, '').split(/\s+/).slice(0, 4).join(' ') : glossTranslation(g);
+  const tiles = family.length ? [...family.map((f) => ({ ...f, here: false })), { ar: g.word, en: hereTile, here: true }] : [];
   return (
     <div className="gloss__fold">
       <button className="gloss__foldbtn" aria-expanded={open} aria-controls="gloss-built" onClick={() => setOpen(!open)}>

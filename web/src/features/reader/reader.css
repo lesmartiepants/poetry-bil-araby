@@ -442,7 +442,10 @@
   gap: 14px;
   padding: 18px 16px;
   border-radius: 16px;
-  background: var(--c-surface-2);
+  background: #1d1b22;
+}
+[data-page='parchment'] .gloss__root {
+  background: #e3d8be;
 }
 .gloss__letters {
   display: flex;

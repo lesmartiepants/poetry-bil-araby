@@ -15,8 +15,12 @@ export function Player({ poem, onMark, devLongPress }: PlayerProps) {
   useEngine(poem);
   const pb = usePlayback();
   const [voiceOpen, setVoiceOpen] = useState(false);
-  const playing = pb.status === 'playing' || pb.status === 'loading';
-  const toggle = () => pb.send(pb.status === 'playing' ? { type: 'PAUSE' } : { type: 'RESUME' });
+  const playing = pb.status === 'playing';
+  const loading = pb.status === 'loading';
+  const toggle = () => {
+    if (pb.status === 'error') pb.send({ type: 'SEEK_LINE', line: pb.line });
+    else pb.send(playing ? { type: 'PAUSE' } : { type: 'RESUME' });
+  };
   const segs = poem.lines.length;
 
   return (
@@ -25,14 +29,18 @@ export function Player({ poem, onMark, devLongPress }: PlayerProps) {
         <button className="player__mark" aria-label="More actions" onClick={onMark}><Mark size={31} colour="var(--c-accent)" /></button>
         <div className="player__mid">
           <div className="row between player__labels">
-            <span style={{ color: 'var(--c-accent)' }}>LINE {pb.line + 1} OF {segs}</span>
+            <span style={{ color: 'var(--c-accent)' }}>
+              {loading ? <span role="status">PREPARING AUDIO…</span> : `LINE ${pb.line + 1} OF ${segs}`}
+            </span>
             <button className="player__voice" aria-haspopup="dialog" onClick={() => setVoiceOpen(true)}>{pb.voice.toUpperCase()} ▾</button>
           </div>
           <div className="player__segs" aria-hidden>
             {poem.lines.map((_, i) => <span key={i} className={i < pb.line ? 'seg-done' : i === pb.line ? 'seg-now' : ''} />)}
           </div>
         </div>
-        <button className="player__pp" aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}>{playing ? <Pause /> : <Play />}</button>
+        <button className="player__pp" aria-label={loading ? 'Preparing audio' : playing ? 'Pause' : 'Play'} disabled={loading} onClick={toggle}>
+          {loading ? '…' : playing ? <Pause /> : <Play />}
+        </button>
       </nav>
       {voiceOpen && <VoiceSheet onClose={() => setVoiceOpen(false)} />}
       <PlaybackNotices />

@@ -84,7 +84,7 @@ export function TonightScreen() {
       {t.data && (
         <div className="tonight__enter">
           <Door href={href} />
-          <span className="tonight__enter-hint">TAP TO ENTER</span>
+          <span className="tonight__swipe">TAP TO ENTER</span>
         </div>
       )}
     </div>

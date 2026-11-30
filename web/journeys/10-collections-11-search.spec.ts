@@ -21,12 +21,15 @@ test.describe('Areas 10–11 · Collections and search', () => {
 
     await page.getByRole('link', { name: /POEM 01/ }).click();
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
-    await expect(page.getByRole('link', { name: 'Poem 1 complete' })).toBeVisible();
+    const footer = page.getByRole('region', { name: 'Women who wrote the canon progress' });
+    await expect(footer.getByRole('heading', { name: 'THE NEXT POEM' })).toBeVisible();
+    await expect(footer.getByRole('link', { name: /POEM 2 OF 3/ })).toBeVisible();
     // The step is recorded asynchronously at the end of the poem; wait for it before leaving.
     await page.waitForFunction(() => (JSON.parse(localStorage.getItem('mock.progress') ?? '[]') as { slug: string; position: number }[])
       .some((p) => p.slug === 'women-who-wrote-the-canon' && p.position === 1));
 
-    await page.goto('./collection/women-who-wrote-the-canon');
+    await footer.getByRole('link', { name: 'See all three' }).click();
+    await expect(page).toHaveURL(/\/collection\/women-who-wrote-the-canon$/);
     await page.reload();
     await expect(progress).toHaveAttribute('aria-valuenow', '1');
     await expect(page.getByRole('link', { name: /POEM 02/ })).toBeVisible();

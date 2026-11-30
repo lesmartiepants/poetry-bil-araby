@@ -1,7 +1,7 @@
 // Area 2 · Reading (2.1–2.18) and the reader side of listening (3.7).
 import { useEffect, useMemo, useRef, useState, type ComponentType, type HTMLAttributes, type ReactNode } from 'react';
-import { Link, useLocation } from 'wouter';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useLocation, useSearch } from 'wouter';
+import { useQueryClient } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
 import { transliterate } from '@core/logic/transliterate';
@@ -18,8 +18,11 @@ import './reader.css';
 
 export interface PlayerSlotProps { poem: Poem; compact: boolean; onMark: () => void; onExpand: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
 
-export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNavigation }: {
+type JourneyEndProps = { slug: string; step: number; atEnd: boolean };
+
+export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNavigation, JourneyEnd }: {
   id: string; Player: ComponentType<PlayerSlotProps>; defaultVoice: string; devLongPress?: HTMLAttributes<HTMLElement>; endNavigation: (visible: boolean) => ReactNode;
+  JourneyEnd: ComponentType<JourneyEndProps>;
 }) {
   const poemQ = usePoem(id);
   const prefs = usePrefs().data;
@@ -134,7 +137,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
         {listening && pb.status === 'error' && <MarginNote message="The recitation won’t load." onRetry={() => startListening(pb.line)} />}
       </main>
       <div ref={poemEnd}>
-        <EndOfPoem poem={poem} />
+        <EndOfPoem poem={poem} JourneyEnd={JourneyEnd} />
       </div>
       {endNavigation(showEndNavigation)}
 
@@ -367,39 +370,21 @@ function useMarkReadAtEnd(poemId: string, onEnd?: () => void) {
   return ref;
 }
 
-/** A poem opened from a journey step (?journey=slug&step=n) completes that step at its end. */
-function useJourneyStep(atEnd: boolean) {
-  const params = new URLSearchParams(location.search);
-  const slug = params.get('journey');
-  const step = Number(params.get('step')) || 0;
-  const qc = useQueryClient();
-  const j = useQuery({ queryKey: ['collection', slug], queryFn: () => api.collections.get(slug!), enabled: !!slug }).data;
-  useEffect(() => {
-    if (!atEnd || !slug || !step || !j) return;
-    (async () => {
-      const mine = (await api.collections.progress()).find((p) => p.slug === slug);
-      if ((mine?.position ?? 0) >= step) return; // already past this step
-      await api.collections.setProgress({ slug, position: step, saved: true, completedAt: step >= j.poemIds.length ? Date.now() : undefined });
-      qc.invalidateQueries({ queryKey: ['progress'] });
-    })().catch(() => {});
-  }, [atEnd, slug, step, j, qc]);
-  return slug && step ? { slug, step, label: j?.stepEn ?? 'Step' } : null;
-}
-
-function EndOfPoem({ poem }: { poem: Poem }) {
+function EndOfPoem({ poem, JourneyEnd }: { poem: Poem; JourneyEnd: ComponentType<JourneyEndProps> }) {
   const [atEnd, setAtEnd] = useState(false);
   const readRef = useMarkReadAtEnd(poem.id, () => setAtEnd(true));
-  const journey = useJourneyStep(atEnd);
-  const end = <p className="end__mark">END · <span lang="ar" className="ar" style={{ fontSize: 14, letterSpacing: 0 }}>تمّت</span></p>;
-  // A journey step ends in step complete (9.7). Every other poem, Tonight's included (2.18), ends in the guide's doors (2.17).
-  if (journey) {
+  const params = new URLSearchParams(useSearch());
+  const slug = params.get('journey');
+  const step = Number(params.get('step'));
+
+  if (slug && Number.isInteger(step) && step > 0) {
     return (
       <>
         <section className="end" aria-label="End of poem">
           <div ref={readRef} data-testid="read-sentinel" />
-          {end}
-          <Link href={`/journey/${journey.slug}/done/${journey.step}`} className="btn btn--primary btn--block end__journey">{journey.label} {journey.step} complete</Link>
+          <p className="end__mark">END · <span lang="ar" className="ar" style={{ fontSize: 14, letterSpacing: 0 }}>تمّت</span></p>
         </section>
+        <JourneyEnd key={`${slug}/${step}`} slug={slug} step={step} atEnd={atEnd} />
         {poem.fullPoemId ? <GuideDoors poem={poem} /> : null}
       </>
     );

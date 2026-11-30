@@ -718,7 +718,7 @@
       "version": "V3.1",
       "journeys": [
         "09-12-guide.spec.ts › 9.6–9.7 reading a journey step to its end completes it and shows the next",
-        "09-12-guide.spec.ts › 9.7 the end-of-step button is a centred pill, not a bare link"
+        "09-12-guide.spec.ts › 9.7 an existing step completion link still opens the next step"
       ]
     },
     {

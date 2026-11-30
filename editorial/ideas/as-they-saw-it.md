@@ -16,6 +16,8 @@ A proposed series of collections. Each poem should **show you something before i
 
 Status: **ideas for Siraj to choose from.** None of these are cards yet. When one moves forward, give it its own file in `collections/` built from the [Card Template](../CARD-TEMPLATE.md), and add it to the Editorial Guide's file list.
 
+Sourcing results for every **source** row: [as-they-saw-it-sourcing.md](as-they-saw-it-sourcing.md).
+
 Corpus key: **✓ id** = verified in the live app corpus (2026-11-29) · **source** = not found in the app corpus, so fill it through the AGENTS.md "Fill a card's corpus gaps" steps.
 
 ## The series device: a "Set the scene" card
@@ -64,12 +66,12 @@ Gap: needs more surviving places: the Umayyad Mosque, the Damascus Ghouta, Córd
 
 **Question:** Where does a life from centuries ago look exactly like ours? The selfie roast, the slogan T-shirt, lockdown, gossip: parallels a reader today recognises before they know anything else about the poet.
 
-| Poem                                                                                            | Corpus  | Why it belongs                                                                                                                                                                                 |
-| ----------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Wallada bint al-Mustakfi, _By God, I Was Made for High Things_ · أنا والله أصلح للمعالي         | ✓ 86612 | Tradition says she had these lines embroidered on her sleeves: the medieval slogan T-shirt. **Already #7 in _Women Who Wrote the Canon_**, so a second placement needs a different reader cue. |
-| Al-Hutay'a, insulting his own face reflected in water · أرى لي وجهاً شوّه الله خلقه             | source  | A 7th-century selfie roast. The corpus has 8 al-Hutay'a poems, but not this one.                                                                                                               |
-| Umar ibn Abi Rabi'a (attributed), three sisters spot him · قالت الكبرى أتعرفن الفتى             | source  | Giggling gossip: "Isn't that Umar?" The attribution is debated, so say so. The corpus has 46 of his poems, but not this one.                                                                   |
-| Al-Ma'arri, "the prisoner of two prisons" (blindness and the house) · أراني في الثلاثة من سجوني | source  | Reads differently after lockdown. **Correction:** 56595 is not this poem. The two-prisons lines are not in the app corpus, even though it has 214 al-Ma'arri poems.                            |
+| Poem                                                                                                                     | Corpus  | Why it belongs                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wallada bint al-Mustakfi, _By God, I Was Made for High Things_ · أنا والله أصلح للمعالي                                  | ✓ 86612 | Tradition says she had these lines embroidered on her sleeves: the medieval slogan T-shirt. **Already #7 in _Women Who Wrote the Canon_**, so a second placement needs a different reader cue. |
+| Al-Hutay'a, insulting his own face reflected in water · أرى لي وجهاً شوّه الله خلقه                                      | source  | A 7th-century selfie roast. The corpus has 8 al-Hutay'a poems, but not this one.                                                                                                               |
+| Umar ibn Abi Rabi'a (attributed), three sisters spot him · قالت الكبرى أتعرفن الفتى                                      | source  | Giggling gossip: "Isn't that Umar?" The attribution is debated, so say so. The corpus has 46 of his poems, but not this one.                                                                   |
+| Al-Ma'arri, "the prisoner of three prisons" (his blindness, his house, his soul in his body) · أراني في الثلاثة من سجوني | source  | Reads differently after lockdown. **Correction:** 56595 is not this poem. The three-prisons poem is not in the app corpus, even though it has 214 al-Ma'arri poems.                            |
 
 Gap: needs more "that's us" moments (flirting, showing off, sick days, being broke). Abu Nuwas, Ibn Zaydun and al-Mutanabbi's fever poem are likely sources.
 
@@ -114,5 +116,5 @@ Tone: open with the modern-day parallel, land on one concrete image, and stop. T
 | 3    | Abd al-Rahman I, the palm in Córdoba                           | ✓ 86103 | Homesick in a new country. A prince who fled across the Mediterranean spots a single palm tree in Spain and finds he has a fellow exile.                                                                |
 | 4    | Badr Shakir al-Sayyab, _The Moon's Touch_                      | ✓ 86339 | Iraqi families still drag their beds onto the roof on hot nights. Al-Sayyab remembers his daughters tickling his face up there, from a hospital bed far away.                                           |
 | —    | Al-Hutay'a, the self-roast                                     | source  | A 7th-century selfie roast. He caught his reflection in the water and wrote an insult poem about his own face.                                                                                          |
-| —    | Al-Ma'arri, the two prisons                                    | source  | Lockdown, a thousand years early. Blind and at home for decades, al-Ma'arri called himself a prisoner of two prisons: his blindness and his house.                                                      |
+| —    | Al-Ma'arri, the three prisons                                  | source  | Lockdown, a thousand years early. Blind and at home for decades, al-Ma'arri said he lived in three prisons: his blindness, his house, and his soul stuck inside his body.                               |
 | —    | Hittan ibn al-Mu'alla, "our children are our hearts"           | source  | If you've ever checked on a sleeping child twice, you know this feeling. Our children are our hearts walking on the earth, and if even the wind brushes one of them, he can't close his eyes all night. |

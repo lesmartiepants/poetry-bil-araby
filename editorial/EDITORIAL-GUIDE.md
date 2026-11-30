@@ -43,7 +43,9 @@ Use the same observation at three scales. **Tonight** offers the gesture and lea
 
 ## Poet pages
 
-Give each poet a short English profile in `poets.bio_en`. Start with an image or turn in a poem readers can find in the app. Add a verified detail about the poet's life or period when it helps them hear the verse. If the record is thin, make the attribution clear and stay with the poem. Keep the original biography in `poets.bio`. The reader's **The Poet** tab can add something specific to the poem, such as how it found an audience or where it fits in the poet's work.
+Give each poet a short English profile in `poets.bio_en`. Place the poet in a time and place when the record supports it, then explain what makes this person's work or life worth knowing. Use dates when they are known, an approximate period when that is all the evidence supports, and make uncertain attributions clear. A poem can illustrate a point about the poet. Use the strongest detail in the record to guide the profile. [Author insight prompt](../src/prompts.js)
+
+Keep the original biography in `poets.bio`. The reader's **The Poet** tab can add context specific to the poem, such as how it found an audience or where it fits in the poet's work.
 
 ## Editorial files
 

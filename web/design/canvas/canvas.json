@@ -405,7 +405,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "9.7 · Journey · A step complete (Heaven 3 of Your first seven)",
+      "title": "9.7 · Reader · Journey progress and the next poem",
       "w": 390,
       "x": 3290,
       "y": 25552
@@ -441,7 +441,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "9.8 · Journey · A journey complete",
+      "title": "9.8 · Reader · The final poem and journey completion",
       "w": 390,
       "x": 3760,
       "y": 25552
@@ -2311,7 +2311,7 @@
     "fl_NFinished": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: reading Tonight's poem (9.4) to its last verse, when it isn't part of a journey. A journey poem gets 9.7 instead.\nSame end as every poem (2.17): the guide's three doors under the last verse, nothing extra. No separate You finished screen and no Enough for tonight link: the tab bar is the way out.",
+      "text": "From: reading Tonight's poem (9.4) to its last verse, when it isn't part of a journey. A journey poem gets 9.7 instead.\nSame end as every poem (2.17): the guide's three doors under the last verse, nothing extra. Use the tab bar to leave the reader.",
       "w": 390,
       "x": 470,
       "y": 22788
@@ -2319,7 +2319,7 @@
     "fl_NHeavenDone": {
       "fill": "gray",
       "page": "bottom",
-      "text": "Shown instead of 2.18 when the poem you finished is a step in a journey. Each journey has its own short name for its steps: Your first seven uses Heaven (Heaven 1–7), Homeland uses Home (Home 1–5). Journeys can be any length.\nOne mark per step, yours lit; a line on what you read; one door to the next step with its opening line. Read opens it; Enough for tonight closes.",
+      "text": "Below the last verse of a journey or collection poem, show the path title and one mark per poem. Completed steps are gold and the current poem is ringed.\nRead opens the next poem at its first verse. See all opens the full list.",
       "w": 390,
       "x": 3290,
       "y": 26436
@@ -2351,7 +2351,7 @@
     "fl_NJourneyDone": {
       "fill": "gray",
       "page": "bottom",
-      "text": "After the last step of a journey (here Your first seven, so all seven heavens). The full row of marks, the steps you passed through, and the next journeys, each named with its own step label and length. No streaks or badges.\nHeadline pattern for any journey: “All [count], complete.” (All five, complete. for Homeland).",
+      "text": "Below the final verse of the last poem, show the full row of marks and “All [count], complete.” Suggest the next journeys and offer links to the full list and back to Tonight.",
       "w": 390,
       "x": 3760,
       "y": 26436

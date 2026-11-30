@@ -1,5 +1,5 @@
 // Area 9 · Journey and first run (9.1–9.10).
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { api } from '@core/api';
@@ -12,7 +12,7 @@ import { Pattern } from '@ds/Pattern';
 import { collectionArt, DoorCard, PathDock } from '@components/index';
 import './journey.css';
 
-/** The arched door at the foot of Tonight: tap, or swipe up, to enter the poem. */
+/** The arched door at the foot of Tonight opens the poem. */
 function Door({ href }: { href: string }) {
   return (
     <Link href={href} aria-label="Enter the poem" className="enter" onClick={(event) => {
@@ -39,7 +39,6 @@ export function TonightScreen() {
   const poem = usePoem(t.data?.poem.slug ?? '').data;
   const eras = useEras().data;
   const [, nav] = useLocation();
-  const startY = useRef<number | null>(null);
   // Straight from the welcome (9.3): the first poem greets the reader by name.
   const query = new URLSearchParams(useSearch());
   const welcome = query.has('welcome');
@@ -57,15 +56,7 @@ export function TonightScreen() {
     ? `WELCOME${name ? `, ${name.toUpperCase()}` : ''} · YOUR FIRST POEM`
     : step ? `CHOSEN FOR YOU · ${step.stepEn.toUpperCase()} ${step.index} OF ${step.titleEn.toUpperCase()}` : 'CHOSEN FOR TONIGHT';
   return (
-    <div className="screen journey tonight"
-      onTouchStart={(e) => { startY.current = e.touches[0].clientY; }}
-      onTouchEnd={(e) => {
-        if (startY.current !== null && startY.current - e.changedTouches[0].clientY > 80) {
-          nav(href);
-          resetScroll();
-        }
-        startY.current = null;
-      }}>
+    <div className="screen journey tonight">
       <div className="tonight__hero panel">
         <Pattern name="pajarita" />
         <header className="hub-hdr tonight__hdr"><BrandMark /></header>
@@ -93,7 +84,7 @@ export function TonightScreen() {
       {t.data && (
         <div className="tonight__enter">
           <Door href={href} />
-          <span className="tonight__swipe">OR SWIPE UP</span>
+          <span className="tonight__swipe">TAP TO ENTER</span>
         </div>
       )}
     </div>

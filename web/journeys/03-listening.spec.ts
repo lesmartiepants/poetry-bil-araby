@@ -212,6 +212,29 @@ test.describe('Area 3 · Listening', () => {
   });
 
 
+  test('3.4 read-along waits for the scroll key to be released', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 620 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    await expect(page.locator('.word--now')).toHaveCount(1);
+
+    const scrollY = () => page.evaluate(() => window.scrollY);
+    await page.keyboard.down('End');
+    const atEnd = await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      return window.scrollY;
+    });
+    expect(atEnd).toBeGreaterThan(300);
+    await page.waitForTimeout(1700);
+    expect(await scrollY()).toBe(atEnd);
+    await page.keyboard.up('End');
+    await page.waitForTimeout(450);
+    expect(await scrollY()).toBe(atEnd);
+    await expect.poll(scrollY).toBeLessThan(atEnd - 100);
+  });
+
   test('3.9 a recitation that stalls says where it stopped and resumes from there', async ({ page }) => {
     await fresh(page, { 'mock.stall': '1' });
     await page.goto('./p/amurru');

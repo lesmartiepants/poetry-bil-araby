@@ -247,7 +247,8 @@
       "version": "V1.4",
       "journeys": [
         "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full listening bar and the recitation keeps going",
-        "03-listening.spec.ts › 3.4 read-along follows verses and stops at the poem end"
+        "03-listening.spec.ts › 3.4 read-along follows verses and stops at the poem end",
+        "03-listening.spec.ts › 3.4 read-along waits for the scroll key to be released"
       ]
     },
     {

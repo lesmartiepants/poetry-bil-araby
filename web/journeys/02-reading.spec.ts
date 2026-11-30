@@ -183,6 +183,22 @@ test.describe('Area 2 · Reading', () => {
     await expect(actions).toHaveCount(0);
   });
 
+  test('the back caret stays tappable after scrolling and returns to the previous poem', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    const guide = page.getByRole('region', { name: 'Where the guide would take you next' });
+    await guide.getByRole('link').first().click();
+    await expect(page).toHaveURL(/\/p\/qifa$/);
+    await expect(guide.getByRole('link')).toHaveCount(3);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeInViewport();
+    const back = page.getByRole('button', { name: 'Back', exact: true });
+    await expect(back).toBeInViewport({ ratio: 1 });
+    await back.tap();
+    await expect(page).toHaveURL(/\/p\/amurru$/);
+  });
+
   test('2.11 a broken link says so and offers Explore', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/no-such-poem');

@@ -130,7 +130,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
     <div className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}`} data-testid="reader">
       <ReaderBackdrop />
       <header className="reader__top">
-        <button className="icon-btn" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>
+        <button className="icon-btn reader__back" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>
         <Mark size={28} colour="var(--c-accent-line)" />
         <span className="hdr__spacer" />
       </header>

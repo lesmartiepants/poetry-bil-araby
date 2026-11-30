@@ -76,6 +76,7 @@ test.describe('Area 3 · Listening', () => {
     const tabs = page.getByRole('navigation', { name: 'Main' });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(tabs).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeInViewport({ ratio: 1 });
     await expect(voice).toBeVisible();
     expect(await player.evaluate((bar) => bar.getBoundingClientRect().width)).toBe(width);
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();

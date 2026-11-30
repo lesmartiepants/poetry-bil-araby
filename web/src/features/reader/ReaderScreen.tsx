@@ -97,6 +97,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const marks = prefs?.vowelMarks ?? true;
   const under = prefs?.under ?? 'english';
   const showEndNavigation = progress > 0 && endInView && !scrollingUp;
+  const foldedFanOpen = sheet === 'fan' && !listening;
 
   const startListening = (fromLine = 0) => {
     pb.send({ type: 'PLAY', poemId: poem.id, lineCount: poem.lines.length, voice: pb.voice !== DEFAULT_VOICE ? pb.voice : defaultVoice, fromLine });
@@ -127,7 +128,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   };
 
   return (
-    <div className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}`} data-testid="reader">
+    <div className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}${foldedFanOpen ? ' reader--folded-fan' : ''}`} data-testid="reader">
       <ReaderBackdrop />
       <header className="reader__top">
         <button className="icon-btn reader__back" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>
@@ -150,20 +151,21 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
       <div ref={poemEnd}>
         <EndOfPoem poem={poem} JourneyEnd={JourneyEnd} />
       </div>
-      {endNavigation(showEndNavigation)}
+      {endNavigation(showEndNavigation || foldedFanOpen)}
 
       {listening ? (
         <Player poem={poem} onMark={() => setSheet('fan')} devLongPress={devLongPress} />
-      ) : showEndNavigation || (scrolled && !scrollingUp) ? (
+      ) : foldedFanOpen || showEndNavigation || (scrolled && !scrollingUp) ? (
         <div className="reader__fold">
-          <button className="reader__mark" aria-label="Actions" onClick={() => setSheet('fan')} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
+          <button className="reader__mark" aria-label={foldedFanOpen ? 'Close actions' : 'Actions'} aria-expanded={foldedFanOpen}
+            onClick={() => setSheet(foldedFanOpen ? 'none' : 'fan')} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
           <span className="reader__progress" aria-hidden><span style={{ width: `${progress}%` }} /></span>
         </div>
       ) : (
         <Dock {...actions} listening={false} kept={kept} devLongPress={devLongPress} />
       )}
 
-      {sheet === 'fan' && <Fan {...actions} kept={kept} listening={listening && pb.status === 'playing'} onClose={() => setSheet('none')} />}
+      {sheet === 'fan' && <Fan {...actions} folded={foldedFanOpen} kept={kept} listening={listening && pb.status === 'playing'} onClose={() => setSheet('none')} />}
       {sheet === 'aa' && <AaSheet onClose={() => setSheet('none')} />}
       {sheet === 'insights' && <InsightsSheet poem={poem} onClose={() => setSheet('none')} />}
       {gloss && <GlossSheet poem={poem} at={gloss} onClose={() => setGloss(null)} />}
@@ -216,7 +218,7 @@ const FAN = [
   { key: 'share', x: 244, b: 135 }, { key: 'aa', x: 284, b: 62 },
 ] as const;
 
-function Fan({ listen, insights, keep, share, aa, listening, kept, onClose }: Actions & { onClose: () => void }) {
+function Fan({ listen, insights, keep, share, aa, listening, kept, folded, onClose }: Actions & { folded: boolean; onClose: () => void }) {
   const fns = { listen, insights, keep, share, aa };
   const label = { listen: listening ? 'PAUSE' : 'LISTEN', insights: 'INSIGHTS', keep: 'KEEP', share: 'SHARE', aa: 'TEXT' };
   const icon = { listen: listening ? <Pause size={20} /> : <Play size={20} />, insights: <Lamp />, keep: <Heart filled={kept} />, share: <Share />, aa: <span style={{ fontFamily: 'var(--font-serif)', fontSize: 20 }}>Aa</span> };
@@ -224,14 +226,14 @@ function Fan({ listen, insights, keep, share, aa, listening, kept, onClose }: Ac
     <>
       <Dismiss onClose={onClose} scrollLock />
       <div className="fan-scrim" onClick={onClose} />
-      <div className="fan" role="menu" aria-label="Actions">
+      <div className={folded ? 'fan fan--folded' : 'fan'} role="menu" aria-label="Actions">
         {FAN.map((f) => (
           <div key={f.key} className="fan__item" style={{ left: f.x, bottom: f.b }}>
             <button role="menuitem" aria-label={label[f.key][0] + label[f.key].slice(1).toLowerCase()} className="fan__btn" onClick={() => { if (f.key !== 'listen') onClose(); fns[f.key](); }}>{icon[f.key]}</button>
             <span className="fan__label">{label[f.key]}</span>
           </div>
         ))}
-        <button className="fan__close" aria-label="Close actions" onClick={onClose}><Mark size={34} colour="var(--c-accent)" /></button>
+        {!folded && <button className="fan__close" aria-label="Close actions" onClick={onClose}><Mark size={34} colour="var(--c-accent)" /></button>}
       </div>
     </>
   );

@@ -139,13 +139,32 @@ test.describe('Area 2 · Reading', () => {
     await expect(page.getByRole('link', { name: 'Enter the poem' })).toBeVisible();
   });
 
-  test('2.2–2.3 scrolling folds the dock into the mark, which opens the fan', async ({ page }) => {
+  test('2.2–2.3 the folded mark opens the fan and bottom tabs in place', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 550 });
     await fresh(page);
     await page.goto('./p/amurru');
     await expect(page.getByRole('navigation', { name: 'Poem actions' })).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2));
-    await page.getByRole('button', { name: 'Actions' }).click();
+    await expect(page.getByRole('region', { name: 'Where the guide would take you next' }).getByRole('link')).toHaveCount(3);
+    await page.evaluate(() => window.scrollTo(0, 130));
+    const mark = page.getByRole('button', { name: 'Actions', exact: true });
+    const close = page.getByRole('button', { name: 'Close actions' });
+    const tabs = page.getByRole('navigation', { name: 'Main' });
+    const journey = tabs.getByRole('link', { name: 'Journey' });
+    await expect(mark).toBeInViewport({ ratio: 1 });
+    await expect(tabs).toHaveCount(0);
+    const anchor = await mark.boundingBox();
+
+    await mark.tap();
     await expect(page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Insights' })).toBeVisible();
+    await expect(journey).toBeInViewport();
+    expect(await close.boundingBox()).toEqual(anchor);
+    await close.tap();
+    await expect(tabs).toHaveCount(0);
+    expect(await mark.boundingBox()).toEqual(anchor);
+
+    await mark.tap();
+    await journey.tap();
+    await expect(page).toHaveURL(/\/new\/journey$/);
   });
 
   test('2.2 scrolling up restores the action bar and hides the bottom tabs', async ({ page }) => {

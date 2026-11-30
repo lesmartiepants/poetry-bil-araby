@@ -84,3 +84,14 @@ test('POST /save/4 writes results-user.json and backs up the previous version', 
   assert.equal((await get(`/save/9?t=${TOKEN}`, { method: 'POST', body: '{}' })).status, 404);
   assert.equal((await get(`/save/4?t=${TOKEN}`)).status, 405);
 });
+
+test('POST /save/B-r1 writes runs/B-r1/results-user.json and never touches A-r1', async () => {
+  const b = path.join(root, 'optimizer', 'runs', 'B-r1');
+  const a = path.join(root, 'optimizer', 'runs', 'A-r1');
+  fs.mkdirSync(b, { recursive: true });
+  fs.mkdirSync(a, { recursive: true });
+  const r = await get(`/save/B-r1?t=${TOKEN}`, { method: 'POST', body: JSON.stringify({ round: 1, track: 'B', comparisons: [] }) });
+  assert.equal(r.status, 200);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(b, 'results-user.json'), 'utf8')).track, 'B');
+  assert.ok(!fs.existsSync(path.join(a, 'results-user.json')));
+});

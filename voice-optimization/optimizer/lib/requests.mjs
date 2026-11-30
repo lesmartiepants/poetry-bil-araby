@@ -1,6 +1,7 @@
 // Request bodies. Track A is byte-for-byte the tts-reproduce.mjs bodyFor(): style in
 // speech_metadata, NO temperature, NO systemInstruction. Track B mirrors tts-lab.mjs liveOnce().
 import { API, LIVE_WS } from './config.mjs';
+import { LIVE_SYSTEM_INSTRUCTION } from '../../../src/prompts.js'; // exactly what production sends
 
 export const candidateText = (c) => c.style ?? c.systemInstruction;
 
@@ -31,6 +32,32 @@ export function trackBMessages(lines, systemInstruction, voiceName, model) {
           speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
         },
         systemInstruction: { parts: [{ text: systemInstruction }] },
+        outputAudioTranscription: {},
+      },
+    },
+    turn: { clientContent: { turns: [{ role: 'user', parts: [{ text: lines.join('\n') }] }], turnComplete: true } },
+  };
+}
+
+/**
+ * The Live request production sends: src/stores/actions/togglePlay.js posts {text: poem.arabic, voiceName, temperature: 0.35
+ * (uiStore liveTemperature), systemInstruction: LIVE_SYSTEM_INSTRUCTION} to /api/ai/live-tts, and server.js turns that into
+ * setup{model, generationConfig{responseModalities, speechConfig, temperature}, systemInstruction, outputAudioTranscription:{}}
+ * followed by clientContent{turns:[user text], turnComplete:true}. Only `model` varies between arms.
+ */
+export const PROD_LIVE_TEMPERATURE = 0.35;
+export function liveProdMessages(lines, voiceName, model) {
+  return {
+    url: LIVE_WS,
+    setup: {
+      setup: {
+        model: `models/${model}`,
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
+          temperature: PROD_LIVE_TEMPERATURE,
+        },
+        systemInstruction: { parts: [{ text: LIVE_SYSTEM_INSTRUCTION }] },
         outputAudioTranscription: {},
       },
     },

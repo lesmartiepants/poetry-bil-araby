@@ -1,0 +1,47 @@
+{
+  "note": "Texts copied verbatim from the 2026-11-29 B-r1 requests (86021: 4 lines, 85909: 8 lines). English glosses are hand-written for the review page only; they are never sent to a model.",
+  "poems": [
+    {
+      "id": "86021",
+      "title": "Passing the Houses of Layla",
+      "poet": "Qays ibn al-Mulawwah (Majnun Layla)",
+      "lines": [
+        "أَمُرُّ عَلَى الدِّيَارِ دِيَارَ لَيْلَى",
+        "أُقَبِّلُ ذَا الْجِدَارِ وَذَا الْجِدَارَا",
+        "وَمَا حُبُّ الدِّيَارِ شَغَفْنَ قَلْبِي",
+        "وَلَكِنْ حُبَّ مَنْ سَكَنَ الدِّيَارَا"
+      ],
+      "english": [
+        "I pass by the houses, the houses of Layla,",
+        "and kiss this wall and that wall.",
+        "It is not love of the houses that has captured my heart,",
+        "but love of the one who dwelt in them."
+      ]
+    },
+    {
+      "id": "85909",
+      "title": "Seeking the Heights",
+      "poet": "Al-Mutanabbi",
+      "lines": [
+        "إِذَا غَامَرْتَ فِي شَرَفٍ مَرُومِ",
+        "فَلا تَقْنَعْ بِمَا دُونَ النُّجُومْ",
+        "فَطَعْمُ الْمَوْتِ فِي أَمْر حَقِيرْ",
+        "كَطَعْمِ الْمَوْتِ فِي أَمْر عَظِيمٍ",
+        "سَتَبْكِي شَجْوَهَا فَرَسِي وَمَهْرِي",
+        "صَفَائِحُ دَمْعِهَا مَاءُ الْجُسُومِ",
+        "قَرِّبْنَ النَّارَ ثُمَّ نَشَأْنَ فِيهَا",
+        "كَمَا نَشَأَ الْعَذَارَى فِي النَّعِيمِ"
+      ],
+      "english": [
+        "If you risk yourself for a lofty honour,",
+        "do not settle for anything less than the stars.",
+        "The taste of death in a petty cause",
+        "is the same as the taste of death in a great one.",
+        "My mare and my colt will weep their sorrow,",
+        "tears flowing as the water of bodies.",
+        "They drew near the fire and grew up in it,",
+        "as maidens grow up in comfort."
+      ]
+    }
+  ]
+}

@@ -4,7 +4,9 @@
 import { redact } from './redact.mjs';
 import { spend } from './budget.mjs';
 
-export async function liveOnce(msgs, model, run) {
+// opts.endOnGenerationComplete: also end the take when generationComplete arrives (after a short grace so in-flight
+// audio chunks still land). Default off, so the older rounds behave exactly as before.
+export async function liveOnce(msgs, model, run, opts = {}) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('GEMINI_API_KEY not set');
   spend(model, run);
@@ -16,12 +18,17 @@ export async function liveOnce(msgs, model, run) {
     let mime;
     let usage = null;
     let settled = false;
+    let lastAudioAt = null;
+    let sawTurnComplete = false;
+    let sawGenerationComplete = false;
+    let genGrace = null;
     const ws = new WebSocket(`${msgs.url}?key=${key}`);
     const finish = (reason, error) => {
       if (settled) return;
       settled = true;
       clearTimeout(maxTimer);
       clearTimeout(idle);
+      clearTimeout(genGrace);
       try {
         ws.close();
       } catch {
@@ -34,6 +41,10 @@ export async function liveOnce(msgs, model, run) {
         mime,
         firstChunkMs,
         totalMs: Date.now() - t0,
+        sawTurnComplete,
+        sawGenerationComplete,
+        lastAudioMs: lastAudioAt === null ? null : lastAudioAt - t0,
+        msAfterLastAudio: lastAudioAt === null ? null : Date.now() - lastAudioAt,
         usage,
         transcript: transcript.join(''),
       });
@@ -61,12 +72,20 @@ export async function liveOnce(msgs, model, run) {
             if (firstChunkMs === null) firstChunkMs = Date.now() - t0;
             mime = part.inlineData.mimeType;
             chunks.push(Buffer.from(part.inlineData.data, 'base64'));
+            lastAudioAt = Date.now();
             clearTimeout(idle);
             idle = setTimeout(() => finish('idle'), 25000);
           }
         }
         if (msg.serverContent?.outputTranscription?.text) transcript.push(msg.serverContent.outputTranscription.text);
-        if (msg.serverContent?.turnComplete) finish('complete');
+        if (msg.serverContent?.generationComplete) {
+          sawGenerationComplete = true;
+          if (opts.endOnGenerationComplete && !genGrace) genGrace = setTimeout(() => finish('generation-complete'), 1500);
+        }
+        if (msg.serverContent?.turnComplete) {
+          sawTurnComplete = true;
+          finish('complete');
+        }
         if (msg.serverContent?.interrupted) finish('interrupted');
       } catch (e) {
         finish('parse-error', e.message);

@@ -8,6 +8,7 @@
  *
  * A random token is generated at start and every request (pages, audio, saves) must carry ?t=<token>, otherwise 403,
  * so other devices on the wifi cannot browse it. Path traversal is refused and nothing outside the root is served.
+ * POST /save/<n> writes runs/A-r<n>/results-user.json; /save/A-r<n> and /save/B-r<n> pick the track explicitly.
  * Binds to 0.0.0.0; prints the LAN URL. Range requests are supported (iOS Safari needs them for audio).
  */
 import http from 'node:http';
@@ -87,7 +88,7 @@ function serveFile(req, res, abs) {
   fs.createReadStream(abs, { start, end }).pipe(res);
 }
 
-function handleSave(req, res, round) {
+function handleSave(req, res, runId) {
   let size = 0;
   const chunks = [];
   let aborted = false;
@@ -108,8 +109,8 @@ function handleSave(req, res, round) {
     } catch {
       return send(res, 400, 'body must be a JSON object');
     }
-    const dir = path.join(ROOT, 'optimizer', 'runs', `A-r${round}`);
-    if (!fs.existsSync(dir)) return send(res, 404, `no run directory for round ${round}`);
+    const dir = path.join(ROOT, 'optimizer', 'runs', runId);
+    if (!fs.existsSync(dir)) return send(res, 404, `no run directory ${runId}`);
     const file = path.join(dir, 'results-user.json');
     if (fs.existsSync(file)) {
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -129,10 +130,10 @@ export function makeServer() {
       return send(res, 400, 'bad request');
     }
     if (!safeEq(url.searchParams.get('t') || '', TOKEN)) return send(res, 403, 'forbidden');
-    const m = /^\/save\/(\d{1,3})$/.exec(url.pathname);
+    const m = /^\/save\/(?:([AB])-r)?(\d{1,3})$/.exec(url.pathname); // /save/4 (track A, as before), /save/A-r4, /save/B-r1
     if (m) {
       if (req.method !== 'POST') return send(res, 405, 'POST only');
-      return handleSave(req, res, Number(m[1]));
+      return handleSave(req, res, `${m[1] || 'A'}-r${Number(m[2])}`);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'method not allowed');
     const abs = resolveSafe(url.pathname);
@@ -151,7 +152,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url
   const server = makeServer();
   server.listen(PORT, '0.0.0.0', () => {
     const ip = lanIp();
-    const rel = '/optimizer/runs/A-r4/review.html';
+    const rel = `/optimizer/runs/${opt('run', 'A-r4')}/review.html`; // --run B-r1 prints that page's URL
     console.log(`review server: root ${ROOT}, port ${PORT}`);
     if (ip) console.log(`LAN:       http://${ip}:${PORT}${rel}?t=${TOKEN}`);
     console.log(`localhost: http://127.0.0.1:${PORT}${rel}?t=${TOKEN}`);

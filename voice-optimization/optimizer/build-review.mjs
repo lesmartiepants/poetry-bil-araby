@@ -13,6 +13,7 @@ import { RUNS, MAIN_VO } from './lib/config.mjs';
 import { loadPoems, loadPoemsFile } from './lib/poems.mjs';
 import { schedulePairs, scheduleBalanced, pairwiseHtml, mulberry } from './lib/pairwise.mjs';
 import { shipHtml } from './lib/shipreview.mjs';
+import { pairwiseHtmlV2 } from './lib/pairwise2.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => {
@@ -20,12 +21,12 @@ const opt = (n, d) => {
   return i >= 0 ? argv[i + 1] : d;
 };
 const mode = opt('mode', 'pairwise'); // pairwise (default) or stars
-if (!['pairwise', 'stars', 'ship'].includes(mode)) throw new Error('--mode must be pairwise, stars or ship');
+if (!['pairwise', 'stars', 'ship', 'live-compare'].includes(mode)) throw new Error('--mode must be pairwise, stars, ship or live-compare');
 const track = opt('track');
 const round = Number(opt('round'));
 const dir = opt('dir') || path.join(RUNS, `${track}-r${round}`);
 const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
-const refs = JSON.parse(fs.readFileSync(path.join(MAIN_VO, 'references.json'), 'utf8')).clips;
+const refs = mode === 'live-compare' ? [] : JSON.parse(fs.readFileSync(path.join(MAIN_VO, 'references.json'), 'utf8')).clips;
 const T = manifest.track || track;
 const R = manifest.round ?? round;
 
@@ -40,6 +41,37 @@ function rng(seedStr) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+// live-compare (B-r1): fixed pairs, 3.1 take t against 3.8 take t for every (poem, voice), sides and order shuffled with a fixed seed,
+// model hidden in the page. Every take is kept (the user rates everything). Optional stored production clip per (poem, voice)
+// from <run dir>/refs.json ({"poemId|voice": {file, label}}).
+if (mode === 'live-compare') {
+  const poemsLC = loadPoemsFile(path.join(path.dirname(new URL(import.meta.url).pathname), 'live-compare-poems.json'));
+  const refMap = fs.existsSync(path.join(dir, 'refs.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'refs.json'), 'utf8')) : {};
+  const rLC = mulberry(`${T}-${R}-live-compare`);
+  const items = {};
+  const byId = Object.fromEntries(manifest.takes.map((t) => [t.takeId, t]));
+  const groupsLC = manifest.poems.map((poemId) => {
+    const comps = [];
+    for (const voice of manifest.voices) for (const take of [1, 2]) {
+      const t31 = manifest.takes.find((t) => t.candidateId === 'live31' && String(t.poemId) === poemId && t.voice === voice && t.take === take);
+      const t38 = manifest.takes.find((t) => t.candidateId === 'live38' && String(t.poemId) === poemId && t.voice === voice && t.take === take);
+      if (!t31?.file || !t38?.file) { console.error(`missing audio for ${poemId} ${voice} t${take}`); continue; }
+      for (const t of [t31, t38]) items[t.takeId] = { src: encodeURIComponent(t.file), cand: t.candidateId, model: t.model, voice, poemId, take: t.take };
+      const [a, b] = rLC() < 0.5 ? [t31, t38] : [t38, t31];
+      const rf = refMap[`${poemId}|${voice}`];
+      comps.push({ id: `${a.takeId}~${b.takeId}`, a: a.takeId, b: b.takeId, voice, ...(rf && fs.existsSync(path.join(dir, rf.file)) ? { ref: { src: encodeURIComponent(rf.file), label: rf.label || 'stored recording' } } : {}) });
+    }
+    for (let i = comps.length - 1; i > 0; i -= 1) { const j = Math.floor(rLC() * (i + 1)); [comps[i], comps[j]] = [comps[j], comps[i]]; }
+    return { poemId, title: poemsLC[poemId]?.title || '', poet: poemsLC[poemId]?.poet || '', lines: poemsLC[poemId].lines, english: poemsLC[poemId].english || [], comps };
+  });
+  const lcData = { round: R, track: T, saveId: `${T}-r${R}`, groups: groupsLC, items };
+  const out = path.join(dir, 'review.html');
+  fs.writeFileSync(out, pairwiseHtmlV2(lcData));
+  const missingLC = Object.values(items).map((i) => i.src).concat(groupsLC.flatMap((g) => g.comps.map((c) => c.ref?.src).filter(Boolean))).filter((s) => !fs.existsSync(path.join(dir, decodeURIComponent(s))));
+  console.log(`${out}: ${groupsLC.map((g) => `${g.poemId}=${g.comps.length} comparisons`).join(', ')}, ${groupsLC.flatMap((g) => g.comps).filter((c) => c.ref).length} with a reference clip, ${missingLC.length} unresolved audio paths`);
+  if (missingLC.length) { console.error(missingLC.join('\n')); process.exit(1); }
+  process.exit(0);
 }
 const rand = rng(`${T}-${R}`);
 // round 2 (poemMeta present): takes that failed a gate stay out of the review

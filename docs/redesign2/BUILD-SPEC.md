@@ -111,7 +111,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 
 ### V1.2 · Reader and Appearance · 2.1–2.5, 2.7–2.16, 12.1–12.2
 
-- **Reading (2.1–2.3):** the poem with an action dock (Listen, Insights, Keep, Share, Aa). Scrolling folds the dock into the mark (2.2); tapping the mark opens the fan with the same five actions (2.3).
+- **Reading (2.1–2.3):** the poem with an action dock (Listen, Insights, Keep, Share, Aa). When nothing is playing, scrolling down folds the dock into the mark (2.2) and any small scroll up brings the dock back; tapping the mark opens the fan with the same five actions (2.3).
 - **Aa sheet (2.4):** show under the Arabic (English, Sounds or Nothing); Arabic font (Amiri, Naskh, Scheherazade); text size 1–5; vowel marks on or off (`diacritized_content` vs `content`); page (Night, Parchment, Indigo). Changes apply live and are saved to prefs.
 - **Insights (2.5):** a sheet over the poem with two tabs, The meaning and The poet; a player that's running stays at the bottom.
 - **End of poem (2.7):** past the last line, END and three ways on: Next poem (swipe up or tap; today's curated draw), More by the poet (5.1), More of the feeling (4.4).
@@ -124,17 +124,17 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 
 ### V1.3 · Tap a word · 2.6, 3.7
 
-- **Behaviour:** tapping a word opens a small sheet with its root and its meaning in this line. While listening, tapping a verse offers Play from here or Meaning (3.7).
-- **Data and API:** gloss rows in `poem_ai_text`, keyed by line and word, through `GET /api/poems/:id/ai?kind=gloss&line=&word=`.
+- **Behaviour:** tapping a word opens a small sheet (2.6). Its header is the word's short English translation in this line (for example "the wall"), followed by the word, its sounds, its root and its meaning in this line. Its play button, Hear this word, recites just that word, pausing the recitation first. While listening, tapping a word highlights the whole word, as in reading mode, and offers Play from here or Meaning; Meaning opens that word (3.7).
+- **Data and API:** gloss rows in `poem_ai_text`, keyed by line and word (with a short `translation`; older rows fall back to the first clause of the meaning), through `GET /api/poems/:id/ai?kind=gloss&line=&word=`.
 - **Done when:** a gloss comes from Gemini the first time and from the database every time after.
 
 ### V1.4 · Listening · 3.1–3.11
 
-- **Player (3.1, 3.2):** Listen turns the dock into the player in place. Read-along: words still to come stay white, the word being recited glows gold, recited words fade; the English line for the current verse turns gold. LINE n OF N with progress segments, the voice name ▾, pause.
+- **Player (3.1, 3.2):** Listen turns the dock into the player in place. Read-along: words still to come stay white, the word being recited glows gold, recited words fade; the English line for the current verse turns gold. LINE n OF N with progress segments, the voice name ▾, pause. While the recitation loads, the main button shows a circular spinner (tap cancels and the dock returns); on error it reads Try again. The page follows the voice: the verse being recited scrolls into view, and holds still for a few seconds after a manual scroll.
 - **Voice sheet (3.3):** every voice in today's catalogue (16) under its Gemini name, grouped Female and Male. Tapping one switches and restarts the current line; the last voice picked becomes the default. Curated named reciters come later.
-- **Pill and fan (3.4–3.6):** scrolling shrinks the player to a pill (mark and pause); the fan while listening shows pause on Listen; audio keeps playing.
+- **Scrolling and fan (3.4–3.6):** there is no collapsed pill. While listening, the full player (mark, LINE n OF N, VOICE ▾, segments, play/pause) stays at every scroll position; tapping the mark opens the fan, which shows pause on Listen, and audio keeps playing.
 - **Play from a verse (3.7):** see V1.3.
-- **Errors (3.8–3.11):** recitation won't load; stopped mid read-along with resume; audio without word timing falls back to verse-level highlight; a voice that fails keeps the current one and says so.
+- **Errors (3.8–3.11):** recitation won't load (the player stays whole; its main button reads Try again and restarts it, with a margin note above); stopped mid read-along with resume; audio without word timing falls back to verse-level highlight; a voice that fails keeps the current one and says so.
 - **Build:** a new playback engine in `core/`, an explicit state machine (idle, loading, playing, paused, stalled, error) with audio output behind an adapter, reusing today's live-TTS client, word-timing helpers and IndexedDB audio cache.
 - **API:** today's `/api/ai/live-tts` (word timings, REST fallback). No Gemini key in the client.
 - **Done when:** the area 3 specs pass, including stalled audio and missing timings.

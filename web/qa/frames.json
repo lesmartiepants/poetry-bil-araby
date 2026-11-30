@@ -131,7 +131,7 @@
       "frame": "3.4",
       "file": "NListenPill",
       "route": "/p/amurru",
-      "steps": [{ "click": "text=LISTEN" }, { "wait": 500 }, { "scroll": 250 }]
+      "steps": [{ "click": "text=LISTEN" }, { "wait": 1400 }, { "scroll": 250 }, { "wait": 300 }]
     },
     {
       "frame": "3.7",
@@ -141,6 +141,17 @@
         { "click": "text=LISTEN" },
         { "wait": 500 },
         { "click": "[data-line='2'] [data-word='0']" }
+      ]
+    },
+    {
+      "frame": "3.8",
+      "file": "NListenError",
+      "route": "/p/amurru",
+      "steps": [
+        { "storage": { "local": { "mock.ttsFail": "1" } } },
+        { "reload": true },
+        { "click": "text=LISTEN" },
+        { "wait": 900 }
       ]
     },
     {

@@ -576,7 +576,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "3.5 · Pill to fan · animated",
+      "title": "3.5 · Player to fan · animated",
       "w": 390,
       "x": 1880,
       "y": 7696
@@ -603,7 +603,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "3.4 · Scrolling while listening · the player becomes a pill",
+      "title": "3.4 · Scrolling while listening · the player stays whole",
       "w": 390,
       "x": 1410,
       "y": 7696
@@ -2072,7 +2072,7 @@
       "w": 390,
       "x": 2350,
       "y": 4932,
-      "text": "From: tapping any Arabic word on the reading screen (2.1).\nThe word lifts in gold; the sheet gives the word, its sounds, its root, its sense in this line, and other senses. Listen plays the word alone. Glosses are written by the guide (Gemini) once per word in its line and cached.\nSwipe down or × closes, back to 2.1 in place."
+      "text": "From: tapping any Arabic word on the reading screen (2.1), or MEANING after tapping a word while listening (3.7).\nThe word lifts in gold; the sheet's header is the word's short English translation in this line (here \"the wall\"), then the word, its sounds, its root, its sense in this line, and other senses. The play button, Hear this word, recites just that word; if the recitation is playing it pauses first. Glosses are written by the guide (Gemini) once per word in its line and cached.\nSwipe down or × closes, back to 2.1 in place."
     },
     "frN1": {
       "page": "bottom",
@@ -2100,7 +2100,7 @@
       "w": 390,
       "x": 2820,
       "y": 8580,
-      "text": "While listening, tapping a verse frames it and offers two chips: PLAY FROM HERE jumps the recitation to that verse (the player shows LINE 3 OF 4), and MEANING opens 2.6 for the word tapped. Not listening: a tap goes straight to 2.6."
+      "text": "While listening, tapping a word highlights the whole word, as in reading mode, and frames its verse with two chips: PLAY FROM HERE jumps the recitation to that verse (the player shows LINE 3 OF 4), and MEANING opens 2.6 for the word tapped. Closing the menu clears the highlight. Not listening: a tap goes straight to 2.6."
     },
     "frN5": {
       "page": "bottom",
@@ -2327,7 +2327,7 @@
     "fl_NImmersed": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: scrolling down in 2.1.\nNext: scroll up → dock returns (2.1) · tap the mark → 2.3.\nWhile listening: the player shrinks to a pill instead (3.4).",
+      "text": "From: scrolling down in 2.1, when nothing is playing.\nNext: any small scroll up → dock returns (2.1) · tap the mark → 2.3.\nWhile listening, nothing folds: the full player stays at every scroll position (3.4).",
       "w": 390,
       "x": 470,
       "y": 4932
@@ -2463,7 +2463,7 @@
     "fl_NListenAnim": {
       "fill": "gray",
       "page": "bottom",
-      "text": "8 s loop. Tap the mark → a gold ripple, the pill folds away, the night sky fades in, the mark grows into the fan's centre and the five actions (Listen, Insights, Keep, Share, Aa) spring out with a 60 ms stagger. Tap the centre to close: the same motion in reverse, back to the pill.\nAudio never stops. Reduced motion: the fan simply appears.",
+      "text": "8 s loop. From the full player (3.4), tap the mark → a gold ripple, the player fades away, the night sky fades in, the mark grows into the fan's centre and the five actions (Listen, Insights, Keep, Share, Aa) spring out with a 60 ms stagger. Tap the centre to close: the same motion in reverse, back to the player.\nAudio never stops. Reduced motion: the fan simply appears.",
       "w": 390,
       "x": 1880,
       "y": 8580
@@ -2471,7 +2471,7 @@
     "fl_NListenError": {
       "fill": "gray",
       "page": "bottom",
-      "text": "When audio fails, the player shows a margin note (C20): The recitation didn’t load. Try again; the whole note retries. With no recitation there is no read-along: the poem returns to plain white with full English, readable as on 2.1.",
+      "text": "When audio fails, the player stays whole and its main button changes to Try again (a retry arrow in place of pause); tapping it restarts the recitation and the button shows the spinner while it loads. A margin note (C20) above the player says: The recitation won’t load. Try again; the whole note retries too. With no recitation there is no read-along: the poem returns to plain white with full English, readable as on 2.1.",
       "w": 390,
       "x": 3290,
       "y": 8580
@@ -2479,7 +2479,7 @@
     "fl_NListenFan": {
       "fill": "gray",
       "page": "bottom",
-      "text": "Same five as 2.3: Listen, Insights, Keep, Share, Aa. While playing, Listen shows a pause ring; tapping it pauses. Audio keeps playing while the fan is open. The read-along stays visible, dimmed, behind the fan.",
+      "text": "Same five as 2.3: Listen, Insights, Keep, Share, Aa. While playing, Listen shows a pause ring; tapping it pauses. Audio keeps playing while the fan is open. The read-along stays visible, dimmed, behind the fan. Closing the fan returns to the full player (3.4).",
       "w": 390,
       "x": 2350,
       "y": 8580
@@ -2487,7 +2487,7 @@
     "fl_NListenPill": {
       "fill": "gray",
       "page": "bottom",
-      "text": "Audio controls never vanish while sound plays: the bar shrinks to mark + pause. Scroll up, or tap LINE 3 OF 4 ⌃, to expand back to 3.1. The page follows the voice; reduced motion jumps instead. Read along continues: the word being recited keeps glowing as the page follows it.",
+      "text": "While listening, the full player stays at every scroll position: the mark, LINE n OF m, VOICE ▾, the segments and the play/pause button. Nothing collapses.\nThe page follows the voice: the verse being recited scrolls into view, and holds still for a few seconds after you scroll by hand. Reduced motion jumps instead. Read along continues mid-poem: the word being recited keeps glowing as the page follows it.\nNext: the mark → 3.6 · VOICE → 3.3.",
       "w": 390,
       "x": 1410,
       "y": 8580
@@ -2703,7 +2703,7 @@
     "fl_RaAnim": {
       "fill": "gray",
       "page": "bottom",
-      "text": "R6 in motion, from the start, looping (about 18s). The poem sits with the reading dock; Listen is tapped (press and ripple); the dock turns into the player and the pause button appears. Each Arabic word glows gold as it is recited and then fades; the English line turns gold for its verse; LINE n OF 4 updates and each progress segment fills with its verse. At the end the button turns back to play and the label reads FINISHED; then the player hands back to the dock and it starts over. Still under reduced motion.",
+      "text": "R6 in motion, from the start, looping (about 18s). The poem sits with the reading dock; Listen is tapped (press and ripple); the dock turns into the player and the pause button appears. (In the app the button shows a circular spinner while the recitation loads, before pause; tap cancels. Not drawn here.) Each Arabic word glows gold as it is recited and then fades; the English line turns gold for its verse; LINE n OF 4 updates and each progress segment fills with its verse. At the end the button turns back to play and the label reads FINISHED; then the player hands back to the dock and it starts over. Still under reduced motion.",
       "w": 390,
       "x": 470,
       "y": 8580
@@ -2711,7 +2711,7 @@
     "fl_RaMix": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: Listen in the reading dock (2.1) or the fan (2.3).\nThe dock becomes the player in place. Read along: words still to come stay white, the word being recited glows gold, words already recited fade to 45%. The English line for the verse being recited turns gold; the others sit at 40%. LINE n OF 4, four progress segments, VOICE ▾ (3.3), pause. Next: scroll → 3.4 · the mark → 3.6 · voice → 3.3.",
+      "text": "From: Listen in the reading dock (2.1) or the fan (2.3).\nThe dock becomes the player in place. Read along: words still to come stay white, the word being recited glows gold, words already recited fade to 45%. The English line for the verse being recited turns gold; the others sit at 40%. LINE n OF 4, four progress segments, VOICE ▾ (3.3), pause.\nWhile the recitation loads, the main button shows a circular spinner instead of pause; tap it to cancel and the dock returns. If it fails, the button reads Try again (3.8).\nThe page follows the voice; the player stays whole as you scroll (3.4). Next: the mark → 3.6 · voice → 3.3.",
       "w": 390,
       "x": 0,
       "y": 8580

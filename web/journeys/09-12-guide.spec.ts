@@ -43,8 +43,8 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await page.getByRole('link', { name: /HEAVEN 3/ }).last().click();
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
     const footer = page.getByRole('region', { name: 'Your first seven progress' });
-    await expect(footer.getByRole('img', { name: '3 of 7 read, current heaven 3' })).toBeVisible();
-    await expect(footer.getByRole('heading', { name: 'THE NEXT HEAVEN' })).toBeVisible();
+    await expect(footer.getByRole('img', { name: /of 7 read/ })).toHaveCount(0);
+    await expect(footer.getByRole('heading', { name: 'NEXT IN THIS JOURNEY' })).toBeVisible();
     await expect(footer.getByRole('link', { name: 'See all seven' })).toHaveAttribute('href', /\/journey\/your-first-seven$/);
     await expect(footer.getByRole('link', { name: 'Enough for Tonight' })).toHaveCount(0);
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('mock.progress') ?? '[]')
@@ -106,7 +106,7 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await fresh(page);
     await page.goto('./journey/your-first-seven/done/3');
     const footer = page.getByRole('region', { name: 'Your first seven progress' });
-    await expect(footer.getByRole('heading', { name: 'THE NEXT HEAVEN' })).toBeVisible();
+    await expect(footer.getByRole('heading', { name: 'NEXT IN THIS JOURNEY' })).toBeVisible();
     await footer.getByRole('link', { name: /HEAVEN 4 OF 7/ }).click();
     await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=4$/);
   });

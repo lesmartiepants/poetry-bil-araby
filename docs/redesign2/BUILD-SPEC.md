@@ -203,7 +203,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 - **First run (9.1–9.3):** Welcome and your name; how you'd like to read (Arabic only, with translation, or with sounds; translation preselected), shown on one verse three ways; your first poem.
 - **Tonight's poem (9.4, 9.10):** the Journey tab opens on one pick per day, the same for everyone, signed in or not. The eyebrow names the journey step when the pick is one (9.4), otherwise "Chosen for tonight" (9.10), with a reason line.
 - **Pathways (9.5):** the guide's three doors and the journeys. A door opens its poem directly. The first journey is suggested, never required.
-- **Journeys (9.6–9.9):** a path of named steps (Heaven 1–7, Home 1–5, …), one at a time. Below the last verse, show the journey or collection title, progress marks, a preview of the next poem, and a link to the full list. The final poem shows completion in the same place.
+- **Journeys (9.6–9.9):** a path of named steps (Heaven 1–7, Home 1–5, …), one at a time. Below the last verse, show the journey or collection title, a preview of the next poem, and a link to the full list. The final poem shows completion in the same place.
 - **Data:** `collections` (slug, kind collection or journey, titles, intro, step labels, pattern); `collection_poems` (position, poem, theme); `progress` (user, collection, position, saved, completed); `featured_poems` (date, poem, reason); `user_settings.display_name`.
 - **API:** `GET /api/tonight` (today's row; if none, picks from a curated pool, writes the reason, saves the row; cacheable); `GET /api/collections?kind=journey`, `GET /api/collections/:slug`.
 - **Done when:** a new user goes from Welcome to Tonight's poem to a completed journey step.

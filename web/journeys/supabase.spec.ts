@@ -226,7 +226,7 @@ test.describe('@live @supabase per-user data', () => {
     await page.getByRole('link', { name: /HEAVEN 1/ }).last().click();
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
     const footer = page.getByRole('region', { name: 'Fixture journey progress' });
-    await expect(footer.getByRole('img', { name: '1 of 3 read, current heaven 1' })).toBeVisible();
+    await expect(footer.getByRole('heading', { name: 'NEXT IN THIS JOURNEY' })).toBeVisible();
     await expect(footer.getByRole('link', { name: /HEAVEN 2 OF 3/ })).toBeVisible();
     await saved;
     const other = await as(browser, user);

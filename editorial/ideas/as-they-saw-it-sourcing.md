@@ -86,3 +86,50 @@ Checked 2026-11-29.
 - **Needs step 5 import from the dump:** 41157, 75701, 73946, 73962, 73847, 81393, 81472, 75173, 57434, 80768, 3170, 45678, 42517 (+42514, 42483), 27139 (excerpt), 63123, 68102 (excerpt), 83269, 16924, 66495.
 - **Not in any source checked (needs a print edition):** Hittan ibn al-Mu'alla, Qabbani's elegy for Tawfiq, Naimy's "My Brother", the tarqis / Abu Hamza's wife verses, and the Two Sisters inscription text.
 - **Copyright check needed:** Qabbani, Darwish, Naimy and al-Sayyab (in copyright); Abu Madi (borderline). Gibran and Shawqi are public domain.
+
+## Import results (applied 2026-11-29)
+
+Applied to the shared database in one transaction ([supabase/seed/as-they-saw-it-import.sql](../../supabase/seed/as-they-saw-it-import.sql)), after a rollback dry run. Every row was read back through `GET /api/poems/{id}`: Arabic and English line counts match, each excerpt is an exact slice of its full work in both languages, and `/api/v2/poems/{id}` returns the right `fullPoemId`.
+
+- **Full works** keep their Qafiyah dump IDs with `source_dataset = 'original'`. Gibran's text was cleaned of `&nbsp;` artifacts and blank lines (360 → 284 lines), so excerpt line numbers use the cleaned text.
+- **Excerpts** are new `editorial` rows 89750–89760, titled **(Excerpt) / (مقتطف)**, with a null quality score and `full_poem_id` set. Abu Madi already had excerpt 89748 (lines 1–12 of 82417), so it was reused.
+- **New poet:** Ibn al-ʿAllaf (ID 2757, Abbasid, d. 930).
+- **Translations are draft machine translations** (gemini-3.7-flash with the app's own insight prompt, one English line per Arabic line), pending editorial review. The same goes for the Depth and Author notes. Categories and scores use gemini-3.6-flash with the corpus's v4-rubric and scoring prompts.
+- **Not imported:** the two other Abu al-Shamaqmaq mice poems (42514, 42483). Only the "mice moved out" poem (42517) was taken.
+- Short full works with a score of 75 or more (for example the zalabiya seller and al-Hutay'a) now also appear in ordinary discovery.
+
+| ID    | Title                                         | Lines | Status                              |
+| ----- | --------------------------------------------- | ----- | ----------------------------------- |
+| 41157 | The Zalabiya Seller at Dawn                   | 8     | ✓ imported (dump ID kept), score 80 |
+| 75701 | The Banquet of Exquisite Delights             | 52    | ✓ imported (dump ID kept), score 73 |
+| 73946 | Crowned by the Crescent Moon                  | 10    | ✓ imported (dump ID kept), score 81 |
+| 73962 | Niche of Grace in Royal Halls                 | 6     | ✓ imported (dump ID kept), score 75 |
+| 73847 | The Golden Crimson Dome                       | 14    | ✓ imported (dump ID kept), score 74 |
+| 81393 | Dialogue with the Eternal Sphinx              | 178   | ✓ imported (dump ID kept), score 92 |
+| 81472 | Sorrow of the Andalusian Exile                | 166   | ✓ imported (dump ID kept), score 95 |
+| 75173 | A Satirist Cursing His Reflection             | 4     | ✓ imported (dump ID kept), score 82 |
+| 57434 | Captive of the Triple Prison                  | 4     | ✓ imported (dump ID kept), score 84 |
+| 80768 | Wallada on Ibn Zaydun                         | 4     | ✓ imported (dump ID kept), score 79 |
+| 3170  | Abu Dulama Roasts Himself                     | 8     | ✓ imported (dump ID kept), score 71 |
+| 45678 | Forsaking Ruins for Glowing Wine              | 8     | ✓ imported (dump ID kept), score 82 |
+| 42517 | Lamentations of an Empty Hearth               | 24    | ✓ imported (dump ID kept), score 71 |
+| 27139 | The Night Visitor                             | 84    | ✓ imported (dump ID kept), score 97 |
+| 63123 | When the Ear Loves Blindly                    | 6     | ✓ imported (dump ID kept), score 82 |
+| 68102 | Sorrow of Exile and Farewell                  | 78    | ✓ imported (dump ID kept), score 94 |
+| 83269 | Whispers of the Eternal Forest                | 284   | ✓ imported (dump ID kept), score 95 |
+| 16924 | Elegy for a Cat                               | 114   | ✓ imported (dump ID kept), score 84 |
+| 66495 | The Silver Boat of Eid                        | 4     | ✓ imported (dump ID kept), score 80 |
+| 52644 | Self-Respect and Wandering Days               | 112   | ✓ existing row, translation added   |
+| 79736 | Recalling Blooming Meadows                    | 32    | ✓ existing row, translation added   |
+| 40978 | The Heart of the Necklace                     | 82    | ✓ existing row, translation added   |
+| 89750 | The Art of the Feast (Excerpt)                | 16    | ✓ excerpt of 75701, lines 1–16      |
+| 89751 | Sentinel of the Timeless Sands (Excerpt)      | 10    | ✓ excerpt of 81393, lines 1–10      |
+| 89752 | Kinship of Sorrow and Exile (Excerpt)         | 12    | ✓ excerpt of 81472, lines 1–12      |
+| 89753 | The Fever That Visits at Night (Excerpt)      | 16    | ✓ excerpt of 27139, lines 41–56     |
+| 89754 | A Moon Left in Baghdad (Excerpt)              | 12    | ✓ excerpt of 68102, lines 29–40     |
+| 89755 | Eternity Whispers Through the Reeds (Excerpt) | 22    | ✓ excerpt of 83269, lines 253–274   |
+| 89756 | Elegy for a Cat (Excerpt)                     | 12    | ✓ excerpt of 16924, lines 1–12      |
+| 89757 | Echoes of Antioch in Stone (Excerpt)          | 14    | ✓ excerpt of 52644, lines 43–56     |
+| 89758 | Can the Full Moon Hide (Excerpt)              | 4     | ✓ excerpt of 79736, lines 21–24     |
+| 89759 | The Centre Bead of the Necklace (Excerpt)     | 20    | ✓ excerpt of 40978, lines 1–20      |
+| 89760 | Elegy of Severed Bonds (Excerpt)              | 12    | ✓ excerpt of 41998, lines 1–12      |

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import {
@@ -9,6 +10,7 @@ import {
   rawPcm,
   ttsBody,
 } from './recitation.js';
+import { alignRecitation, matchingAlignment } from './word-alignment.js';
 import { cardRequest, renderCardPng } from './share-card.js';
 import {
   byFit,
@@ -209,7 +211,9 @@ export function memoryRecitations() {
   return {
     async get(id, voice) {
       const r = memory.get(`${id}:${voice}`);
-      return r ? { url: null, lineStarts: r.lineStarts, duration: r.duration } : null;
+      return r
+        ? { url: null, lineStarts: r.lineStarts, duration: r.duration, alignment: r.alignment }
+        : null;
     },
     async put(id, voice, row) {
       memory.set(`${id}:${voice}`, row);
@@ -219,25 +223,27 @@ export function memoryRecitations() {
     },
   };
 }
-/** The m4a goes to the public Supabase Storage bucket `recitations` (immutable path poem/voice.m4a); poem_audio keeps the small facts. */
+/** The delivery file is addressed by its bytes, so replacing a take never changes a published URL. */
 export function supabaseRecitations(pool, { url, key }) {
   const root = url.replace(/\/$/, '');
-  const pathOf = (id, voice) => `${id}/${voice}.m4a`;
+  const publicRow = (row) => ({
+    url: `${root}/storage/v1/object/public/recitations/${row.path}`,
+    lineStarts: row.line_starts,
+    duration: Number(row.duration),
+    alignment: row.word_alignment,
+  });
+  const get = async (id, voice) => {
+    const { rows } = await pool.query(
+      'SELECT path, line_starts, duration, word_alignment FROM poem_audio WHERE poem_id = $1 AND voice = $2',
+      [id, voice]
+    );
+    return rows.length ? publicRow(rows[0]) : null;
+  };
   return {
-    async get(id, voice) {
-      const { rows } = await pool.query(
-        'SELECT path, line_starts, duration FROM poem_audio WHERE poem_id = $1 AND voice = $2',
-        [id, voice]
-      );
-      if (!rows.length) return null;
-      return {
-        url: `${root}/storage/v1/object/public/recitations/${rows[0].path}`,
-        lineStarts: rows[0].line_starts,
-        duration: Number(rows[0].duration),
-      };
-    },
+    get,
     async put(id, voice, row) {
-      const path = pathOf(id, voice);
+      const revision = createHash('sha256').update(row.audio).digest('hex');
+      const path = `${id}/${voice}/${revision}.m4a`;
       const up = await fetch(`${root}/storage/v1/object/recitations/${path}`, {
         method: 'POST',
         headers: {
@@ -251,16 +257,27 @@ export function supabaseRecitations(pool, { url, key }) {
         signal: AbortSignal.timeout(30_000),
       });
       if (!up.ok) throw new Error(`Storage ${up.status}`);
-      await pool.query(
-        `INSERT INTO poem_audio (poem_id, voice, path, line_starts, duration, model) VALUES ($1, $2, $3, $4, $5, $6)
+      const { rows } = await pool.query(
+        `INSERT INTO poem_audio (poem_id, voice, path, line_starts, duration, model, word_alignment)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
          ON CONFLICT (poem_id, voice) ${
-           row.replace // the pre-generation script replaces rows an older model made
-             ? 'DO UPDATE SET path = EXCLUDED.path, line_starts = EXCLUDED.line_starts, duration = EXCLUDED.duration, model = EXCLUDED.model'
+           row.replace
+             ? 'DO UPDATE SET path = EXCLUDED.path, line_starts = EXCLUDED.line_starts, duration = EXCLUDED.duration, model = EXCLUDED.model, word_alignment = EXCLUDED.word_alignment'
              : 'DO NOTHING'
-         }`,
-        [id, voice, path, JSON.stringify(row.lineStarts), row.duration, row.model]
+         }
+         RETURNING path, line_starts, duration, word_alignment`,
+        [
+          id,
+          voice,
+          path,
+          JSON.stringify(row.lineStarts),
+          row.duration,
+          row.model,
+          row.alignment ?? null,
+        ]
       );
-      return `${root}/storage/v1/object/public/recitations/${path}`;
+      // Another batch or API instance can have published a different take while we generated.
+      return rows.length ? publicRow(rows[0]) : get(id, voice);
     },
     async read() {
       return null; // served from Storage directly
@@ -270,7 +287,7 @@ export function supabaseRecitations(pool, { url, key }) {
 
 export function registerRedesign2(
   app,
-  { pool, log, contentExpr, servingFilters, gemini, tts, recitations }
+  { pool, log, contentExpr, servingFilters, gemini, tts, recitations, align = alignRecitation }
 ) {
   const servable = (alias = 'p') =>
     `${alias}.id IN (SELECT p.id FROM poems p WHERE p.full_poem_id IS NULL ${servingFilters()})`;
@@ -501,7 +518,7 @@ export function registerRedesign2(
   });
 
   // ── Recitation: one audio file per poem and voice, generated once ───────────
-  // GET /api/v2/poems/:id/recitation?voice=      -> { url, lineStarts, duration } (generates on a miss)
+  // GET /api/v2/poems/:id/recitation?voice=      -> audio URL and available cues (generates on a miss)
   // GET /api/v2/poems/:id/recitation.m4a?voice=  -> the audio itself (immutable, so browsers keep it)
   const ttsIp = new Map(); // ip -> recent generation times (only cache misses count)
   const ttsDay = { day: '', n: 0 };
@@ -539,23 +556,36 @@ export function registerRedesign2(
     const url = `/api/v2/poems/${id}/recitation.m4a?voice=${voice}`;
     try {
       const store = pickStore();
-      const hit = (await store.get(id, preferredVoice(id, voice))) ?? (await store.get(id, voice));
+      const preferred = preferredVoice(id, voice);
+      const hit =
+        (await store.get(id, preferred)) ??
+        (preferred !== voice ? await store.get(id, voice) : null);
       // ?stored=1: a cheap lookup that never generates. The player asks first, then streams from Live on a miss.
       if (!hit && req.query.stored === '1') return res.json({ cached: false });
+      const poemLines = async () => {
+        const { rows } = await pool.query(
+          `SELECT ${contentExpr()} AS arabic FROM poems p WHERE p.id = $1 AND ${servable('p')}`,
+          [id]
+        );
+        return rows.length ? splitLines(rows[0].arabic) : null;
+      };
+      const payload = (row, lines) => {
+        const cues = lines ? matchingAlignment(row.alignment, lines, row.duration) : null;
+        return {
+          url: row.url ?? url,
+          lineStarts: cues?.lineStarts ?? row.lineStarts,
+          duration: row.duration,
+          ...(cues && { wordStarts: cues.wordStarts }),
+        };
+      };
       if (hit)
         return res.json({
-          url: hit.url ?? url,
-          lineStarts: hit.lineStarts,
-          duration: hit.duration,
+          ...payload(hit, hit.alignment ? await poemLines() : null),
           cached: true,
         });
       if (!tts) return res.status(503).json({ error: 'Recitation unavailable' });
-      const { rows } = await pool.query(
-        `SELECT ${contentExpr()} AS arabic FROM poems p WHERE p.id = $1 AND ${servable('p')}`,
-        [id]
-      );
-      if (!rows.length) return res.status(404).json({ error: 'Poem not found' });
-      const lines = splitLines(rows[0].arabic);
+      const lines = await poemLines();
+      if (!lines) return res.status(404).json({ error: 'Poem not found' });
       const k = `${id}:${voice}`;
       if (!ttsInflight.has(k)) {
         // Both takes were refused a moment ago: answer straight away, no Gemini call, no budget spent.
@@ -600,16 +630,19 @@ export function registerRedesign2(
               duration,
               model: out.model,
             };
-            // Storage returns its public URL; the memory store serves the .wav route itself.
-            const stored = await store.put(id, voice, row);
-            if (typeof stored === 'string') row.url = stored;
-            return row;
+            try {
+              const alignment = await align({ audio: row.audio, lines, duration });
+              row.alignment = matchingAlignment(alignment, lines, duration);
+            } catch (error) {
+              log.error?.('V2', `recitation ${id}:${voice} word alignment: ${error.message}`);
+            }
+            return (await store.put(id, voice, row)) ?? row;
           })().finally(() => ttsInflight.delete(k))
         );
       }
       const made = await ttsInflight.get(k);
       if (!made) return res.status(503).json({ error: 'Recitation unavailable' });
-      res.json({ url: made.url ?? url, lineStarts: made.lineStarts, duration: made.duration });
+      res.json(payload(made, lines));
     } catch (e) {
       fail(res, 'recitation', e);
     }

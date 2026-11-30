@@ -116,6 +116,37 @@ export async function pcmToM4a(pcm, rate = PCM_RATE) {
   }
 }
 
+/** Decode the delivery file on the same media timeline the player uses. */
+export async function m4aToPcm(audio, maxSeconds) {
+  const dir = await mkdtemp(join(tmpdir(), 'recit-'));
+  try {
+    const src = join(dir, 'in.m4a');
+    await writeFile(src, audio);
+    const { stdout } = await run(
+      await ffmpegPath(),
+      [
+        '-v',
+        'error',
+        '-i',
+        src,
+        '-t',
+        String(maxSeconds),
+        '-ac',
+        '1',
+        '-ar',
+        String(PCM_RATE),
+        '-f',
+        's16le',
+        'pipe:1',
+      ],
+      { encoding: 'buffer', timeout: 15_000, maxBuffer: maxSeconds * PCM_RATE * 2 + 4096 }
+    );
+    return stdout;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 /** Any audio file (m4a, wav, mp3) to m4a 64k plus its duration in seconds, for hand-picked overrides. */
 export async function fileToM4a(path) {
   const dir = await mkdtemp(join(tmpdir(), 'recit-'));

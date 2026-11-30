@@ -57,11 +57,16 @@ export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: n
     const bottom = Math.min(top + (viewport?.height ?? window.innerHeight), player.getBoundingClientRect().top) - READING_INSET;
     const midpoint = (top + bottom) / 2;
     const row = active.getBoundingClientRect();
-    const distance = Math.min(row.top + row.height / 2 - midpoint, last.getBoundingClientRect().bottom - bottom);
-    if (distance <= 1) return;
+    const highlighted = active.querySelector('.verse__ar')?.getBoundingClientRect() ?? row;
+    const towardMidpoint = row.top + row.height / 2 - midpoint;
+    const distance = highlighted.bottom <= top + READING_INSET
+      ? towardMidpoint
+      : Math.max(0, Math.min(towardMidpoint, last.getBoundingClientRect().bottom - bottom));
 
     const start = window.scrollY;
-    const target = start + distance;
+    const target = Math.max(0, start + distance);
+    const travel = target - start;
+    if (Math.abs(travel) <= 1) return;
     if (scroll.current !== null) {
       if (Math.abs(scroll.current.target - target) <= 1) return;
       window.cancelAnimationFrame(scroll.current.frame);
@@ -73,12 +78,12 @@ export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: n
     }
 
     // Use the same gradual start and stop across browsers, even for a catch-up scroll.
-    const duration = Math.min(1_050, 550 + distance * 0.9);
+    const duration = Math.min(1_050, 550 + Math.abs(travel) * 0.9);
     const started = performance.now();
     const animate = (now: number) => {
       const progress = Math.min(1, Math.max(0, (now - started) / duration));
       const eased = progress * progress * (3 - 2 * progress);
-      window.scrollTo({ top: start + distance * eased, behavior: 'instant' });
+      window.scrollTo({ top: start + travel * eased, behavior: 'instant' });
       scroll.current = progress < 1 ? { frame: window.requestAnimationFrame(animate), target } : null;
     };
     scroll.current = { frame: window.requestAnimationFrame(animate), target };

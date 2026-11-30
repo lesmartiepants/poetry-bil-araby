@@ -21,7 +21,7 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: /ORUS/ }).click();
+    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
     const sheet = page.getByRole('dialog', { name: 'Choose a voice' });
     await expect(sheet.getByRole('radiogroup', { name: 'Male voices', exact: true }).getByRole('radio')).toHaveText([/Orus/, /Enceladus/, /Iapetus/]);
     await expect(sheet.getByRole('radiogroup', { name: 'Female voices', exact: true }).getByRole('radio')).toHaveText([/Sulafat/, /Zephyr/, /Autonoe/]);
@@ -30,7 +30,7 @@ test.describe('Area 3 · Listening', () => {
     expect(groups).toEqual(['Male voices', 'Female voices']);
     await sheet.getByRole('radio', { name: /Enceladus/ }).click();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: /ENCELADUS/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Voice, Enceladus', exact: true })).toBeVisible();
     // Closing the sheet pops its own history entry; let that settle before leaving the page.
     await expect.poll(() => page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null)).toBeNull();
     await page.goto('./you/reciter');
@@ -60,7 +60,7 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page, { 'mock.failVoice': 'Autonoe' });
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: /ORUS/ }).click();
+    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
     await page.getByRole('dialog', { name: 'Choose a voice' }).getByRole('radio', { name: /Autonoe/ }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Autonoe isn’t available now. Still reciting in Orus.' })).toBeVisible();
   });

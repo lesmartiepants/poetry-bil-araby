@@ -32,7 +32,9 @@ export function Player({ poem, onMark, devLongPress }: PlayerProps) {
             <span style={{ color: 'var(--c-accent)' }}>
               {loading ? <span role="status">PREPARING AUDIO…</span> : `LINE ${pb.line + 1} OF ${segs}`}
             </span>
-            <button className="player__voice" aria-haspopup="dialog" onClick={() => setVoiceOpen(true)}>{pb.voice.toUpperCase()} ▾</button>
+            <button className="player__voice" aria-label={`Voice, ${pb.voice}`} aria-haspopup="dialog" onClick={() => setVoiceOpen(true)}>
+              VOICE <span aria-hidden="true">▾</span>
+            </button>
           </div>
           <div className="player__segs" aria-hidden>
             {poem.lines.map((_, i) => <span key={i} className={i < pb.line ? 'seg-done' : i === pb.line ? 'seg-now' : ''} />)}

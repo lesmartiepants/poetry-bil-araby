@@ -197,9 +197,9 @@ export function JourneyScreen({ slug }: { slug: string }) {
       } />
       <main className="journey__main">
         {saveProgress.isError && <p role="alert">Couldn’t update this journey. Try again.</p>}
-        <div className="row between" style={{ alignItems: 'baseline' }}>
+        <div className="journey__head">
           <p className="t-eyebrow t-eyebrow--accent">JOURNEY · {pos} OF {of} READ</p>
-          <span lang="ar" className="journey__ar">{j.titleAr}</span>
+          <span lang="ar" dir="rtl" className="journey__ar">{j.titleAr}</span>
         </div>
         <h1 className="journey__title">{j.titleEn}</h1>
         <p className="journey__intro">{j.intro}</p>

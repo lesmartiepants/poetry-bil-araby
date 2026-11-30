@@ -376,6 +376,11 @@
   flex-direction: column;
   gap: 12px;
 }
+.journey__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .journey__ar {
   font-family: var(--font-kufi);
   font-weight: 500;

@@ -183,6 +183,47 @@ test.describe('Area 2 · Reading', () => {
     await expect(actions).toHaveCount(0);
   });
 
+  test('2.2 returning to a poem from another tab restores its original tab and can exit the reader', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await fresh(page);
+    await page.goto('./journey');
+    await page.getByRole('link', { name: 'Enter the poem' }).tap();
+    const tabs = page.getByRole('navigation', { name: 'Main' });
+    const journey = tabs.getByRole('link', { name: 'Journey', exact: true });
+    const explore = tabs.getByRole('link', { name: 'Explore', exact: true });
+    const revealTabs = async () => {
+      await expect(page.getByTestId('reader')).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(journey).toBeInViewport();
+    };
+    await revealTabs();
+    const tonight = page.url();
+    await expect(journey).toHaveAttribute('aria-current', 'location');
+    await explore.tap();
+    await expect(page).toHaveURL(/\/new\/explore$/);
+    await journey.tap();
+    await expect(page).toHaveURL(tonight);
+    await revealTabs();
+    await expect(journey).toHaveAttribute('aria-current', 'location');
+    await journey.tap();
+    await expect(page).toHaveURL(/\/new\/journey$/);
+  });
+
+  test('2.2 a remembered copy of the current poem still lets the reader switch tabs', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await expect(page.getByTestId('reader')).toBeVisible();
+    await page.evaluate(() => {
+      sessionStorage.setItem('nav.tab.journey', JSON.stringify({ loc: '/p/amurru?from=tonight', y: 300 }));
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    const tabs = page.getByRole('navigation', { name: 'Main' });
+    await expect(tabs.getByRole('link', { name: 'Explore', exact: true })).toHaveAttribute('aria-current', 'location');
+    await tabs.getByRole('link', { name: 'Journey', exact: true }).tap();
+    await expect(page).toHaveURL(/\/new\/journey$/);
+  });
+
   test('2.1 the back caret stays tappable after scrolling and returns to the previous poem', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 700 });
     await fresh(page);

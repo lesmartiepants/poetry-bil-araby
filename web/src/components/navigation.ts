@@ -166,6 +166,13 @@ export function useTabMemory() {
   }, []);
 }
 
+/** True when this entry was reached by tapping a tab (and the reader hasn't touched the page since). */
+export const arrivedByTab = () => !!(history.state as { viaTab?: boolean } | null)?.viaTab;
+/** The reader has interacted: a later Back to this entry should not bring the tab bar back. */
+export function clearTabArrival() {
+  if (arrivedByTab()) history.replaceState({ ...(history.state as object), viaTab: false }, '');
+}
+
 const atRoot = (t: TabKey, path: string, search: string) => path === TAB_ROOTS[t] && !quiet(search);
 
 /** What tapping a tab does. Never pushes a duplicate entry. */
@@ -186,7 +193,9 @@ export function useTabPress() {
     }
     if (current) write(current, { ...read(current), y: Math.round(scrollY) });
     const m = read(tab);
-    nav(m.loc ?? TAB_ROOTS[tab]);
+    // Arriving by a tab keeps the tab bar in view, even on a screen that normally hides it (the reader).
+    // A remembered poem belongs to the tab that was tapped, not to the screen being left.
+    nav(m.loc ?? TAB_ROOTS[tab], { state: { viaTab: true, __nav: { depth: 0, owner: tab } } });
     if (m.y) restoreScroll(m.y);
     else requestAnimationFrame(() => scrollTo(0, 0));
   }, [nav]);

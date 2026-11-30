@@ -10,7 +10,7 @@ import { followTarget, initialFold, nextFold, shouldFollow, type FoldState } fro
 import type { Poem } from '@core/types';
 import { DEFAULT_VOICE } from '@core/voices';
 import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch } from '@ds/primitives';
-import { TAB_ROOTS, readerOwner, useGoBack } from '@components/navigation';
+import { TAB_ROOTS, arrivedByTab, clearTabArrival, readerOwner, useGoBack } from '@components/navigation';
 import { Back, Heart, Lamp, Mark, Pause, Play, Share, Spinner, Stop } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
 import { useOverlay } from '@components/overlays';
@@ -67,6 +67,24 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
     observer.observe(end);
     return () => observer.disconnect();
   }, [poemQ.data]);
+  // Arriving by a tab (the tab remembered this poem), the tab bar stays until the reader touches the page.
+  // Only real input counts: restoring scroll and following the voice scroll the page too.
+  const [tabsFromSwitch, setTabsFromSwitch] = useState(arrivedByTab);
+  useEffect(() => {
+    if (!tabsFromSwitch) return;
+    const done = () => { setTabsFromSwitch(false); clearTabArrival(); };
+    const onPointer = (e: PointerEvent) => { if (!(e.target as Element | null)?.closest?.('[data-testid="tabbar"]')) done(); };
+    addEventListener('wheel', done, { passive: true });
+    addEventListener('touchmove', done, { passive: true });
+    addEventListener('keydown', done);
+    addEventListener('pointerdown', onPointer);
+    return () => {
+      removeEventListener('wheel', done);
+      removeEventListener('touchmove', done);
+      removeEventListener('keydown', done);
+      removeEventListener('pointerdown', onPointer);
+    };
+  }, [tabsFromSwitch]);
   useEffect(() => () => pb.send({ type: 'STOP' }), [id]); // eslint-disable-line react-hooks/exhaustive-deps
   useFollowVoice(pb.poemId === poemQ.data?.id ? pb.status : 'idle', pb.line, sheet === 'none' && !gloss && verseMenu === null);
 
@@ -92,7 +110,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
   const listening = pb.poemId === poem.id && pb.status !== 'idle';
   const marks = prefs?.vowelMarks ?? true;
   const under = prefs?.under ?? 'english';
-  const showEndNavigation = progress > 0 && endInView;
+  const showEndNavigation = (progress > 0 && endInView) || tabsFromSwitch;
 
   const startListening = (fromLine = 0) => {
     pb.send({ type: 'PLAY', poemId: poem.id, lineCount: poem.lines.length, voice: pb.voice !== DEFAULT_VOICE ? pb.voice : defaultVoice, fromLine });

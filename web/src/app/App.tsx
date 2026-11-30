@@ -99,7 +99,7 @@ function Routes() {
         <Route path="/explore/feelings">{() => <Gate domains={['explore']} title="Feelings"><FeelingShelves /></Gate>}</Route>
         <Route path="/explore/eras">{() => <Gate domains={['explore']} title="Eras"><EraShelves /></Gate>}</Route>
         <Route path="/explore/collections">{() => <Gate domains={['collections']} title="Collections"><AllCollections /></Gate>}</Route>
-        <Route path="/explore/:kind/:key">{(p) => <Gate domains={['explore', 'poems']} title="Explore"><OneShelf kind={p.kind as 'feeling' | 'era' | 'difficulty'} keyName={p.key} /></Gate>}</Route>
+        <Route path="/explore/:kind/:key">{(p) => <Gate domains={['explore', 'poems']} title="Explore"><OneShelf kind={p.kind as 'feeling' | 'era' | 'difficulty' | 'length'} keyName={p.key} /></Gate>}</Route>
         <Route path="/poet/:slug">{(p) => <Gate domains={['poets']} title="Poets"><PoetScreen slug={p.slug} tab="poems" /></Gate>}</Route>
         <Route path="/poet/:slug/about">{(p) => <Gate domains={['poets']} title="Poets"><PoetScreen slug={p.slug} tab="about" /></Gate>}</Route>
         <Route path="/collection/:slug">{(p) => <Gate domains={['collections']} title="Collections"><CollectionScreen slug={p.slug} /></Gate>}</Route>

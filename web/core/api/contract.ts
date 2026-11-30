@@ -8,6 +8,7 @@ export interface PoemFilter {
   feeling?: string;
   era?: string;
   band?: string;
+  length?: string;
   poet?: string;
 }
 

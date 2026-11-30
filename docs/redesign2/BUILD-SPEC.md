@@ -141,7 +141,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 
 ### V1.5 · Explore · 4.1–4.7
 
-- **Hub (4.1):** poet of the week, poets, Find by feeling (9 feelings), By difficulty (Gentle, Measured, Demanding), Eras.
+- **Hub (4.1):** poet of the week, poets, Find by feeling (9 feelings), By difficulty (Gentle, Measured, Demanding), Eras, and By length (Short ≤8, Medium 8–24, Long 24+ verse lines). Collections, Feelings, and Eras are horizontal carousels.
 - **Browse (4.2–4.7):** all poets A–Z with an era filter; shelves by feeling; one feeling; shelves by era, oldest first; one era; one difficulty band. Every list ends in a poem (2.1).
 - **Difficulty bands:** cut from `accessibility_score` where the corpus actually sits (as today's onboarding does), so each band holds about a third of the poems. The band logic lives in `core/` and on the server, not in a screen.
 - **Data:** `featured_poets` (week, poet, note); `eras.name_ar`, `years`, `colour`; `category_values.show_in_explore` to pick the 9 feelings.

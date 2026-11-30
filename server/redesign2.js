@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
+import poemLengths from '../web/core/logic/poem-lengths.json' with { type: 'json' };
 import {
   PCM_RATE,
   TTS_MODEL,
@@ -289,8 +290,8 @@ export function registerRedesign2(
   app,
   { pool, log, contentExpr, servingFilters, gemini, tts, recitations, align = alignRecitation }
 ) {
-  const servable = (alias = 'p') =>
-    `${alias}.id IN (SELECT p.id FROM poems p WHERE p.full_poem_id IS NULL ${servingFilters()})`;
+  const servable = (alias = 'p', filters) =>
+    `${alias}.id IN (SELECT p.id FROM poems p WHERE p.full_poem_id IS NULL ${servingFilters(filters)})`;
   let bandsCache = null;
 
   async function bands() {
@@ -429,12 +430,26 @@ export function registerRedesign2(
 
   app.get('/api/v2/poems', async (req, res) => {
     try {
-      const { feeling, era, band, poet } = req.query;
-      // A poet page lists the catalogue for a chosen author. Discovery shelves
-      // still use the serving rules, including when narrowed to that author.
-      const authorOnly = Boolean(poet && !feeling && !era && !band);
-      const where = authorOnly ? ['p.full_poem_id IS NULL'] : [servable()];
+      const { feeling, era, band, poet, length } = req.query;
+      const lengthBand = poemLengths.find((item) => item.key === length);
+      if (length !== undefined && !lengthBand) return res.json([]);
+      // A poet page lists the full author's catalogue. Length shelves apply their own line ranges.
+      const authorOnly = Boolean(poet && !feeling && !era && !band && !lengthBand);
+      const where = authorOnly
+        ? ['p.full_poem_id IS NULL']
+        : [servable('p', { useLengthLimit: !lengthBand })];
       const args = [];
+      if (lengthBand) {
+        // Count the same nonblank, asterisk- or newline-separated lines as splitLines.
+        const lineCount = `regexp_count(COALESCE(${contentExpr()}, ''), '[^*[:space:]][^*\n]*')`;
+        args.push(lengthBand.min);
+        let clause = `${lineCount} >= $${args.length}::int`;
+        if (lengthBand.max !== null) {
+          args.push(lengthBand.max);
+          clause = `${lineCount} BETWEEN $${args.length - 1}::int AND $${args.length}::int`;
+        }
+        where.push(clause);
+      }
       if (feeling) {
         args.push(feeling);
         where.push(

@@ -9,7 +9,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 12px 0;
+  padding: calc(14px + env(safe-area-inset-top)) 12px 0;
+}
+.reader__top::before {
+  content: '';
+  width: 44px;
+}
+.reader__back {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top));
+  left: max(calc(12px + env(safe-area-inset-left)), calc((100% - 430px) / 2 + 12px));
+  z-index: 25;
+  background: var(--c-nav);
+  border: 1px solid var(--c-border-2);
 }
 .reader__title {
   padding: 20px 28px 0;

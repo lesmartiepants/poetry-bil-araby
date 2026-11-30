@@ -16,7 +16,7 @@ import { usePlayback } from '@components/playback';
 import { logEvent } from '@components/devlog';
 import './reader.css';
 
-export interface PlayerSlotProps { poem: Poem; compact: boolean; onMark: () => void; onExpand: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
+export interface PlayerSlotProps { poem: Poem; onMark: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
 
 type JourneyEndProps = { slug: string; step: number; atEnd: boolean };
 
@@ -35,6 +35,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const poemEnd = useRef<HTMLDivElement>(null);
   const [endInView, setEndInView] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [scrollingUp, setScrollingUp] = useState(false);
   const [progress, setProgress] = useState(0);
   const open = useOverlay((s) => s.open);
   const showToast = useOverlay((s) => s.showToast);
@@ -42,10 +43,20 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const inv = useInvalidate();
 
   useEffect(() => {
+    let previousY = window.scrollY;
+    let previousHeight = document.documentElement.scrollHeight;
     const on = () => {
-      setScrolled(window.scrollY > 80);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0);
+      const height = document.documentElement.scrollHeight;
+      const max = Math.max(0, height - window.innerHeight);
+      const y = Math.min(max, Math.max(0, window.scrollY));
+      const delta = y - previousY;
+      // Ignore small scroll adjustments from loading Guide cards or fonts.
+      const layoutAdjustment = height !== previousHeight && Math.abs(delta) <= Math.max(48, Math.abs(height - previousHeight));
+      if (y === 0 || (delta !== 0 && !layoutAdjustment)) setScrollingUp(y !== 0 && delta < 0);
+      previousY = y;
+      previousHeight = height;
+      setScrolled(y > 80);
+      setProgress(max > 0 ? Math.round((y / max) * 100) : 0);
     };
     on();
     window.addEventListener('scroll', on, { passive: true });
@@ -85,7 +96,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const listening = pb.poemId === poem.id && pb.status !== 'idle';
   const marks = prefs?.vowelMarks ?? true;
   const under = prefs?.under ?? 'english';
-  const showEndNavigation = progress > 0 && endInView;
+  const showEndNavigation = progress > 0 && endInView && !scrollingUp;
 
   const startListening = (fromLine = 0) => {
     pb.send({ type: 'PLAY', poemId: poem.id, lineCount: poem.lines.length, voice: pb.voice !== DEFAULT_VOICE ? pb.voice : defaultVoice, fromLine });
@@ -119,7 +130,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
     <div className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}`} data-testid="reader">
       <ReaderBackdrop />
       <header className="reader__top">
-        <button className="icon-btn" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>
+        <button className="icon-btn reader__back" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>
         <Mark size={28} colour="var(--c-accent-line)" />
         <span className="hdr__spacer" />
       </header>
@@ -142,8 +153,8 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
       {endNavigation(showEndNavigation)}
 
       {listening ? (
-        <Player poem={poem} compact={scrolled} onMark={() => setSheet('fan')} onExpand={() => window.scrollTo({ top: 0, behavior: 'smooth' })} devLongPress={devLongPress} />
-      ) : scrolled ? (
+        <Player poem={poem} onMark={() => setSheet('fan')} devLongPress={devLongPress} />
+      ) : showEndNavigation || (scrolled && !scrollingUp) ? (
         <div className="reader__fold">
           <button className="reader__mark" aria-label="Actions" onClick={() => setSheet('fan')} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
           <span className="reader__progress" aria-hidden><span style={{ width: `${progress}%` }} /></span>

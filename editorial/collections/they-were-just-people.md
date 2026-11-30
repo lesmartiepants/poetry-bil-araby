@@ -20,7 +20,9 @@ The shelf asks **where does a life from centuries ago look exactly like ours?** 
 
 **Collection intro**
 
-> A poet wakes up wanting to insult someone and settles for his own face. A princess in Córdoba wears her verses where everyone can read them, and a blind poet falls for a voice before a face. Seven poems where a life from centuries ago looks exactly like yours.
+> A 7th-century selfie roast. A poet memeing the most famous opening in Arabic verse. A princess wearing her lines like a slogan T-shirt, a breakup diss track, three sisters gossiping, a crush on a voice note, and a man who stayed home for fifty years long before lockdown. Seven poems from people who were exactly like us.
+
+The intro names one modern parallel per poem, in reading order. It replaced the first version on 2026-11-30 ([intro v2 seed](../../supabase/seed/they-were-just-people-intro-v2.sql)).
 
 **Subtitle**
 

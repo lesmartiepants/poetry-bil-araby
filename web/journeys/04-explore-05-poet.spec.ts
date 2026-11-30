@@ -11,6 +11,37 @@ test.describe('Areas 4–5 · Explore and poet pages', () => {
     await expect(page.getByRole('heading', { name: 'أمرُّ على الديار' })).toBeVisible();
   });
 
+  test('4.1 Explore carousels scroll in both directions', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./explore');
+
+    for (const label of ['collections', 'find by feeling', 'eras']) {
+      const previous = page.getByRole('button', { name: `Previous ${label}` });
+      const next = page.getByRole('button', { name: `Next ${label}` });
+      await expect(next).toBeEnabled();
+      const carousel = page.locator(`[id="${await next.getAttribute('aria-controls')}"]`);
+      await expect(previous).toBeDisabled();
+      await next.click();
+      await expect.poll(() => carousel.evaluate((row) => row.scrollLeft)).toBeGreaterThan(0);
+      await previous.click();
+      await expect.poll(() => carousel.evaluate((row) => row.scrollLeft)).toBe(0);
+    }
+  });
+
+  test('4.1 By length follows Eras and links to a poem', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./explore');
+    const eras = page.getByText('ERAS', { exact: true });
+    const length = page.getByText('BY LENGTH', { exact: true });
+    expect((await length.boundingBox())!.y).toBeGreaterThan((await eras.boundingBox())!.y);
+    await expect(page.getByRole('link', { name: /Medium \(8–24\)/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Long \(24\+\)/ })).toBeVisible();
+    await page.getByRole('link', { name: /Short \(≤8\)/ }).click();
+    await expect(page.getByRole('heading', { name: 'Short' })).toBeVisible();
+    await page.getByRole('link', { name: /I pass by the dwellings/ }).click();
+    await expect(page.getByRole('heading', { name: 'أمرُّ على الديار' })).toBeVisible();
+  });
+
   test('4.7 a difficulty band lists its poems and hops between bands', async ({ page }) => {
     await fresh(page);
     await page.goto('./explore');

@@ -14,6 +14,30 @@ test.describe('@live V1 against the real API', () => {
     await expect(page.getByRole('link', { name: /Gentle/ })).toBeVisible();
   });
 
+  test('@live 4.1 length shelves include their boundaries and filter by verse count', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./explore');
+    await page.getByRole('link', { name: /Short \(≤8\)/ }).click();
+    const eight = page.getByRole('link', { name: /Eight Lines/ });
+    const twentyFour = page.getByRole('link', { name: /Twenty-Four Lines/ });
+    const thirty = page.getByRole('link', { name: /Too Many Verses/ });
+    await expect(eight).toBeVisible();
+    await expect(twentyFour).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Below Quality Floor/ })).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'MEDIUM', exact: true }).click();
+    await expect(eight).toBeVisible();
+    await expect(twentyFour).toBeVisible();
+    await expect(thirty).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'LONG', exact: true }).click();
+    await expect(twentyFour).toBeVisible();
+    await expect(thirty).toBeVisible();
+    await expect(eight).toHaveCount(0);
+    await thirty.click();
+    await expect(page.getByRole('heading', { name: /طويلة جدا/ })).toBeVisible();
+  });
+
   test('@live 4.4 a feeling lists its poems and opens one in the reader', async ({ page }) => {
     await fresh(page);
     await page.goto('./explore/feeling/nostalgia');

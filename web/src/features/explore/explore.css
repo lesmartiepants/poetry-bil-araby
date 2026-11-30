@@ -143,3 +143,31 @@
   letter-spacing: 0.14em;
   color: var(--c-muted);
 }
+
+.explore-carousel__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.explore-carousel__actions .icon-btn {
+  width: 32px;
+  height: 32px;
+}
+.explore-carousel__actions .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.explore-carousel__prev svg {
+  transform: rotate(180deg);
+}
+.explore-carousel__track {
+  scroll-behavior: smooth;
+}
+.explore-carousel__track:has(.panel) {
+  gap: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore-carousel__track {
+    scroll-behavior: auto;
+  }
+}

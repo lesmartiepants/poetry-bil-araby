@@ -8,9 +8,57 @@ import { useGoBack } from '@components/navigation';
 import { Bookmark, Chevron, Search } from '@ds/icons';
 import { BrandLogo, CollectionCard, eraArt, PoemRow, PoemTile, PoetAvatar } from '@components/index';
 import { Pattern } from '@ds/Pattern';
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { PoemFilter } from '@core/api/contract';
+import poemLengths from '@core/logic/poem-lengths.json';
 import './explore.css';
+
+function ExploreCarousel({ label, href, children }: { label: string; href: string; children: ReactNode }) {
+  const id = useId();
+  const track = useRef<HTMLDivElement>(null);
+  const [canGoBack, setCanGoBack] = useState(false);
+  const [canGoForward, setCanGoForward] = useState(false);
+
+  useEffect(() => {
+    const row = track.current;
+    if (!row) return;
+    const update = () => {
+      setCanGoBack(row.scrollLeft > 1);
+      setCanGoForward(row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(row);
+    // A web font or a resized card can change the scroll width without resizing the row.
+    for (const card of row.children) observer.observe(card);
+    row.addEventListener('scroll', update, { passive: true });
+    update();
+    return () => {
+      observer.disconnect();
+      row.removeEventListener('scroll', update);
+    };
+  }, [children]);
+
+  function scroll(direction: number) {
+    const row = track.current;
+    if (!row) return;
+    row.scrollBy({ left: direction * row.clientWidth * 0.7, behavior: 'auto' });
+  }
+
+  return (
+    <section className="stack gap-12">
+      <SectionLabel action={
+        <div className="explore-carousel__actions">
+          {(canGoBack || canGoForward) && <>
+            <button type="button" className="icon-btn explore-carousel__prev" aria-label={`Previous ${label.toLowerCase()}`} aria-controls={id} disabled={!canGoBack} onClick={() => scroll(-1)}><Chevron /></button>
+            <button type="button" className="icon-btn" aria-label={`Next ${label.toLowerCase()}`} aria-controls={id} disabled={!canGoForward} onClick={() => scroll(1)}><Chevron /></button>
+          </>}
+          <Link href={href} className="see-all">SEE ALL</Link>
+        </div>
+      }>{label}</SectionLabel>
+      <div id={id} className="chips explore-carousel__track" ref={track}>{children}</div>
+    </section>
+  );
+}
 
 export function ExploreHub() {
   const fq = useFeaturedPoet(), pq = usePoets(), flq = useFeelings(), bq = useBands(), eq = useEras(), cq = useCollections('collection');
@@ -40,23 +88,30 @@ export function ExploreHub() {
           ))}
         </div>
         {v3 && colls && (
-          <>
-            <SectionLabel action={<Link href="/explore/collections" className="see-all">SEE ALL</Link>}>COLLECTIONS</SectionLabel>
-            <div className="chips" style={{ gap: 10 }}>{colls.map((c) => <CollectionCard key={c.slug} c={c} />)}</div>
-          </>
+          <ExploreCarousel label="COLLECTIONS" href="/explore/collections">
+            {colls.map((c) => <CollectionCard key={c.slug} c={c} />)}
+          </ExploreCarousel>
         )}
-        <SectionLabel action={<Link href="/explore/feelings" className="see-all">SEE ALL</Link>}>FIND BY FEELING</SectionLabel>
-        <div className="chips">{feelings?.map((f) => <Link key={f.key} href={`/explore/feeling/${f.key}`} className="chip">{f.en}<span lang="ar" className="ar">{f.ar}</span></Link>)}</div>
+        <ExploreCarousel label="FIND BY FEELING" href="/explore/feelings">
+          {feelings?.map((f) => <Link key={f.key} href={`/explore/feeling/${f.key}`} className="chip">{f.en}<span lang="ar" className="ar">{f.ar}</span></Link>)}
+        </ExploreCarousel>
         <SectionLabel>BY DIFFICULTY</SectionLabel>
         <div className="chips">{bands?.map((b) => <Link key={b.key} href={`/explore/difficulty/${b.key}`} className="chip">{b.en}<span lang="ar" className="ar">{b.ar}</span></Link>)}</div>
-        <SectionLabel action={<Link href="/explore/eras" className="see-all">SEE ALL</Link>}>ERAS</SectionLabel>
-        <div className="chips" style={{ gap: 10 }}>
+        <ExploreCarousel label="ERAS" href="/explore/eras">
           {eras?.map((e) => (
             <Link key={e.slug} href={`/explore/era/${e.slug}`} className="era-card panel" style={{ background: e.colour }}>
               <Pattern {...eraArt(e.slug)} scale={0.7} scrim={0.72} />
               <span className="row between" style={{ alignItems: 'baseline' }}><span className="era-card__en">{e.nameEn}</span><span lang="ar" className="era-card__ar">{e.nameAr}</span></span>
               <span className="era-card__meta">{e.years} · {e.place.toUpperCase()}</span>
               <span className="era-card__line">{e.line}</span>
+            </Link>
+          ))}
+        </ExploreCarousel>
+        <SectionLabel>BY LENGTH</SectionLabel>
+        <div className="chips">
+          {poemLengths.map((item) => (
+            <Link key={item.key} href={`/explore/length/${item.key}`} className="chip">
+              {item.en} ({item.range})<span lang="ar" className="ar">{item.ar}</span>
             </Link>
           ))}
         </div>
@@ -171,17 +226,22 @@ export function EraShelves() {
   );
 }
 
-type Kind = 'feeling' | 'era' | 'difficulty';
-/** One feeling (4.4), one era (4.6) and one difficulty band (4.7) share a layout. */
+type Kind = 'feeling' | 'era' | 'difficulty' | 'length';
+
+const filterKey = { feeling: 'feeling', era: 'era', difficulty: 'band', length: 'length' } as const;
+
+/** Browse a single feeling, era, difficulty band or length range. */
 export function OneShelf({ kind, keyName }: { kind: Kind; keyName: string }) {
   const flq = useFeelings(), eq = useEras(), bq = useBands(), poq = usePoets();
   const [feelings, eras, bands, poets] = [flq.data, eq.data, bq.data, poq.data];
   const [, nav] = useLocation();
   const goBack = useGoBack();
-  const filter = kind === 'feeling' ? { feeling: keyName } : kind === 'era' ? { era: keyName } : { band: keyName };
-  const pq = usePoems(filter);
+  const pq = usePoems({ [filterKey[kind] ?? 'band']: keyName });
   const poems = pq.data;
-  const all = kind === 'feeling' ? feelings?.map((f) => ({ key: f.key, en: f.en, ar: f.ar, line: f.line, count: `${f.poemCount} POEMS · ${f.poetCount} POETS` }))
+  const all = kind === 'length' ? poemLengths.map((item) => ({
+    key: item.key, en: item.en, ar: item.ar, line: `${item.range} verse lines`, count: undefined,
+  }))
+    : kind === 'feeling' ? feelings?.map((f) => ({ key: f.key, en: f.en, ar: f.ar, line: f.line, count: `${f.poemCount} POEMS · ${f.poetCount} POETS` }))
     : kind === 'era' ? eras?.map((e) => ({ key: e.slug, en: e.nameEn, ar: e.nameAr, line: e.line, count: `${e.poemCount} POEMS · ${e.years.toUpperCase()}` }))
       : bands?.map((b) => ({ key: b.key, en: b.en, ar: b.ar, line: b.line, count: `${b.poemCount.toLocaleString('en')} POEMS` }));
   const me = all?.find((x) => x.key === keyName);
@@ -198,7 +258,7 @@ export function OneShelf({ kind, keyName }: { kind: Kind; keyName: string }) {
         <div className="chips">{all?.map((x) => <Link key={x.key} href={`${base}/${x.key}`} className="chip chip--sm" aria-current={x.key === keyName ? 'true' : undefined}>{x.en.toUpperCase()}</Link>)}</div>
         <div className="list">
           {poems?.map((p) => <PoemRow key={p.id} poem={p} initial={poets?.find((x) => x.slug === p.poetSlug)?.initial} />)}
-          {!poems && <Pending of={[pq, flq, eq, bq]} lines={5} />}
+          {!poems && <Pending of={kind === 'length' ? pq : [pq, flq, eq, bq]} lines={5} />}
           {poems && poems.length === 0 && <p className="t-note mt-12">No poems here yet.</p>}
         </div>
       </main>

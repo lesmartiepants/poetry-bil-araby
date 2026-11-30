@@ -294,8 +294,11 @@
       "name": "Hub",
       "version": "V1.5",
       "journeys": [
+        "04-explore-05-poet.spec.ts › 4.1 By length follows Eras and links to a poem",
+        "04-explore-05-poet.spec.ts › 4.1 Explore carousels scroll in both directions",
         "04-explore-05-poet.spec.ts › 4.1 → 4.4 a feeling chip opens its shelf and a poem",
         "live.spec.ts › 4.1 Explore shows the poet of the week, feelings and difficulty bands from the database",
+        "live.spec.ts › 4.1 length shelves include their boundaries and filter by verse count",
         "prod.spec.ts › 4.1 Explore shows the poet of the week, feelings, bands and eras from the database",
         "prod.spec.ts › 4.1 → 5.3 the poet of the week has a bio on the poet tab"
       ]

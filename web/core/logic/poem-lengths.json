@@ -1,0 +1,5 @@
+[
+  { "key": "short", "en": "Short", "ar": "قصيرة", "range": "≤8", "min": 1, "max": 8 },
+  { "key": "medium", "en": "Medium", "ar": "متوسطة", "range": "8–24", "min": 8, "max": 24 },
+  { "key": "long", "en": "Long", "ar": "طويلة", "range": "24+", "min": 24, "max": null }
+]

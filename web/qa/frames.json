@@ -1,5 +1,5 @@
 {
-  "$comment": "Each App flow frame mapped to the app state that should match it. steps: click/fill/scroll/wait/storage/api. Frames live in design-review/design-refresh/canvas/.",
+  "$comment": "Each App flow frame mapped to the app state that should match it. steps: click/fill/scroll/wait/storage/api. Frames live in web/design/canvas/.",
   "frames": [
     {
       "frame": "1.1",

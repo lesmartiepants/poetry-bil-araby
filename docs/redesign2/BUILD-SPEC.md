@@ -6,7 +6,7 @@ Nov 24, 2026
 
 ## Context
 
-This spec says what gets built for ReDesign2, version by version, in an order you can turn into tickets. Each version is a list of slices; each slice names its screens, behaviour, data, API and a done-when test. For the analysis behind it (what exists today, gaps, alternatives) see the [support plan](https://claude.ai/artifact/LHgTQAkQ5AhokHWinTq5gr). Designs are on the App flow page of the [canvas](https://claude.ai/artifact/CEnvFen637adhmNMr99ZAx).
+This spec says what gets built for ReDesign2, version by version, in an order you can turn into tickets. Each version is a list of slices; each slice names its screens, behaviour, data, API and a done-when test. For the analysis behind it (what exists today, gaps, alternatives) see the [support plan](https://claude.ai/artifact/LHgTQAkQ5AhokHWinTq5gr). Designs are on the App flow page of the [canvas export](../../web/design/index.html) from [Claude Design](https://claude.ai/artifact/CEnvFen637adhmNMr99ZAx).
 
 **What the app is.** Poetry بالعربي is a web app for reading Arabic poetry with translation, transliteration, AI insights and recitation. Today it is a single reader with drawers. ReDesign2 makes it a four-tab app: **Journey**, **Explore**, **Library**, **You**.
 

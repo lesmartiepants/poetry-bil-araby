@@ -5,6 +5,7 @@ on:
     types: [opened, reopened, synchronize, ready_for_review]
     paths:
       - 'design-review/**'
+      - 'web/design/**'
       - 'vercel.json'
       - 'package.json'
   issue_comment:
@@ -206,11 +207,13 @@ jobs:
             // --- Build comment body ---
             function buildComment(baseUrl, headSha, designs) {
               const reviewUrl = `${baseUrl}/design-review/`;
+              const webDesignUrl = `${context.serverUrl}/${owner}/${repo}/tree/${headSha}/web/design`;
               const lines = [
                 marker,
                 `## Design Review Links \`${headSha.slice(0, 7)}\``,
                 '',
                 `**Interactive Review Page:** [Open Review](${reviewUrl})`,
+                `**Web app design:** [Canvas export](${webDesignUrl})`,
                 '',
                 '### Splash Screens',
                 '',

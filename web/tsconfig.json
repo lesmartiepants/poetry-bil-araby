@@ -20,5 +20,6 @@
       "@components/*": ["src/components/*"]
     }
   },
-  "include": ["src", "core", "journeys", "vite.config.ts", "playwright.config.ts", "playwright.prod.config.ts"]
+  "include": ["src", "core", "journeys", "vite.config.ts", "playwright.config.ts", "playwright.prod.config.ts"],
+  "exclude": ["design"]
 }

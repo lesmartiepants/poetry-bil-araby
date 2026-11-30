@@ -4,9 +4,9 @@ on:
   # Pushes only on main; a PR is covered by pull_request (otherwise every push to a PR branch ran twice).
   push:
     branches: [main]
-    paths: ['web/**', 'server.js', 'server/**', 'supabase/**', 'scripts/db-*.sh', 'package.json', 'package-lock.json', 'design-review/design-refresh/canvas/**', '.github/workflows/web.yml']
+    paths: ['web/**', 'server.js', 'server/**', 'supabase/**', 'scripts/db-*.sh', 'package.json', 'package-lock.json', '.github/workflows/web.yml']
   pull_request:
-    paths: ['web/**', 'server.js', 'server/**', 'supabase/**', 'scripts/db-*.sh', 'package.json', 'package-lock.json', 'design-review/design-refresh/canvas/**', '.github/workflows/web.yml']
+    paths: ['web/**', 'server.js', 'server/**', 'supabase/**', 'scripts/db-*.sh', 'package.json', 'package-lock.json', '.github/workflows/web.yml']
 
 permissions:
   contents: read

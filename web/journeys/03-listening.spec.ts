@@ -110,14 +110,14 @@ test.describe('Area 3 · Listening', () => {
     await expect(player.getByText('LINE 3 OF 4')).toBeVisible();
     await expect.poll(scrollY).toBe(0);
 
-    await player.getByRole('button', { name: 'Pause', exact: true }).click();
-    await player.getByRole('button', { name: 'Play', exact: true }).click();
+    // After the gesture settles, playback follows again on a later verse.
+    await expect(player.getByText('LINE 4 OF 4')).toBeVisible();
     const lastVerse = page.locator('[data-line="3"]');
     await expect.poll(() => lastVerse.evaluate((verse) =>
       document.querySelector('.player')!.getBoundingClientRect().top - verse.getBoundingClientRect().bottom,
     )).toBeGreaterThanOrEqual(15);
     const endScroll = await scrollY();
-    await expect(player.getByText('LINE 4 OF 4')).toBeVisible();
+    await expect(lastVerse.locator('.word--now[data-word="4"]')).toBeVisible();
     await expect.poll(scrollY).toBe(endScroll);
   });
 

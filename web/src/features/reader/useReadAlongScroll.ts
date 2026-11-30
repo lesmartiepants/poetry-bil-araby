@@ -1,24 +1,28 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
 const READING_INSET = 16;
+const MANUAL_SCROLL_GRACE_MS = 3_000;
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
 
 /** Follow verse changes while listening, and give control back as soon as the reader scrolls. */
 export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: number | null) {
-  const following = useRef(false);
+  const manualUntil = useRef(0);
   const scrollTarget = useRef<number | null>(null);
   const playing = activeLine !== null;
 
   useEffect(() => {
     if (!playing) return;
 
-    following.current = true;
-    const release = () => {
-      following.current = false;
+    manualUntil.current = 0;
+    const stopScroll = () => {
       if (scrollTarget.current !== null && Math.abs(window.scrollY - scrollTarget.current) > 1) {
         window.scrollTo({ top: window.scrollY, behavior: 'instant' });
       }
       scrollTarget.current = null;
+    };
+    const release = () => {
+      manualUntil.current = performance.now() + MANUAL_SCROLL_GRACE_MS;
+      stopScroll();
     };
     const onWheel = (event: WheelEvent) => {
       if (!event.ctrlKey && event.deltaY !== 0) release();
@@ -34,7 +38,7 @@ export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: n
     window.addEventListener('touchmove', release, { passive: true });
     window.addEventListener('keydown', onKey);
     return () => {
-      release();
+      stopScroll();
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchmove', release);
       window.removeEventListener('keydown', onKey);
@@ -42,7 +46,7 @@ export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: n
   }, [playing]);
 
   useEffect(() => {
-    if (activeLine === null || !following.current) return;
+    if (activeLine === null || performance.now() < manualUntil.current) return;
     const screen = reader.current;
     const verses = screen?.querySelector('.reader__verses');
     const active = verses?.querySelector(`[data-line="${activeLine}"]`);

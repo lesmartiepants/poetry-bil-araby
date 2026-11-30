@@ -43,7 +43,21 @@ function rng(seedStr) {
 }
 const rand = rng(`${T}-${R}`);
 // round 2 (poemMeta present): takes that failed a gate stay out of the review
-const takes = manifest.takes.filter((t) => t.file && fs.existsSync(path.join(dir, t.file)) && (!manifest.poemMeta || t.pass));
+// Suspected STT false positives: a take whose ONLY problem is 'missing lines' (STT said so, nothing else failed) and whose
+// duration is >= 0.9x the median passing duration for its poem is kept in the review and marked gateSuspect (hidden on the page).
+if (manifest.poemMeta) {
+  const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
+  for (const t of manifest.takes) {
+    delete t.gateSuspect;
+    if (t.pass || !t.gates || !t.durationS || !t.file) continue;
+    const g = t.gates;
+    const onlyMissing = g.length?.pass && g.refusal?.pass && (g.stt?.flags || []).length > 0 && g.stt.flags.every((f) => /^missing lines/.test(f)) && (g.cutoff?.reasons || []).every((r) => r === 'last line not in transcript');
+    const m = med(manifest.takes.filter((x) => x.pass && String(x.poemId) === String(t.poemId) && x.durationS).map((x) => x.durationS));
+    if (onlyMissing && m && t.durationS >= 0.9 * m) t.gateSuspect = true;
+  }
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+}
+const takes = manifest.takes.filter((t) => t.file && fs.existsSync(path.join(dir, t.file)) && (!manifest.poemMeta || t.pass || t.gateSuspect));
 const sorted = [...takes].sort((a, b) => a.takeId.localeCompare(b.takeId)); // deterministic input order
 for (let i = sorted.length - 1; i > 0; i -= 1) {
   const j = Math.floor(rand() * (i + 1));
@@ -158,9 +172,10 @@ function shipData() {
   return {
     round: R,
     track: T,
+    skipDefault: opt('skip-default', 'on') !== 'off',
     groups: order.map((id) => {
       const rand = mulberry(`${T}-${R}-${id}-ship`);
-      const ts = sorted.filter((t) => String(t.poemId) === id).map((t) => ({ id: t.takeId, src: encodeURIComponent(t.file), arm: t.arm || t.candidateId, voice: t.voice, temp: t.temperature == null ? 'default' : String(t.temperature), model: t.model, via: t.via || 'rest', take: t.take }));
+      const ts = sorted.filter((t) => String(t.poemId) === id).map((t) => ({ id: t.takeId, src: encodeURIComponent(t.file), arm: t.arm || t.candidateId, voice: t.voice, temp: t.temperature == null ? 'default' : String(t.temperature), model: t.model, via: t.via || 'rest', take: t.take, suspect: !!t.gateSuspect }));
       // same-arm takes sit next to each other; the arm order is shuffled per poem with a fixed seed
       const armsList = [...new Set(ts.map((t) => t.arm))].sort();
       for (let i = armsList.length - 1; i > 0; i -= 1) {

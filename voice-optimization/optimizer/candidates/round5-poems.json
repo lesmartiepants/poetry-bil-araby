@@ -1,0 +1,253 @@
+{
+  "note": "Round 5 poem choice: eight new poems (none used in rounds 1-4). Source: production API served set. Lines = first 8 hemistichs; english = cachedTranslation split on '*'.",
+  "poems": [
+    {
+      "id": "44608",
+      "title": "A Stranger Among My Kin",
+      "poet": "Abu Firas al-Hamdani",
+      "feeling": "alienation among kin",
+      "mood": "alienation among kin",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "melancholy",
+      "emotionalIntensity": 85,
+      "totalLines": 20,
+      "reason": "Abu Firas al-Hamdani, \"A Stranger Among My Kin\": isolation and wounded pride (melancholy).",
+      "lines": [
+        "أَرَانِي وَقَوْمِي فَرَّقَتْنَا مَذَاهِبُ",
+        "وَإِن جَمَعَتْنَا فِي الْأُصولِ المَناسِبُ",
+        "فَأَقْصَاهُمُ أقْصَاُهُمُ مِنْ مَسَاءَتَي",
+        "وَأَقْرَبُهُمْ مِمَّا كَرِهْتُ الْأَقَارِبُ",
+        "غَرِيبٌ وَأَهْلِي حَيْثُ ماكانَ نَاظِرَيٌّ",
+        "وَحِيدٌ وَحَوْلُي مِنْ رِجَالَي عَصَائِبُ",
+        "نَسِيبُكَ مَنَّ نَاسَبْتَ بِالوُدِّ قَلْبَهُ",
+        "وَجَارُكَ مَنَّ صَافَيْتَهُ لَا المُصاقِبُ"
+      ],
+      "english": [
+        "I see that my people and I have been driven apart by different ways,",
+        "even if our origins and bloodlines bind us together.",
+        "The most distant of them is the furthest from doing me harm,",
+        "and the closest to everything I loathe are my own kin.",
+        "A stranger, though my family is wherever my eyes can turn;",
+        "alone, though bands of my own men encircle me.",
+        "Your true kinsman is the one whose heart you meet in love,",
+        "and your neighbor is the one you hold pure loyalty for, not the one next door."
+      ]
+    },
+    {
+      "id": "56584",
+      "title": "I Will Do Good While I Can",
+      "poet": "Abu al-Ala al-Ma'arri",
+      "feeling": "sceptical resolve to do good",
+      "mood": "sceptical resolve to do good",
+      "moodGroup": "bold",
+      "apiMoodPrimary": "defiance",
+      "emotionalIntensity": 75,
+      "totalLines": 10,
+      "reason": "al-Ma'arri, \"I Will Do Good While I Can\": the blind sceptic's ethical defiance (defiance).",
+      "lines": [
+        "سَأَفْعَلُ خَيْرًا مَا اِسْتَطَعْتُ فَلًّا تُقَمْ",
+        "عَلَيَّ صَلَاَةٌ يَوْمَ أُصَبِّحُ هَالِكًا",
+        "فَمًا فَيَكُمُّ مِنْ خَيْرٍ يُدَّعَى بِهْ",
+        "يُفَرِّجُ عَنِّي بِالْمَضِيقِ المَسالِكا",
+        "فَمَنٌّ مُبَلِّغٌ عَنِّي المَآلِكَ مَعْشَرًا",
+        "عَلِيًّا وَمَحْمُودًا وَخَانًا وَآلِكا",
+        "فَمًا أَتَمَنَّى أَنَّنِي كَأَجَلِّكُمْ",
+        "وَلَكِنَ أُضَاهِي المُقتَرينَ الصَعالِكا"
+      ],
+      "english": [
+        "I will do whatever good I can, so let no prayer",
+        "be raised over my body on the morning I perish.",
+        "For there is no goodness in your prayers",
+        "to clear the narrow passes when I am trapped.",
+        "Who will carry my messages to all these tribes,",
+        "to Ali, to Mahmud, to Khan, and to Malik?",
+        "I have no desire to be like the greatest among you;",
+        "I would rather resemble the destitute outcasts."
+      ]
+    },
+    {
+      "id": "74872",
+      "title": "Mourning Ibn Ghalib",
+      "poet": "Jarīr",
+      "feeling": "grief / elegy",
+      "mood": "grief / elegy",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "grief",
+      "emotionalIntensity": 85,
+      "totalLines": 6,
+      "reason": "Jarir, \"Mourning Ibn Ghalib\": a short elegy by an Umayyad master (grief).",
+      "lines": [
+        "فُجِعْنَا بِحَمَّالِ الدَياتِ اِبْنِ غَالِبٍ",
+        "وَحَامِي تَميمٍ عِرْضَهَا وَالمُراجِمِ",
+        "بَكَيْنَاكِ حِدثانَ الْفِرَاقِ وَإِنَّما",
+        "بَكَيْنَاكَ إِذ نَابَتْ أُمُورُ الْعَظَائِمِ",
+        "فَلًّا حَمَلَتْ بَعُدَ اِبْنِ لَيْلَى مَهيرَةٌ",
+        "وَلا شُدَّ أَنساعُ الْمَطِي الرَّوَاسِمِ"
+      ],
+      "english": [
+        "We were shattered by the loss of the bearer of blood-money, the son of Ghalib,",
+        "defender of Tamim’s honor, the one who pelted their foes with stones.",
+        "We wept for you in the first shock of parting, but truly,",
+        "we wept for you when crushing disasters struck.",
+        "May no noble mare ever bear a foal after the son of Layla,",
+        "and may the girths of fast-striding camels never be tightened again."
+      ]
+    },
+    {
+      "id": "89311",
+      "title": "Journey Under the Stars",
+      "poet": "Iliya Abu Madi",
+      "feeling": "modern wandering nostalgia",
+      "mood": "modern wandering nostalgia",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "nostalgia",
+      "emotionalIntensity": 75,
+      "totalLines": 19,
+      "reason": "Iliya Abu Madi, \"Journey Under the Stars\": mahjar poet, a night journey (nostalgia).",
+      "lines": [
+        "سِيْرِي تُرَاعِيكَ النُّجُومُ السَّاهِرَهْ",
+        "لَيْلًا وَعَيْنُ الشَّمْسِ عِنْدَ الهَاجِرَهْ",
+        "فَلَأَنْتَ عِنْدَ الشَّرْقِ أَجْمَلَ بَاخِرَهْ",
+        "تَجْرِي إِلَيْهِ بِهَا الْمِيَاهُ الزَّاخِرَهْ",
+        "يَا لَيْتَ أَنِّي فِيكَ أَوْ إيَّاكَ",
+        "سِيْرِي تُدَاعِبُ فَوْقَكَ الرِّيحُ الْعَلْمُ",
+        "وَتَلاَطَفَ الْبَحْرُ الْخِضَمُّ إِذَا احْتَدَمْ",
+        "بُورِكْتَ بَاخِرَة وَبُورِكَ مِنْ عِلَمِ"
+      ],
+      "english": [
+        "Sail on, watched over by the sleepless stars",
+        "By night, and by the sun’s eye at midday.",
+        "For to the East, you are the most beautiful ship",
+        "Carried toward it by these swelling waters.",
+        "If only I were in you, or were you.",
+        "Sail on, while the wind plays with the flag above you,",
+        "And the vast ocean turns gentle when it rages.",
+        "Blessed are you, O ship, and blessed is the flag."
+      ]
+    },
+    {
+      "id": "87732",
+      "title": "A Serene Night",
+      "poet": "Gibran Khalil Gibran",
+      "feeling": "serenity / night calm",
+      "mood": "serenity / night calm",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "serenity",
+      "emotionalIntensity": 70,
+      "totalLines": 23,
+      "reason": "Gibran, \"A Serene Night\": still, contemplative night (serenity).",
+      "lines": [
+        "وَلَيْلَةٍ رَائِقَة البَهَاءِ",
+        "مَشُوبَةُ الظَّلامِ بِالضِّيَاءْ",
+        "أَشْبَهَ بِالْجَارِيَةِ الْغَرَّاءِ",
+        "فِي حُلَّةٍ شَفَّافَةٍ سَوْدَاءِ",
+        "بَادَ جَمَالُهَا عَلَى الْخَفَاءِ",
+        "سَكْرَى مِنَ النَّسِيمِ وَالأَنْدَاءِ",
+        "جَرَّتِ الفُلْكَ عَلَى الدَّأَمَاءِ",
+        "خَافِقَةُ الْفُؤَادِ بِالرَّجَاءْ"
+      ],
+      "english": [
+        "And many a night of serene splendor,",
+        "its darkness mixed through with light,",
+        "resembling a radiant young woman",
+        "draped in a sheer black gown,",
+        "her beauty shining through the veil,",
+        "drunk on the breeze and the night dew.",
+        "She pulled the ship across the open sea,",
+        "her heart fluttering with hope,"
+      ]
+    },
+    {
+      "id": "81731",
+      "title": "Grandmother's Tenderness",
+      "poet": "Ahmad Shawqi",
+      "feeling": "tenderness",
+      "mood": "tenderness",
+      "moodGroup": "bold",
+      "apiMoodPrimary": "joy",
+      "emotionalIntensity": 65,
+      "totalLines": 20,
+      "reason": "Ahmad Shawqi, \"Grandmother's Tenderness\": warm and affectionate (joy).",
+      "lines": [
+        "لِي جَدَّةٌ تَرْأَفُ بِي",
+        "أَحْنَى عَلَيَّ مِنْ أَبَي",
+        "وَكُلُّ شَيْءٍ سَرَّنِي",
+        "تَذْهَبُ فيهِ مَذْهَبَيٌّ",
+        "إِن غَضِبَ الْأهْلُ عَلَّ",
+        "ي كُلُّهُم لَمَّ تَغْضَبْ",
+        "مَشَى أَبُي يَوْمًا إِلَ",
+        "ي مِشيَةَ الْمُؤَدِّبِ"
+      ],
+      "english": [
+        "I have a grandmother who is tender with me,",
+        "kinder to me than my father.",
+        "Everything that brings me joy,",
+        "she takes as her own way.",
+        "If the whole family grows angry",
+        "with me, she never does.",
+        "One day my father marched toward",
+        "me with the stride of a disciplinarian,"
+      ]
+    },
+    {
+      "id": "81243",
+      "title": "A Warrior's Defiance",
+      "poet": "Zuhayr ibn Abī Sulmā",
+      "feeling": "warrior defiance",
+      "mood": "warrior defiance",
+      "moodGroup": "bold",
+      "apiMoodPrimary": "defiance",
+      "emotionalIntensity": 80,
+      "totalLines": 12,
+      "reason": "Zuhayr ibn Abi Sulma, \"A Warrior's Defiance\": a tribal warning, firm and menacing (defiance).",
+      "lines": [
+        "أَلَا أَبُلِغَ لَدَيكَ بَنِي سُبَيعٍ",
+        "وَأَيَّامُ النَّوَائِبِ قَدَْ تَدُورُ",
+        "فَإِن تَكُ صِرمَةٌ أُخِذَتْ جِهَارًا",
+        "كَغَرْسِ النَّخْلِ أَزَّرَهُ الشَكيرُ",
+        "فَإِنَّ لَكُمَّ مَآقِطَ عَاسِيَاتٍ",
+        "كَيَومَ أَضَرَّ بِالرُّؤَسَاءِ إِيرُ",
+        "تَدَاعَتْ عُصَبَةٌ مِنْ وُلْدِ ثَوْرٍ",
+        "كَأُسُدٍ مِنْ مَنَاطِقِهَا الزَّئيرُ"
+      ],
+      "english": [
+        "Won’t you carry a message from you to Bani Subayh,",
+        "while the days of misfortune still turn and return?",
+        "If a small herd of camels was seized out in the open,",
+        "dense as a grove of date palms girdled with shoots,",
+        "then battlefields of hard resistance await you,",
+        "like the day Mount Ir brought ruin upon the chieftains.",
+        "A war-band among the sons of Thawr rallied one another,",
+        "like lions whose roaring surrounds their territory."
+      ]
+    },
+    {
+      "id": "27278",
+      "title": "An Unchosen Departure",
+      "poet": "Al-Mutanabbi",
+      "feeling": "bittersweet departure",
+      "mood": "bittersweet departure",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "bittersweet",
+      "emotionalIntensity": 80,
+      "totalLines": 6,
+      "reason": "al-Mutanabbi, \"An Unchosen Departure\": reluctant leaving (bittersweet).",
+      "lines": [
+        "لَا تُنْكِرَنَّ رَحِيلَي عَنِّكَ فِي عَجَلٍ",
+        "فَإِنَّنِي لِرَحِيلِي غَيْرُ مُخْتَارِ",
+        "وَرُبَّمَا فَارَقَ الْإِنْسَانُ مُهْجَتَهُ",
+        "يَوْمَ الْوَغَى غَيْرَ قَالٍ خَشْيَةَ الْعَارِ",
+        "وَقَدَْ مُنِيتُ بِحُسَّادٍ أُحَارِبُهُمْ",
+        "فَاِجْعَلْ نَدَاَكَ عَلَّيْهِمْ بَعْضَ أَنْصَارِيٌّ"
+      ],
+      "english": [
+        "Do not blame me for leaving you in haste,",
+        "for I had no choice in my departure.",
+        "A man may part with his own soul",
+        "on the day of battle, not out of hatred, but from fear of shame.",
+        "I have been afflicted with enviers I must fight,",
+        "so let your generosity be among my allies against them."
+      ]
+    }
+  ]
+}

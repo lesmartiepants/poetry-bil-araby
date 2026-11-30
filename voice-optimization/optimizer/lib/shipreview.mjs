@@ -3,7 +3,7 @@
 //   M = YES (ship), N = NO, then auto-advance to the next unanswered clip and auto-play it;
 //   B = star as best, R = replay from the start, 1-9 = jump to clip N and RESUME where it was paused,
 //   Space = play/pause, Left/Right = previous/next poem.
-// Settled arms (>=6 answered and clearly good or clearly bad) are skipped by the auto-advance (toggle, default on).
+// Settled arms (>=6 answered and clearly good or clearly bad) are skipped by the auto-advance (toggle, default on unless data.skipDefault is false).
 // When served by review-server.mjs the page auto-saves to POST /save/<round>; localStorage is the fallback.
 // Results JSON:
 //   {round, mode:'ship', ship:{takeId:bool}, best:{poemId:takeId}, chips, notes, takes:{takeId:{arm,voice,temp,model,via,poemId,take}},
@@ -58,7 +58,7 @@ const D=${j};
 const CHIPS=${JSON.stringify(CHIPS)};
 const KEY='review-ship-'+D.track+'-'+D.round;
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-st.ship=st.ship||{};st.best=st.best||{};st.chips=st.chips||{};st.notes=st.notes||{};st.settled=st.settled||{};if(st.skip===undefined)st.skip=true;
+st.ship=st.ship||{};st.best=st.best||{};st.chips=st.chips||{};st.notes=st.notes||{};st.settled=st.settled||{};if(st.skip===undefined)st.skip=D.skipDefault!==false;
 const TOK=new URLSearchParams(location.search).get('t');
 const $=id=>document.getElementById(id);
 const all=D.groups.flatMap(g=>g.takes);
@@ -66,7 +66,7 @@ const answered=()=>all.filter(t=>st.ship[t.id]!=null).length;
 let gi=0;try{gi=Math.min(D.groups.length-1,Math.max(0,+(localStorage.getItem(KEY+'-i')||0)))}catch(e){}
 let cur=0;const cards=[];
 function results(){const takes={},chips={},notes={};
-  for(const g of D.groups)for(const t of g.takes){takes[t.id]={arm:t.arm,voice:t.voice,temp:t.temp,model:t.model,via:t.via,poemId:g.poemId,take:t.take};
+  for(const g of D.groups)for(const t of g.takes){takes[t.id]={arm:t.arm,voice:t.voice,temp:t.temp,model:t.model,via:t.via,poemId:g.poemId,take:t.take,...(t.suspect?{gateSuspect:true}:{})};
     if((st.chips[t.id]||[]).length)chips[t.id]=[...st.chips[t.id]];if(st.notes[t.id])notes[t.id]=st.notes[t.id]}
   return{round:D.round,mode:'ship',ship:{...st.ship},best:{...st.best},chips,notes,takes,settled:JSON.parse(JSON.stringify(st.settled))}}
 window.__results=results;

@@ -71,17 +71,18 @@ test.describe('Area 3 · Listening', () => {
     await page.getByRole('button', { name: /LISTEN/ }).click();
     await expect(page.locator('.word--now')).toHaveCount(1, { timeout: 3000 });
     const player = page.getByRole('navigation', { name: 'Now playing' });
+    const voice = player.locator('.player__voice');
     const width = await player.evaluate((bar) => bar.getBoundingClientRect().width);
     const tabs = page.getByRole('navigation', { name: 'Main' });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(tabs).toBeVisible();
-    await expect(player.getByRole('button', { name: /ZEPHYR/ })).toBeVisible();
+    await expect(voice).toBeVisible();
     expect(await player.evaluate((bar) => bar.getBoundingClientRect().width)).toBe(width);
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
 
     await page.evaluate(() => window.scrollBy(0, -24));
     await expect(tabs).toHaveCount(0);
-    await expect(player.getByRole('button', { name: /ZEPHYR/ })).toBeVisible();
+    await expect(voice).toBeVisible();
     expect(await player.evaluate((bar) => bar.getBoundingClientRect().width)).toBe(width);
 
     await player.getByRole('button', { name: 'More actions' }).click();

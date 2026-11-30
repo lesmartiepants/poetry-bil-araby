@@ -381,7 +381,7 @@ const DebugPanel = ({ controlBarRef }) => {
           <span
             className={`text-[0.5625rem] font-mono font-bold flex-shrink-0 ${ttsModel === 'pro' ? 'text-amber-400' : ttsModel === 'flash' ? 'text-emerald-400' : 'text-orange-400'}`}
           >
-            {ttsModel === 'pro' ? 'Pro' : ttsModel === 'flash' ? 'Flash' : 'Live 3.1'}
+            {ttsModel === 'pro' ? 'Pro' : ttsModel === 'flash' ? 'Flash' : 'Live 3.8'}
           </span>
         </button>
 

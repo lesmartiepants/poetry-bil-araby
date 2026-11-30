@@ -15,7 +15,7 @@ export function shipHtml(data) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voice ship review ${data.track}-r${data.round}</title><style>
 :root{--bg:#121212;--card:#1d1d1d;--line:#333;--fg:#eee;--dim:#9a9a9a;--acc:#e0b84c;--bad:#ff6b6b;--ok:#6fcf86}
 *{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;padding:10px;max-width:780px}
-h1{font-size:16px;margin:0}.top{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0}.top{background:var(--bg);padding:6px 0;border-bottom:1px solid var(--line)}
 .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
 #counter{font-size:18px;font-weight:700;color:var(--acc)}#saved{font-size:12px;color:var(--ok)}#where{color:var(--dim);font-size:12px}
 .prog{height:6px;background:#2a2a2a;border-radius:3px;margin:4px 0}.prog i{display:block;height:100%;background:var(--ok);border-radius:3px;width:0}
@@ -23,8 +23,11 @@ h1{font-size:16px;margin:0}.top{position:sticky;top:0;background:var(--bg);paddi
 .skip{font-size:13px;color:var(--dim);margin:4px 0}.skip label{cursor:pointer}
 .legend{font-size:12px;color:var(--dim);margin:4px 0}.legend kbd{background:#2a2a2a;border:1px solid #444;border-radius:4px;padding:0 5px;color:var(--fg)}
 .feel{display:inline-block;background:#2b2b2b;border-radius:14px;padding:2px 12px;color:var(--acc);font-size:14px;margin:4px 0}
-.poem{direction:rtl;white-space:pre-line;font:21px/1.9 'Amiri','Noto Naskh Arabic',serif;background:var(--card);border-radius:8px;padding:8px 14px;margin:4px 0;max-height:26vh;overflow:auto}
-.en{white-space:pre-line;font:14px/1.5 Georgia,serif;color:#aaa;background:var(--card);border-radius:8px;padding:6px 14px;margin:0 0 6px;max-height:18vh;overflow:auto}
+.poem{direction:rtl;white-space:pre-line;font:21px/1.9 'Amiri','Noto Naskh Arabic',serif;background:var(--card);border-radius:8px;padding:8px 14px;margin:0;max-height:22vh;overflow:auto}
+.en{white-space:pre-line;font:14px/1.5 Georgia,serif;color:#aaa;background:var(--card);border-radius:8px;padding:6px 14px;margin:0;max-height:15vh;overflow:auto}
+.text{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0;display:grid;gap:6px;border-bottom:1px solid var(--line)}
+.clip{scroll-margin-top:42vh}
+@media(min-width:760px){.text{grid-template-columns:1fr 1fr;align-items:start}.text .poem,.text .en{max-height:34vh}}
 .clip{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;scroll-margin-top:150px;scroll-margin-bottom:80px}
 .clip.pairstart{margin-top:22px;box-shadow:0 -14px 0 -11px #3a3a3a}
 .clip.yes{border-color:var(--ok)}.clip.no{border-color:var(--bad)}.clip.unans{border-color:#555}
@@ -39,7 +42,7 @@ button{font:inherit;background:#262626;color:var(--fg);border:1px solid var(--li
 details{margin-top:4px}summary{color:var(--dim);font-size:13px;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{min-height:34px;padding:3px 10px;border-radius:18px;font-size:13px}.chips button.on{background:#3b5bdb;border-color:#3b5bdb}
 textarea.note{width:100%;background:#111;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
-.nav{display:flex;gap:10px;margin:10px 0}.nav button{flex:1}.bar{position:sticky;bottom:0;background:var(--bg);padding:8px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.nav{display:flex;gap:10px;margin:10px 0}.nav button{flex:1}.bar{background:var(--bg);padding:8px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
 #copy{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}#msg{color:var(--ok);font-size:13px}
 </style></head><body>
 <div class="top"><div class="row"><div><h1>Voice ship review, round ${data.round}</h1><div id="counter"></div></div><div style="text-align:right"><div id="big"></div><div id="saved"></div></div></div>
@@ -47,7 +50,7 @@ textarea.note{width:100%;background:#111;color:var(--fg);border:1px solid var(--
 <div class="skip"><label><input type="checkbox" id="skiptoggle" checked> Skip settled options</label> <span id="skipnote"></span></div></div>
 <div class="legend"><kbd>M</kbd> yes <kbd>N</kbd> no <kbd>B</kbd> best <kbd>R</kbd> replay <kbd>1</kbd>-<kbd>9</kbd> jump to clip (resumes) <kbd>Space</kbd> play/pause <kbd>&larr;</kbd><kbd>&rarr;</kbd> poem</div>
 <div><span class="feel" id="feel"></span></div>
-<div class="poem" id="poem"></div><div class="en" id="en"></div>
+<div class="text"><div class="poem" id="poem"></div><div class="en" id="en"></div></div>
 <div id="clips"></div>
 <div class="nav"><button id="prev">&larr; Prev poem</button><button id="next">Next poem &rarr;</button></div>
 <div class="bar"><button id="copy">Copy results JSON</button><span id="msg"></span></div>

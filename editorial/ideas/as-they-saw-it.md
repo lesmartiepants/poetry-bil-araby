@@ -35,7 +35,7 @@ Rules:
 
 App note: `Collection` (`web/core/types.ts`) has no series grouping and no scene field. Both would need a small schema addition before the series ships.
 
-**Name options:** _As They Saw It · كما رأوها_ (series) · _They Were Just People_ (could be the series name instead of collection C).
+**Name options:** _As They Saw It · كما رأوها_ (series) · _They Were Just People_ (could be the series name instead of collection B).
 
 ---
 
@@ -51,18 +51,7 @@ App note: `Collection` (`web/core/types.ts`) has no series grouping and no scene
 
 Gap: needs 3–5 more scenes of markets, workshops and streets.
 
-## B. Still Standing · ما زال قائماً
-
-**Question:** What did poets see in places you can still visit? (This is about places that survive. _At the Ruins, We Begin_ covers places that are lost.)
-
-| Poem                                                                                   | Corpus                                                 | Why it belongs                                                                                                                                                        |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ibn Zamrak, verses carved on the walls of the Alhambra (Granada)                       | ⏳ Found, importing (Alhambra inscription unconfirmed) | You can stand in the room and read the poem on the wall. The corpus has only 2 Ibn Zamrak poems (73865, 87346), and neither is an inscription.                        |
-| Al-Buhturi, the Sīniyya on the Arch of Ctesiphon (Īwān Kisrā) · صنت نفسي عما يدنس نفسي | ✓ In app 52644 (excerpt coming)                        | A 9th-century visitor stares at a battle mural so lifelike he wants to touch the soldiers. The arch still stands in Iraq. Not among the corpus's 45 al-Buhturi poems. |
-
-Gap: needs more surviving places: the Umayyad Mosque, the Damascus Ghouta, Córdoba, the Nile, Jaykur.
-
-## C. They Were Just People · كانوا بشراً مثلنا
+## B. They Were Just People · كانوا بشراً مثلنا
 
 **Question:** Where does a life from centuries ago look exactly like ours? The selfie roast, the slogan T-shirt, lockdown, gossip: parallels a reader today recognises before they know anything else about the poet.
 
@@ -75,7 +64,7 @@ Gap: needs more surviving places: the Umayyad Mosque, the Damascus Ghouta, Córd
 
 Gap: needs more "that's us" moments (flirting, showing off, sick days, being broke). Abu Nuwas, Ibn Zaydun and al-Mutanabbi's fever poem are likely sources.
 
-## D. Small Hands · أكفّ صغيرة
+## C. Small Hands · أكفّ صغيرة
 
 **Question:** How did parents write about their children?
 
@@ -86,7 +75,7 @@ Gap: needs more "that's us" moments (flirting, showing off, sick days, being bro
 | Ibn al-Rumi, elegy for his middle son · بكاؤكما يشفي وإن كان لا يجدي | ✓ In app 40978 (translation coming) | A father's grief from the same Baghdad as the baker. Not found by keyword among his 174 corpus poems.                                                                               |
 | Nizar Qabbani, elegy for his son Tawfiq                              | ✗ Not found                         | A modern bookend. Not among the corpus's 17 Qabbani poems.                                                                                                                          |
 
-## E. Homesick in a New Country · غريب في بلد جديد
+## D. Homesick in a New Country · غريب في بلد جديد
 
 **Question:** What does it feel like to start over somewhere that isn't home? Moving abroad for work, sending money back, missing your mother's cooking: the diaspora group chat, 1,200 years early.
 
@@ -97,10 +86,6 @@ Gap: needs more "that's us" moments (flirting, showing off, sick days, being bro
 | The poets who emigrated to New York: Gibran, Abu Madi, Naimy      | Gibran ⏳ importing · Abu Madi ✓ 82417 · Naimy ✗ not found | Arab poets writing in Manhattan in the 1920s, the first immigrant group chat. Gibran (20 poems) and Abu Madi (22) are in the corpus, but their emigration and New York poems still need choosing. Naimy (أخي) is not in the corpus. |
 | Mahmoud Darwish, _To My Mother_ · أحنّ إلى خبز أمي                | ✓ In app 85954                                             | His mother's bread and coffee: what anyone who has moved away misses first. **Already Tonight night 2**, so use it here as the collection's closer.                                                                                 |
 
-## F. Stuck at Home · حبيس البيت (merged into C)
-
-Folded into _They Were Just People_: al-Ma'arri's "lockdown" reads best next to the selfie roast and the slogan T-shirt, as another moment that looks like ours.
-
 ---
 
 ## Tonight candidates
@@ -109,12 +94,14 @@ Short poems that are complete on their own and have one thing to notice. Only �
 
 Tone: open with the modern-day parallel, land on one concrete image, and stop. The reader should recognise the moment before learning anything about the poet.
 
-| Rank | Poem                                                           | Corpus              | Draft Why Tonight                                                                                                                                                                                                                                        |
-| ---- | -------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Ibn al-Rumi, _The Swift Baker_                                 | ✓ In app 86112      | A 9th-century street-food video. A Baghdad baker turns a ball of dough into a full moon in the time it takes a ripple to spread across a pond.                                                                                                           |
-| 2    | Wallada bint al-Mustakfi, _By God, I Was Made for High Things_ | ✓ In app 86612      | The medieval slogan T-shirt. A princess in Córdoba is said to have had these lines embroidered on her sleeves, so the whole city could read them as she walked by.                                                                                       |
-| 3    | Abd al-Rahman I, the palm in Córdoba                           | ✓ In app 86103      | Homesick in a new country. A prince who fled across the Mediterranean spots a single palm tree in Spain and finds he has a fellow exile.                                                                                                                 |
-| 4    | Badr Shakir al-Sayyab, _The Moon's Touch_                      | ✓ In app 86339      | Iraqi families still drag their beds onto the roof on hot nights. Al-Sayyab remembers his daughters tickling his face up there, from a hospital bed far away.                                                                                            |
-| —    | Al-Hutay'a, the self-roast                                     | ⏳ Found, importing | A 7th-century selfie roast. He caught his reflection in the water and wrote an insult poem about his own face.                                                                                                                                           |
-| —    | Al-Ma'arri, the three prisons                                  | ⏳ Found, importing | If lockdown ever shrank your world to a few rooms, al-Ma'arri lived that way by choice for nearly fifty years. Blind and rarely leaving his house in Ma'arra, he said he lived in three prisons: his blindness, his house, and his soul inside his body. |
-| —    | Hittan ibn al-Mu'alla, "our children are our hearts"           | ✗ Not found         | If you've ever checked on a sleeping child twice, you know this feeling. Our children are our hearts walking on the earth, and if even the wind brushes one of them, he can't close his eyes all night.                                                  |
+| Rank | Poem                                                                     | Corpus                                                 | Draft Why Tonight                                                                                                                                                                                                                                        |
+| ---- | ------------------------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Ibn al-Rumi, _The Swift Baker_                                           | ✓ In app 86112                                         | A 9th-century street-food video. A Baghdad baker turns a ball of dough into a full moon in the time it takes a ripple to spread across a pond.                                                                                                           |
+| 2    | Wallada bint al-Mustakfi, _By God, I Was Made for High Things_           | ✓ In app 86612                                         | The medieval slogan T-shirt. A princess in Córdoba is said to have had these lines embroidered on her sleeves, so the whole city could read them as she walked by.                                                                                       |
+| 3    | Abd al-Rahman I, the palm in Córdoba                                     | ✓ In app 86103                                         | Homesick in a new country. A prince who fled across the Mediterranean spots a single palm tree in Spain and finds he has a fellow exile.                                                                                                                 |
+| 4    | Badr Shakir al-Sayyab, _The Moon's Touch_                                | ✓ In app 86339                                         | Iraqi families still drag their beds onto the roof on hot nights. Al-Sayyab remembers his daughters tickling his face up there, from a hospital bed far away.                                                                                            |
+| —    | Al-Buhturi, the mural at Ctesiphon (from the cut Still Standing section) | ✓ In app 52644 (excerpt coming)                        | Like standing in front of a museum mural and half-expecting the figures to move. Al-Buhturi visits the ruined Persian palace at Ctesiphon, whose arch still stands in Iraq today, and has to touch the painted soldiers to be sure they aren't real.     |
+| —    | Ibn Zamrak, a palace that speaks (from the cut Still Standing section)   | ⏳ Found, importing (Alhambra inscription unconfirmed) | Some buildings come with a caption. Ibn Zamrak wrote palace poems in the building's own voice, and in Granada's Alhambra, verses like his are still carved into walls you can walk past today.                                                           |
+| —    | Al-Hutay'a, the self-roast                                               | ⏳ Found, importing                                    | A 7th-century selfie roast. He caught his reflection in the water and wrote an insult poem about his own face.                                                                                                                                           |
+| —    | Al-Ma'arri, the three prisons                                            | ⏳ Found, importing                                    | If lockdown ever shrank your world to a few rooms, al-Ma'arri lived that way by choice for nearly fifty years. Blind and rarely leaving his house in Ma'arra, he said he lived in three prisons: his blindness, his house, and his soul inside his body. |
+| —    | Hittan ibn al-Mu'alla, "our children are our hearts"                     | ✗ Not found                                            | If you've ever checked on a sleeping child twice, you know this feeling. Our children are our hearts walking on the earth, and if even the wind brushes one of them, he can't close his eyes all night.                                                  |

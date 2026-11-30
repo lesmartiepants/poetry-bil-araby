@@ -291,7 +291,7 @@ function NextStep({ j, step }: { j: Collection; step: number }) {
   const label = j.stepEn.toUpperCase();
   return (
     <div className="step-done__next">
-      <h3 className="t-eyebrow t-eyebrow--accent">{j.kind === 'journey' ? 'NEXT IN THIS JOURNEY' : 'THE NEXT POEM'}</h3>
+      <h3 className="t-eyebrow t-eyebrow--accent">{j.kind === 'journey' ? 'NEXT IN THIS JOURNEY' : 'NEXT IN THIS COLLECTION'}</h3>
       {!next.data ? <Pending of={next} lines={3} /> : (
         <Link href={stepHref(j, step, next.data.slug)} className="next-step panel" onClick={resetScroll} style={{ background: j.colour }}>
           <Pattern {...collectionArt(j)} scale={0.7} scrim={0.78} />

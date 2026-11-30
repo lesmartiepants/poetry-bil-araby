@@ -22,7 +22,7 @@ test.describe('Areas 10–11 · Collections and search', () => {
     await page.getByRole('link', { name: /POEM 01/ }).click();
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
     const footer = page.getByRole('region', { name: 'Women who wrote the canon progress' });
-    await expect(footer.getByRole('heading', { name: 'THE NEXT POEM' })).toBeVisible();
+    await expect(footer.getByRole('heading', { name: 'NEXT IN THIS COLLECTION' })).toBeVisible();
     await expect(footer.getByRole('link', { name: /POEM 2 OF 3/ })).toBeVisible();
     // The step is recorded asynchronously at the end of the poem; wait for it before leaving.
     await page.waitForFunction(() => (JSON.parse(localStorage.getItem('mock.progress') ?? '[]') as { slug: string; position: number }[])

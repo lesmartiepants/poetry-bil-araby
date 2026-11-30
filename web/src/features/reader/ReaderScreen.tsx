@@ -15,6 +15,7 @@ import { DoorCard, Verse } from '@components/index';
 import { useOverlay } from '@components/overlays';
 import { usePlayback } from '@components/playback';
 import { logEvent } from '@components/devlog';
+import { useReadAlongScroll } from './useReadAlongScroll';
 import './reader.css';
 
 const INSIGHTS_HINT_KEY = 'reader.insightsHint.v1';
@@ -46,6 +47,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const [hint, setHint] = useState<'pending' | 'visible' | 'hidden'>(() => hasSeenInsightsHint() ? 'hidden' : 'pending');
   const [gloss, setGloss] = useState<{ line: number; word: number } | null>(null);
   const [verseMenu, setVerseMenu] = useState<number | null>(null);
+  const reader = useRef<HTMLDivElement>(null);
   const poemEnd = useRef<HTMLDivElement>(null);
   const [endInView, setEndInView] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -91,6 +93,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   useEffect(() => () => pb.send({ type: 'STOP' }), [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const poemId = poemQ.data?.id;
+  useReadAlongScroll(reader, poemId && pb.poemId === poemId && pb.status === 'playing' ? pb.line : null);
   const listening = Boolean(poemId && pb.poemId === poemId && pb.status !== 'idle');
   const canShowHint = Boolean(poemId && !listening && !scrolled && sheet === 'none' && !gloss && verseMenu === null && !overlayOpen);
   useEffect(() => {
@@ -175,7 +178,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   };
 
   return (
-    <div className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}${foldedFanOpen ? ' reader--folded-fan' : ''}`} data-testid="reader">
+    <div ref={reader} className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}${foldedFanOpen ? ' reader--folded-fan' : ''}`} data-testid="reader">
       <ReaderBackdrop />
       <header className="reader__top">
         <button className="icon-btn reader__back" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>

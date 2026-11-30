@@ -267,7 +267,7 @@ test.describe('@live V3 against the real API', () => {
     });
     const player = page.getByRole('navigation', { name: 'Now playing' });
     const choose = async (name: string) => {
-      await player.getByRole('button', { name: /ORUS/ }).click();
+      await player.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
       const source = page.getByRole('radio', { name, exact: true });
       await source.click();
       await expect(source).toBeChecked();

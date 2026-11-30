@@ -32,14 +32,22 @@ export function Player({ poem, onMark, devLongPress }: PlayerProps) {
             <span style={{ color: 'var(--c-accent)' }}>
               {loading ? <span role="status">PREPARING AUDIO…</span> : `LINE ${pb.line + 1} OF ${segs}`}
             </span>
-            <button className="player__voice" aria-haspopup="dialog" onClick={() => setVoiceOpen(true)}>{pb.voice.toUpperCase()} ▾</button>
+            <button className="player__voice" aria-label={`Voice, ${pb.voice}`} aria-haspopup="dialog" onClick={() => setVoiceOpen(true)}>
+              VOICE <span aria-hidden="true">▾</span>
+            </button>
           </div>
           <div className="player__segs" aria-hidden>
             {poem.lines.map((_, i) => <span key={i} className={i < pb.line ? 'seg-done' : i === pb.line ? 'seg-now' : ''} />)}
           </div>
         </div>
         <button className="player__pp" aria-label={loading ? 'Preparing audio' : playing ? 'Pause' : 'Play'} disabled={loading} onClick={toggle}>
-          {loading ? '…' : playing ? <Pause /> : <Play />}
+          {loading ? (
+            <span className="player__loading" aria-hidden="true">
+              <svg viewBox="0 0 22 22" width="22" height="22">
+                <path d="M11 1 L13.3 5.6 L18 4 L16.4 8.7 L21 11 L16.4 13.3 L18 18 L13.3 16.4 L11 21 L8.7 16.4 L4 18 L5.6 13.3 L1 11 L5.6 8.7 L4 4 L8.7 5.6 Z" />
+              </svg>
+            </span>
+          ) : playing ? <Pause /> : <Play />}
         </button>
       </nav>
       {voiceOpen && <VoiceSheet onClose={() => setVoiceOpen(false)} />}

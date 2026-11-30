@@ -21,7 +21,7 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: /ORUS/ }).click();
+    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
     const sheet = page.getByRole('dialog', { name: 'Choose a voice' });
     await expect(sheet.getByRole('radiogroup', { name: 'Male voices', exact: true }).getByRole('radio')).toHaveText([/Orus/, /Enceladus/, /Iapetus/]);
     await expect(sheet.getByRole('radiogroup', { name: 'Female voices', exact: true }).getByRole('radio')).toHaveText([/Sulafat/, /Zephyr/, /Autonoe/]);
@@ -30,7 +30,7 @@ test.describe('Area 3 · Listening', () => {
     expect(groups).toEqual(['Male voices', 'Female voices']);
     await sheet.getByRole('radio', { name: /Enceladus/ }).click();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: /ENCELADUS/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Voice, Enceladus', exact: true })).toBeVisible();
     // Closing the sheet pops its own history entry; let that settle before leaving the page.
     await expect.poll(() => page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null)).toBeNull();
     await page.goto('./you/reciter');
@@ -60,7 +60,7 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page, { 'mock.failVoice': 'Autonoe' });
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: /ORUS/ }).click();
+    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
     await page.getByRole('dialog', { name: 'Choose a voice' }).getByRole('radio', { name: /Autonoe/ }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Autonoe isn’t available now. Still reciting in Orus.' })).toBeVisible();
   });
@@ -90,6 +90,33 @@ test.describe('Area 3 · Listening', () => {
     await expect(page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Pause' })).toBeVisible();
     await page.getByRole('button', { name: 'Close actions' }).click();
     await expect(player.getByText(/LINE [2-4] OF 4/)).toBeVisible({ timeout: 6000 });
+  });
+
+  test('3.4 read-along follows verses and stops at the poem end', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 620 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    const scrollY = () => page.evaluate(() => window.scrollY);
+    await expect(player.getByText('LINE 2 OF 4')).toBeVisible();
+    await expect.poll(scrollY).toBeGreaterThan(20);
+
+    await page.mouse.move(100, 280);
+    await page.mouse.wheel(0, -800);
+    await expect.poll(scrollY).toBe(0);
+    // The next verse starts after the scroll grace period, even though playback kept running.
+    await expect(player.getByText('LINE 3 OF 4')).toBeVisible();
+    await expect.poll(scrollY).toBeGreaterThan(20);
+    const lastVerse = page.locator('[data-line="3"]');
+    await expect.poll(() => lastVerse.evaluate((verse) =>
+      document.querySelector('.player')!.getBoundingClientRect().top - verse.getBoundingClientRect().bottom,
+    )).toBeGreaterThanOrEqual(15);
+    const endScroll = await scrollY();
+    await expect(lastVerse.locator('.word--now[data-word="4"]')).toBeVisible();
+    await expect.poll(scrollY).toBe(endScroll);
   });
 
   test('3.9 a recitation that stalls says where it stopped and resumes from there', async ({ page }) => {

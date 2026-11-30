@@ -1,0 +1,253 @@
+{
+  "note": "Round 4 poem choice: eight new poems (none used in rounds 1-3). Source: production API served set. Lines = first 8 hemistichs; english = cachedTranslation split on '*'.",
+  "poems": [
+    {
+      "id": "40797",
+      "title": "Longing for Distant Homes",
+      "poet": "Ibn al-Rumi",
+      "feeling": "longing for home",
+      "mood": "longing for home",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "yearning",
+      "emotionalIntensity": 80,
+      "totalLines": 6,
+      "reason": "Ibn al-Rumi, \"Longing for Distant Homes\": homesickness (yearning).",
+      "lines": [
+        "سَأَنْظُرُ نَحْو دَارِكِ حِين أَخْشَى",
+        "عَلَى كَبِدِي التَّفَتُّتَ مِن بَعيدِ",
+        "كَمَا نَظَرَ الْأَسيرِ إِلَى طَلِيقٍ",
+        "يَؤُمُّ بِلَادَهُ لِحُضُورَ عِيدِ",
+        "سَيُتْلَفُ فِي الْهَوَى وَجِدَّا فُؤَادِيٌّ",
+        "ولَو كَان الْفُؤَادُ مِن الْحَديدِ"
+      ],
+      "english": [
+        "I will gaze toward your house whenever I fear",
+        "my liver will crumble from the distance,",
+        "the way a captive looks at a freed man",
+        "heading back to his homeland to celebrate the feast.",
+        "My heart will be destroyed by passion and yearning,",
+        "even if this heart were made of iron."
+      ]
+    },
+    {
+      "id": "88077",
+      "title": "Must Separation Mean We Have No Way to Meet?",
+      "poet": "Wallāda bint al-Mustakfī",
+      "feeling": "romantic longing across separation",
+      "mood": "romantic longing across separation",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "yearning",
+      "emotionalIntensity": 85,
+      "totalLines": 10,
+      "reason": "Wallada bint al-Mustakfi, \"Must Separation Mean We Have No Way to Meet?\": a woman poet of Cordoba, desire and separation (Your First Seven, Heaven 4).",
+      "lines": [
+        "أَلا هَلْ لَنَا مِنْ بَعْدِ هَذَا التَّفَرُّقِ",
+        "سَبِيلٌ فَيَشْكُو كُلُّ صَبٍّ بِمَا لَقِي",
+        "وَقَدْ كُنْتُ أَوْقَاتِ التَّزَاوُرِ فِي الشَّتَا",
+        "أَبِيْتُ عَلَى جَمْر مِنَ الشَّوْقِ مُحْرِقِ",
+        "فَكَيْفَ وَقَدْ أَمْسَيْتُ فِي حَالِ قِطْعَةٍ",
+        "لَقَدْ عَجِّلَ المَقْدُورُ مَا كُنْتُ أَتَّقِي",
+        "تَمْرُ اللَّيَالِي لا أَرَى البَيْنَ يَنْقَضِي",
+        "وَلاَ الصَّبْرُ مِنْ رِقِّ التَّشَوُّقِ مُعْتَّقِي"
+      ],
+      "english": [
+        "Is there any way for us, after this parting,",
+        "to meet, so each lover can complain of what they met?",
+        "When we used to visit each other in winter,",
+        "I would spend the night on burning coals of longing.",
+        "So how is it now, when I am utterly cut off?",
+        "Fate has hastened exactly what I used to dread.",
+        "The nights pass, yet I do not see this separation ending,",
+        "nor does patience free me from the slavery of desire."
+      ]
+    },
+    {
+      "id": "85970",
+      "title": "Childhood Memories",
+      "poet": "Mahmoud Darwish",
+      "feeling": "modern nostalgia",
+      "mood": "modern nostalgia",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "nostalgia",
+      "emotionalIntensity": 85,
+      "totalLines": 10,
+      "reason": "Mahmoud Darwish, \"Childhood Memories\": modern memory poem, windows of a childhood home beside a prison window.",
+      "lines": [
+        "أَنَا مِنْ هُنَاكَ وَلِّي ذِكْرَيَاتٌ وُلِدْتُ كَمَا تُولَدُ النَّاسُ لِي وَالِدَةْ",
+        "وَبَيْت كَثِيرِ النَّوَافِذِ لِي إِخْوَةُ أَصْدِقَاءٌ وَسِجْن بِنافِذَةٍ بَارِدَهْ",
+        "لِي مَوْجَةٌ خَطَّفَتْهَا النَّوَارِسُ لِي مَشْهَدِي الخَاصَ لِي عُشْبَةَ زَائِدَهْ",
+        "وَلِي قَمَرٌ فِي أَقَاصِي الكَلامِ وَرِزْقُ الطُّيورِ وَزَيْتُونَةُ خَالِدَهْ",
+        "مَرَرْتُ عَلَى الأَرْضِ قَبْلَ مُرُورِ السُّيُوفِ عَلَى جَسَدٍ حَوَّلُوهُ إِلَى مَائِدِهْ",
+        "أَنَا مِنْ هُنَاكَ أُعِيدُ السَّمَاءَ إِلَى أُمِّهَا حِينَ تَبْكِي السَّمَاءُ عَلَىْ أُمِّهَا",
+        "وَأَبْكِي لِتَعْرِفَنِي غَيْمَة عَائِدَهْ",
+        "تَعَلَّمْتُ كُلَّ كَلامٍ يَلِيقُ بِمُحْكَمَةِ الدَّمِ كَيْ أَكْسِرَ القَاعِدَهْ"
+      ],
+      "english": [
+        "I am from there, and I have memories, born as people are born, I have a mother",
+        "and a house with many windows, I have brothers, friends, and a prison with a cold window.",
+        "I have a wave snatched by seagulls, I have my own scene, I have a stray blade of grass,",
+        "and I have a moon on the edge of words, the birds’ daily bread, and an eternal olive tree.",
+        "I walked the earth before swords walked over a body they turned into a table.",
+        "I am from there, I return the sky to its mother when the sky weeps for its mother,",
+        "and I cry so a returning cloud will know me.",
+        "I learned all words suitable for the court of blood to break the rule;"
+      ]
+    },
+    {
+      "id": "44845",
+      "title": "The Free Man's Patience, The Complaint of State",
+      "poet": "Abu Firas al-Hamdani",
+      "feeling": "proud patience in captivity",
+      "mood": "proud patience in captivity",
+      "moodGroup": "bold",
+      "apiMoodPrimary": "pride",
+      "emotionalIntensity": 68,
+      "totalLines": 10,
+      "reason": "Abu Firas al-Hamdani, \"The Free Man's Patience, The Complaint\": dignity under hardship (pride).",
+      "lines": [
+        "الْحُرُّ يَصْبِرُ مَا أَطَاقَ تَصَبُّرَا",
+        "فِي كُلِّ آوِنَةٍ وَكُلِّ زَمَانِ",
+        "وَيَرَى مُسَاعَدَةَ الْكِرَامِ مُرُوءةً",
+        "ماسالَمَتهُ نَوَائِبُ الْحَدَثَانِ",
+        "وَيَذُوبُ بِالْكِتْمَانِ إِلَّا أَنَّهُ",
+        "أَحَوَالُهُ تُنبِي عَنِّ الْكِتْمَانِ",
+        "فَإِذَا تَكَشَّفَ وَاِضْمَحَلَّتْ حَالُهُ",
+        "أَلْفَيْتَهُ يَشْكُو بِكُلِّ لِسَانِ"
+      ],
+      "english": [
+        "A free man endures with patience for as long as he can endure,",
+        "in every single moment and through every age.",
+        "He sees aiding the noble as the height of honor,",
+        "so long as the blows of fate grant him peace.",
+        "He melts away in silence, keeping everything hidden,",
+        "except that his condition gives his secret away.",
+        "And when he is laid bare and his strength is worn down,",
+        "you find him crying out in every tongue."
+      ]
+    },
+    {
+      "id": "27136",
+      "title": "The Mockery of Kings",
+      "poet": "Al-Mutanabbi",
+      "feeling": "scorn / satire",
+      "mood": "scorn / satire",
+      "moodGroup": "bold",
+      "apiMoodPrimary": "satire",
+      "emotionalIntensity": 92,
+      "totalLines": 16,
+      "reason": "al-Mutanabbi, \"The Mockery of Kings\": biting satire (satire, intensity 92).",
+      "lines": [
+        "مِنْ أَيَّةِ الطُّرُقِ يَأْتِي نَحْوَكَ الْكَرَمُ",
+        "أَيْنَ الْمَحَاجِمُ يَا كَافُورُ وَالْجَلَمُ",
+        "جَازَ الأُلى مَلَكَتْ كَفَّاكَ قَدَْرَهُمُ",
+        "فَعُرِّفُوا بِكَ أَنَّ الْكَلْبَ فَوَقَهُمُ",
+        "لَا شَيْءَ أقْبَحُ مِنْ فَحَلٍّ لَهُ ذَكَرٌ",
+        "تَقُودُهُ أمَةٌ لَيِسَتْ لَهَا رَحِمُ",
+        "سَادَاتُ كُلِّ أُنَاسٍ مِنْ نُفوسِهِمِ",
+        "وَسَادَةُ الْمُسْلِمِينَ الأَعبُدُ الْقَزَمُ"
+      ],
+      "english": [
+        "From which road could noble generosity ever approach you?",
+        "Where are the cupping-glasses, Kafur, and where are the shears?",
+        "Those whom your hands came to rule have exceeded their worth,",
+        "learning through you that a dog stands higher than they do.",
+        "Nothing is uglier than a virile stallion",
+        "led by a slave woman who possesses no womb.",
+        "The masters of every other people come from among themselves,",
+        "while the masters of the Muslims are dwarfish slaves."
+      ]
+    },
+    {
+      "id": "85480",
+      "title": "Resolve of Life and Rising",
+      "poet": "Abu al-Qasim al-Shabbi",
+      "feeling": "hope / will to live",
+      "mood": "hope / will to live",
+      "moodGroup": "bold",
+      "apiMoodPrimary": "defiance",
+      "emotionalIntensity": 82,
+      "totalLines": 6,
+      "reason": "Abu al-Qasim al-Shabbi, \"Resolve of Life and Rising\": the modern poet of the will to live, resolute and uplifting.",
+      "lines": [
+        "لا يَنْهَضُ الشَّعْبُ إِلاَّ حِينَ يَدْفَعُهُ",
+        "عَزْمَ الحَيَاةِ إِذَا مَا اسْتَيْقَظَتْ فِيهِ",
+        "وَالْحُبُّ يَخْتَرِقُ الْغَبْرَاءَ مُنْدَفِعًا",
+        "إِلَى السَّمَاءِ إِذَا هَبَّتْ تُنَادِيهِ",
+        "وَالقَيْدُ يَأْلَفُهُ الأَمْوَاتُ مَا لَبِثُوا",
+        "أَمَّا الحَيَاةُ فَيُبْلِيهَا وَتُبْلِيهِ"
+      ],
+      "english": [
+        "A people does not rise unless they are driven",
+        "by the resolve of life, once it awakens within them.",
+        "And love pierces the dusty earth, rushing upward",
+        "toward the sky, when the sky stirs to call it.",
+        "The dead grow familiar with the shackle as long as they remain,",
+        "but as for life—it wears the shackle out, and the shackle wears it out."
+      ]
+    },
+    {
+      "id": "87127",
+      "title": "Endure the Bitterness of Learning",
+      "poet": "Imam al-Shafi'i",
+      "feeling": "wisdom / advice",
+      "mood": "wisdom / advice",
+      "moodGroup": "grave",
+      "apiMoodPrimary": "contemplation",
+      "emotionalIntensity": 55,
+      "totalLines": 8,
+      "reason": "Imam al-Shafi'i, \"Endure the Bitterness of Learning\": proverbial advice on effort.",
+      "lines": [
+        "اصْبِرْ عَلَى مَرِّ الْجَفَا مِنْ مُعْلِمٍ",
+        "فَإِنَّ رُسُوبَ الْعِلْمِ فِي نَفَرَاتِهِ",
+        "وَمَنْ لَمْ يَذُقْ مَرَّ التَّعَلُّمِ سَاعَةً",
+        "تَجَرَّعَ نَلَّ الجَهْلِ طُولَ حَيَاتِهِ",
+        "وَمَنْ فَاتَهُ التَّعْلِيمُ وَقْتَ شَبَابِهِ",
+        "فَكَبَّرْ عَلَيْهِ أَرْبَعًا لِوَفَاتِهِ",
+        "وَذَاتِ الْفَتَى وَاللهُ بِالْعِلْمِ وَالتُّقَى",
+        "إِذَا لَمْ يَكُونَا لا اعْتِبَارَ لِذَاتِهِ"
+      ],
+      "english": [
+        "Be patient with the bitter harshness of a teacher,",
+        "for the settling of knowledge lies in his severity.",
+        "Whoever never tastes the bitterness of learning for an hour",
+        "swallows the humiliation of ignorance his whole life long.",
+        "Whoever misses an education in his youth,",
+        "pronounce over him four takbirs for his death.",
+        "By God, the true worth of a young man lies only in knowledge and piety;",
+        "if both are missing, his very being counts for nothing."
+      ]
+    },
+    {
+      "id": "52636",
+      "title": "Wine Gathering and Spring's Beauty",
+      "poet": "Al-Buhturi",
+      "feeling": "spring joy / gathering",
+      "mood": "spring joy / gathering",
+      "moodGroup": "bold",
+      "apiMoodPrimary": "joy",
+      "emotionalIntensity": 75,
+      "totalLines": 16,
+      "reason": "al-Buhturi, \"Wine Gathering and Spring's Beauty\": a celebration of spring, a different register from the wine poem of round 3 (joy).",
+      "lines": [
+        "إِنَّ الْكُؤُوسَ بِهَا يَطِيبُ الْمَجْلِسُ",
+        "فَعَلَاَّمَ تُحْبَسُ أَمَّ لِمَاذَا تَحْبِسُ",
+        "قَدَْ طَابَ مُغتَبَقُ اِلْزَمَانِّ وَنُشِّرَتْ",
+        "حُلَلُ الرَّبِيعِ كَأَنَّهُنَّ السُّنْدُسُ",
+        "وَتَوَقَّدَ النُّوَّارُ حَتَّى أَنَّهُ",
+        "لَيُخالُ أَنَّ النَّارَ مِنْهُ تُقْبَسُ",
+        "وَمُفاكِهٍ عَبِقُ الْكَلَاَمِ كَأَنَّمَا",
+        "يُفْضِي إِلَيكَ بِلَفْظِ فيهِ النَّرْجِسُ"
+      ],
+      "english": [
+        "Indeed, cups are what make the gathering sweet,",
+        "so why are they held back, or why do you hold them?",
+        "The evening drink of our time has grown sweet, and spring's",
+        "garments are unfurled as if they were fine silk.",
+        "The blossoms have ignited until a person",
+        "might imagine fire is being lit from them.",
+        "And a witty companion whose speech is fragrant, as though",
+        "he confers with you in words that hold narcissus."
+      ]
+    }
+  ]
+}

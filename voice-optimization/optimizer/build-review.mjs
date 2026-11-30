@@ -161,10 +161,13 @@ function shipData() {
     groups: order.map((id) => {
       const rand = mulberry(`${T}-${R}-${id}-ship`);
       const ts = sorted.filter((t) => String(t.poemId) === id).map((t) => ({ id: t.takeId, src: encodeURIComponent(t.file), arm: t.arm || t.candidateId, voice: t.voice, temp: t.temperature == null ? 'default' : String(t.temperature), model: t.model, via: t.via || 'rest', take: t.take }));
-      for (let i = ts.length - 1; i > 0; i -= 1) {
+      // same-arm takes sit next to each other; the arm order is shuffled per poem with a fixed seed
+      const armsList = [...new Set(ts.map((t) => t.arm))].sort();
+      for (let i = armsList.length - 1; i > 0; i -= 1) {
         const k = Math.floor(rand() * (i + 1));
-        [ts[i], ts[k]] = [ts[k], ts[i]];
+        [armsList[i], armsList[k]] = [armsList[k], armsList[i]];
       }
+      ts.sort((x, y) => armsList.indexOf(x.arm) - armsList.indexOf(y.arm) || x.take - y.take);
       const meta = manifest.poemMeta[id] || {};
       return { poemId: id, title: poems[id]?.title || '', poet: poems[id]?.poet || '', feeling: meta.feeling || meta.mood || '', lines: g_lines(id), english: poems[id]?.english || [], takes: ts };
     }),

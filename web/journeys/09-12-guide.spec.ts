@@ -29,8 +29,8 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await expect(page.getByText('JOURNEY · 6 OF 7 READ')).toBeVisible();
     await page.getByRole('link', { name: /HEAVEN 7/ }).last().click();
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
-    await page.getByRole('link', { name: 'Heaven 7 complete' }).click();
     await expect(page.getByRole('heading', { name: 'All seven, complete.' })).toBeVisible();
+    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=7$/);
     await expect(page.getByText('YOUR NEXT JOURNEY')).toBeVisible();
     await page.getByRole('link', { name: /Home/ }).click();
     await expect(page).toHaveURL(/journey\/home/);
@@ -42,11 +42,17 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await expect(page.getByText('JOURNEY · 2 OF 7 READ')).toBeVisible();
     await page.getByRole('link', { name: /HEAVEN 3/ }).last().click();
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
-    await page.getByRole('link', { name: 'Heaven 3 complete' }).click();
-    await expect(page.getByText(/Heaven three, grief\./)).toBeVisible();
-    await expect(page.getByText('THE NEXT HEAVEN')).toBeVisible();
-    await page.goto('./journey/your-first-seven');
-    await expect(page.getByText('JOURNEY · 3 OF 7 READ')).toBeVisible();
+    const footer = page.getByRole('region', { name: 'Your first seven progress' });
+    await expect(footer.getByRole('img', { name: /of 7 read/ })).toHaveCount(0);
+    await expect(footer.getByRole('heading', { name: 'NEXT IN THIS JOURNEY' })).toBeVisible();
+    await expect(footer.getByRole('link', { name: 'See all seven' })).toHaveAttribute('href', /\/journey\/your-first-seven$/);
+    await expect(footer.getByRole('link', { name: 'Enough for Tonight' })).toHaveCount(0);
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('mock.progress') ?? '[]')
+      .some((p: { slug: string; position: number }) => p.slug === 'your-first-seven' && p.position === 3));
+    await footer.getByRole('link', { name: /HEAVEN 4 OF 7/ }).click();
+    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=4$/);
+    await expect(page.getByTestId('reader').getByRole('heading', { level: 1 })).toBeInViewport();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
 
   test('9.5 Pathways shows the doors of the last poem finished, and none before the first', async ({ page }) => {
@@ -96,27 +102,13 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     expect(await finished()).not.toBe(modern);
   });
 
-  test('9.7 the end-of-step button is a centred pill, not a bare link', async ({ page }) => {
+  test('9.7 an existing step completion link still opens the next step', async ({ page }) => {
     await fresh(page);
-    await page.goto('./journey/your-first-seven');
-    await page.getByRole('link', { name: /HEAVEN 3/ }).last().click();
-    await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
-    const button = page.getByRole('link', { name: 'Heaven 3 complete' });
-    await expect(button).toBeVisible();
-    await expect(button).toHaveCSS('height', '52px');
-    await expect(button).toHaveCSS('justify-content', 'center');
-    await expect(button).toHaveCSS('align-items', 'center');
-    await expect(button).toHaveCSS('text-decoration-line', 'none');
-    // The label sits in the middle of the pill, not in its top-left corner.
-    const box = (await button.boundingBox())!;
-    const label = await button.evaluate((el) => {
-      const r = document.createRange();
-      r.selectNodeContents(el);
-      const b = r.getBoundingClientRect();
-      return { cx: b.x + b.width / 2, cy: b.y + b.height / 2 };
-    });
-    expect(Math.abs(label.cx - (box.x + box.width / 2))).toBeLessThan(4);
-    expect(Math.abs(label.cy - (box.y + box.height / 2))).toBeLessThan(6);
+    await page.goto('./journey/your-first-seven/done/3');
+    const footer = page.getByRole('region', { name: 'Your first seven progress' });
+    await expect(footer.getByRole('heading', { name: 'NEXT IN THIS JOURNEY' })).toBeVisible();
+    await footer.getByRole('link', { name: /HEAVEN 4 OF 7/ }).click();
+    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=4$/);
   });
 
   test('2.18 Tonight’s poem ends like any poem, in three doors with reasons', async ({ page }) => {

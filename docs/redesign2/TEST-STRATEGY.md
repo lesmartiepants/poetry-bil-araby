@@ -131,19 +131,19 @@ Key:
 
 ## CI shape
 
-| Workflow and job                                         | Runs on                                                                                                              | Gating                                          | Budget              |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------- |
-| `web.yml` check (types, lint, unit, build)               | `web/**`, `server.js`, `server/**`, `supabase/**`, `scripts/db-*.sh`, root `package*.json`, canvas export, `web.yml` | yes                                             | ~2 min              |
-| `web.yml` journeys (mock) + mock QA                      | same                                                                                                                 | journeys yes; QA advisory (artifact)            | ~3 min, suite ~20 s |
-| `web.yml` live-smoke (Postgres + rules SQL)              | same                                                                                                                 | yes                                             | ~4 min              |
-| `web.yml` live-supabase (`@supabase`) **NEW**            | same                                                                                                                 | advisory until green on a few runs, then gating | ~6 min              |
-| `web-prod-smoke.yml` **NEW**                             | after each successful Vercel Production deployment; or by hand with a URL                                            | reports, never blocks                           | ~3 min              |
-| `ci.yml` old app                                         | `src/**`, `index.html`, `server.js`, `e2e/**`, root configs, `design-review/**` except `design-refresh/`             | until cut-over                                  | ~12 min             |
-| Database Reconstruct, manifest gates, actionlint, CodeQL | unchanged                                                                                                            | yes                                             |                     |
+| Workflow and job                                         | Runs on                                                                                               | Gating                                          | Budget              |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------- |
+| `web.yml` check (types, lint, unit, build)               | `web/**`, `server.js`, `server/**`, `supabase/**`, `scripts/db-*.sh`, root `package*.json`, `web.yml` | yes                                             | ~2 min              |
+| `web.yml` journeys (mock) + mock QA                      | same                                                                                                  | journeys yes; QA advisory (artifact)            | ~3 min, suite ~20 s |
+| `web.yml` live-smoke (Postgres + rules SQL)              | same                                                                                                  | yes                                             | ~4 min              |
+| `web.yml` live-supabase (`@supabase`) **NEW**            | same                                                                                                  | advisory until green on a few runs, then gating | ~6 min              |
+| `web-prod-smoke.yml` **NEW**                             | after each successful Vercel Production deployment; or by hand with a URL                             | reports, never blocks                           | ~3 min              |
+| `ci.yml` old app                                         | `src/**`, `index.html`, `server.js`, `e2e/**`, root configs, `design-review/**`                       | until cut-over                                  | ~12 min             |
+| Database Reconstruct, manifest gates, actionlint, CodeQL | unchanged                                                                                             | yes                                             |                     |
 
 What changed in this branch:
 
-- `ci.yml` no longer runs the old app's suite on web-only changes. The `**/*.test.*` glob that matched `web/core/logic/logic.test.ts` is gone, the design-refresh canvas is excluded, and the workflow filter now names only `ci.yml`.
+- `ci.yml` no longer runs the old app's suite on web-only changes. The `**/*.test.*` glob that matched `web/core/logic/logic.test.ts` is gone, the canvas export is covered by `web/**` in `web.yml`, and the workflow filter now names only `ci.yml`.
 - `server.js` is shared, so it still triggers both workflows.
 
 **Production smoke (`npm run test:prod`, `journeys/prod.spec.ts`)** is read-only by construction:

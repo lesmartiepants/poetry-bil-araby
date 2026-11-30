@@ -1,0 +1,4 @@
+**
+!server/word-alignment/requirements.txt
+!server/word-alignment/service.py
+!investigations/live-word-sync-poc/ctc-worker/worker.py

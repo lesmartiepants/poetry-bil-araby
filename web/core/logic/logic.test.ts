@@ -176,3 +176,17 @@ describe('the guide’s doors', () => {
     expect(parseSteer()).toEqual({ cm: null, difficulty: 'any', length: 'any', feelings: [] });
   });
 });
+
+describe('listening restored after leaving a poem', () => {
+  const restored = playbackReducer(initialPlayback(), { type: 'RESTORE', poemId: 'p1', lineCount: 4, voice: 'Orus', line: 2 });
+  it('comes back paused at the remembered line, with the remembered voice', () => {
+    expect(restored).toMatchObject({ status: 'paused', poemId: 'p1', line: 2, voice: 'Orus', restored: true });
+  });
+  it('Resume loads from that line (nothing is loaded yet) instead of playing silence', () => {
+    expect(playbackReducer(restored, { type: 'RESUME' })).toMatchObject({ status: 'loading', line: 2, restored: false });
+  });
+  it('only restores onto an idle player', () => {
+    const playing = playbackReducer(initialPlayback(), { type: 'PLAY', poemId: 'p2', lineCount: 4, voice: 'Orus' });
+    expect(playbackReducer(playing, { type: 'RESTORE', poemId: 'p1', lineCount: 4, voice: 'Orus', line: 2 })).toBe(playing);
+  });
+});

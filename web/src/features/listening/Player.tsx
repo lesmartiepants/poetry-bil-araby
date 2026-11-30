@@ -23,6 +23,7 @@ export function Player({ poem, onMark, onRetry, devLongPress }: PlayerProps) {
       : pb.status === 'playing'
         ? { label: 'Pause', icon: <Pause />, act: () => pb.send({ type: 'PAUSE' }) }
         : { label: 'Play', icon: <Play />, act: () => pb.send({ type: 'RESUME' }) };
+  const loading = pb.status === 'loading';
   const segs = poem.lines.length;
 
   return (
@@ -31,8 +32,12 @@ export function Player({ poem, onMark, onRetry, devLongPress }: PlayerProps) {
         <button className="player__mark" aria-label="More actions" onClick={onMark}><Mark size={31} colour="var(--c-accent)" /></button>
         <div className="player__mid">
           <div className="row between player__labels">
-            <span style={{ color: 'var(--c-accent)' }}>LINE {pb.line + 1} OF {segs}</span>
-            <button className="player__voice" aria-haspopup="dialog" onClick={() => setVoiceOpen(true)}>{pb.voice.toUpperCase()} ▾</button>
+            <span style={{ color: 'var(--c-accent)' }}>
+              {loading ? <span role="status">PREPARING AUDIO…</span> : `LINE ${pb.line + 1} OF ${segs}`}
+            </span>
+            <button className="player__voice" aria-label={`Voice, ${pb.voice}`} aria-haspopup="dialog" onClick={() => setVoiceOpen(true)}>
+              VOICE <span aria-hidden="true">▾</span>
+            </button>
           </div>
           <div className="player__segs" aria-hidden>
             {poem.lines.map((_, i) => <span key={i} className={i < pb.line ? 'seg-done' : i === pb.line ? 'seg-now' : ''} />)}

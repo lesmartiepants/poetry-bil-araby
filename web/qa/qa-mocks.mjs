@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const area = arg('area'); const only = arg('frame');
 const base = arg('base') ?? 'http://localhost:5182/new/';
-const canvas = new URL('../../design-review/design-refresh/canvas/', import.meta.url);
+const canvas = new URL('../design/canvas/', import.meta.url);
 const out = new URL('./out/', import.meta.url);
 mkdirSync(out, { recursive: true });
 const { frames } = JSON.parse(readFileSync(new URL('./frames.json', import.meta.url), 'utf8'));

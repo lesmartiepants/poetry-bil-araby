@@ -8,6 +8,7 @@ import { DEFAULT_PREFS, mergePrefs } from '../../logic/prefs';
 import { normalizeArabic, stripMarks } from '../../logic/arabic';
 import { byFit, chooseDoors, doorPools, parseSteer, wordDoors, steerQuery, uniqueHooks, type GuideRow } from '../../logic/guide';
 import { readJSON, writeJSON } from '../../storage';
+import poemLengths from '../../logic/poem-lengths.json';
 
 const wait = <T>(v: T, ms = 60): Promise<T> => new Promise((r) => setTimeout(() => r(v), ms));
 const summary = ({ lines: _l, feelingKeys: _f, band: _b, readingMinutes: _r, ...s }: Poem): PoemSummary => s;
@@ -47,8 +48,14 @@ function ensureFavorites(): UserList[] {
 }
 
 function filterPoems(f: PoemFilter): Poem[] {
+  const lengthBand = poemLengths.find((item) => item.key === f.length);
+  if (f.length !== undefined && !lengthBand) return [];
   return POEMS.filter((p) =>
-    (!f.feeling || p.feelingKeys.includes(f.feeling)) && (!f.era || p.eraKey === f.era) && (!f.band || p.band === f.band) && (!f.poet || p.poetSlug === f.poet));
+    (!f.feeling || p.feelingKeys.includes(f.feeling)) &&
+    (!f.era || p.eraKey === f.era) &&
+    (!f.band || p.band === f.band) &&
+    (!f.poet || p.poetSlug === f.poet) &&
+    (!lengthBand || (p.lines.length >= lengthBand.min && (lengthBand.max === null || p.lines.length <= lengthBand.max))));
 }
 
 export const mockApi: Api = {

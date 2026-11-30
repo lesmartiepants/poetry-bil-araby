@@ -1,5 +1,7 @@
 // ReDesign2 V7: recitation from GET /api/v2/poems/:id/recitation(.wav), driven through the real
 // route handlers with an in-memory pool and a stubbed generator. No Gemini key is ever used.
+import { createHash } from 'node:crypto';
+import { textHash } from '../../server/word-alignment.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   parseTtsResponse,
@@ -23,16 +25,20 @@ import {
 function harness({
   tts,
   putUrl,
+  align,
   log = { error: () => {}, info: () => {} },
   poems = { 7: 'سطر أول * سطر ثان * سطر ثالث' },
+  excerpts = [],
 } = {}) {
   const routes = {};
   const app = { get: (path, fn) => (routes[path] = fn) };
   const pool = {
     query: async (sql, args = []) => {
       if (sql.includes('width_bucket')) return { rows: [] };
-      if (sql.includes('WHERE p.id = $1'))
-        return { rows: poems[args[0]] ? [{ arabic: poems[args[0]] }] : [] };
+      if (sql.includes('WHERE p.id = $1')) {
+        const excluded = excerpts.includes(args[0]) && sql.includes('p.full_poem_id IS NULL');
+        return { rows: poems[args[0]] && !excluded ? [{ arabic: poems[args[0]] }] : [] };
+      }
       throw new Error(`unexpected query: ${sql.slice(0, 80)}`);
     },
   };
@@ -42,7 +48,7 @@ function harness({
       mem.get(`${id}:${voice}`) && { url: null, ...mem.get(`${id}:${voice}`) },
     put: async (id, voice, row) => {
       mem.set(`${id}:${voice}`, row);
-      return putUrl; // Storage hands back its public URL; the memory store returns nothing
+      return putUrl ? { ...row, url: putUrl } : undefined;
     },
     read: async (id, voice) => mem.get(`${id}:${voice}`)?.audio ?? null,
   };
@@ -53,6 +59,7 @@ function harness({
     contentExpr: () => 'p.content',
     servingFilters: () => '',
     tts,
+    align,
   });
   const call = async (route, id, query = {}, ip = '1.1.1.1') => {
     const out = { status: 200, headers: {} };
@@ -294,21 +301,89 @@ describe('recitation', () => {
       },
     };
     const store = supabaseRecitations(pool, { url: 'https://x.supabase.co/', key: 'k' });
-    const publicUrl = await store.put(7, 'Orus', {
+    const saved = await store.put(7, 'Orus', {
       audio: Buffer.from('RIFF'),
       lineStarts: [0, 1],
       duration: 2,
       model: 'm',
     });
-    expect(calls[0].url).toBe('https://x.supabase.co/storage/v1/object/recitations/7/Orus.m4a');
+    const digest = createHash('sha256').update('RIFF').digest('hex');
+    const path = `7/Orus/${digest}.m4a`;
+    expect(calls[0].url).toBe(`https://x.supabase.co/storage/v1/object/recitations/${path}`);
     // The first answer must already point at Storage: the server keeps no copy to serve.
-    expect(publicUrl).toBe('https://x.supabase.co/storage/v1/object/public/recitations/7/Orus.m4a');
-    expect(stored[0][2]).toBe('7/Orus.m4a');
+    expect(saved.url).toBe(`https://x.supabase.co/storage/v1/object/public/recitations/${path}`);
+    expect(stored[0][2]).toBe(path);
     expect(stored[0]).not.toContain(calls[0].init.body);
     expect(await store.get(7, 'Orus')).toMatchObject({
-      url: 'https://x.supabase.co/storage/v1/object/public/recitations/7/Orus.m4a',
+      url: saved.url,
       lineStarts: [0, 1],
     });
+  });
+
+  it('returns alignment for an excerpt on first and stored plays, with verse fallback after a text edit', async () => {
+    const tts = stub();
+    const poems = { 7: 'سطر أول * سطر ثان * سطر ثالث' };
+    const wordStarts = [
+      [0.1, 0.3],
+      [1, null],
+      [2, 2.3],
+    ];
+    const align = vi.fn(async ({ lines }) => ({
+      version: 'arabic-ctc-v1',
+      textHash: textHash(lines),
+      lineStarts: [0, 1, 2],
+      wordStarts,
+    }));
+    const h = harness({ tts, poems, align, excerpts: [7] });
+    expect((await h.recitation(7, { stored: '1' })).body).toEqual({ cached: false });
+    expect(align).not.toHaveBeenCalled();
+    expect((await h.recitation(7)).body).toMatchObject({ lineStarts: [0, 1, 2], wordStarts });
+    expect((await h.recitation(7, { stored: '1' })).body).toMatchObject({
+      wordStarts,
+      cached: true,
+    });
+    poems[7] = 'سطر آخر * سطر ثان * سطر ثالث';
+    expect((await h.recitation(7)).body).not.toHaveProperty('wordStarts');
+    expect(align).toHaveBeenCalledTimes(1);
+    expect(tts).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for a busy aligner and stores cues with the first REST recording', async () => {
+    vi.stubEnv('RECITATION_ALIGNER_URL', 'http://aligner.test');
+    vi.stubEnv('RECITATION_ALIGNER_TOKEN', 'token');
+    vi.stubEnv('RECITATION_ALIGNER_TIMEOUT_MS', '5000');
+    vi.stubEnv('TTS_FAKE', '0');
+    const wordStarts = [
+      [0.1, 0.3],
+      [1, 1.2],
+      [2, 2.3],
+    ];
+    const worker = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(
+        Response.json({ version: 'arabic-ctc-v1', lineStarts: [0, 1, 2], wordStarts })
+      );
+    vi.stubGlobal('fetch', worker);
+    const tts = stub();
+    const h = harness({ tts });
+    expect((await h.recitation(7)).body).toMatchObject({ wordStarts });
+    expect((await h.recitation(7, { stored: '1' })).body).toMatchObject({
+      cached: true,
+      wordStarts,
+    });
+    expect(tts).toHaveBeenCalledTimes(1);
+    expect(worker).toHaveBeenCalledTimes(2);
+    expect(worker.mock.calls[0][1].signal).toBe(worker.mock.calls[1][1].signal);
+  });
+
+  it('stores playable audio with verse timing when the aligner is unavailable', async () => {
+    const align = vi.fn().mockRejectedValue(new Error('worker unavailable'));
+    const h = harness({ tts: stub(), align });
+    const result = await h.recitation(7);
+    expect(result.status).toBe(200);
+    expect(result.body).not.toHaveProperty('wordStarts');
+    expect((await h.recitation(7, { stored: '1' })).body.cached).toBe(true);
   });
 
   it('shares the length out by letters, and wraps PCM as a WAV', () => {

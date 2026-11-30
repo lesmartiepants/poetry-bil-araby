@@ -6,7 +6,7 @@ Nov 24, 2026
 
 ## Context
 
-This spec says what gets built for ReDesign2, version by version, in an order you can turn into tickets. Each version is a list of slices; each slice names its screens, behaviour, data, API and a done-when test. For the analysis behind it (what exists today, gaps, alternatives) see the [support plan](https://claude.ai/artifact/LHgTQAkQ5AhokHWinTq5gr). Designs are on the App flow page of the [canvas](https://claude.ai/artifact/CEnvFen637adhmNMr99ZAx).
+This spec says what gets built for ReDesign2, version by version, in an order you can turn into tickets. Each version is a list of slices; each slice names its screens, behaviour, data, API and a done-when test. For the analysis behind it (what exists today, gaps, alternatives) see the [support plan](https://claude.ai/artifact/LHgTQAkQ5AhokHWinTq5gr). Designs are on the App flow page of the [canvas export](../../web/design/index.html) from [Claude Design](https://claude.ai/artifact/CEnvFen637adhmNMr99ZAx).
 
 **What the app is.** Poetry بالعربي is a web app for reading Arabic poetry with translation, transliteration, AI insights and recitation. Today it is a single reader with drawers. ReDesign2 makes it a four-tab app: **Journey**, **Explore**, **Library**, **You**.
 
@@ -113,7 +113,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 
 - **Reading (2.1–2.3):** the poem with an action dock (Listen, Insights, Keep, Share, Aa). When nothing is playing, scrolling down folds the dock into the mark (2.2) and any small scroll up brings the dock back; tapping the mark opens the fan with the same five actions (2.3).
 - **Aa sheet (2.4):** show under the Arabic (English, Sounds or Nothing); Arabic font (Amiri, Naskh, Scheherazade); text size 1–5; vowel marks on or off (`diacritized_content` vs `content`); page (Night, Parchment, Indigo). Changes apply live and are saved to prefs.
-- **Insights (2.5):** a sheet over the poem with two tabs, The meaning and The poet; a player that's running stays at the bottom.
+- **Insights (2.5):** A sheet over the poem with two tabs, The meaning and The poet. The player stays at the bottom during playback. On the first eligible visit, a walkthrough hint rises above the Insights action after the dock settles. It opens Insights on tap and fades on dismiss or scroll. The browser remembers seeing it. The dock uses equal weight for all four actions.
 - **End of poem (2.7):** past the last line, END and three ways on: Next poem (swipe up or tap; today's curated draw), More by the poet (5.1), More of the feeling (4.4).
 - **Parchment (2.8, 2.9):** built through tokens; these frames are the spot checks.
 - **Errors and loading (2.10–2.16):** poem didn't open, shared link leads nowhere, translation missing, next poem didn't arrive, insights didn't load; loading for a poem and for insights.
@@ -141,7 +141,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 
 ### V1.5 · Explore · 4.1–4.7
 
-- **Hub (4.1):** poet of the week, poets, Find by feeling (9 feelings), By difficulty (Gentle, Measured, Demanding), Eras.
+- **Hub (4.1):** poet of the week, poets, Find by feeling (9 feelings), By difficulty (Gentle, Measured, Demanding), Eras, and By length (Short ≤8, Medium 8–24, Long 24+ verse lines). Collections, Feelings, and Eras are horizontal carousels.
 - **Browse (4.2–4.7):** all poets A–Z with an era filter; shelves by feeling; one feeling; shelves by era, oldest first; one era; one difficulty band. Every list ends in a poem (2.1).
 - **Difficulty bands:** cut from `accessibility_score` where the corpus actually sits (as today's onboarding does), so each band holds about a third of the poems. The band logic lives in `core/` and on the server, not in a screen.
 - **Data:** `featured_poets` (week, poet, note); `eras.name_ar`, `years`, `colour`; `category_values.show_in_explore` to pick the 9 feelings.
@@ -152,7 +152,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 ### V1.6 · Poet pages · 5.1–5.4
 
 - **Behaviour:** a hero with the poet's names and a pattern chosen by region (Arabia reuses an existing pattern). Poems tab: every served poem by its first line (5.1); scrolling folds the hero into a band (5.2). The poet tab: the bio (5.3, 5.4). "Find Al-Khansa in" stays hidden until V3.
-- **Data:** `poets.region` and `poets.gender` (gender is stored for future collections, not shown). Gemini fills bio, region and gender when empty, into the existing `poets.bio`.
+- **Data:** `poets.region` and `poets.gender` (gender is stored for future collections, not shown). The poet page reads the editorial English profile from `poets.bio_en`. The original prose stays in `poets.bio`. The reader’s Poet insight uses an existing English poem-specific note when available and otherwise reads the current English profile.
 - **API:** `GET /api/poets/:slug` (poet, bio, poems in order).
 - **Done when:** every poet in Explore opens a page listing all their served poems.
 
@@ -203,14 +203,14 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 - **First run (9.1–9.3):** Welcome and your name; how you'd like to read (Arabic only, with translation, or with sounds; translation preselected), shown on one verse three ways; your first poem.
 - **Tonight's poem (9.4, 9.10):** the Journey tab opens on one pick per day, the same for everyone, signed in or not. The eyebrow names the journey step when the pick is one (9.4), otherwise "Chosen for tonight" (9.10), with a reason line.
 - **Pathways (9.5):** the guide's three doors and the journeys. A door opens its poem directly. The first journey is suggested, never required.
-- **Journeys (9.6–9.9):** a path of named steps (Heaven 1–7, Home 1–5, …), one at a time; step complete; journey complete; loading.
+- **Journeys (9.6–9.9):** a path of named steps (Heaven 1–7, Home 1–5, …), one at a time. Below the last verse, show the journey or collection title, a preview of the next poem, and a link to the full list. The final poem shows completion in the same place.
 - **Data:** `collections` (slug, kind collection or journey, titles, intro, step labels, pattern); `collection_poems` (position, poem, theme); `progress` (user, collection, position, saved, completed); `featured_poems` (date, poem, reason); `user_settings.display_name`.
 - **API:** `GET /api/tonight` (today's row; if none, picks from a curated pool, writes the reason, saves the row; cacheable); `GET /api/collections?kind=journey`, `GET /api/collections/:slug`.
 - **Done when:** a new user goes from Welcome to Tonight's poem to a completed journey step.
 
 ### V3.2 · The guide's doors · 2.17, 2.18
 
-- **Behaviour** · The reader's "Where the guide would take you next" section and Pathways both show the destination title, factual connection, and poet. A journey step ends with its completion action (9.7). Tonight's poem outside a journey ends like every other poem, in the guide's three doors (2.18), with nothing extra: no separate You finished screen and no "Enough for tonight" link. The tab bar is the way out. Pathways (9.5) shows the recommendations from the last finished poem once `library.lastRead()` has one.
+- **Behaviour** · The reader's "Where the guide would take you next" section and Pathways both show the destination title, factual connection, and poet. A journey or collection step shows its progress and continuation beneath the poem (9.7). Tonight's poem outside a journey ends with the guide's three doors (2.18). The tab bar is the way out. Pathways (9.5) shows the recommendations from the last finished poem once `library.lastRead()` has one.
 - **Choosing** · The guide offers the complete poem first for a linked excerpt, then the same feeling from another poet, more from the same poet, and a shared image with a different feeling. "Somewhere new" fills any remaining spots, up to three. The rules live in `web/core/logic/guide.js`, shared by the server and mock API.
 - **Steering:** the guide's settings (classical or modern, difficulty band, length, feelings) go with every doors and Next poem request (`?cm=&difficulty=&length=&feelings=`) and rank each pool; a cut-down `preferenceWeighting.js` (`guideScore`). Changing a setting changes the doors (journey 2.17).
 - **Words** · Each card's label comes from the rule and the catalog, for example "Tears, from grief to melancholy". Recommendations run without a Gemini or AI-cache request.

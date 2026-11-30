@@ -1,38 +1,56 @@
 // Area 2 · Reading (2.1–2.18) and the reader side of listening (3.7).
-import { useEffect, useMemo, useRef, useState, type ComponentType, type HTMLAttributes, type ReactNode } from 'react';
-import { Link, useLocation } from 'wouter';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import { Link, useLocation, useSearch } from 'wouter';
+import { useQueryClient } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
 import { transliterate } from '@core/logic/transliterate';
 import { glossTranslation } from '@core/logic/gloss';
-import { followTarget, nextFold, shouldFollow, type FoldState } from '@core/logic/scroll';
+import { nextFold, type FoldState } from '@core/logic/scroll';
 import type { Poem } from '@core/types';
+import { readJSON, writeJSON } from '@core/storage';
 import { DEFAULT_VOICE } from '@core/voices';
-import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch } from '@ds/primitives';
-import { TAB_ROOTS, endProgrammaticScroll, isProgrammaticScroll, markProgrammaticScroll, readerOwner, restoreScroll, useGoBack } from '@components/navigation';
+import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch, WalkthroughHint } from '@ds/primitives';
+import { TAB_ROOTS, endProgrammaticScroll, isProgrammaticScroll, readerOwner, restoreScroll, useGoBack } from '@components/navigation';
 import { forgetListening, forgetUnless, readReaderScroll, recallListening, rememberListening, saveReaderScroll } from '@components/listenMemory';
 import { Back, Heart, Lamp, Mark, Pause, Play, Share, Spinner, Stop } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
 import { useOverlay } from '@components/overlays';
 import { usePlayback } from '@components/playback';
 import { logEvent } from '@components/devlog';
-import type { PlaybackStatus } from '@core/logic/playback';
+import { useReadAlongScroll } from './useReadAlongScroll';
 import './reader.css';
 
 /** What the word sheet needs from a spoken word; the listening feature's Live stream satisfies it. */
 export interface WordStream { play(): void; stop(): void; onEnded(cb: () => void): void; onFail(cb: () => void): void }
 export type SpeakWord = (word: string, voice: string, abort: AbortController, ctx: AudioContext) => Promise<WordStream>;
 
+const INSIGHTS_HINT_KEY = 'reader.insightsHint.v1';
+let insightsHintSeen = false;
+
+function hasSeenInsightsHint() {
+  return insightsHintSeen || readJSON(INSIGHTS_HINT_KEY, false);
+}
+
+function rememberInsightsHint() {
+  insightsHintSeen = true;
+  writeJSON(INSIGHTS_HINT_KEY, true);
+}
+
 export interface PlayerSlotProps { poem: Poem; onMark: () => void; onRetry: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
+
+type JourneyEndProps = { slug: string; step: number; atEnd: boolean };
 
 /** True when this page load is a reload that landed on a poem: only then does the scroll position come back by itself. */
 let reloadRestorable = typeof window !== 'undefined'
   && (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload'
   && /\/p\/[^/?#]+/.test(location.pathname + location.hash);
 
-export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress, endNavigation }: {
-  id: string; Player: ComponentType<PlayerSlotProps>; speakWord: SpeakWord; defaultVoice: string; devLongPress?: HTMLAttributes<HTMLElement>; endNavigation: (visible: boolean, raised: boolean) => ReactNode;
+export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress, endNavigation, JourneyEnd }: {
+  id: string; Player: ComponentType<PlayerSlotProps>; speakWord: SpeakWord; defaultVoice: string; devLongPress?: HTMLAttributes<HTMLElement>;
+  /** `visible`: the tab bar is up; `raised`: the fan is open, so the bar rides over its scrim. */
+  endNavigation: (visible: boolean, raised: boolean) => ReactNode;
+  JourneyEnd: ComponentType<JourneyEndProps>;
 }) {
   const poemQ = usePoem(id);
   const prefs = usePrefs().data;
@@ -40,14 +58,19 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
   const goBack = useGoBack();
   const pb = usePlayback();
   const [sheet, setSheet] = useState<'none' | 'aa' | 'insights' | 'fan'>('none');
+  const [hint, setHint] = useState<'pending' | 'visible' | 'hidden'>(() => hasSeenInsightsHint() ? 'hidden' : 'pending');
   const [gloss, setGloss] = useState<{ line: number; word: number } | null>(null);
   const [verseMenu, setVerseMenu] = useState<{ line: number; word?: number } | null>(null);
+  const reader = useRef<HTMLDivElement>(null);
   const poemEnd = useRef<HTMLDivElement>(null);
   const [endInView, setEndInView] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  // The dock folds into the mark on the way down and the tab bar goes with it; a deliberate scroll up brings both back.
   const [folded, setFolded] = useState(false);
   // The mark is the way out: tapping it brings the tab bar up, and it stays until the next scroll down.
   const [pinned, setPinned] = useState(false);
   const [progress, setProgress] = useState(0);
+  const overlayOpen = useOverlay((s) => s.overlay !== null);
   const open = useOverlay((s) => s.open);
   const showToast = useOverlay((s) => s.showToast);
   const keeps = useKeeps().data;
@@ -59,12 +82,20 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
     let fold: FoldState = { folded: false, lastY: window.scrollY, up: 0 };
     let down = 0;
     let saver: number | undefined;
+    let previousHeight = document.documentElement.scrollHeight;
     const on = () => {
-      const y = window.scrollY;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(100, Math.round((y / max) * 100)) : 0);
-      if (isProgrammaticScroll()) { fold = { ...fold, lastY: y, up: 0 }; down = 0; return; }
-      down = y > fold.lastY ? down + (y - fold.lastY) : 0;
+      const height = document.documentElement.scrollHeight;
+      const max = Math.max(0, height - window.innerHeight);
+      const y = Math.min(max, Math.max(0, window.scrollY));
+      const delta = y - fold.lastY;
+      // Content that shrinks (loading cards, fonts) can pull the page up on its own; that is not the reader scrolling.
+      const layoutAdjustment = height < previousHeight && delta < 0 && y >= max - 1 && Math.abs(delta) <= previousHeight - height;
+      previousHeight = height;
+      setScrolled(y > 80);
+      setProgress(max > 0 ? Math.round((y / max) * 100) : 0);
+      if (isProgrammaticScroll() || layoutAdjustment) { fold = { ...fold, lastY: y, up: 0 }; down = 0; return; }
+      if (y > 0 && delta !== 0) setHint('hidden');
+      down = delta > 0 ? down + delta : 0;
       fold = nextFold(fold, y);
       setFolded(fold.folded);
       if (down >= 16) setPinned(false);
@@ -82,7 +113,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
       window.removeEventListener('touchmove', hand);
       window.clearTimeout(saver);
     };
-  }, [id]);
+  }, [id, poemQ.data?.id]); // re-armed once the poem has rendered, so its first layout is not mistaken for a scroll adjustment
   useEffect(() => {
     const end = poemEnd.current;
     if (!end) return;
@@ -100,7 +131,6 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
     if (s.poemId && s.poemId === poemKey.current && s.status !== 'idle') rememberListening({ poemId: s.poemId, line: s.line, voice: s.voice });
     s.send({ type: 'STOP' });
   }, [id]);
-  useFollowVoice(pb.poemId === poemQ.data?.id ? pb.status : 'idle', pb.line, sheet === 'none' && !gloss && verseMenu === null);
 
   const poemId = poemQ.data?.id;
   const lineCount = poemQ.data?.lines.length ?? 0;
@@ -124,6 +154,37 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
     const y = readReaderScroll(id);
     if (y > 0) restoreScroll(y);
   }, [poemId, id]);
+  useReadAlongScroll(reader, poemId && pb.poemId === poemId && pb.status === 'playing' ? pb.line : null);
+  const listening = Boolean(poemId && pb.poemId === poemId && pb.status !== 'idle');
+  const canShowHint = Boolean(poemId && !listening && !scrolled && sheet === 'none' && !gloss && verseMenu === null && !overlayOpen);
+  useEffect(() => {
+    if (!canShowHint) {
+      if (hint === 'visible') setHint('hidden');
+      return;
+    }
+    if (hint !== 'pending') return;
+
+    let timer: number | undefined;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      timer = window.setTimeout(() => {
+        if (window.scrollY > 0) return;
+        if (hasSeenInsightsHint()) {
+          setHint('hidden');
+          return;
+        }
+        rememberInsightsHint();
+        setHint('visible');
+      }, 560);
+    };
+    schedule();
+    document.addEventListener('visibilitychange', schedule);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', schedule);
+    };
+  }, [canShowHint, hint]);
   const openedPoem = useRef<string>();
   useEffect(() => {
     if (!poemId || poemId === openedPoem.current) return;
@@ -142,10 +203,14 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
     );
   }
   const poem = poemQ.data;
-  const listening = pb.poemId === poem.id && pb.status !== 'idle';
   const marks = prefs?.vowelMarks ?? true;
   const under = prefs?.under ?? 'english';
-  const showEndNavigation = !folded || pinned || endInView;
+  const foldedFanOpen = sheet === 'fan' && !listening;
+  // The tab bar follows the scroll: up on entry and on any deliberate scroll up, away on the way down; the end, the fan
+  // and the mark always bring it. The mark takes the dock's place once folded.
+  const atEnd = progress > 0 && endInView;
+  const showEndNavigation = !folded || pinned || atEnd || foldedFanOpen;
+  const showMark = folded || foldedFanOpen;
 
   const startListening = (fromLine = 0) => {
     pb.send({ type: 'PLAY', poemId: poem.id, lineCount: poem.lines.length, voice: pb.voice !== DEFAULT_VOICE ? pb.voice : defaultVoice, fromLine });
@@ -172,6 +237,8 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
       pb.send(pb.status === 'playing' ? { type: 'PAUSE' } : { type: 'RESUME' });
     },
     insights: () => {
+      rememberInsightsHint();
+      setHint('hidden');
       logEvent({ kind: 'user', source: 'app', label: 'Insights', text: `Tapped Insights for poem ${poem.id}` });
       setSheet('insights');
     },
@@ -181,10 +248,10 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
   };
 
   return (
-    <div className={`screen reader${showEndNavigation ? ' reader--tabs' : ''}`} data-testid="reader">
+    <div ref={reader} className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}${foldedFanOpen ? ' reader--folded-fan' : ''}`} data-testid="reader">
       <ReaderBackdrop />
       <header className="reader__top">
-        <button className="icon-btn" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>
+        <button className="icon-btn reader__back" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>
         <Mark size={28} colour="var(--c-accent-line)" />
         <span className="hdr__spacer" />
       </header>
@@ -202,22 +269,24 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
         {listening && pb.status === 'error' && <MarginNote message="The recitation won’t load." onRetry={() => startListening(pb.line)} />}
       </main>
       <div ref={poemEnd}>
-        <EndOfPoem poem={poem} />
+        <EndOfPoem poem={poem} JourneyEnd={JourneyEnd} />
       </div>
       {endNavigation(showEndNavigation, sheet === 'fan')}
 
       {listening ? (
         <Player poem={poem} onMark={() => { setPinned(true); setSheet('fan'); }} onRetry={() => startListening(pb.line)} devLongPress={devLongPress} />
-      ) : folded ? (
+      ) : showMark ? (
         <div className="reader__fold">
-          <button className="reader__mark" aria-label="Actions" onClick={() => { setPinned(true); setSheet('fan'); }} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
+          <button className="reader__mark" aria-label={foldedFanOpen ? 'Close actions' : 'Actions'} aria-expanded={foldedFanOpen}
+            onClick={() => { if (foldedFanOpen) setSheet('none'); else { setPinned(true); setSheet('fan'); } }} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
           <span className="reader__progress" aria-hidden><span style={{ width: `${progress}%` }} /></span>
         </div>
       ) : (
-        <Dock {...actions} listening={false} kept={kept} devLongPress={devLongPress} />
+        <Dock {...actions} listening={false} kept={kept} devLongPress={devLongPress}
+          hintVisible={canShowHint && hint === 'visible'} onDismissHint={() => setHint('hidden')} />
       )}
 
-      {sheet === 'fan' && <Fan {...actions} kept={kept} listening={listening && pb.status === 'playing'} loading={listening && pb.status === 'loading'} onClose={() => setSheet('none')} />}
+      {sheet === 'fan' && <Fan {...actions} folded={foldedFanOpen} kept={kept} listening={listening && pb.status === 'playing'} loading={listening && pb.status === 'loading'} onClose={() => setSheet('none')} />}
       {sheet === 'aa' && <AaSheet onClose={() => setSheet('none')} />}
       {sheet === 'insights' && <InsightsSheet poem={poem} onClose={() => setSheet('none')} />}
       {gloss && <GlossSheet poem={poem} at={gloss} speakWord={speakWord} onClose={() => setGloss(null)} />}
@@ -253,11 +322,25 @@ function ReaderBackdrop() {
 
 type Actions = { listen: () => void; insights: () => void; keep: () => void; share: () => void; aa: () => void; listening: boolean; kept: boolean };
 
-function Dock({ listen, insights, keep, share, kept, devLongPress }: Actions & { devLongPress?: HTMLAttributes<HTMLElement> }) {
+function Dock({ listen, insights, keep, share, kept, devLongPress, hintVisible, onDismissHint }: Actions & {
+  devLongPress?: HTMLAttributes<HTMLElement>; hintVisible: boolean; onDismissHint: () => void;
+}) {
+  const insightsButton = useRef<HTMLButtonElement>(null);
+  const fromHint = (action: () => void) => {
+    insightsButton.current?.focus({ preventScroll: true });
+    action();
+  };
   return (
     <nav aria-label="Poem actions" className="dock" {...devLongPress}>
       <button className="dock__btn" onClick={listen}><Play size={14} /> LISTEN</button>
-      <button className="dock__btn dock__btn--main" onClick={insights}><Lamp size={18} /> INSIGHTS</button>
+      <div className="dock__insights" onKeyDown={(event) => {
+        if (event.key === 'Escape' && hintVisible) fromHint(onDismissHint);
+      }}>
+        <button ref={insightsButton} className="dock__btn" onClick={insights} aria-haspopup="dialog"><Lamp size={18} /> INSIGHTS</button>
+        <WalkthroughHint visible={hintVisible} onAction={() => fromHint(insights)} onDismiss={() => fromHint(onDismissHint)}>
+          See what the poem means and learn about who wrote it.
+        </WalkthroughHint>
+      </div>
       <button className={`dock__btn${kept ? ' dock__btn--kept' : ''}`} aria-label={kept ? 'Kept. Tap to remove' : 'Keep'} onClick={keep}><Heart filled={kept} /></button>
       <button className="dock__btn" aria-label="Share" onClick={share}><Share /></button>
     </nav>
@@ -270,7 +353,7 @@ const FAN = [
   { key: 'share', x: 244, b: 135 }, { key: 'aa', x: 284, b: 62 },
 ] as const;
 
-function Fan({ listen, insights, keep, share, aa, listening, loading, kept, onClose }: Actions & { loading: boolean; onClose: () => void }) {
+function Fan({ listen, insights, keep, share, aa, listening, loading, kept, folded, onClose }: Actions & { loading: boolean; folded: boolean; onClose: () => void }) {
   const fns = { listen, insights, keep, share, aa };
   const label = { listen: loading ? 'LOADING' : listening ? 'PAUSE' : 'LISTEN', insights: 'INSIGHTS', keep: 'KEEP', share: 'SHARE', aa: 'Aa' };
   const icon = { listen: loading ? <Spinner size={20} /> : listening ? <Pause size={20} /> : <Play size={20} />, insights: <Lamp />, keep: <Heart filled={kept} />, share: <Share />, aa: <span style={{ fontFamily: 'var(--font-serif)', fontSize: 20 }}>Aa</span> };
@@ -278,14 +361,17 @@ function Fan({ listen, insights, keep, share, aa, listening, loading, kept, onCl
     <>
       <Dismiss onClose={onClose} scrollLock />
       <div className="fan-scrim" onClick={onClose} />
-      <div className="fan" role="menu" aria-label="Actions">
+      <div className={folded ? 'fan fan--folded' : 'fan'} role="menu" aria-label="Actions">
         {FAN.map((f) => (
-          <div key={f.key} className="fan__item" style={{ left: f.x, bottom: f.b }}>
+          <div key={f.key} className="fan__item" style={{
+            '--fan-item-left': `${f.x}px`,
+            '--fan-item-bottom': `${f.b}px`,
+          } as CSSProperties}>
             <button role="menuitem" aria-label={label[f.key][0] + label[f.key].slice(1).toLowerCase()} className="fan__btn" onClick={() => { if (f.key !== 'listen' || loading) onClose(); fns[f.key](); }}>{icon[f.key]}</button>
             <span className="fan__label">{label[f.key]}</span>
           </div>
         ))}
-        <button className="fan__close" aria-label="Close actions" onClick={onClose}><Mark size={34} colour="var(--c-accent)" /></button>
+        {!folded && <button className="fan__close" aria-label="Close actions" onClick={onClose}><Mark size={34} colour="var(--c-accent)" /></button>}
       </div>
     </>
   );
@@ -376,7 +462,7 @@ function InsightsSheet({ poem, onClose }: { poem: Poem; onClose: () => void }) {
       <Segmented label="Insights" value={tab} onChange={setTab} options={[{ value: 'meaning', label: 'THE MEANING' }, { value: 'poet', label: 'THE POET' }]} />
       {ex.isLoading && <Skeleton lines={5} width={['95%', '88%', '92%', '70%', '84%']} />}
       {ex.error && <MarginNote message="The guide’s notes didn’t load." onRetry={() => ex.refetch()} />}
-      {ex.data && <p className="t-lede" style={{ fontSize: 19, lineHeight: 1.5 }}>{tab === 'meaning' ? ex.data.meaning : ex.data.poet}</p>}
+      {ex.data && <p className="t-lede" style={{ fontSize: 19, lineHeight: 1.5 }}>{tab === 'meaning' ? ex.data.meaning : ex.data.poet || 'There’s no note about this poet yet.'}</p>}
     </Sheet>
   );
 }
@@ -456,41 +542,6 @@ function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: 
   );
 }
 
-/**
- * While the voice is reading, keeps the active verse comfortably in view. A wheel, touch or key press by the
- * reader holds the page still for a few seconds; the next line change after that follows again.
- * Scrolls made here never count as the reader's (only wheel/touch/key events do).
- */
-function useFollowVoice(status: PlaybackStatus, line: number, enabled: boolean) {
-  const manualAt = useRef<number | null>(null);
-  const followed = useRef(-1);
-  const on = useRef(enabled);
-  on.current = enabled;
-  useEffect(() => {
-    const mark = () => { manualAt.current = Date.now(); };
-    const keys = (e: KeyboardEvent) => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) mark(); };
-    window.addEventListener('wheel', mark, { passive: true });
-    window.addEventListener('touchmove', mark, { passive: true });
-    window.addEventListener('keydown', keys);
-    return () => { window.removeEventListener('wheel', mark); window.removeEventListener('touchmove', mark); window.removeEventListener('keydown', keys); };
-  }, []);
-  useEffect(() => {
-    if (status === 'idle' || status === 'loading') followed.current = -1; // a fresh start follows from its first line
-    if (status !== 'playing') return;
-    if (followed.current === line) return;
-    followed.current = line;
-    if (!on.current || !shouldFollow(Date.now(), manualAt.current)) return;
-    const el = document.querySelector<HTMLElement>(`[data-line="${line}"]`);
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const top = followTarget(r.top, r.bottom, window.innerHeight, window.scrollY);
-    if (top === null) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    markProgrammaticScroll(reduce ? 300 : 1500);
-    window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
-  }, [status, line]);
-}
-
 /** A poem counts as read once the reader passes its last line (V2.3). */
 function useMarkReadAtEnd(poemId: string, onEnd?: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -513,39 +564,21 @@ function useMarkReadAtEnd(poemId: string, onEnd?: () => void) {
   return ref;
 }
 
-/** A poem opened from a journey step (?journey=slug&step=n) completes that step at its end. */
-function useJourneyStep(atEnd: boolean) {
-  const params = new URLSearchParams(location.search);
-  const slug = params.get('journey');
-  const step = Number(params.get('step')) || 0;
-  const qc = useQueryClient();
-  const j = useQuery({ queryKey: ['collection', slug], queryFn: () => api.collections.get(slug!), enabled: !!slug }).data;
-  useEffect(() => {
-    if (!atEnd || !slug || !step || !j) return;
-    (async () => {
-      const mine = (await api.collections.progress()).find((p) => p.slug === slug);
-      if ((mine?.position ?? 0) >= step) return; // already past this step
-      await api.collections.setProgress({ slug, position: step, saved: true, completedAt: step >= j.poemIds.length ? Date.now() : undefined });
-      qc.invalidateQueries({ queryKey: ['progress'] });
-    })().catch(() => {});
-  }, [atEnd, slug, step, j, qc]);
-  return slug && step ? { slug, step, label: j?.stepEn ?? 'Step' } : null;
-}
-
-function EndOfPoem({ poem }: { poem: Poem }) {
+function EndOfPoem({ poem, JourneyEnd }: { poem: Poem; JourneyEnd: ComponentType<JourneyEndProps> }) {
   const [atEnd, setAtEnd] = useState(false);
   const readRef = useMarkReadAtEnd(poem.id, () => setAtEnd(true));
-  const journey = useJourneyStep(atEnd);
-  const end = <p className="end__mark">END · <span lang="ar" className="ar" style={{ fontSize: 14, letterSpacing: 0 }}>تمّت</span></p>;
-  // A journey step ends in step complete (9.7). Every other poem, Tonight's included (2.18), ends in the guide's doors (2.17).
-  if (journey) {
+  const params = new URLSearchParams(useSearch());
+  const slug = params.get('journey');
+  const step = Number(params.get('step'));
+
+  if (slug && Number.isInteger(step) && step > 0) {
     return (
       <>
         <section className="end" aria-label="End of poem">
           <div ref={readRef} data-testid="read-sentinel" />
-          {end}
-          <Link href={`/journey/${journey.slug}/done/${journey.step}`} className="btn btn--primary btn--block end__journey">{journey.label} {journey.step} complete</Link>
+          <p className="end__mark">END · <span lang="ar" className="ar" style={{ fontSize: 14, letterSpacing: 0 }}>تمّت</span></p>
         </section>
+        <JourneyEnd key={`${slug}/${step}`} slug={slug} step={step} atEnd={atEnd} />
         {poem.fullPoemId ? <GuideDoors poem={poem} /> : null}
       </>
     );

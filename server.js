@@ -337,12 +337,12 @@ function poemContentExpr() {
 }
 
 // Helper: returns SQL WHERE clause fragments for serving filters (empty string when quality column doesn't exist)
-function servingFilters() {
+function servingFilters({ useLengthLimit = true } = {}) {
   const clauses = [];
   if (hasQualityScore && SERVING.minQualityScore) {
     clauses.push(`p.quality_score >= ${SERVING.minQualityScore}`);
   }
-  if (SERVING.maxVerseLines) {
+  if (useLengthLimit && SERVING.maxVerseLines) {
     clauses.push(
       `array_length(string_to_array(${poemContentExpr()}, '*'), 1) <= ${SERVING.maxVerseLines}`
     );

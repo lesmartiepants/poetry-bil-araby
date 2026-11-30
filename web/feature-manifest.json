@@ -62,6 +62,7 @@
       "version": "V1.2",
       "journeys": [
         "02-reading.spec.ts › 2.1 a poem opens with its title, poet and verses",
+        "02-reading.spec.ts › 2.1 the back caret stays tappable after scrolling and returns to the previous poem",
         "live.spec.ts › 2.1 + 2.5 a poem with its translation, and its stored explanation",
         "prod.spec.ts › 4.4 → 2.1 a feeling lists poems and one opens with its Arabic and the dock"
       ]
@@ -71,8 +72,13 @@
       "name": "Reader and Appearance",
       "version": "V1.2",
       "journeys": [
+        "02-reading.spec.ts › 2.2 a remembered copy of the current poem still lets the reader switch tabs",
+        "02-reading.spec.ts › 2.2 returning to a poem from another tab restores its original tab and can exit the reader",
+        "02-reading.spec.ts › 2.2–2.3 the folded mark glides up to open the fan and bottom tabs",
+        "13-navigation.spec.ts › 2.2 a poem opened from a collection shows the tab bar; down hides it, a small scroll up and the end show it",
+        "13-navigation.spec.ts › 2.2 a reload mid-poem keeps the scroll position",
         "02-reading.spec.ts › 2.2 scrolling down folds the dock; a small scroll up brings it back, jitter does not",
-        "02-reading.spec.ts › 2.2–2.3 scrolling folds the dock into the mark, which opens the fan"
+        "02-reading.spec.ts › 2.2 scrolling up restores the action bar and brings the bottom tabs back"
       ]
     },
     {
@@ -80,7 +86,8 @@
       "name": "Reader and Appearance",
       "version": "V1.2",
       "journeys": [
-        "02-reading.spec.ts › 2.2–2.3 scrolling folds the dock into the mark, which opens the fan"
+        "02-reading.spec.ts › 2.2–2.3 the folded mark glides up to open the fan and bottom tabs",
+        "13-navigation.spec.ts › 2.3 tapping the mark opens the fan and brings up the tab bar, with no overlap"
       ]
     },
     {
@@ -98,6 +105,9 @@
       "version": "V1.2",
       "journeys": [
         "02-reading.spec.ts › 2.5 Insights opens over the poem with The meaning and The poet",
+        "02-reading.spec.ts › 2.5 closing the first-use hint leaves the dock available",
+        "02-reading.spec.ts › 2.5 scrolling dismisses the first-use hint and it stays hidden when the dock returns",
+        "02-reading.spec.ts › 2.5 the first-use Insights hint opens the sheet and stays dismissed on later poems",
         "live.spec.ts › 2.1 + 2.5 a poem with its translation, and its stored explanation"
       ]
     },
@@ -234,8 +244,8 @@
       "name": "Listening",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.4 the page follows the voice line by line, and holds still after a manual scroll",
-        "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full player; the fan shows Pause and the recitation keeps going"
+        "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full listening bar and the recitation keeps going",
+        "03-listening.spec.ts › 3.4 read-along follows verses and stops at the poem end"
       ]
     },
     {
@@ -243,7 +253,7 @@
       "name": "Listening",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full player; the fan shows Pause and the recitation keeps going"
+        "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full listening bar and the recitation keeps going"
       ]
     },
     {
@@ -251,7 +261,8 @@
       "name": "Listening",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full player; the fan shows Pause and the recitation keeps going"
+        "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full listening bar and the recitation keeps going",
+        "13-navigation.spec.ts › 3.6 listening, switching tabs and coming back shows the player paused at that line; Resume plays"
       ]
     },
     {
@@ -303,8 +314,11 @@
       "name": "Hub",
       "version": "V1.5",
       "journeys": [
+        "04-explore-05-poet.spec.ts › 4.1 By length follows Eras and links to a poem",
+        "04-explore-05-poet.spec.ts › 4.1 Explore carousels scroll in both directions",
         "04-explore-05-poet.spec.ts › 4.1 → 4.4 a feeling chip opens its shelf and a poem",
         "live.spec.ts › 4.1 Explore shows the poet of the week, feelings and difficulty bands from the database",
+        "live.spec.ts › 4.1 length shelves include their boundaries and filter by verse count",
         "prod.spec.ts › 4.1 Explore shows the poet of the week, feelings, bands and eras from the database",
         "prod.spec.ts › 4.1 → 5.3 the poet of the week has a bio on the poet tab"
       ]
@@ -380,7 +394,7 @@
       "journeys": [
         "04-explore-05-poet.spec.ts › 5.1 every poet in Explore opens a page of their poems; 5.3 the poet tab shows the bio",
         "04-explore-05-poet.spec.ts › 5.3 a poet with no bio or region yet says so, and the page still works",
-        "live.spec.ts › 5.3 the poet tab shows where to find the poet",
+        "live.spec.ts › 5.3 the poet tab shows the English bio and where to find the poet",
         "prod.spec.ts › 4.1 → 5.3 the poet of the week has a bio on the poet tab"
       ]
     },
@@ -731,7 +745,9 @@
       "version": "V3.1",
       "journeys": [
         "09-12-guide.spec.ts › 9.6–9.7 reading a journey step to its end completes it and shows the next",
-        "09-12-guide.spec.ts › 9.7 the end-of-step button is a centred pill, not a bare link"
+        "09-12-guide.spec.ts › 9.7 an existing step completion link still opens the next step",
+        "13-navigation.spec.ts › 9.7 an old /journey/:slug/done/:n link redirects to that step’s poem",
+        "13-navigation.spec.ts › 9.7 the lit tab stays Journey through Pathways → journey → step → end → next step"
       ]
     },
     {
@@ -772,7 +788,9 @@
         "10-collections-11-search.spec.ts › 10.2 a long collection lists five, then names who the rest reach",
         "10-collections-11-search.spec.ts › 10.2 a saved collection resumes at the next unread poem, after a reload; 8.15 it shows in the Library",
         "live.spec.ts › 10.2 a collection lists its poems in order",
-        "prod.spec.ts › 10.1 → 10.2 a published collection opens with its poems in order"
+        "prod.spec.ts › 10.1 → 10.2 a published collection opens with its poems in order",
+        "13-navigation.spec.ts › 10.2 a collection poem ends inline with the next poem and See all, and the step is recorded",
+        "13-navigation.spec.ts › 10.2 the lit tab stays Explore through Explore → collection → poem → end → next poem → See all"
       ]
     },
     {

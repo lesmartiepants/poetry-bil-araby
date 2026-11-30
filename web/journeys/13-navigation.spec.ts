@@ -2,34 +2,36 @@ import { expect, test } from '@playwright/test';
 import { fresh } from './helpers';
 
 const COLLECTION = 'women-who-wrote-the-canon';
+const TALL = 'amurru'; // overflows a 550px screen by 500px: room to scroll down, up and to its end
 const shown = /tabbar--reader-visible/;
 
 test.describe('Navigation model · the tab bar follows the scroll, the mark is the way out, paths end inline', () => {
-  test('a poem opened from a collection shows the tab bar; down hides it, a small scroll up and the end show it', async ({ page }) => {
+  test('2.2 a poem opened from a collection shows the tab bar; down hides it, a small scroll up and the end show it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 550 });
     await fresh(page);
-    await page.goto(`./collection/${COLLECTION}`);
-    await page.getByRole('link', { name: /POEM 01/ }).click();
+    await page.goto(`./p/${TALL}?journey=${COLLECTION}&step=1`);
     const tabs = page.getByTestId('tabbar');
     await expect(tabs).toHaveClass(shown);
-    await page.waitForFunction(() => document.documentElement.scrollHeight - innerHeight > 150);
+    await page.waitForFunction(() => document.documentElement.scrollHeight - innerHeight > 300);
     // Short mock poem: scroll just past the fold point, where the end is not yet above the controls.
-    await page.evaluate(() => window.scrollTo(0, 100));
+    await page.evaluate(() => window.scrollTo(0, 130));
     await expect(page.getByRole('button', { name: 'Actions' })).toBeVisible();
     await expect(tabs).not.toHaveClass(shown);
-    await page.evaluate(() => window.scrollTo(0, 70)); // a small, deliberate step up
+    await page.evaluate(() => window.scrollTo(0, 100)); // a small, deliberate step up
     await expect(tabs).toHaveClass(shown);
-    await page.evaluate(() => window.scrollTo(0, 100));
+    await page.evaluate(() => window.scrollTo(0, 130));
     await expect(tabs).not.toHaveClass(shown);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(tabs).toHaveClass(shown); // the end of the poem always shows it
   });
 
-  test('tapping the mark opens the fan and brings up the tab bar, with no overlap', async ({ page }) => {
+  test('2.3 tapping the mark opens the fan and brings up the tab bar, with no overlap', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 550 });
     await fresh(page);
-    await page.goto(`./collection/${COLLECTION}`);
-    await page.getByRole('link', { name: /POEM 01/ }).click();
+    await page.goto(`./p/${TALL}?journey=${COLLECTION}&step=1`);
     const tabs = page.getByTestId('tabbar');
-    await page.evaluate(() => window.scrollTo(0, 100));
+    await page.waitForFunction(() => document.documentElement.scrollHeight - innerHeight > 300);
+    await page.evaluate(() => window.scrollTo(0, 130));
     await expect(tabs).not.toHaveClass(shown);
     await page.getByRole('button', { name: 'Actions' }).click();
     await expect(tabs).toHaveClass(shown);
@@ -40,7 +42,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     const bar = (await tabs.boundingBox())!;
     const items = menu.locator('.fan__item, .fan__close');
     const n = await items.count();
-    expect(n).toBe(6);
+    expect(n).toBe(5); // the folded mark is itself the fan's centre
     for (let i = 0; i < n; i++) {
       const b = (await items.nth(i).boundingBox())!;
       expect(b.y + b.height, `fan item ${i} sits above the tab bar`).toBeLessThanOrEqual(bar.y);
@@ -50,36 +52,37 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
     await expect(tabs).toHaveClass(shown);
-    await page.evaluate(() => window.scrollTo(0, 160));
+    await page.evaluate(() => window.scrollTo(0, 150));
     await expect(tabs).not.toHaveClass(shown);
   });
 
-  test('a collection poem ends inline: Poem N of M, the next poem, See all, and the step is recorded', async ({ page }) => {
+  test('10.2 a collection poem ends inline with the next poem and See all, and the step is recorded', async ({ page }) => {
     await fresh(page);
     await page.goto(`./collection/${COLLECTION}`);
     await page.getByRole('link', { name: /POEM 01/ }).click();
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
-    await expect(page.getByRole('link', { name: 'Poem 1 complete' })).toHaveCount(0);
-    await expect(page.getByText('Poem 1 of 3')).toBeVisible();
-    await expect(page.locator('.next-step .next-step__read')).toHaveText(/READ/);
+    await expect(page.getByRole('link', { name: 'Poem 1 complete' })).toHaveCount(0); // no big button: it ends inline
+    const footer = page.getByRole('region', { name: 'Women who wrote the canon progress' });
+    await expect(footer.getByRole('link', { name: /POEM 2 OF 3/ })).toBeVisible();
+    await expect(footer.locator('.next-step .next-step__read')).toHaveText(/READ/);
     await page.waitForFunction((slug) => (JSON.parse(localStorage.getItem('mock.progress') ?? '[]') as { slug: string; position: number }[])
       .some((p) => p.slug === slug && p.position === 1), COLLECTION);
-    await page.getByRole('link', { name: /See all three/ }).click();
+    await footer.getByRole('link', { name: 'See all three' }).click();
     await expect(page).toHaveURL(new RegExp(`/collection/${COLLECTION}$`));
   });
 
-  test('an old /journey/:slug/done/:n link redirects to that step’s poem', async ({ page }) => {
+  test('9.7 an old /journey/:slug/done/:n link redirects to that step’s poem', async ({ page }) => {
     await fresh(page);
     await page.goto('./journey/your-first-seven/done/2');
     await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=2$/);
     await expect(page.getByTestId('reader')).toBeVisible();
   });
 
-  test('the lit tab stays Explore through Explore → collection → poem → end → next poem → See all', async ({ page }) => {
+  test('10.2 the lit tab stays Explore through Explore → collection → poem → end → next poem → See all', async ({ page }) => {
     await fresh(page);
-    await page.goto('./explore');
+    await page.goto('./explore/collections');
     const lit = page.getByRole('navigation', { name: 'Main' }).locator('[aria-current]');
-    await page.getByRole('link', { name: 'Collections' }).first().click();
+    await expect(lit).toHaveAttribute('aria-label', 'Explore');
     await page.getByRole('link', { name: /Women who wrote the canon/ }).first().click();
     await expect(lit).toHaveAttribute('aria-label', 'Explore');
     await page.getByRole('link', { name: /POEM 01/ }).click();
@@ -94,7 +97,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(lit).toHaveAttribute('aria-label', 'Explore');
   });
 
-  test('the lit tab stays Journey through Pathways → journey → step → end → next step', async ({ page }) => {
+  test('9.7 the lit tab stays Journey through Pathways → journey → step → end → next step', async ({ page }) => {
     await fresh(page);
     await page.goto('./journey?tab=pathways');
     const lit = page.getByRole('navigation', { name: 'Main' }).locator('[aria-current]');
@@ -108,7 +111,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(lit).toHaveAttribute('aria-label', 'Journey');
   });
 
-  test('listening, switching tabs and coming back shows the player paused at that line; Resume plays', async ({ page }) => {
+  test('3.6 listening, switching tabs and coming back shows the player paused at that line; Resume plays', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
@@ -131,7 +134,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(page.getByRole('navigation', { name: 'Poem actions' })).toBeVisible();
   });
 
-  test('a reload mid-poem keeps the scroll position', async ({ page }) => {
+  test('2.2 a reload mid-poem keeps the scroll position', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.waitForFunction(() => document.documentElement.scrollHeight - innerHeight > 150);

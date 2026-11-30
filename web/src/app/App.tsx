@@ -25,7 +25,7 @@ import { FollowAfterSignIn, PoetScreen } from '../features/poet/PoetScreen';
 import { KeepFlow, KeepListsSheet, ListIcon, NewListSheet, SignInSheet } from '../features/keep/Keep';
 import { ShareScreen } from '../features/share/Share';
 import { AllLists, FollowedPoets, LibraryHub, ListScreen } from '../features/library/Library';
-import { JourneyScreen, StepDone, TonightScreen, WelcomeFlow } from '../features/journey/Journey';
+import { JourneyReaderEnd, JourneyScreen, StepDone, TonightScreen, WelcomeFlow } from '../features/journey/Journey';
 import { AllCollections, CollectionScreen } from '../features/collections/Collections';
 import { SearchScreen } from '../features/search/Search';
 import { AppearanceScreen, GuideScreen, MovesScreen, ReciterScreen, TranslationScreen, YouHub } from '../features/you/You';
@@ -94,13 +94,13 @@ function Routes() {
         <Route path="/journey">{() => <Gate domains={['journey']} title="Tonight’s poem"><TonightScreen /></Gate>}</Route>
         <Route path="/journey/:slug/done/:step">{(p) => <Gate domains={['journey', 'collections']} title="Journeys"><StepDone slug={p.slug} step={Number(p.step)} /></Gate>}</Route>
         <Route path="/journey/:slug">{(p) => <Gate domains={['journey', 'collections']} title="Journeys"><JourneyScreen slug={p.slug} /></Gate>}</Route>
-        <Route path="/p/:id">{(p) => <Gate domains={['poems']} title="The reader"><ReaderScreen key={p.id} id={p.id} Player={Player} speakWord={(w, v, a, c) => openLiveStream([w], 0, v, a, c)} defaultVoice={voice} devLongPress={DEV_PANEL_ENABLED ? press : undefined} endNavigation={(visible, raised) => <TabBar readerVisible={visible} raised={raised} />} /></Gate>}</Route>
+        <Route path="/p/:id">{(p) => <Gate domains={['poems']} title="The reader"><ReaderScreen key={p.id} id={p.id} Player={Player} speakWord={(w, v, a, c) => openLiveStream([w], 0, v, a, c)} JourneyEnd={JourneyReaderEnd} defaultVoice={voice} devLongPress={DEV_PANEL_ENABLED ? press : undefined} endNavigation={(visible, raised) => <TabBar readerVisible={visible} raised={raised} />} /></Gate>}</Route>
         <Route path="/explore">{() => <Gate domains={['explore', 'poets']} title="Explore"><ExploreHub /></Gate>}</Route>
         <Route path="/explore/poets">{() => <Gate domains={['poets']} title="All poets"><AllPoets /></Gate>}</Route>
         <Route path="/explore/feelings">{() => <Gate domains={['explore']} title="Feelings"><FeelingShelves /></Gate>}</Route>
         <Route path="/explore/eras">{() => <Gate domains={['explore']} title="Eras"><EraShelves /></Gate>}</Route>
         <Route path="/explore/collections">{() => <Gate domains={['collections']} title="Collections"><AllCollections /></Gate>}</Route>
-        <Route path="/explore/:kind/:key">{(p) => <Gate domains={['explore', 'poems']} title="Explore"><OneShelf kind={p.kind as 'feeling' | 'era' | 'difficulty'} keyName={p.key} /></Gate>}</Route>
+        <Route path="/explore/:kind/:key">{(p) => <Gate domains={['explore', 'poems']} title="Explore"><OneShelf kind={p.kind as 'feeling' | 'era' | 'difficulty' | 'length'} keyName={p.key} /></Gate>}</Route>
         <Route path="/poet/:slug">{(p) => <Gate domains={['poets']} title="Poets"><PoetScreen slug={p.slug} tab="poems" /></Gate>}</Route>
         <Route path="/poet/:slug/about">{(p) => <Gate domains={['poets']} title="Poets"><PoetScreen slug={p.slug} tab="about" /></Gate>}</Route>
         <Route path="/collection/:slug">{(p) => <Gate domains={['collections']} title="Collections"><CollectionScreen slug={p.slug} /></Gate>}</Route>

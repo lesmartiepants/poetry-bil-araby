@@ -6,7 +6,7 @@ These instructions apply to the Markdown workspace under `editorial/`. The repos
 
 - Read the [Editorial Guide](EDITORIAL-GUIDE.md) for the role, purpose, and publication checklist.
 - Use the [Card Template](CARD-TEMPLATE.md) for card structure, field mappings, and worked examples.
-- Follow [Your First Seven](journeys/your-first-seven.md) and [Women Who Wrote the Canon](collections/women-who-wrote-the-canon.md) for full examples. Keep the nightly reading queue in [Tonight](tonight.md).
+- Follow [Your First Seven](journeys/your-first-seven.md) and [Women Who Wrote the Canon](collections/women-who-wrote-the-canon.md) for full examples. Keep the nightly reading queue in [Tonight](tonight.md). Record every Tonight addition there: add the nights to its table and a row to its **Release log**, following its "Adding the next batch" steps.
 - Update the **Editorial files** list in the [Editorial Guide](EDITORIAL-GUIDE.md) in the same change whenever you add, rename, or remove a card.
 
 ## Voice and intent
@@ -14,6 +14,8 @@ These instructions apply to the Markdown workspace under `editorial/`. The repos
 Write as a poetry professor who makes a first encounter with Arabic literature feel inviting and memorable. Assume intelligence and curiosity, and explain only the terms and history that deepen the reading. Lead with something the poem actually does. A sound returns, an image changes, or a speaker catches themselves mid-line. Explain the stakes in plain English. Give readers room to make their own discovery.
 
 A journey earns its order through the links between stops. A collection earns its place through a question its poems explore in different ways. Explain why each poet and poem belongs. Let women shape the main reading path and make room for both canonical and living voices.
+
+For English poet profiles, follow the [Poet pages guidance](EDITORIAL-GUIDE.md#poet-pages). Start with the poet's time and place, and describe a concrete contribution to Arabic poetry when the evidence supports it. A poem can illustrate the contribution.
 
 Keep reader cues and Why Tonight copy to one to three sentences. Use concrete observations and vary the openings. Avoid defaulting to “listen,” generic praise, or a quiz whose answer the note has already given away.
 

@@ -1,16 +1,34 @@
 .screen.reader {
+  --reader-mark-bottom: 46px;
+  --reader-lift-distance: -72px;
   padding-bottom: 186px;
   min-height: calc(100dvh + 160px);
 }
 /* The tab bar is showing: everything that floats at the bottom (dock, mark, player, fan) rides 8px above it. */
-.reader--tabs {
-  --reader-tab-lift: -72px;
+.reader--end-navigation {
+  --reader-tab-lift: var(--reader-lift-distance);
+}
+.reader--end-navigation,
+.reader--folded-fan {
+  --reader-mark-lift: var(--reader-lift-distance);
 }
 .reader__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 12px 0;
+  padding: calc(14px + env(safe-area-inset-top)) 12px 0;
+}
+.reader__top::before {
+  content: '';
+  width: 44px;
+}
+.reader__back {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top));
+  left: max(calc(12px + env(safe-area-inset-left)), calc((100% - 430px) / 2 + 12px));
+  z-index: 25;
+  background: var(--c-nav);
+  border: 1px solid var(--c-border-2);
 }
 .reader__title {
   padding: 20px 28px 0;
@@ -46,20 +64,23 @@
 .reader__fold {
   position: fixed;
   left: 50%;
-  transform: translate(-50%, var(--reader-tab-lift, 0px));
-  bottom: 34px;
+  transform: translate(-50%, var(--reader-mark-lift, 0px));
+  bottom: var(--reader-mark-bottom);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  justify-content: center;
   z-index: 25;
 }
+.reader--folded-fan .reader__fold,
+.reader--folded-fan .tabbar--reader {
+  z-index: 42;
+}
 .reader__progress {
+  position: absolute;
+  top: calc(100% + 10px);
   width: 96px;
   height: 2px;
   border-radius: 1px;
   background: var(--c-border-2);
-  position: relative;
   overflow: hidden;
 }
 .reader__progress span {
@@ -80,6 +101,9 @@
   justify-content: center;
   z-index: 25;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.reader__mark[aria-expanded='true'] {
+  border-color: var(--c-accent-deep);
 }
 .dock {
   position: fixed;
@@ -113,11 +137,14 @@
   font-size: 12px;
   letter-spacing: 0.14em;
 }
-.dock__btn--main {
-  background: var(--c-accent);
-  color: var(--c-on-accent);
-  font-weight: 600;
-  padding: 0 18px;
+.dock__insights {
+  position: relative;
+}
+.dock__insights .walkthrough-hint {
+  position: absolute;
+  bottom: calc(100% + 24px);
+  left: 50%;
+  translate: -50% 0;
 }
 .dock__btn {
   font-size: 13px;
@@ -135,6 +162,8 @@
   animation: fade var(--motion-base);
 }
 .fan {
+  --fan-close-bottom: 34px;
+  --fan-mark-left: 167px;
   position: fixed;
   left: 50%;
   transform: translate(-50%, var(--reader-tab-lift, 0px));
@@ -144,6 +173,18 @@
   z-index: 42;
   pointer-events: none;
 }
+.fan--folded {
+  bottom: calc(var(--reader-mark-bottom) - var(--fan-close-bottom));
+  transform: translate(-50%, var(--reader-mark-lift, 0px));
+}
+.reader--folded-fan:not(.reader--end-navigation) .fan--folded {
+  animation: fan-lift 310ms var(--motion-ease);
+}
+@keyframes fan-lift {
+  from {
+    transform: translateX(-50%);
+  }
+}
 .reader__fold,
 .dock,
 .fan {
@@ -151,13 +192,15 @@
 }
 .fan__item {
   position: absolute;
+  left: var(--fan-item-left);
+  bottom: var(--fan-item-bottom);
   width: 56px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
   pointer-events: auto;
-  animation: rise-in var(--motion-base) var(--motion-ease) both;
+  animation: fan-unfold 400ms cubic-bezier(0.22, 0.28, 0.23, 1) both;
 }
 .fan__btn {
   width: 56px;
@@ -178,8 +221,8 @@
 }
 .fan__close {
   position: absolute;
-  left: 167px;
-  bottom: 34px;
+  left: var(--fan-mark-left);
+  bottom: var(--fan-close-bottom);
   width: 56px;
   height: 56px;
   border-radius: 28px;
@@ -190,9 +233,13 @@
   justify-content: center;
   pointer-events: auto;
 }
-@keyframes rise-in {
+@keyframes fan-unfold {
   from {
-    transform: translateY(16px);
+    transform: translate(
+        calc((var(--fan-mark-left) - var(--fan-item-left)) * 0.666),
+        calc((var(--fan-item-bottom) - var(--fan-close-bottom)) * 0.666)
+      )
+      scale(0.78);
     opacity: 0;
   }
   to {

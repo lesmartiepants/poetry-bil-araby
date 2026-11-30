@@ -461,9 +461,6 @@
   color: var(--c-muted-2);
 }
 .step-done__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   padding: 48px 12px 0;
 }
 .step-done {
@@ -472,39 +469,16 @@
   flex-direction: column;
   gap: 18px;
 }
-.step-done__marks {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-}
-.step-done__marks > span {
-  display: flex;
-  padding: 3px;
-  border-radius: 50%;
-}
-.step-done__marks > span.is-now {
-  box-shadow: 0 0 0 1.5px var(--c-accent);
-}
-.step-done__marks .step-mark {
-  width: 28px;
-  height: 28px;
-  background: none;
-  box-shadow: none;
-}
-.step-done__title {
+.step-done__name {
   margin: 0;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 30px;
-  line-height: 1.2;
-  color: var(--c-text);
+  text-align: center;
 }
-.step-done__body {
-  margin: 8px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--c-muted);
+.step-done__next {
+  display: grid;
+  gap: 10px;
+}
+.step-done__next .t-eyebrow {
+  margin: 0;
 }
 .next-step {
   display: block;
@@ -540,15 +514,18 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-top: 16px;
   font-size: 13px;
   color: var(--brand-ivory);
 }
 .next-step__poet-ar {
+  white-space: nowrap;
   font-family: var(--font-kufi);
   color: #e8cc8a;
 }
 .next-step__read {
+  flex-shrink: 0;
   height: 38px;
   padding: 0 16px;
   border-radius: 19px;
@@ -559,7 +536,12 @@
   gap: 8px;
   font-size: 11px;
   font-weight: 600;
+  line-height: 1;
   letter-spacing: 0.16em;
+}
+.next-step__read-label {
+  /* Centre the visible capitals beside the chevron. */
+  transform: translateY(1.5px);
 }
 .step-done__all {
   display: flex;
@@ -573,12 +555,9 @@
   text-decoration: none;
   text-transform: none;
 }
-.step-done__all::first-letter {
-  text-transform: uppercase;
-}
-.step-done__enough {
-  border: none;
-  background: none;
+.step-done__tonight {
+  text-align: center;
+  text-decoration: none;
   padding: 14px 0;
   font-size: 11px;
   letter-spacing: 0.2em;
@@ -678,7 +657,7 @@
 
 /* 9.8 Journey complete. */
 .journey-done {
-  padding: 18px 22px 0;
+  padding-top: 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -705,29 +684,6 @@
   font-size: 30px;
   line-height: 1.2;
   color: var(--c-text);
-}
-.journey-done__body {
-  margin: 8px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--c-text-3);
-}
-.journey-done__marks {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0;
-}
-.journey-done__step {
-  display: flex;
-  padding: 3px;
-}
-.journey-done__themes {
-  margin: 2px 0 0;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: #8e887c;
-  text-align: center;
 }
 .t-eyebrow.journey-done__next {
   margin: 6px 0 -6px;

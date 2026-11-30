@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journey · Completion below the verse</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&family=Marcellus&family=Spectral:wght@200&family=Forum&family=Reem+Kufi:wght@500;700&family=Josefin+Sans:wght@100;200;300;400;600&display=swap">
+<style>
+:root {
+  --brand-old-gold: #8A7442;
+  --font-ui: 'Josefin Sans', system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-kufi: 'Reem Kufi', sans-serif;
+  --font-amiri: Amiri, serif;
+  --verse-3: 27px;
+  --c-bg: #0A0A0D;
+  --c-nav: #16151B;
+  --c-border-2: #2E2A22;
+  --c-text: #F2EEE6;
+  --c-text-3: #C9C2B4;
+  --c-muted: #A8A296;
+  --c-accent: #D4B36A;
+  --c-on-accent: #17140D;
+}
+.t-eyebrow { margin: 0; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-muted); }
+.t-eyebrow--accent { color: var(--c-accent); font-size: 11px; }
+.ar { font-family: var(--font-amiri); direction: rtl; }
+.tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 30px; width: min(390px, calc(100vw - 40px)); height: 64px; border-radius: 32px; background: var(--c-nav); border: 1px solid var(--c-border-2); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); z-index: 20; }
+.tabbar__tab { text-decoration: none; height: 48px; width: 56px; border-radius: 24px; color: var(--c-muted); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; letter-spacing: 0.14em; }
+.tabbar__tab[aria-current] { width: auto; padding: 0 16px; background: var(--c-accent); color: var(--c-on-accent); font-weight: 600; }
+.verse { display: flex; flex-direction: column; gap: 2px; text-align: right; cursor: default; }
+.verse__ar { margin: 0; font-family: var(--reading-font, var(--font-amiri)); font-size: var(--reading-size, var(--verse-3)); line-height: 1.6; color: var(--c-text); }
+.verse__en { margin: 0; font-family: var(--font-serif); font-style: italic; font-size: 18px; color: var(--c-text-3); text-align: right; }
+.reader__fold { position: fixed; left: 50%; transform: translate(-50%, var(--reader-tab-lift, 0px)); bottom: 34px; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 25; }
+.reader__progress { width: 96px; height: 2px; border-radius: 1px; background: var(--c-border-2); position: relative; overflow: hidden; }
+.reader__progress span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c-accent); }
+.reader__mark { width: 56px; height: 56px; border-radius: 28px; background: var(--c-nav); border: 1px solid var(--c-border-2); display: flex; align-items: center; justify-content: center; z-index: 25; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); }
+.end { padding: 36px 22px 0; display: flex; flex-direction: column; gap: 10px; }
+.end__mark { margin: 4px 0 2px; text-align: center; font-size: 11px; letter-spacing: 0.2em; color: var(--c-accent); }
+.step-done { padding: 22px 22px 0; display: flex; flex-direction: column; gap: 18px; }
+.step-done__name { margin: 0; text-align: center; }
+.step-done__all { display: flex; justify-content: space-between; align-items: center; padding: 12px 2px; border-top: 1px solid #1f1d22; border-bottom: 1px solid #1f1d22; font-size: 13px; color: #e4ded2; text-decoration: none; text-transform: none; }
+.step-done__tonight { text-align: center; text-decoration: none; padding: 14px 0; font-size: 11px; letter-spacing: 0.2em; color: var(--c-muted); }
+.journey-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #111015; border: 1px solid #2a2722; text-decoration: none; color: var(--c-accent); }
+.journey-row__count { flex: none; width: 28px; font-size: 11px; color: var(--c-text-3); }
+.journey-row__text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.journey-row__title { font-size: 14px; color: var(--c-text); }
+.journey-row__sub { font-size: 11px; color: var(--c-text-3); }
+.journey-done { padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+.journey-done__mark { display: flex; justify-content: center; }
+.journey-done__head { text-align: center; }
+.journey-done__ar { margin: 0; font-family: var(--font-kufi); font-weight: 500; font-size: 22px; color: var(--c-accent); }
+.journey-done__title { margin: 2px 0 0; font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 30px; line-height: 1.2; color: var(--c-text); }
+.t-eyebrow.journey-done__next { margin: 6px 0 -6px; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--c-bg); color: var(--c-text); font-family: var(--font-ui); }
+button { font: inherit; color: inherit; }
+a { color: var(--c-accent); }
+.reader-frame { position: relative; width: 390px; height: 844px; overflow: hidden; padding-top: 24px; background: var(--c-bg); }
+.verse { margin-inline: 28px; }
+.reader__fold { position: absolute; bottom: 110px; }
+.tabbar { position: absolute; width: 350px; }
+</style>
+</helmet>
+<div class="reader-frame">
+  <div class="verse">
+    <p class="verse__ar" lang="ar" dir="rtl">وَلَكِن حُبُّ مَن سَكَنَ الدِيارا</p>
+    <p class="verse__en">but love of the one who lived in them.</p>
+  </div>
+  <section class="end" aria-label="End of poem"><p class="end__mark">END · <span lang="ar" class="ar" style="font-size: 14px; letter-spacing: 0px;">تمّت</span></p></section>
+  <section class="step-done" aria-label="Your first seven progress"><h2 class="t-eyebrow step-done__name">YOUR FIRST SEVEN</h2><div class="journey-done"><div class="journey-done__mark"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="var(--c-accent)"><path d="M21.82 21.82 L98.18 21.82 L98.18 98.18 L21.82 98.18 Z" stroke-width="2"></path><path d="M60 6 L114 60 L60 114 L6 60 Z" stroke-width="2"></path><path d="M43.93 21.2 L98.8 43.93 L76.07 98.8 L21.2 76.07 Z" stroke-width="2.6"></path><path d="M76.07 21.2 L98.8 76.07 L43.93 98.8 L21.2 43.93 Z" stroke-width="2.6"></path><path d="M38.79 38.79 L81.21 38.79 L81.21 81.21 L38.79 81.21 Z" stroke-width="3.2"></path><path d="M60 30 L90 60 L60 90 L30 60 Z" stroke-width="3.2"></path><path d="M53.11 43.37 L76.63 53.11 L66.89 76.63 L43.37 66.89 Z" stroke-width="3.8"></path><path d="M66.89 43.37 L76.63 66.89 L53.11 76.63 L43.37 53.11 Z" stroke-width="3.8"></path></g><circle cx="60" cy="60" r="5" fill="var(--c-accent)"></circle></svg></div><div class="journey-done__head"><p lang="ar" class="journey-done__ar">سبع سماوات</p><h3 class="journey-done__title">All seven, complete.</h3></div><p class="t-eyebrow t-eyebrow--accent journey-done__next">YOUR NEXT JOURNEY</p><a href="#" class="journey-row"><span class="journey-row__count">0/5</span><span class="journey-row__text"><span class="journey-row__title">Home</span><span class="journey-row__sub">The desert camp to Palestine</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a></div><a href="#" class="step-done__all">See all seven<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a><a href="#" class="step-done__tonight">BACK TO TONIGHT</a></section>
+  <div class="reader__fold"><button class="reader__mark" aria-label="Actions"><svg width="34" height="34" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="var(--c-accent)"><path d="M21.82 21.82 L98.18 21.82 L98.18 98.18 L21.82 98.18 Z" stroke-width="2"></path><path d="M60 6 L114 60 L60 114 L6 60 Z" stroke-width="2"></path><path d="M43.93 21.2 L98.8 43.93 L76.07 98.8 L21.2 76.07 Z" stroke-width="2.6"></path><path d="M76.07 21.2 L98.8 76.07 L43.93 98.8 L21.2 43.93 Z" stroke-width="2.6"></path><path d="M38.79 38.79 L81.21 38.79 L81.21 81.21 L38.79 81.21 Z" stroke-width="3.2"></path><path d="M60 30 L90 60 L60 90 L30 60 Z" stroke-width="3.2"></path><path d="M53.11 43.37 L76.63 53.11 L66.89 76.63 L43.37 66.89 Z" stroke-width="3.8"></path><path d="M66.89 43.37 L76.63 66.89 L53.11 76.63 L43.37 53.11 Z" stroke-width="3.8"></path></g><circle cx="60" cy="60" r="5" fill="var(--c-accent)"></circle></svg></button><span class="reader__progress" aria-hidden="true"><span style="width: 86%;"></span></span></div>
+  <nav aria-label="Main" class="tabbar tabbar--reader tabbar--reader-visible"><a aria-label="Journey" href="#" class="tabbar__tab"><svg width="22" height="22" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M21.82 21.82 L98.18 21.82 L98.18 98.18 L21.82 98.18 Z" stroke-width="2.2"></path><path d="M60 6 L114 60 L60 114 L6 60 Z" stroke-width="2.2"></path><path d="M43.93 21.2 L98.8 43.93 L76.07 98.8 L21.2 76.07 Z" stroke-width="2.8600000000000003"></path><path d="M76.07 21.2 L98.8 76.07 L43.93 98.8 L21.2 43.93 Z" stroke-width="2.8600000000000003"></path><path d="M38.79 38.79 L81.21 38.79 L81.21 81.21 L38.79 81.21 Z" stroke-width="3.5200000000000005"></path><path d="M60 30 L90 60 L60 90 L30 60 Z" stroke-width="3.5200000000000005"></path><path d="M53.11 43.37 L76.63 53.11 L66.89 76.63 L43.37 66.89 Z" stroke-width="4.18"></path><path d="M66.89 43.37 L76.63 66.89 L53.11 76.63 L43.37 53.11 Z" stroke-width="4.18"></path></g><circle cx="60" cy="60" r="5" fill="currentColor"></circle></svg></a><a aria-label="Explore" aria-current="location" href="#" class="tabbar__tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg>EXPLORE</a><a aria-label="Library" href="#" class="tabbar__tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></a><a aria-label="You" href="#" class="tabbar__tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

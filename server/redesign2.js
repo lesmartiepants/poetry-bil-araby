@@ -1,5 +1,7 @@
+import { createHash } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
+import poemLengths from '../web/core/logic/poem-lengths.json' with { type: 'json' };
 import {
   PCM_RATE,
   TTS_MODEL,
@@ -9,6 +11,7 @@ import {
   rawPcm,
   ttsBody,
 } from './recitation.js';
+import { alignRecitation, matchingAlignment } from './word-alignment.js';
 import { cardRequest, renderCardPng } from './share-card.js';
 import {
   byFit,
@@ -97,10 +100,19 @@ export function devEventsMiddleware(req, res, next) {
   next();
 }
 
+// Existing poem notes may quote an Arabic title inside otherwise English prose.
+function poetInsight(note, bioEn) {
+  const latinLetters =
+    typeof note === 'string' ? (note.match(/\p{Script=Latin}/gu)?.length ?? 0) : 0;
+  const arabicLetters =
+    typeof note === 'string' ? (note.match(/\p{Script=Arabic}/gu)?.length ?? 0) : 0;
+  return latinLetters > arabicLetters ? note.trim() : (bioEn?.trim() ?? '');
+}
+
 // ── Gemini, server-side only (no key ever reaches the client) ──────────────
 const PROMPTS = {
   explanation: ({ arabic, poet }) =>
-    `You are a guide to Arabic poetry for English readers. Poem by ${poet}:\n${arabic.join('\n')}\n\nReturn JSON {"meaning": string (one paragraph, plain English, what the poem says and how), "poet": string (two sentences on the poet)}.`,
+    `You are a guide to Arabic poetry for English readers. Poem by ${poet}:\n${arabic.join('\n')}\n\nReturn JSON {"meaning": string (one paragraph, plain English, what the poem says and how)}.`,
   gloss: ({ arabic, line, word }) =>
     `Arabic verse line: ${arabic[line]}\nWord number ${word + 1} (counting from the right): ${(arabic[line] ?? '').split(/\s+/)[word]}\n` +
     `Return JSON {"word": the word with vowel marks, ` +
@@ -220,7 +232,9 @@ export function memoryRecitations() {
   return {
     async get(id, voice) {
       const r = memory.get(`${id}:${voice}`);
-      return r ? { url: null, lineStarts: r.lineStarts, duration: r.duration } : null;
+      return r
+        ? { url: null, lineStarts: r.lineStarts, duration: r.duration, alignment: r.alignment }
+        : null;
     },
     async put(id, voice, row) {
       memory.set(`${id}:${voice}`, row);
@@ -230,25 +244,27 @@ export function memoryRecitations() {
     },
   };
 }
-/** The m4a goes to the public Supabase Storage bucket `recitations` (immutable path poem/voice.m4a); poem_audio keeps the small facts. */
+/** The delivery file is addressed by its bytes, so replacing a take never changes a published URL. */
 export function supabaseRecitations(pool, { url, key }) {
   const root = url.replace(/\/$/, '');
-  const pathOf = (id, voice) => `${id}/${voice}.m4a`;
+  const publicRow = (row) => ({
+    url: `${root}/storage/v1/object/public/recitations/${row.path}`,
+    lineStarts: row.line_starts,
+    duration: Number(row.duration),
+    alignment: row.word_alignment,
+  });
+  const get = async (id, voice) => {
+    const { rows } = await pool.query(
+      'SELECT path, line_starts, duration, word_alignment FROM poem_audio WHERE poem_id = $1 AND voice = $2',
+      [id, voice]
+    );
+    return rows.length ? publicRow(rows[0]) : null;
+  };
   return {
-    async get(id, voice) {
-      const { rows } = await pool.query(
-        'SELECT path, line_starts, duration FROM poem_audio WHERE poem_id = $1 AND voice = $2',
-        [id, voice]
-      );
-      if (!rows.length) return null;
-      return {
-        url: `${root}/storage/v1/object/public/recitations/${rows[0].path}`,
-        lineStarts: rows[0].line_starts,
-        duration: Number(rows[0].duration),
-      };
-    },
+    get,
     async put(id, voice, row) {
-      const path = pathOf(id, voice);
+      const revision = createHash('sha256').update(row.audio).digest('hex');
+      const path = `${id}/${voice}/${revision}.m4a`;
       const up = await fetch(`${root}/storage/v1/object/recitations/${path}`, {
         method: 'POST',
         headers: {
@@ -262,16 +278,27 @@ export function supabaseRecitations(pool, { url, key }) {
         signal: AbortSignal.timeout(30_000),
       });
       if (!up.ok) throw new Error(`Storage ${up.status}`);
-      await pool.query(
-        `INSERT INTO poem_audio (poem_id, voice, path, line_starts, duration, model) VALUES ($1, $2, $3, $4, $5, $6)
+      const { rows } = await pool.query(
+        `INSERT INTO poem_audio (poem_id, voice, path, line_starts, duration, model, word_alignment)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
          ON CONFLICT (poem_id, voice) ${
-           row.replace // the pre-generation script replaces rows an older model made
-             ? 'DO UPDATE SET path = EXCLUDED.path, line_starts = EXCLUDED.line_starts, duration = EXCLUDED.duration, model = EXCLUDED.model'
+           row.replace
+             ? 'DO UPDATE SET path = EXCLUDED.path, line_starts = EXCLUDED.line_starts, duration = EXCLUDED.duration, model = EXCLUDED.model, word_alignment = EXCLUDED.word_alignment'
              : 'DO NOTHING'
-         }`,
-        [id, voice, path, JSON.stringify(row.lineStarts), row.duration, row.model]
+         }
+         RETURNING path, line_starts, duration, word_alignment`,
+        [
+          id,
+          voice,
+          path,
+          JSON.stringify(row.lineStarts),
+          row.duration,
+          row.model,
+          row.alignment ?? null,
+        ]
       );
-      return `${root}/storage/v1/object/public/recitations/${path}`;
+      // Another batch or API instance can have published a different take while we generated.
+      return rows.length ? publicRow(rows[0]) : get(id, voice);
     },
     async read() {
       return null; // served from Storage directly
@@ -281,10 +308,10 @@ export function supabaseRecitations(pool, { url, key }) {
 
 export function registerRedesign2(
   app,
-  { pool, log, contentExpr, servingFilters, gemini, tts, recitations }
+  { pool, log, contentExpr, servingFilters, gemini, tts, recitations, align = alignRecitation }
 ) {
-  const servable = (alias = 'p') =>
-    `${alias}.id IN (SELECT p.id FROM poems p WHERE p.full_poem_id IS NULL ${servingFilters()})`;
+  const servable = (alias = 'p', filters) =>
+    `${alias}.id IN (SELECT p.id FROM poems p WHERE p.full_poem_id IS NULL ${servingFilters(filters)})`;
   let bandsCache = null;
 
   async function bands() {
@@ -423,12 +450,26 @@ export function registerRedesign2(
 
   app.get('/api/v2/poems', async (req, res) => {
     try {
-      const { feeling, era, band, poet } = req.query;
-      // A poet page lists the catalogue for a chosen author. Discovery shelves
-      // still use the serving rules, including when narrowed to that author.
-      const authorOnly = Boolean(poet && !feeling && !era && !band);
-      const where = authorOnly ? ['p.full_poem_id IS NULL'] : [servable()];
+      const { feeling, era, band, poet, length } = req.query;
+      const lengthBand = poemLengths.find((item) => item.key === length);
+      if (length !== undefined && !lengthBand) return res.json([]);
+      // A poet page lists the full author's catalogue. Length shelves apply their own line ranges.
+      const authorOnly = Boolean(poet && !feeling && !era && !band && !lengthBand);
+      const where = authorOnly
+        ? ['p.full_poem_id IS NULL']
+        : [servable('p', { useLengthLimit: !lengthBand })];
       const args = [];
+      if (lengthBand) {
+        // Count the same nonblank, asterisk- or newline-separated lines as splitLines.
+        const lineCount = `regexp_count(COALESCE(${contentExpr()}, ''), '[^*[:space:]][^*\n]*')`;
+        args.push(lengthBand.min);
+        let clause = `${lineCount} >= $${args.length}::int`;
+        if (lengthBand.max !== null) {
+          args.push(lengthBand.max);
+          clause = `${lineCount} BETWEEN $${args.length - 1}::int AND $${args.length}::int`;
+        }
+        where.push(clause);
+      }
       if (feeling) {
         args.push(feeling);
         where.push(
@@ -477,22 +518,33 @@ export function registerRedesign2(
       // Older clients can still request recommendations through this route.
       if (kind === 'doors') return res.json(await doors(id, parseSteer(req.query)));
       const hit = await pool.query(
-        'SELECT payload FROM poem_ai_text WHERE poem_id = $1 AND kind = $2 AND key = $3',
+        `SELECT a.payload, po.bio_en
+         FROM poem_ai_text a
+         LEFT JOIN poems p ON p.id = a.poem_id AND a.kind = 'explanation'
+         LEFT JOIN poets po ON po.id = p.poet_id
+         WHERE a.poem_id = $1 AND a.kind = $2 AND a.key = $3`,
         [id, kind, key]
       );
       // Glosses cached before translation/rootMeaning/built existed are regenerated once and the row
       // updated, so old glosses heal on first open. If regeneration fails the stale one is still served.
       const stale = hit.rows.length && kind === 'gloss' && !glossComplete(hit.rows[0].payload);
-      if (hit.rows.length && !stale) return res.json({ ...hit.rows[0].payload, cached: true });
+      if (hit.rows.length && !stale) {
+        const { payload, bio_en } = hit.rows[0];
+        return res.json({
+          ...payload,
+          ...(kind === 'explanation' ? { poet: poetInsight(payload.poet, bio_en) } : {}),
+          cached: true,
+        });
+      }
       const { rows } = await pool.query(
-        `SELECT p.id, ${contentExpr()} AS arabic, p.cached_explanation, p.cached_author_bio, po.bio AS poet_bio, COALESCE(po.name_en, po.name) AS poet_en FROM poems p JOIN poets po ON po.id = p.poet_id WHERE p.id = $1`,
+        `SELECT p.id, ${contentExpr()} AS arabic, p.cached_explanation, po.bio_en, COALESCE(po.name_en, po.name) AS poet_en FROM poems p JOIN poets po ON po.id = p.poet_id WHERE p.id = $1`,
         [id]
       );
       if (!rows.length) return res.status(404).json({ error: 'Poem not found' });
       const r = rows[0];
       let payload = null;
       if (kind === 'explanation' && r.cached_explanation) {
-        payload = { meaning: r.cached_explanation, poet: r.poet_bio || r.cached_author_bio || '' };
+        payload = { meaning: r.cached_explanation };
       } else if (gemini) {
         payload = await gemini(kind, {
           arabic: splitLines(r.arabic),
@@ -500,11 +552,11 @@ export function registerRedesign2(
           line: Number(req.query.line) || 0,
           word: Number(req.query.word) || 0,
         });
-        if (kind === 'explanation' && payload && !payload.poet)
-          payload.poet = r.poet_bio || r.cached_author_bio || '';
       }
       if (!payload && stale) return res.json({ ...hit.rows[0].payload, cached: true });
       if (!payload) return res.status(503).json({ error: 'AI text unavailable' });
+      // The profile fallback belongs in the response so a bio edit reaches old insights.
+      if (kind === 'explanation') payload = { meaning: payload.meaning };
       await pool.query(
         `INSERT INTO poem_ai_text (poem_id, kind, key, payload, model) VALUES ($1, $2, $3, $4, $5) ON CONFLICT ${
           stale
@@ -513,14 +565,16 @@ export function registerRedesign2(
         }`,
         [id, kind, key, payload, gemini ? 'gemini' : 'cached']
       );
-      res.json(payload);
+      res.json(
+        kind === 'explanation' ? { ...payload, poet: poetInsight(null, r.bio_en) } : payload
+      );
     } catch (e) {
       fail(res, 'ai', e);
     }
   });
 
   // ── Recitation: one audio file per poem and voice, generated once ───────────
-  // GET /api/v2/poems/:id/recitation?voice=      -> { url, lineStarts, duration } (generates on a miss)
+  // GET /api/v2/poems/:id/recitation?voice=      -> audio URL and available cues (generates on a miss)
   // GET /api/v2/poems/:id/recitation.m4a?voice=  -> the audio itself (immutable, so browsers keep it)
   const ttsIp = new Map(); // ip -> recent generation times (only cache misses count)
   const ttsDay = { day: '', n: 0 };
@@ -549,7 +603,7 @@ export function registerRedesign2(
   const ttsParse = (req) => {
     const id = Number(req.params.id);
     const voice = String(req.query.voice ?? 'Enceladus');
-    return Number.isInteger(id) && TTS_VOICES.includes(voice) ? { id, voice } : null;
+    return Number.isInteger(id) && id > 0 && TTS_VOICES.includes(voice) ? { id, voice } : null;
   };
   app.get('/api/v2/poems/:id/recitation', async (req, res) => {
     const q = ttsParse(req);
@@ -558,23 +612,37 @@ export function registerRedesign2(
     const url = `/api/v2/poems/${id}/recitation.m4a?voice=${voice}`;
     try {
       const store = pickStore();
-      const hit = (await store.get(id, preferredVoice(id, voice))) ?? (await store.get(id, voice));
+      const preferred = preferredVoice(id, voice);
+      const hit =
+        (await store.get(id, preferred)) ??
+        (preferred !== voice ? await store.get(id, voice) : null);
       // ?stored=1: a cheap lookup that never generates. The player asks first, then streams from Live on a miss.
       if (!hit && req.query.stored === '1') return res.json({ cached: false });
+      const poemLines = async () => {
+        const { rows } = await pool.query(
+          // The reader opens excerpts by ID, including ones excluded from discovery.
+          `SELECT ${contentExpr()} AS arabic FROM poems p WHERE p.id = $1`,
+          [id]
+        );
+        return rows.length ? splitLines(rows[0].arabic) : null;
+      };
+      const payload = (row, lines) => {
+        const cues = lines ? matchingAlignment(row.alignment, lines, row.duration) : null;
+        return {
+          url: row.url ?? url,
+          lineStarts: cues?.lineStarts ?? row.lineStarts,
+          duration: row.duration,
+          ...(cues && { wordStarts: cues.wordStarts }),
+        };
+      };
       if (hit)
         return res.json({
-          url: hit.url ?? url,
-          lineStarts: hit.lineStarts,
-          duration: hit.duration,
+          ...payload(hit, hit.alignment ? await poemLines() : null),
           cached: true,
         });
       if (!tts) return res.status(503).json({ error: 'Recitation unavailable' });
-      const { rows } = await pool.query(
-        `SELECT ${contentExpr()} AS arabic FROM poems p WHERE p.id = $1 AND ${servable('p')}`,
-        [id]
-      );
-      if (!rows.length) return res.status(404).json({ error: 'Poem not found' });
-      const lines = splitLines(rows[0].arabic);
+      const lines = await poemLines();
+      if (!lines) return res.status(404).json({ error: 'Poem not found' });
       const k = `${id}:${voice}`;
       if (!ttsInflight.has(k)) {
         // Both takes were refused a moment ago: answer straight away, no Gemini call, no budget spent.
@@ -619,16 +687,19 @@ export function registerRedesign2(
               duration,
               model: out.model,
             };
-            // Storage returns its public URL; the memory store serves the .wav route itself.
-            const stored = await store.put(id, voice, row);
-            if (typeof stored === 'string') row.url = stored;
-            return row;
+            try {
+              const alignment = await align({ audio: row.audio, lines, duration });
+              row.alignment = matchingAlignment(alignment, lines, duration);
+            } catch (error) {
+              log.error?.('V2', `recitation ${id}:${voice} word alignment: ${error.message}`);
+            }
+            return (await store.put(id, voice, row)) ?? row;
           })().finally(() => ttsInflight.delete(k))
         );
       }
       const made = await ttsInflight.get(k);
       if (!made) return res.status(503).json({ error: 'Recitation unavailable' });
-      res.json({ url: made.url ?? url, lineStarts: made.lineStarts, duration: made.duration });
+      res.json(payload(made, lines));
     } catch (e) {
       fail(res, 'recitation', e);
     }
@@ -653,7 +724,7 @@ export function registerRedesign2(
 
   // ── Poets ────────────────────────────────────────────────────────────────
   const POET_SELECT = `
-    SELECT po.slug, po.name AS name_ar, COALESCE(po.name_en, po.name) AS name_en, e.slug AS era_key, po.region, po.bio,
+    SELECT po.slug, po.name AS name_ar, COALESCE(po.name_en, po.name) AS name_en, e.slug AS era_key, po.region, po.bio_en,
            po.birth_year, po.death_year, po.active_year,
            (SELECT COUNT(*)::int FROM poems p WHERE p.poet_id = po.id AND p.full_poem_id IS NULL) AS poem_count
     FROM poets po LEFT JOIN eras e ON e.id = po.era_id`;
@@ -671,7 +742,7 @@ export function registerRedesign2(
           : r.active_year
             ? `fl. ${r.active_year}`
             : '',
-    bio: r.bio ?? '',
+    bio: r.bio_en?.trim() ?? '',
     poemCount: r.poem_count,
     initial: [...(r.name_ar ?? 'ش').replace(/^(ال|أبو |ابن )/, '')][0] ?? 'ش',
   });

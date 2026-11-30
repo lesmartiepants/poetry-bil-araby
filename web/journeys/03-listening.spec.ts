@@ -21,7 +21,7 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: /ORUS/ }).click();
+    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
     const sheet = page.getByRole('dialog', { name: 'Choose a voice' });
     await expect(sheet.getByRole('radiogroup', { name: 'Male voices', exact: true }).getByRole('radio')).toHaveText([/Orus/, /Enceladus/, /Iapetus/]);
     await expect(sheet.getByRole('radiogroup', { name: 'Female voices', exact: true }).getByRole('radio')).toHaveText([/Sulafat/, /Zephyr/, /Autonoe/]);
@@ -30,7 +30,7 @@ test.describe('Area 3 · Listening', () => {
     expect(groups).toEqual(['Male voices', 'Female voices']);
     await sheet.getByRole('radio', { name: /Enceladus/ }).click();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: /ENCELADUS/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Voice, Enceladus', exact: true })).toBeVisible();
     // Closing the sheet pops its own history entry; let that settle before leaving the page.
     await expect.poll(() => page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null)).toBeNull();
     await page.goto('./you/reciter');
@@ -60,49 +60,63 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page, { 'mock.failVoice': 'Autonoe' });
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: /ORUS/ }).click();
+    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
     await page.getByRole('dialog', { name: 'Choose a voice' }).getByRole('radio', { name: /Autonoe/ }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Autonoe isn’t available now. Still reciting in Orus.' })).toBeVisible();
   });
 
-  test('3.4–3.6 scrolling keeps the full player; the fan shows Pause and the recitation keeps going', async ({ page }) => {
+  test('3.4–3.6 scrolling keeps the full listening bar and the recitation keeps going', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
     await expect(page.locator('.word--now')).toHaveCount(1, { timeout: 3000 });
-    await page.evaluate(() => window.scrollTo(0, 600));
     const player = page.getByRole('navigation', { name: 'Now playing' });
-    // No collapsed pill: the voice picker, the segments and the notices stay at every scroll position.
-    await expect(player.locator('.player__voice')).toBeVisible();
-    await expect(player.locator('.player__segs')).toBeVisible();
-    await expect(page.locator('.player--pill')).toHaveCount(0);
-    await expect(player.getByRole('button', { name: 'Show the player' })).toHaveCount(0);
+    const voice = player.locator('.player__voice');
+    const width = await player.evaluate((bar) => bar.getBoundingClientRect().width);
+    const tabs = page.getByRole('navigation', { name: 'Main' });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(tabs).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(voice).toBeVisible();
+    expect(await player.evaluate((bar) => bar.getBoundingClientRect().width)).toBe(width);
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
+
+    await page.evaluate(() => window.scrollBy(0, -24));
+    await expect(tabs).toBeVisible(); // a deliberate scroll up keeps the tab bar (it follows the scroll)
+    await expect(voice).toBeVisible();
+    expect(await player.evaluate((bar) => bar.getBoundingClientRect().width)).toBe(width);
+
     await player.getByRole('button', { name: 'More actions' }).click();
     await expect(page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Pause' })).toBeVisible();
     await page.getByRole('button', { name: 'Close actions' }).click();
-    await expect(player.getByText(/LINE 2 OF 4/)).toBeVisible({ timeout: 6000 });
+    await expect(player.getByText(/LINE [2-4] OF 4/)).toBeVisible({ timeout: 6000 });
   });
 
-  test('3.4 the page follows the voice line by line, and holds still after a manual scroll', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 520 });
+  test('3.4 read-along follows verses and stops at the poem end', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 620 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    const inView = (line: number) => page.locator(`[data-line='${line}']`).evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return r.top >= 0 && r.bottom <= innerHeight - 100; // above the player bar
-    });
-    await expect.poll(() => inView(1), { timeout: 8000 }).toBe(true);
-    await expect(page.locator('.verse--active')).toHaveAttribute('data-line', '1');
-    await expect.poll(() => inView(2), { timeout: 8000 }).toBe(true);
-    await expect(page.locator('.verse--active')).toHaveAttribute('data-line', '2');
-    // A wheel by the reader holds the page for a few seconds: the next line advances without moving it.
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.mouse.wheel(0, 1);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(page.locator('.verse--active')).toHaveAttribute('data-line', '3', { timeout: 8000 });
-    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(5); // the wheel's own pixel, no follow-scroll
+
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    const scrollY = () => page.evaluate(() => window.scrollY);
+    await expect(player.getByText('LINE 2 OF 4')).toBeVisible();
+    await expect.poll(scrollY).toBeGreaterThan(20);
+
+    await page.mouse.move(100, 280);
+    await page.mouse.wheel(0, -800);
+    await expect.poll(scrollY).toBe(0);
+    // The next verse starts after the scroll grace period, even though playback kept running.
+    await expect(player.getByText('LINE 3 OF 4')).toBeVisible();
+    await expect.poll(scrollY).toBeGreaterThan(20);
+    const lastVerse = page.locator('[data-line="3"]');
+    await expect.poll(() => lastVerse.evaluate((verse) =>
+      document.querySelector('.player')!.getBoundingClientRect().top - verse.getBoundingClientRect().bottom,
+    )).toBeGreaterThanOrEqual(15);
+    const endScroll = await scrollY();
+    await expect(lastVerse.locator('.word--now[data-word="4"]')).toBeVisible();
+    await expect.poll(scrollY).toBe(endScroll);
   });
 
   test('3.1 loading shows a spinner, then Pause once playing', async ({ page }) => {
@@ -196,6 +210,7 @@ test.describe('Area 3 · Listening', () => {
     await expect(sheet.getByText('Couldn’t play that word.')).toBeVisible();
     await expect(sheet.getByRole('button', { name: 'Hear this word' })).toBeVisible();
   });
+
 
   test('3.9 a recitation that stalls says where it stopped and resumes from there', async ({ page }) => {
     await fresh(page, { 'mock.stall': '1' });

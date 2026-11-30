@@ -44,6 +44,53 @@ test.describe('Area 2 · Reading', () => {
     await expect(page.getByRole('heading', { name: 'أمرُّ على الديار' })).toBeVisible();
   });
 
+  test('2.5 the first-use Insights hint opens the sheet and stays dismissed on later poems', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 560 });
+    await fresh(page);
+    await page.goto('./journey');
+    const enter = page.getByRole('link', { name: 'Enter the poem' });
+    await enter.scrollIntoViewIfNeeded();
+    await enter.tap();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    const hint = page.getByRole('button', { name: 'See what the poem means and learn about who wrote it.' });
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await hint.tap();
+    const sheet = page.getByRole('dialog', { name: 'Insights' });
+    await expect(sheet.getByText(/kisses the walls/)).toBeVisible();
+    await sheet.getByRole('button', { name: 'Done' }).click();
+    await expect(page.getByRole('button', { name: /^insights$/i })).toBeFocused();
+    await page.goto('./p/qifa');
+    await expect(page.getByRole('button', { name: /^insights$/i })).toBeVisible();
+    await expect(page.locator('.walkthrough-hint')).toHaveAttribute('aria-hidden', 'true');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('reader.insightsHint.v1'))).toBe('true');
+  });
+
+  test('2.5 closing the first-use hint leaves the dock available', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 570 });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    const hint = page.getByRole('button', { name: 'See what the poem means and learn about who wrote it.' });
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await page.getByRole('button', { name: 'Dismiss hint' }).tap();
+    await expect(hint).toHaveCount(0);
+    const insights = page.getByRole('button', { name: /^insights$/i });
+    await expect(insights).toBeFocused();
+    await insights.tap();
+    await expect(page.getByRole('dialog', { name: 'Insights' })).toBeVisible();
+  });
+
+  test('2.5 scrolling dismisses the first-use hint and it stays hidden when the dock returns', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    const hint = page.getByRole('button', { name: 'See what the poem means and learn about who wrote it.' });
+    await expect(hint).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 130));
+    await expect(hint).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.getByRole('button', { name: /^insights$/i })).toBeVisible();
+    await expect(page.locator('.walkthrough-hint')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   test('2.6 tap a word shows its root and meaning in this line', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
@@ -139,13 +186,130 @@ test.describe('Area 2 · Reading', () => {
     await expect(page.getByRole('link', { name: 'Enter the poem' })).toBeVisible();
   });
 
-  test('2.2–2.3 scrolling folds the dock into the mark, which opens the fan', async ({ page }) => {
+  test('2.2–2.3 the folded mark glides up to open the fan and bottom tabs', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 550 });
     await fresh(page);
     await page.goto('./p/amurru');
     await expect(page.getByRole('navigation', { name: 'Poem actions' })).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2));
-    await page.getByRole('button', { name: 'Actions' }).click();
+    await expect(page.getByRole('region', { name: 'Where the guide would take you next' }).getByRole('link')).toHaveCount(3);
+    await page.evaluate(() => window.scrollTo(0, 130));
+    const mark = page.getByRole('button', { name: 'Actions', exact: true });
+    const close = page.getByRole('button', { name: 'Close actions' });
+    const tabs = page.getByRole('navigation', { name: 'Main' });
+    const journey = tabs.getByRole('link', { name: 'Journey' });
+    await expect(mark).toBeInViewport({ ratio: 1 });
+    await expect(tabs).toHaveCount(0);
+    const anchor = (await mark.boundingBox())!;
+    expect(anchor.y + anchor.height).toBe(550 - 46);
+
+    await mark.tap();
     await expect(page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Insights' })).toBeVisible();
+    await expect(journey).toBeInViewport();
+    await expect.poll(async () => (await close.boundingBox())?.y).toBe(anchor.y - 72);
+    expect((await close.boundingBox())?.x).toBe(anchor.x);
+    const nav = (await tabs.boundingBox())!;
+    expect(anchor.y - 72 + anchor.height).toBeLessThan(nav.y);
+    await close.tap();
+    // The bar the mark brought up stays, with the mark riding above it, until the next scroll down.
+    await expect(tabs).toHaveCount(1);
+    await expect.poll(async () => (await mark.boundingBox())?.y).toBe(anchor.y - 72);
+
+    await mark.tap();
+    await journey.tap();
+    await expect(page).toHaveURL(/\/new\/journey$/);
+  });
+
+  test('2.2 scrolling up restores the action bar and brings the bottom tabs back', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 550 });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    const actions = page.getByRole('navigation', { name: 'Poem actions' });
+    const mark = page.getByRole('button', { name: 'Actions', exact: true });
+    const tabs = page.getByRole('navigation', { name: 'Main' });
+    await expect(actions).toBeVisible();
+    const guide = page.getByRole('region', { name: 'Where the guide would take you next' });
+    await expect(guide.getByRole('link')).toHaveCount(3);
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => window.scrollTo(0, 130));
+    await expect(mark).toBeVisible();
+    await expect(tabs).toHaveCount(0);
+    await expect(actions).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo(0, 100));
+    await expect(actions.getByRole('button', { name: /Insights/i })).toBeVisible();
+    await expect(tabs).toHaveCount(1);
+    await expect(mark).toHaveCount(0);
+
+    const toEnd = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await toEnd();
+    await expect(tabs.getByRole('link', { name: 'Explore' })).toBeInViewport();
+    await expect(actions).toHaveCount(0);
+    await page.evaluate(() => window.scrollBy(0, -24));
+    await expect(actions.getByRole('button', { name: /Listen/i })).toBeInViewport();
+    await expect(actions.getByRole('button', { name: /Insights/i })).toBeVisible();
+    await expect(actions.getByRole('button', { name: 'Keep', exact: true })).toBeVisible();
+    await expect(actions.getByRole('button', { name: 'Share', exact: true })).toBeVisible();
+    await expect(tabs).toHaveCount(1);
+    await expect(mark).toHaveCount(0);
+    await toEnd();
+    await expect(tabs.getByRole('link', { name: 'Journey' })).toBeInViewport();
+    await expect(actions).toHaveCount(0);
+  });
+
+  test('2.2 returning to a poem from another tab restores its original tab and can exit the reader', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await fresh(page);
+    await page.goto('./journey');
+    await page.getByRole('link', { name: 'Enter the poem' }).tap();
+    const tabs = page.getByRole('navigation', { name: 'Main' });
+    const journey = tabs.getByRole('link', { name: 'Journey', exact: true });
+    const explore = tabs.getByRole('link', { name: 'Explore', exact: true });
+    const revealTabs = async () => {
+      await expect(page.getByTestId('reader')).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(journey).toBeInViewport();
+    };
+    await revealTabs();
+    const tonight = page.url();
+    await expect(journey).toHaveAttribute('aria-current', 'location');
+    await explore.tap();
+    await expect(page).toHaveURL(/\/new\/explore$/);
+    await journey.tap();
+    await expect(page).toHaveURL(tonight);
+    await revealTabs();
+    await expect(journey).toHaveAttribute('aria-current', 'location');
+    await journey.tap();
+    await expect(page).toHaveURL(/\/new\/journey$/);
+  });
+
+  test('2.2 a remembered copy of the current poem still lets the reader switch tabs', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await expect(page.getByTestId('reader')).toBeVisible();
+    await page.evaluate(() => {
+      sessionStorage.setItem('nav.tab.journey', JSON.stringify({ loc: '/p/amurru?from=tonight', y: 300 }));
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    const tabs = page.getByRole('navigation', { name: 'Main' });
+    await expect(tabs.getByRole('link', { name: 'Explore', exact: true })).toHaveAttribute('aria-current', 'location');
+    await tabs.getByRole('link', { name: 'Journey', exact: true }).tap();
+    await expect(page).toHaveURL(/\/new\/journey$/);
+  });
+
+  test('2.1 the back caret stays tappable after scrolling and returns to the previous poem', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    const guide = page.getByRole('region', { name: 'Where the guide would take you next' });
+    await guide.getByRole('link').first().click();
+    await expect(page).toHaveURL(/\/p\/qifa$/);
+    await expect(guide.getByRole('link')).toHaveCount(3);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeInViewport();
+    const back = page.getByRole('button', { name: 'Back', exact: true });
+    await expect(back).toBeInViewport({ ratio: 1 });
+    await back.tap();
+    await expect(page).toHaveURL(/\/p\/amurru$/);
   });
 
   test('2.2 scrolling down folds the dock; a small scroll up brings it back, jitter does not', async ({ page }) => {

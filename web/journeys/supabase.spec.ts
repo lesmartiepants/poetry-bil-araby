@@ -221,10 +221,14 @@ test.describe('@live @supabase per-user data', () => {
     const user = await newUser();
     const page = await as(browser, user);
     await page.goto('./journey/fixture-journey');
+    const saved = page.waitForResponse((r) =>
+      new URL(r.url()).pathname === '/rest/v1/progress' && r.request().method() === 'POST' && r.ok());
     await page.getByRole('link', { name: /HEAVEN 1/ }).last().click();
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
-    await page.getByRole('link', { name: 'Heaven 1 complete' }).click();
-    await expect(page.getByText(/Heaven one/)).toBeVisible();
+    const footer = page.getByRole('region', { name: 'Fixture journey progress' });
+    await expect(footer.getByRole('img', { name: '1 of 3 read, current heaven 1' })).toBeVisible();
+    await expect(footer.getByRole('link', { name: /HEAVEN 2 OF 3/ })).toBeVisible();
+    await saved;
     const other = await as(browser, user);
     await other.goto('./journey/fixture-journey');
     await expect(other.getByText('JOURNEY · 1 OF 3 READ')).toBeVisible();

@@ -1,9 +1,9 @@
 // Area 9 · Journey and first run (9.1–9.10).
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { api } from '@core/api';
-import { useCollection, useCollections, useDoors, useEras, useLastRead, usePoem, usePrefs, useProgress, useSetPrefs, useSetProgress, useTonight } from '@core/hooks';
+import { qk, useCollection, useCollections, useDoors, useEras, useLastRead, usePoem, usePrefs, useProgress, useSetPrefs, useSetProgress, useTonight } from '@core/hooks';
 import type { Collection } from '@core/types';
 import { Header, Pending, Segmented } from '@ds/primitives';
 import { useGoBack } from '@components/navigation';
@@ -228,100 +228,117 @@ export function JourneyScreen({ slug }: { slug: string }) {
   );
 }
 
-/** 9.7 A step complete: the path so far, and the next step's opening line. 9.8 when it was the last. */
+/** A step counts as read when its last verse is reached. */
+export function JourneyReaderEnd({ slug, step, atEnd }: { slug: string; step: number; atEnd: boolean }) {
+  const collection = useCollection(slug);
+  const j = collection.data;
+  const of = j?.poemIds.length ?? 0;
+  const qc = useQueryClient();
+
+  useEffect(() => {
+    if (!atEnd || step > of) return;
+    (async () => {
+      const mine = (await api.collections.progress()).find((p) => p.slug === slug);
+      if ((mine?.position ?? 0) >= step) return;
+      await api.collections.setProgress({ slug, position: step, saved: true, completedAt: step === of ? Date.now() : undefined });
+      await qc.invalidateQueries({ queryKey: qk.progress });
+    })().catch(() => {});
+  }, [atEnd, of, qc, slug, step]);
+
+  if (!j) return <div className="step-done"><Pending of={collection} lines={3} /></div>;
+  if (step > of) return null;
+  return <StepContinuation j={j} step={step} atEnd={atEnd} />;
+}
+
+/** Keep the standalone completion route available for existing links. */
 export function StepDone({ slug, step }: { slug: string; step: number }) {
-  const jq = useCollection(slug);
-  const j = jq.data;
-  const done = usePoem(j?.poemIds[step - 1] ?? '').data;
-  const next = usePoem(j?.poemIds[step] ?? '').data;
-  const [, nav] = useLocation();
+  const collection = useCollection(slug);
   const goBack = useGoBack();
-  if (!j) return <div className="screen pad" style={{ paddingTop: 120 }} aria-busy="true"><Pending of={jq} lines={5} /></div>;
-  const of = j.poemIds.length;
-  const finished = step >= of;
-  const theme = j.themes?.[step - 1];
-  const nextTheme = j.themes?.[step];
-  const art = collectionArt(j);
-  if (finished) return <JourneyDone j={j} />;
+  const j = collection.data;
+  if (!j) return <main className="screen pad" style={{ paddingTop: 120 }}><Pending of={collection} lines={5} /></main>;
+  const href = collectionHref(j);
   return (
     <div className="screen journey">
       <header className="step-done__top">
-        <button className="icon-btn" aria-label="Back to the poem" onClick={() => goBack(`/journey/${j.slug}`)}><Back /></button>
-        <span className="t-eyebrow">{j.titleEn.toUpperCase()}</span>
-        <span className="hdr__spacer" />
+        <button className="icon-btn" aria-label="Back to the poem" onClick={() => goBack(href)}><Back /></button>
       </header>
-      <main className="step-done">
-        <div className="step-done__marks" aria-label={`${step} of ${of} read`}>
-          {j.poemIds.map((_, i) => <span key={i} className={i === step - 1 ? 'is-now' : ''}><StepMark state={i < step ? 'read' : 'later'} /></span>)}
-        </div>
-        <div style={{ textAlign: 'center' }}>
-          <p className="step-done__title">{finished ? `You finished ${j.titleEn}.` : `${j.stepEn} ${word(step)}${theme ? `, ${theme.toLowerCase()}` : ''}.`}</p>
-          <p className="step-done__body">
-            {done ? `You read ${done.poetEn}’s poem to the end. ` : ''}
-            {finished ? 'Every step is read. The journey stays in your Library.' : `${word(of - step)[0].toUpperCase()}${word(of - step).slice(1)} ${(j.stepEn + (of - step === 1 ? '' : 's')).toLowerCase()} to go.`}
-          </p>
-        </div>
-        {!finished && next && (
-          <>
-            <p className="t-eyebrow t-eyebrow--accent" style={{ margin: '6px 0 -8px' }}>THE NEXT {j.stepEn.toUpperCase()}</p>
-            <Link href={stepHref(j, step, next.slug)} className="next-step panel" style={{ background: j.colour }}>
-              <Pattern {...art} scale={0.7} scrim={0.78} />
-              <span className="next-step__label">{j.stepEn.toUpperCase()} {step + 1} OF {of}{nextTheme ? ` · ${nextTheme.toUpperCase()}` : ''}</span>
-              <span lang="ar" dir="rtl" className="next-step__ar">{next.lines[0]?.ar}</span>
-              <span className="next-step__en">{next.lines[0]?.en}</span>
-              <span className="next-step__foot"><span>{next.poetEn} <span lang="ar" className="next-step__poet-ar">· {next.poetAr}</span></span><span className="next-step__read">READ <Chevron size={14} /></span></span>
-            </Link>
-          </>
-        )}
-        <Link href={`/journey/${slug}`} className="step-done__all">See all {word(of)}<Chevron /></Link>
-        <button className="step-done__enough" onClick={() => nav('/journey')}>{finished ? 'BACK TO TONIGHT' : 'ENOUGH FOR TONIGHT'}</button>
-      </main>
+      {Number.isInteger(step) && step > 0 && step <= j.poemIds.length
+        ? <StepContinuation j={j} step={step} atEnd />
+        : <Link className="step-done__all pad" href={href}>{j.titleEn}<Chevron /></Link>}
     </div>
   );
 }
+
+const collectionHref = (j: Collection) => `/${j.kind}/${j.slug}`;
+const resetScroll = () => requestAnimationFrame(() => window.scrollTo(0, 0));
+
+function StepContinuation({ j, step, atEnd }: { j: Collection; step: number; atEnd: boolean }) {
+  const of = j.poemIds.length;
+  const progress = useProgress().data?.find((p) => p.slug === j.slug);
+  const read = Math.min(of, Math.max(progress?.position ?? 0, atEnd ? step : 0));
+  const finished = read === of && step === of;
+  return (
+    <section className="step-done" aria-label={`${j.titleEn} progress`}>
+      <h2 className="t-eyebrow step-done__name">{j.titleEn.toUpperCase()}</h2>
+      <div className="step-done__marks" role="img" aria-label={`${read} of ${of} read, current ${j.stepEn.toLowerCase()} ${step}`}>
+        {j.poemIds.map((_, i) => <span key={i} className={i === step - 1 ? 'is-now' : ''}><StepMark state={i < read ? 'read' : 'later'} /></span>)}
+      </div>
+      {step < of ? <NextStep j={j} step={step} /> : finished ? <JourneyCompletion j={j} /> : null}
+      <Link href={collectionHref(j)} className="step-done__all" onClick={resetScroll}>See all {word(of)}<Chevron /></Link>
+      {finished ? <Link className="step-done__tonight" href="/journey" onClick={resetScroll}>BACK TO TONIGHT</Link> : null}
+    </section>
+  );
+}
+
+function NextStep({ j, step }: { j: Collection; step: number }) {
+  const next = usePoem(j.poemIds[step]);
+  const theme = j.themes?.[step];
+  const label = j.stepEn.toUpperCase();
+  return (
+    <div className="step-done__next">
+      <h3 className="t-eyebrow t-eyebrow--accent">THE NEXT {label}</h3>
+      {!next.data ? <Pending of={next} lines={3} /> : (
+        <Link href={stepHref(j, step, next.data.slug)} className="next-step panel" onClick={resetScroll} style={{ background: j.colour }}>
+          <Pattern {...collectionArt(j)} scale={0.7} scrim={0.78} />
+          <span className="next-step__label">{label} {step + 1} OF {j.poemIds.length}{theme ? ` · ${theme.toUpperCase()}` : ''}</span>
+          <span lang="ar" dir="rtl" className="next-step__ar">{next.data.lines[0]?.ar}</span>
+          <span className="next-step__en">{next.data.lines[0]?.en}</span>
+          <span className="next-step__foot">
+            <span>{next.data.poetEn} <span className="next-step__poet-ar">· <bdi lang="ar" dir="rtl">{next.data.poetAr}</bdi></span></span>
+            <span className="next-step__read">
+              <span className="next-step__read-label">READ</span>
+              <Chevron size={16} />
+            </span>
+          </span>
+        </Link>
+      )}
+    </div>
+  );
+}
+
 /** 9.8 The last step read: the whole journey complete, and where to go next. */
-function JourneyDone({ j }: { j: Collection }) {
-  const goBack = useGoBack();
+function JourneyCompletion({ j }: { j: Collection }) {
   const others = useCollections('journey').data?.filter((x) => x.slug !== j.slug).slice(0, 2) ?? [];
   const prog = useProgress().data;
-  const first = usePoem(j.poemIds[0] ?? '').data;
-  const last = usePoem(j.poemIds[j.poemIds.length - 1] ?? '').data;
-  const of = j.poemIds.length;
-  const themes = (j.themes ?? []).filter((t): t is string => !!t).map((t) => t.toUpperCase());
-  const half = Math.ceil(themes.length / 2);
-  const [t0, tN] = [j.themes?.[0]?.toLowerCase(), j.themes?.[of - 1]?.toLowerCase()];
-  const from = first && last && first.poetEn !== last.poetEn
-    ? `From ${first.poetEn}’s ${t0 ?? 'first poem'} to ${last.poetEn}’s ${tN ?? 'last'}: `
-    : '';
   return (
-    <div className="screen journey">
-      <header className="step-done__top">
-        <button className="icon-btn" aria-label="Back to the poem" onClick={() => goBack(`/journey/${j.slug}`)}><Back /></button>
-        <span className="t-eyebrow">{j.titleEn.toUpperCase()}</span>
-        <span className="hdr__spacer" />
-      </header>
-      <main className="journey-done">
-        <div className="journey-done__mark"><Mark size={120} colour="var(--c-accent)" /></div>
-        <div className="journey-done__head">
-          <p lang="ar" className="journey-done__ar">{j.titleAr}</p>
-          <h1 className="journey-done__title">All {word(of)}, complete.</h1>
-          <p className="journey-done__body">{from}{word(of)[0].toUpperCase() + word(of).slice(1)} poems, read to the end. The journey stays in your Library.</p>
-        </div>
-        <div className="journey-done__marks" aria-label={`All ${of} read`}>{j.poemIds.map((id, i) => <span key={`${id}-${i}`} className="journey-done__step"><Mark size={22} colour="var(--brand-old-gold)" /></span>)}</div>
-        {themes.length > 0 && <p className="journey-done__themes">{themes.slice(0, half).join(' · ')}<br />{themes.slice(half).join(' · ')}</p>}
-        {others.length > 0 && (
-          <>
-            <p className="t-eyebrow t-eyebrow--accent journey-done__next">YOUR NEXT JOURNEY</p>
-            {others.map((o) => (
-              <Link key={o.slug} href={`/journey/${o.slug}`} className="journey-row">
-                <span className="journey-row__count">{prog?.find((x) => x.slug === o.slug)?.position ?? 0}/{o.poemIds.length}</span>
-                <span className="journey-row__text"><span className="journey-row__title">{o.titleEn}</span>{o.subtitle && <span className="journey-row__sub">{o.subtitle}</span>}</span>
-                <Chevron size={16} />
-              </Link>
-            ))}
-          </>
-        )}
-      </main>
+    <div className="journey-done">
+      <div className="journey-done__mark"><Mark size={120} colour="var(--c-accent)" /></div>
+      <div className="journey-done__head">
+        <p lang="ar" className="journey-done__ar">{j.titleAr}</p>
+        <h3 className="journey-done__title">All {word(j.poemIds.length)}, complete.</h3>
+      </div>
+      {others.length > 0 && (
+        <>
+          <p className="t-eyebrow t-eyebrow--accent journey-done__next">YOUR NEXT JOURNEY</p>
+          {others.map((o) => (
+            <Link key={o.slug} href={collectionHref(o)} className="journey-row" onClick={resetScroll}>
+              <span className="journey-row__count">{prog?.find((x) => x.slug === o.slug)?.position ?? 0}/{o.poemIds.length}</span>
+              <span className="journey-row__text"><span className="journey-row__title">{o.titleEn}</span>{o.subtitle && <span className="journey-row__sub">{o.subtitle}</span>}</span>
+              <Chevron size={16} />
+            </Link>
+          ))}
+        </>
+      )}
     </div>
   );
 }

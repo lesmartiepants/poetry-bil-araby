@@ -28,6 +28,7 @@ export interface Recitation {
   /** Absolute URL of the audio; null where nothing is generated (mocks), so the player keeps time itself. */
   url: string | null;
   lineStarts: number[];
+  wordStarts?: (number | null)[][];
   duration: number;
 }
 export interface TtsApi {

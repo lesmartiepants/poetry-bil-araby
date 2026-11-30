@@ -53,7 +53,7 @@ Gap: needs 3–5 more scenes of markets, workshops and streets.
 
 ## B. They Were Just People · كانوا بشراً مثلنا
 
-**Now a published card:** [They Were Just People](../collections/they-were-just-people.md) (7 poems, live 2026-11-30).
+**Now a published card, retitled _Some Things Never Change_:** [card](../collections/they-were-just-people.md) (7 poems, live 2026-11-30).
 
 **Question:** Where does a life from centuries ago look exactly like ours? The selfie roast, the slogan T-shirt, lockdown, gossip: parallels a reader today recognises before they know anything else about the poet.
 

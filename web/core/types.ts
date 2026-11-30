@@ -93,6 +93,8 @@ export interface Gloss {
   rootMeaning?: string;
   /** How the word is built, in plain English, at most 12 words, no grammar jargon. Older cached glosses lack it. */
   built?: string;
+  /** Two or three common words from the same root, each with a 1-3 word English gloss; this word itself is not included. Older cached glosses lack it. */
+  family?: { ar: string; en: string }[];
   partOfSpeech: string;
   meaning: string; // the sense in this line
   otherSenses: string;

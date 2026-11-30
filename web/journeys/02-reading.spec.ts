@@ -91,13 +91,13 @@ test.describe('Area 2 · Reading', () => {
     await expect(page.locator('.walkthrough-hint')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  test('2.6 tap a word shows its root and meaning in this line', async ({ page }) => {
+  test('2.6 tap a word shows its translation and its meaning in this line, with the grammar folded', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.locator("[data-line='1'] [data-word='2']").click();
     const s = page.getByRole('dialog', { name: 'Word meaning' });
-    await expect(s.getByText(/^ROOT/)).toBeVisible();
-    await expect(s.getByText('IN THIS LINE')).toBeVisible();
+    await expect(s.getByText(/the walls of Layla/)).toBeVisible();
+    await expect(s.getByRole('button', { name: /How it’s built/ })).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('.word--selected')).toHaveCount(1);
   });
 
@@ -343,25 +343,70 @@ test.describe('Area 2 · Reading', () => {
     await expect(s.getByRole('button', { name: 'Hear this word' })).toBeVisible();
   });
 
-  test('2.6 the word sheet has no footer sentence, a real play button, and fits a 390px screen with the longest word', async ({ page }) => {
+  test('2.6 How it’s built unfolds the root, its family, how the word is put together, and other senses', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.locator("[data-line='1'] [data-word='2']").click();
+    const s = page.getByRole('dialog', { name: 'Word meaning' });
+    await expect(s.getByText('THE ROOT')).toHaveCount(0);
+    await expect(s.getByText('OTHER SENSES')).toHaveCount(0);
+    const fold = s.getByRole('button', { name: /How it’s built/ });
+    await fold.click();
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    await expect(s.getByText('THE ROOT · BEING SOLID')).toBeVisible();
+    await expect(s.locator('.gloss__tile')).toHaveCount(3);
+    await expect(s.locator('.gloss__tile[data-here]')).toHaveCount(1);
+    await expect(s.getByText(/^Here with al-/)).toBeVisible();
+    await expect(s.getByText('OTHER SENSES')).toBeVisible();
+    await expect(page.getByText('Written by the guide')).toHaveCount(0);
+    await fold.click();
+    await expect(s.getByText('OTHER SENSES')).toHaveCount(0);
+  });
+
+  test('2.6 the sheet fits a 390px screen with the longest word, folded and unfolded, and Hear this word is a real button', async ({ page }) => {
     await fresh(page);
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto('./p/amurru');
     await page.locator("[data-line='2'] [data-word='0']").click();
     const s = page.getByRole('dialog', { name: 'Word meaning' });
-    await expect(s.getByRole('heading', { name: 'to the one who barks for' })).toBeVisible();
-    await expect(s.getByText('lil-mustanbiḥi bi-l-ʿaqabāti')).toBeVisible();
-    await expect(page.getByText('Written by the guide')).toHaveCount(0);
+    await expect(s.getByRole('heading', { name: 'to the night caller' })).toBeVisible();
+    await expect(s.getByText('lil-mustanbiḥi')).toBeVisible();
     const box = await s.getByRole('button', { name: 'Hear this word' }).boundingBox();
     expect(box!.width).toBeGreaterThanOrEqual(40);
     expect(box!.height).toBeGreaterThanOrEqual(40);
-    const fits = await s.evaluate((el) => {
+    const fits = () => s.evaluate((el) => {
       const r = el.getBoundingClientRect();
       const wide = [...el.querySelectorAll('*')].filter((n) => n.getBoundingClientRect().right > r.right + 1);
       return { scroll: el.scrollWidth <= el.clientWidth, wide: wide.length };
     });
-    expect(fits).toEqual({ scroll: true, wide: 0 });
+    expect(await fits()).toEqual({ scroll: true, wide: 0 });
+    await s.getByRole('button', { name: /How it’s built/ }).click();
+    await expect(s.getByText('OTHER SENSES')).toBeVisible();
+    expect(await fits()).toEqual({ scroll: true, wide: 0 });
   });
+
+  test('2.6 Hear this word only plays a take matching the selected word', async ({ page }) => {
+    await fresh(page, { 'mock.wordTranscript': JSON.stringify('الجدار ثم البيت') });
+    await page.addInitScript(() => {
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        document.documentElement.dataset.heardWord = 'true';
+        return start.apply(this, args);
+      };
+    });
+    await page.goto('./p/amurru');
+    await page.locator("[data-line='1'] [data-word='2']").click();
+    const gloss = page.getByRole('dialog', { name: 'Word meaning' });
+    const hear = gloss.getByRole('button', { name: 'Hear this word' });
+    await hear.tap();
+    await expect(gloss.getByText('Couldn’t play that word.')).toBeVisible();
+    await expect(page.locator('html')).not.toHaveAttribute('data-heard-word');
+    await page.evaluate(() => localStorage.removeItem('mock.wordTranscript'));
+    await hear.tap();
+    await expect(page.locator('html')).toHaveAttribute('data-heard-word', 'true');
+    await expect(hear).toBeVisible();
+  });
+
 
   test('2.11 a broken link says so and offers Explore', async ({ page }) => {
     await fresh(page);

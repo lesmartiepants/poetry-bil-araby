@@ -6,14 +6,15 @@ import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
 import { transliterate } from '@core/logic/transliterate';
 import { glossTranslation } from '@core/logic/gloss';
+import { words } from '@core/logic/arabic';
 import { nextFold, type FoldState } from '@core/logic/scroll';
-import type { Poem } from '@core/types';
+import type { Gloss, Poem } from '@core/types';
 import { readJSON, writeJSON } from '@core/storage';
 import { DEFAULT_VOICE } from '@core/voices';
 import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch, WalkthroughHint } from '@ds/primitives';
 import { TAB_ROOTS, endProgrammaticScroll, isProgrammaticScroll, readerOwner, restoreScroll, useGoBack } from '@components/navigation';
 import { forgetListening, forgetUnless, readReaderScroll, recallListening, rememberListening, saveReaderScroll } from '@components/listenMemory';
-import { Back, Heart, Lamp, Mark, Pause, Play, Share, Spinner, Stop } from '@ds/icons';
+import { Back, Chevron, Close, Heart, Lamp, Mark, Pause, Play, Share, Spinner, Stop } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
 import { useOverlay } from '@components/overlays';
 import { usePlayback } from '@components/playback';
@@ -21,7 +22,7 @@ import { logEvent } from '@components/devlog';
 import { useReadAlongScroll } from './useReadAlongScroll';
 import './reader.css';
 
-/** What the word sheet needs from a spoken word; the listening feature's Live stream satisfies it. */
+/** Playback controls for the verified word recording. */
 export interface WordStream { play(): void; stop(): void; onEnded(cb: () => void): void; onFail(cb: () => void): void }
 export type SpeakWord = (word: string, voice: string, abort: AbortController, ctx: AudioContext) => Promise<WordStream>;
 
@@ -481,64 +482,111 @@ function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: 
     void r?.ctx?.close().catch(() => undefined);
   };
   useEffect(() => stop, []);
-  const tapped = poem.lines[at.line]?.ar.split(/\s+/)[at.word] ?? '';
+  const tapped = words(poem.lines[at.line]?.ar ?? '')[at.word];
   const hearWord = () => {
     if (hear === 'loading' || hear === 'playing') { stop(); return setHear('idle'); }
-    const word = g.data?.word || tapped;
-    if (!word) return;
+    if (!tapped) return;
     // A recitation that is playing pauses (it does not resume by itself); one still loading is cancelled.
     if (pb.status === 'playing') pb.send({ type: 'PAUSE' });
     else if (pb.status === 'loading') pb.send({ type: 'STOP' });
     // The word gets its own audio context: pausing the recitation suspends the shared one.
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     let ctx: AudioContext | null = null;
-    try { ctx = Ctor ? new Ctor() : null; void ctx?.resume(); } catch { ctx = null; } // inside the tap, for iOS
+    try { ctx = Ctor ? new Ctor() : null; void ctx?.resume().catch(() => undefined); } catch { ctx = null; } // inside the tap, for iOS
     const mine = { abort: new AbortController(), ctx, stream: null as WordStream | null };
     run.current = mine;
     setHear('loading');
     const failed = () => { if (run.current === mine) { stop(); setHear('failed'); } };
     if (!ctx) return failed();
-    speakWord(word, pb.voice, mine.abort, ctx).then((s) => {
+    speakWord(tapped, pb.voice, mine.abort, ctx).then((s) => {
       if (run.current !== mine) return s.stop();
       mine.stream = s;
       s.onEnded(() => { if (run.current === mine) { stop(); setHear('idle'); } });
       s.onFail(failed);
       s.play();
       setHear('playing');
-    }, failed);
+    }).catch(failed);
   };
   const hearLabel = hear === 'loading' ? 'Loading' : hear === 'playing' ? 'Stop' : 'Hear this word';
   return (
     <Sheet label="Word meaning" onClose={onClose}>
-      <div className="sheet__head">
-        {g.data ? <h2 className="gloss__translation">{glossTranslation(g.data)}</h2> : <span className="gloss__translation gloss__translation--wait" aria-hidden>…</span>}
-        <button className="icon-btn icon-btn--muted" aria-label="Close" onClick={onClose}>×</button>
+      <div className="gloss__top">
+        {g.data ? <span lang="ar" className={`ar gloss__ar${g.data.word.length > 9 ? ' gloss__ar--long' : ''}`}>{g.data.word}</span> : <span />}
+        <div className="gloss__actions">
+          {g.data && (
+            <button className="gloss__hear" aria-label={hearLabel} onClick={hearWord}>
+              {hear === 'loading' ? <Spinner size={18} /> : hear === 'playing' ? <Stop size={16} /> : <Play size={16} />}
+            </button>
+          )}
+          <button className="icon-btn icon-btn--muted" aria-label="Close" onClick={onClose}><Close size={18} /></button>
+        </div>
       </div>
       {g.isLoading && <Skeleton lines={3} />}
       {g.error && <MarginNote message="The meaning didn’t load." onRetry={() => g.refetch()} />}
       {g.data && (
-        <div className="stack gap-10">
-          <div className="row between" style={{ gap: 14, alignItems: 'center' }}>
-            <button className="gloss__hear" aria-label={hearLabel} onClick={hearWord}>
-              {hear === 'loading' ? <Spinner size={18} /> : hear === 'playing' ? <Stop size={16} /> : <Play size={16} />}
-            </button>
-            <div className="gloss__word">
-              <span lang="ar" className={`ar gloss__ar${g.data.word.length > 9 ? ' gloss__ar--long' : ''}`}>{g.data.word}</span>
-              <span className="gloss__translit">{g.data.translit}</span>
-            </div>
+        <div className="gloss__body">
+          <div className="gloss__title">
+            <h2 className="gloss__translation">{glossTranslation(g.data)}</h2>
+            <span className="gloss__translit">{g.data.translit}</span>
           </div>
           {hear === 'failed' && <p className="t-note" role="status">Couldn’t play that word.</p>}
-          <div className="gloss__chips">
-            <span className="chip chip--sm">ROOT <span lang="ar" className="ar" style={{ letterSpacing: 2 }}>{g.data.root}</span></span>
-            <span className="chip chip--sm">{g.data.partOfSpeech.toUpperCase()}</span>
-          </div>
-          <p className="t-eyebrow">IN THIS LINE</p>
-          <p className="t-lede" style={{ fontSize: 20, color: 'var(--c-text)', marginTop: -4 }}>{g.data.meaning}</p>
-          <p className="t-eyebrow">OTHER SENSES</p>
-          <p className="t-small" style={{ marginTop: -4 }}>{g.data.otherSenses}</p>
+          <p className="gloss__meaning">{g.data.meaning}</p>
+          <GlossBuilt g={g.data} />
         </div>
       )}
     </Sheet>
+  );
+}
+
+/** The folded "How it's built" area: the root with its family, how this word is put together, and other senses. */
+function GlossBuilt({ g }: { g: Gloss }) {
+  const [open, setOpen] = useState(false);
+  const letters = g.root.includes(' ') ? g.root.split(/\s+/).filter(Boolean) : [...g.root];
+  const family = (g.family ?? []).slice(0, 2);
+  const sep = g.built?.indexOf(': ') ?? -1;
+  // This word's tile stays short: the sense after ": " in `built`, at most four words, else the translation.
+  const sense = sep > 0 ? g.built!.slice(sep + 2) : '';
+  const hereTile = sense ? sense.trim().replace(/^(the one who|one who|the|an?)\s+/i, '').split(/\s+/).slice(0, 4).join(' ') : glossTranslation(g);
+  const tiles = family.length ? [...family.map((f) => ({ ...f, here: false })), { ar: g.word, en: hereTile, here: true }] : [];
+  return (
+    <div className="gloss__fold">
+      <button className="gloss__foldbtn" aria-expanded={open} aria-controls="gloss-built" onClick={() => setOpen(!open)}>
+        <span className="gloss__foldlabel">
+          <span lang="ar" className="ar gloss__rootmini">{letters.join(' ')}</span>
+          <span>How it’s built</span>
+        </span>
+        <Chevron size={16} style={{ transform: open ? 'rotate(-90deg)' : 'rotate(90deg)' }} />
+      </button>
+      {open && (
+        <div id="gloss-built" className="gloss__open">
+          <div className="gloss__root">
+            <span className="t-eyebrow">THE ROOT{g.rootMeaning ? ` · ${g.rootMeaning.toUpperCase()}` : ''}</span>
+            <div lang="ar" dir="rtl" className="gloss__letters">{letters.map((l, i) => <span key={i}>{l}</span>)}</div>
+            {tiles.length > 0 && (
+              <div className="gloss__tiles" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
+                {tiles.map((t, i) => (
+                  <div key={i} className={`gloss__tile${t.here ? ' gloss__tile--here' : ''}`} data-here={t.here || undefined}>
+                    <span lang="ar" className="ar gloss__tilear">{t.ar}</span>
+                    <span className="gloss__tileen">{t.en}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="gloss__here">
+              {g.built
+                ? sep > 0
+                  ? <>Here with {g.built.slice(0, sep)}: <b>{g.built.slice(sep + 2)}</b></>
+                  : <>Here: <b>{g.built}</b></>
+                : g.partOfSpeech ? <>Here: <b>{g.partOfSpeech.charAt(0).toLowerCase() + g.partOfSpeech.slice(1)}</b></> : null}
+            </p>
+          </div>
+          <div className="gloss__other">
+            <span className="t-eyebrow">OTHER SENSES</span>
+            <p className="t-small">{g.otherSenses}</p>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

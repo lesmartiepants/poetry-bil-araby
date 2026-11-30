@@ -107,8 +107,17 @@ export const mockApi: Api = {
     async gloss(poemId, line, word) {
       const p = findPoem(poemId);
       const w = p?.lines[line]?.ar.split(/\s+/)[word] ?? '';
+      // Line 3, word 1 stands in for the longest case: a long word, transliteration, part of speech and build line.
+      if (line === 2 && word === 0) {
+        return wait({
+          word: 'لِلْمُسْتَنْبِحِ', translation: 'to the one who barks for', translit: 'lil-mustanbiḥi bi-l-ʿaqabāti', root: 'ن ب ح', rootMeaning: 'barking',
+          built: 'the one who makes a dog bark, with li-, “to”', partOfSpeech: 'preposition + active participle · indirect object',
+          meaning: 'to the one who makes the dogs bark to call a guest: here, the host who answers a stranger in the night.',
+          otherSenses: 'one who seeks hospitality by calling out in the dark.',
+        }, 150);
+      }
       return wait({
-        word: w, translation: 'the wall', translit: 'al-jidāra', root: 'ج د ر', partOfSpeech: 'noun · object of “kiss”',
+        word: w, translation: 'the wall', translit: 'al-jidāra', root: 'ج د ر', rootMeaning: 'being solid', built: 'the wall, from a root about standing firm; al- means “the”', partOfSpeech: 'noun · object of “kiss”',
         meaning: 'the wall: here, the walls of Layla’s empty home, which he kisses one after another.',
         otherSenses: 'an enclosure; a partition. From the same root, جدير: worthy, fit for.',
       }, 150);

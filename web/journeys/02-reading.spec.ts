@@ -179,6 +179,26 @@ test.describe('Area 2 · Reading', () => {
     await expect(s.getByRole('button', { name: 'Hear this word' })).toBeVisible();
   });
 
+  test('2.6 the word sheet has no footer sentence, a real play button, and fits a 390px screen with the longest word', async ({ page }) => {
+    await fresh(page);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('./p/amurru');
+    await page.locator("[data-line='2'] [data-word='0']").click();
+    const s = page.getByRole('dialog', { name: 'Word meaning' });
+    await expect(s.getByRole('heading', { name: 'to the one who barks for' })).toBeVisible();
+    await expect(s.getByText('lil-mustanbiḥi bi-l-ʿaqabāti')).toBeVisible();
+    await expect(page.getByText('Written by the guide')).toHaveCount(0);
+    const box = await s.getByRole('button', { name: 'Hear this word' }).boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(40);
+    expect(box!.height).toBeGreaterThanOrEqual(40);
+    const fits = await s.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const wide = [...el.querySelectorAll('*')].filter((n) => n.getBoundingClientRect().right > r.right + 1);
+      return { scroll: el.scrollWidth <= el.clientWidth, wide: wide.length };
+    });
+    expect(fits).toEqual({ scroll: true, wide: 0 });
+  });
+
   test('2.11 a broken link says so and offers Explore', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/no-such-poem');

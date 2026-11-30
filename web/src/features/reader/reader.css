@@ -328,12 +328,65 @@
   font-weight: 400;
   font-size: 26px;
   line-height: 1.2;
+  overflow-wrap: anywhere;
+  min-width: 0;
   color: var(--c-text);
 }
 .gloss__translation--wait {
   color: var(--c-muted);
 }
 .gloss__hear {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
   border: 1px solid var(--c-accent-deep);
   color: var(--c-accent);
+  cursor: pointer;
+}
+.gloss__word {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  text-align: right;
+}
+.gloss__ar {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: clamp(26px, 8.5vw, 36px);
+  line-height: 1.7;
+  color: var(--c-accent);
+}
+.gloss__ar--long {
+  font-size: clamp(22px, 6.5vw, 30px);
+}
+.gloss__translit {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.4;
+  font-style: italic;
+  color: var(--c-text-2);
+}
+.gloss__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gloss__chips .chip {
+  max-width: 100%;
+  height: auto;
+  min-height: 34px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

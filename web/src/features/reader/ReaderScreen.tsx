@@ -397,17 +397,17 @@ function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: 
       {g.error && <MarginNote message="The meaning didn’t load." onRetry={() => g.refetch()} />}
       {g.data && (
         <div className="stack gap-10">
-          <div className="row between">
-            <button className="icon-btn gloss__hear" aria-label={hearLabel} onClick={hearWord}>
-              {hear === 'loading' ? <Spinner size={16} /> : hear === 'playing' ? <Stop size={14} /> : <Play size={12} />}
+          <div className="row between" style={{ gap: 14, alignItems: 'center' }}>
+            <button className="gloss__hear" aria-label={hearLabel} onClick={hearWord}>
+              {hear === 'loading' ? <Spinner size={18} /> : hear === 'playing' ? <Stop size={16} /> : <Play size={16} />}
             </button>
-            <div className="stack" style={{ alignItems: 'flex-end' }}>
-              <span lang="ar" className="ar" style={{ fontSize: 34, color: 'var(--c-accent)', lineHeight: 1.2 }}>{g.data.word}</span>
-              <span className="t-small" style={{ fontStyle: 'italic' }}>{g.data.translit}</span>
+            <div className="gloss__word">
+              <span lang="ar" className={`ar gloss__ar${g.data.word.length > 9 ? ' gloss__ar--long' : ''}`}>{g.data.word}</span>
+              <span className="gloss__translit">{g.data.translit}</span>
             </div>
           </div>
           {hear === 'failed' && <p className="t-note" role="status">Couldn’t play that word.</p>}
-          <div className="row gap-8">
+          <div className="gloss__chips">
             <span className="chip chip--sm">ROOT <span lang="ar" className="ar" style={{ letterSpacing: 2 }}>{g.data.root}</span></span>
             <span className="chip chip--sm">{g.data.partOfSpeech.toUpperCase()}</span>
           </div>
@@ -415,7 +415,6 @@ function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: 
           <p className="t-lede" style={{ fontSize: 20, color: 'var(--c-text)', marginTop: -4 }}>{g.data.meaning}</p>
           <p className="t-eyebrow">OTHER SENSES</p>
           <p className="t-small" style={{ marginTop: -4 }}>{g.data.otherSenses}</p>
-          <p className="t-note">Written by the guide for this line.</p>
         </div>
       )}
     </Sheet>

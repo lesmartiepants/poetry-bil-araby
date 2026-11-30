@@ -102,8 +102,19 @@ const PROMPTS = {
   explanation: ({ arabic, poet }) =>
     `You are a guide to Arabic poetry for English readers. Poem by ${poet}:\n${arabic.join('\n')}\n\nReturn JSON {"meaning": string (one paragraph, plain English, what the poem says and how), "poet": string (two sentences on the poet)}.`,
   gloss: ({ arabic, line, word }) =>
-    `Arabic verse line: ${arabic[line]}\nWord number ${word + 1} (counting from the right): ${(arabic[line] ?? '').split(/\s+/)[word]}\nReturn JSON {"word": the word with vowel marks, "translation": the word's English translation in this line, a word or short phrase of at most five words, e.g. "the dwellings" or "I pass by", "translit": simple transliteration, "root": the three root letters separated by spaces, "partOfSpeech": short, e.g. "noun · object of kiss", "meaning": its meaning in this line, one sentence, "otherSenses": one sentence}.`,
+    `Arabic verse line: ${arabic[line]}\nWord number ${word + 1} (counting from the right): ${(arabic[line] ?? '').split(/\s+/)[word]}\n` +
+    `Return JSON {"word": the word with vowel marks, ` +
+    `"translation": the shortest natural English rendering of this word in this line: 1-4 words, a word or short phrase, never a sentence or clause, no trailing punctuation. Arabic often has no one-word equivalent, so use a short phrase, e.g. "gave up", "clouds", "to kiss on the head", "deeply remembered", "the night traveller", ` +
+    `"translit": simple transliteration, ` +
+    `"root": the root letters separated by spaces, ` +
+    `"rootMeaning": the root's core meaning in 1-3 English words, e.g. "barking", ` +
+    `"built": how the word is built, in plain English, at most 12 words, no grammar jargon (no "participle", "preposition", "genitive"), e.g. "the one who makes a dog bark, with li-, \\"to\\"", ` +
+    `"partOfSpeech": short, e.g. "noun · object of kiss", ` +
+    `"meaning": its meaning in this line, one sentence, ` +
+    `"otherSenses": one sentence}.`,
 };
+/** A gloss is current when it carries the short translation and the plain-English build line. */
+export const glossComplete = (g) => !!(g && g.translation && g.rootMeaning && g.built);
 export async function geminiText(kind, input) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
@@ -469,7 +480,10 @@ export function registerRedesign2(
         'SELECT payload FROM poem_ai_text WHERE poem_id = $1 AND kind = $2 AND key = $3',
         [id, kind, key]
       );
-      if (hit.rows.length) return res.json({ ...hit.rows[0].payload, cached: true });
+      // Glosses cached before translation/rootMeaning/built existed are regenerated once and the row
+      // updated, so old glosses heal on first open. If regeneration fails the stale one is still served.
+      const stale = hit.rows.length && kind === 'gloss' && !glossComplete(hit.rows[0].payload);
+      if (hit.rows.length && !stale) return res.json({ ...hit.rows[0].payload, cached: true });
       const { rows } = await pool.query(
         `SELECT p.id, ${contentExpr()} AS arabic, p.cached_explanation, p.cached_author_bio, po.bio AS poet_bio, COALESCE(po.name_en, po.name) AS poet_en FROM poems p JOIN poets po ON po.id = p.poet_id WHERE p.id = $1`,
         [id]
@@ -489,9 +503,14 @@ export function registerRedesign2(
         if (kind === 'explanation' && payload && !payload.poet)
           payload.poet = r.poet_bio || r.cached_author_bio || '';
       }
+      if (!payload && stale) return res.json({ ...hit.rows[0].payload, cached: true });
       if (!payload) return res.status(503).json({ error: 'AI text unavailable' });
       await pool.query(
-        'INSERT INTO poem_ai_text (poem_id, kind, key, payload, model) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING',
+        `INSERT INTO poem_ai_text (poem_id, kind, key, payload, model) VALUES ($1, $2, $3, $4, $5) ON CONFLICT ${
+          stale
+            ? '(poem_id, kind, key) DO UPDATE SET payload = EXCLUDED.payload, model = EXCLUDED.model'
+            : 'DO NOTHING'
+        }`,
         [id, kind, key, payload, gemini ? 'gemini' : 'cached']
       );
       res.json(payload);

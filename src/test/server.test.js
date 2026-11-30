@@ -1493,3 +1493,15 @@ describe('Backend API Server', () => {
     });
   });
 });
+
+describe('gloss cache healing', () => {
+  it('treats a gloss without translation, rootMeaning or built as stale', async () => {
+    const { glossComplete } = await import('../../server/redesign2.js');
+    expect(glossComplete({ translation: 'gave up', rootMeaning: 'barking', built: 'x' })).toBe(
+      true
+    );
+    expect(glossComplete({ translation: 'gave up' })).toBe(false);
+    expect(glossComplete({ meaning: 'old' })).toBe(false);
+    expect(glossComplete(null)).toBe(false);
+  });
+});

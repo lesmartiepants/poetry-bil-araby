@@ -85,10 +85,14 @@ export interface Explanation {
 
 export interface Gloss {
   word: string;
-  /** The word in English, in context: a word or short phrase ("the dwellings"). Older cached glosses lack it; see glossTranslation. */
+  /** The word in English, in context: 1-4 words ("the dwellings"). Older cached glosses lack it; see glossTranslation. */
   translation?: string;
   translit: string;
   root: string;
+  /** The root's core meaning in 1-3 words ("barking"). Older cached glosses lack it. */
+  rootMeaning?: string;
+  /** How the word is built, in plain English, at most 12 words, no grammar jargon. Older cached glosses lack it. */
+  built?: string;
   partOfSpeech: string;
   meaning: string; // the sense in this line
   otherSenses: string;

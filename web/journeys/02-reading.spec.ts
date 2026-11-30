@@ -148,7 +148,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Insights' })).toBeVisible();
   });
 
-  test('scrolling up restores the action bar and hides the bottom tabs', async ({ page }) => {
+  test('2.2 scrolling up restores the action bar and hides the bottom tabs', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 550 });
     await fresh(page);
     await page.goto('./p/amurru');
@@ -183,7 +183,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(actions).toHaveCount(0);
   });
 
-  test('the back caret stays tappable after scrolling and returns to the previous poem', async ({ page }) => {
+  test('2.1 the back caret stays tappable after scrolling and returns to the previous poem', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 700 });
     await fresh(page);
     await page.goto('./p/amurru');

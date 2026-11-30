@@ -111,7 +111,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 
 ### V1.2 · Reader and Appearance · 2.1–2.5, 2.7–2.16, 12.1–12.2
 
-- **Reading (2.1–2.3):** the poem with an action dock (Listen, Insights, Keep, Share, Aa). Scrolling folds the dock into the mark (2.2); tapping the mark opens the fan with the same five actions (2.3).
+- **Reading (2.1–2.3):** The poem has a fixed Back caret and an action dock with Listen, Insights, Keep, and Share (2.1). Scrolling down folds the dock into the mark. Near the Guide, the bottom tabs appear. Scrolling up restores the full dock and hides the tabs (2.2). Tapping the mark opens the action fan, which also includes Aa (2.3).
 - **Aa sheet (2.4):** show under the Arabic (English, Sounds or Nothing); Arabic font (Amiri, Naskh, Scheherazade); text size 1–5; vowel marks on or off (`diacritized_content` vs `content`); page (Night, Parchment, Indigo). Changes apply live and are saved to prefs.
 - **Insights (2.5):** a sheet over the poem with two tabs, The meaning and The poet; a player that's running stays at the bottom.
 - **End of poem (2.7):** past the last line, END and three ways on: Next poem (swipe up or tap; today's curated draw), More by the poet (5.1), More of the feeling (4.4).
@@ -132,7 +132,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 
 - **Player (3.1, 3.2):** Listen turns the dock into the player in place. Read-along: words still to come stay white, the word being recited glows gold, recited words fade; the English line for the current verse turns gold. LINE n OF N with progress segments, the voice name ▾, pause.
 - **Voice sheet (3.3):** every voice in today's catalogue (16) under its Gemini name, grouped Female and Male. Tapping one switches and restarts the current line; the last voice picked becomes the default. Curated named reciters come later.
-- **Pill and fan (3.4–3.6):** scrolling shrinks the player to a pill (mark and pause); the fan while listening shows pause on Listen; audio keeps playing.
+- **Player and fan (3.4–3.6):** the full player stays visible while scrolling and sits above the bottom tabs when they appear. The action fan offers Pause during playback. Audio continues as the reader scrolls.
 - **Play from a verse (3.7):** see V1.3.
 - **Errors (3.8–3.11):** recitation won't load; stopped mid read-along with resume; audio without word timing falls back to verse-level highlight; a voice that fails keeps the current one and says so.
 - **Build:** a new playback engine in `core/`, an explicit state machine (idle, loading, playing, paused, stalled, error) with audio output behind an adapter, reusing today's live-TTS client, word-timing helpers and IndexedDB audio cache.

@@ -61,6 +61,7 @@ Write two to four short sentences in English for `poets.bio_en`. Speak as a poet
 - [The Foundational Voices](collections/the-foundational-voices.md)
 - [At the Ruins, We Begin](collections/at-the-ruins-we-begin.md)
 - [The Canon That Exists Through Music](collections/the-canon-that-exists-through-music.md)
+- [They Were Just People](collections/they-were-just-people.md)
 - Idea backlog (not cards yet): [As They Saw It](ideas/as-they-saw-it.md)
 
 ## Before a selection goes live

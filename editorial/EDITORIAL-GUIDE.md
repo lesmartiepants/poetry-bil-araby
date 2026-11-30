@@ -41,6 +41,10 @@ Use the same observation at three scales. **Tonight** offers the gesture and lea
 | **Collection**         | A shelf with a clear editorial question. Readers can dip in, read in order, or return later. Show range across voices or forms and give each selection a reason to belong.                                            |
 | **Pathways and doors** | Follow a specific connection from the poem just read, such as a shared image, a change in form, an answer to a poet, or a different take on the same feeling. Personalize these choices while keeping Tonight shared. |
 
+## Poet pages
+
+Give each poet a short English profile in `poets.bio_en`. Start with an image or turn in a poem readers can find in the app. Add a verified detail about the poet's life or period when it helps them hear the verse. If the record is thin, make the attribution clear and stay with the poem. Keep the original biography in `poets.bio`. The reader's **The Poet** tab can add something specific to the poem, such as how it found an audience or where it fits in the poet's work.
+
 ## Editorial files
 
 - [Card template and examples](CARD-TEMPLATE.md)

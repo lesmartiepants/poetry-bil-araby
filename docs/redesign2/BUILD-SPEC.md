@@ -152,7 +152,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 ### V1.6 · Poet pages · 5.1–5.4
 
 - **Behaviour:** a hero with the poet's names and a pattern chosen by region (Arabia reuses an existing pattern). Poems tab: every served poem by its first line (5.1); scrolling folds the hero into a band (5.2). The poet tab: the bio (5.3, 5.4). "Find Al-Khansa in" stays hidden until V3.
-- **Data:** `poets.region` and `poets.gender` (gender is stored for future collections, not shown). Gemini fills bio, region and gender when empty, into the existing `poets.bio`.
+- **Data:** `poets.region` and `poets.gender` (gender is stored for future collections, not shown). The poet page reads the editorial English profile from `poets.bio_en`. The original prose stays in `poets.bio`. The reader’s Poet insight uses an existing English poem-specific note when available and otherwise reads the current English profile.
 - **API:** `GET /api/poets/:slug` (poet, bio, poems in order).
 - **Done when:** every poet in Explore opens a page listing all their served poems.
 

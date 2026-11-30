@@ -348,6 +348,35 @@ describe('recitation', () => {
     expect(tts).toHaveBeenCalledTimes(1);
   });
 
+  it('waits for a busy aligner and stores cues with the first REST recording', async () => {
+    vi.stubEnv('RECITATION_ALIGNER_URL', 'http://aligner.test');
+    vi.stubEnv('RECITATION_ALIGNER_TOKEN', 'token');
+    vi.stubEnv('RECITATION_ALIGNER_TIMEOUT_MS', '5000');
+    vi.stubEnv('TTS_FAKE', '0');
+    const wordStarts = [
+      [0.1, 0.3],
+      [1, 1.2],
+      [2, 2.3],
+    ];
+    const worker = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(
+        Response.json({ version: 'arabic-ctc-v1', lineStarts: [0, 1, 2], wordStarts })
+      );
+    vi.stubGlobal('fetch', worker);
+    const tts = stub();
+    const h = harness({ tts });
+    expect((await h.recitation(7)).body).toMatchObject({ wordStarts });
+    expect((await h.recitation(7, { stored: '1' })).body).toMatchObject({
+      cached: true,
+      wordStarts,
+    });
+    expect(tts).toHaveBeenCalledTimes(1);
+    expect(worker).toHaveBeenCalledTimes(2);
+    expect(worker.mock.calls[0][1].signal).toBe(worker.mock.calls[1][1].signal);
+  });
+
   it('stores playable audio with verse timing when the aligner is unavailable', async () => {
     const align = vi.fn().mockRejectedValue(new Error('worker unavailable'));
     const h = harness({ tts: stub(), align });

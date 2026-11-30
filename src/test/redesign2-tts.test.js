@@ -2,11 +2,20 @@
 // route handlers with an in-memory pool and a stubbed generator. No Gemini key is ever used.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  parseTtsResponse,
+  pcmToM4a,
+  rawPcm,
+  takeProblem,
+  ttsBody,
+} from '../../server/recitation.js';
+import { RECITATION_PERSONA } from '../../server/persona.js';
+import {
   expectedSeconds,
   geminiTts,
   TTS_NEGATIVE_TTL_MS,
   lineStartsFor,
   pcmToWav,
+  plausibleDuration,
   registerRedesign2,
   supabaseRecitations,
 } from '../../server/redesign2.js';
@@ -59,7 +68,7 @@ function harness({
   return {
     audio: mem,
     recitation: (id, q, ip) => call('/api/v2/poems/:id/recitation', id, q, ip),
-    wav: (id, q) => call('/api/v2/poems/:id/recitation.wav', id, q),
+    wav: (id, q) => call('/api/v2/poems/:id/recitation.m4a', id, q),
   };
 }
 
@@ -79,7 +88,7 @@ describe('recitation', () => {
     const h = harness({ tts });
     const first = await h.recitation(7, { voice: 'Orus' });
     expect(first.body).toMatchObject({
-      url: '/api/v2/poems/7/recitation.wav?voice=Orus',
+      url: '/api/v2/poems/7/recitation.m4a?voice=Orus',
     });
     expect(first.body.duration).toBeCloseTo(expectedSeconds(['سطر أول', 'سطر ثان', 'سطر ثالث']), 1);
     expect(first.body.lineStarts).toHaveLength(3);
@@ -90,8 +99,8 @@ describe('recitation', () => {
     await h.recitation(7, { voice: 'Iapetus' });
     expect(tts).toHaveBeenCalledTimes(2); // another voice is another recitation
     const wav = await h.wav(7, { voice: 'Orus' });
-    expect(wav.headers['Content-Type']).toBe('audio/wav');
-    expect(wav.sent.subarray(0, 4).toString()).toBe('RIFF');
+    expect(wav.headers['Content-Type']).toBe('audio/mp4');
+    expect(wav.sent.subarray(4, 8).toString()).toBe('ftyp'); // an m4a, not a WAV
   });
 
   it('retries once when the first take is far too long, and stores the good one', async () => {
@@ -195,7 +204,7 @@ describe('recitation', () => {
     const hit = await h.recitation(7, { voice: 'Orus', stored: '1' });
     expect(hit.body).toMatchObject({
       cached: true,
-      url: '/api/v2/poems/7/recitation.wav?voice=Orus',
+      url: '/api/v2/poems/7/recitation.m4a?voice=Orus',
     });
     expect(tts).toHaveBeenCalledTimes(1);
   });
@@ -211,14 +220,14 @@ describe('recitation', () => {
   });
 
   it('answers the very first request with the Storage URL when the store returns one', async () => {
-    const storage = 'https://x.supabase.co/storage/v1/object/public/recitations/7/Orus.wav';
+    const storage = 'https://x.supabase.co/storage/v1/object/public/recitations/7/Orus.m4a';
     const h = harness({ tts: stub(), putUrl: storage });
     const first = await h.recitation(7, { voice: 'Orus' });
     expect(first.body.url).toBe(storage);
-    // Without a Storage URL, the server's own .wav route is the address (the memory store).
+    // Without a Storage URL, the server's own .m4a route is the address (the memory store).
     const mem = harness({ tts: stub() });
     expect((await mem.recitation(7, { voice: 'Orus' })).body.url).toBe(
-      '/api/v2/poems/7/recitation.wav?voice=Orus'
+      '/api/v2/poems/7/recitation.m4a?voice=Orus'
     );
   });
 
@@ -291,13 +300,13 @@ describe('recitation', () => {
       duration: 2,
       model: 'm',
     });
-    expect(calls[0].url).toBe('https://x.supabase.co/storage/v1/object/recitations/7/Orus.wav');
+    expect(calls[0].url).toBe('https://x.supabase.co/storage/v1/object/recitations/7/Orus.m4a');
     // The first answer must already point at Storage: the server keeps no copy to serve.
-    expect(publicUrl).toBe('https://x.supabase.co/storage/v1/object/public/recitations/7/Orus.wav');
-    expect(stored[0][2]).toBe('7/Orus.wav');
+    expect(publicUrl).toBe('https://x.supabase.co/storage/v1/object/public/recitations/7/Orus.m4a');
+    expect(stored[0][2]).toBe('7/Orus.m4a');
     expect(stored[0]).not.toContain(calls[0].init.body);
     expect(await store.get(7, 'Orus')).toMatchObject({
-      url: 'https://x.supabase.co/storage/v1/object/public/recitations/7/Orus.wav',
+      url: 'https://x.supabase.co/storage/v1/object/public/recitations/7/Orus.m4a',
       lineStarts: [0, 1],
     });
   });
@@ -307,5 +316,107 @@ describe('recitation', () => {
     const wav = pcmToWav(Buffer.alloc(100));
     expect(wav.length).toBe(144);
     expect(wav.readUInt32LE(24)).toBe(24000);
+  });
+
+  it('plays the hand-picked Iapetus recording of 85954 when the reader is on Orus', async () => {
+    const tts = stub();
+    const h = harness({ tts, poems: { 85954: 'سطر أول * سطر ثان' } });
+    h.audio.set('85954:Iapetus', {
+      audio: Buffer.from('x'),
+      lineStarts: [0, 3],
+      duration: 6,
+      model: 'manual-override',
+    });
+    const r = await h.recitation(85954, { voice: 'Orus' });
+    expect(r.body).toMatchObject({ cached: true, duration: 6 });
+    expect(tts).not.toHaveBeenCalled();
+  });
+
+  it('never wraps a RIFF payload in a second header', () => {
+    const wav = pcmToWav(riffWithC2pa(Buffer.alloc(100, 1)));
+    expect(wav.length).toBe(144);
+    expect(wav.subarray(44).equals(Buffer.alloc(100, 1))).toBe(true);
+  });
+});
+
+// A synthetic copy of what 3.8 REST returns: RIFF, fmt, data, then a ~7.7 KB C2PA provenance chunk.
+function riffWithC2pa(pcm, { odd = false } = {}) {
+  const chunk = (id, body) => {
+    const h = Buffer.alloc(8);
+    h.write(id, 0, 'latin1');
+    h.writeUInt32LE(body.length, 4);
+    return Buffer.concat([h, body, body.length % 2 ? Buffer.alloc(1) : Buffer.alloc(0)]);
+  };
+  const fmt = Buffer.alloc(16);
+  fmt.writeUInt16LE(1, 0);
+  fmt.writeUInt16LE(1, 2);
+  fmt.writeUInt32LE(24000, 4);
+  fmt.writeUInt32LE(48000, 8);
+  fmt.writeUInt16LE(2, 12);
+  fmt.writeUInt16LE(16, 14);
+  const body = Buffer.concat([
+    Buffer.from('WAVE'),
+    chunk('fmt ', fmt),
+    chunk('data', odd ? pcm.subarray(0, pcm.length - 1) : pcm),
+    chunk('C2PA', Buffer.alloc(7700, 0x7f)),
+  ]);
+  const head = Buffer.alloc(8);
+  head.write('RIFF', 0, 'latin1');
+  head.writeUInt32LE(body.length, 4);
+  return Buffer.concat([head, body]);
+}
+
+describe('C2PA, gates and m4a (3.8 Flash)', () => {
+  const pcm = Buffer.alloc(48000, 3);
+  it('keeps only the data chunk of a RIFF WAV and drops the trailing C2PA chunk', () => {
+    expect(rawPcm(riffWithC2pa(pcm)).equals(pcm)).toBe(true);
+    const odd = rawPcm(riffWithC2pa(pcm, { odd: true }));
+    expect(odd.length).toBe(pcm.length - 1);
+  });
+  it('passes raw PCM through unchanged and rejects a RIFF with no data chunk', () => {
+    expect(rawPcm(pcm)).toBe(pcm);
+    const noData = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WAVE')]);
+    expect(() => rawPcm(noData)).toThrow(/no data chunk/);
+  });
+  it('builds exactly the 25 Nov recipe body', () => {
+    expect(ttsBody({ lines: ['أ', 'ب'], voice: 'Orus' })).toEqual({
+      contents: [{ parts: [{ text: 'أ\nب', speech_metadata: { style: RECITATION_PERSONA } }] }],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Orus' } } },
+      },
+    });
+  });
+  it('flags refusals and cut-offs, never missing lines', () => {
+    expect(takeProblem({ finishReason: 'STOP', hasAudio: true })).toBeNull();
+    expect(takeProblem({ finishReason: 'STOP', hasAudio: false })).toBe('refusal');
+    expect(takeProblem({ blockReason: 'SAFETY', hasAudio: true })).toBe('refusal');
+    expect(takeProblem({ finishReason: 'MAX_TOKENS', hasAudio: true })).toBe('cutoff');
+    const data = {
+      candidates: [
+        {
+          finishReason: 'STOP',
+          content: { parts: [{ inlineData: { data: riffWithC2pa(pcm).toString('base64') } }] },
+        },
+      ],
+    };
+    const r = parseTtsResponse(data);
+    expect(r.problem).toBeNull();
+    expect(r.pcm.equals(pcm)).toBe(true);
+  });
+  it('the length guard fits 3.8 pace: round-6 takes (0.5 to 0.79 of 3.5 letters/s) pass', () => {
+    const line = 'ا'.repeat(52); // about 10 s at 5.2 letters a second
+    expect(plausibleDuration([line], 10)).toBe(true);
+    expect(plausibleDuration([line], 7.5)).toBe(true);
+    expect(plausibleDuration([line], 3)).toBe(false);
+    expect(plausibleDuration([line], 25)).toBe(false);
+  });
+  it('encodes PCM as an AAC m4a at 64 kbps', async () => {
+    const tone = Buffer.alloc(24000 * 2 * 2);
+    for (let i = 0; i < tone.length / 2; i++)
+      tone.writeInt16LE(Math.round(Math.sin(i / 20) * 3000), i * 2);
+    const m4a = await pcmToM4a(tone);
+    expect(m4a.subarray(4, 8).toString()).toBe('ftyp');
+    expect(m4a.length).toBeLessThan(2 * 8000 * 1.3); // 2 s at 64 kbps
   });
 });

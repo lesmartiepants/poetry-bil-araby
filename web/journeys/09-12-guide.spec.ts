@@ -175,7 +175,7 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     page.on('request', (r) => { if (r.url().endsWith('.m4a')) clips.push(r.url()); });
     await fresh(page);
     await page.goto('./you/reciter');
-    await expect(page.getByRole('radio', { name: /Enceladus/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /Orus/ })).toBeChecked();
     expect(clips).toEqual([]); // nothing is fetched until you tap
     const play = page.getByRole('button', { name: 'Play a sample of Sulafat' });
     await play.click();

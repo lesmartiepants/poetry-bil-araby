@@ -21,21 +21,21 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: /ENCELADUS/ }).click();
+    await page.getByRole('button', { name: /ORUS/ }).click();
     const sheet = page.getByRole('dialog', { name: 'Choose a voice' });
     await expect(sheet.getByRole('radiogroup', { name: 'Male voices', exact: true }).getByRole('radio')).toHaveText([/Orus/, /Enceladus/, /Iapetus/]);
-    await expect(sheet.getByRole('radiogroup', { name: 'Female voices', exact: true }).getByRole('radio')).toHaveText([/Zephyr/, /Autonoe/, /Sulafat/]);
+    await expect(sheet.getByRole('radiogroup', { name: 'Female voices', exact: true }).getByRole('radio')).toHaveText([/Sulafat/, /Zephyr/, /Autonoe/]);
     // Male voices are listed before female ones.
     const groups = await sheet.getByRole('radiogroup').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')).filter((n) => n?.endsWith(' voices')));
     expect(groups).toEqual(['Male voices', 'Female voices']);
-    await sheet.getByRole('radio', { name: /Orus/ }).click();
+    await sheet.getByRole('radio', { name: /Enceladus/ }).click();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: /ORUS/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /ENCELADUS/ })).toBeVisible();
     // Closing the sheet pops its own history entry; let that settle before leaving the page.
     await expect.poll(() => page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null)).toBeNull();
     await page.goto('./you/reciter');
     await expect(page.getByRole('radio')).toHaveCount(6);
-    await expect(page.getByRole('radio', { name: /Orus/ })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('radio', { name: /Enceladus/ })).toHaveAttribute('aria-checked', 'true');
   });
 
   test('3.7 tapping a verse while listening offers Play from here', async ({ page }) => {
@@ -60,9 +60,9 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page, { 'mock.failVoice': 'Autonoe' });
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: /ENCELADUS/ }).click();
+    await page.getByRole('button', { name: /ORUS/ }).click();
     await page.getByRole('dialog', { name: 'Choose a voice' }).getByRole('radio', { name: /Autonoe/ }).click();
-    await expect(page.getByRole('alert').filter({ hasText: 'Autonoe isn’t available now. Still reciting in Enceladus.' })).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: 'Autonoe isn’t available now. Still reciting in Orus.' })).toBeVisible();
   });
 
   test('3.4–3.6 scrolling shrinks the player to a pill; the fan shows Pause and the recitation keeps going', async ({ page }) => {

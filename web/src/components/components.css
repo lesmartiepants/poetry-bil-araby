@@ -308,7 +308,7 @@ button.see-all {
   left: 50%;
   transform: translateX(-50%);
   width: min(358px, calc(100vw - 32px));
-  bottom: 110px;
+  bottom: 102px;
   height: 64px;
   border-radius: 32px;
   background: var(--c-nav);

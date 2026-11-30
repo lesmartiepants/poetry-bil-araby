@@ -94,7 +94,7 @@ function Routes() {
         <Route path="/journey">{() => <Gate domains={['journey']} title="Tonight’s poem"><TonightScreen /></Gate>}</Route>
         <Route path="/journey/:slug/done/:step">{(p) => <Gate domains={['journey', 'collections']} title="Journeys"><StepDone slug={p.slug} step={Number(p.step)} /></Gate>}</Route>
         <Route path="/journey/:slug">{(p) => <Gate domains={['journey', 'collections']} title="Journeys"><JourneyScreen slug={p.slug} /></Gate>}</Route>
-        <Route path="/p/:id">{(p) => <Gate domains={['poems']} title="The reader"><ReaderScreen key={p.id} id={p.id} Player={Player} speakWord={(w, v, a, c) => openLiveStream([w], 0, v, a, c)} defaultVoice={voice} devLongPress={DEV_PANEL_ENABLED ? press : undefined} endNavigation={(visible) => <TabBar readerVisible={visible} />} /></Gate>}</Route>
+        <Route path="/p/:id">{(p) => <Gate domains={['poems']} title="The reader"><ReaderScreen key={p.id} id={p.id} Player={Player} speakWord={(w, v, a, c) => openLiveStream([w], 0, v, a, c)} defaultVoice={voice} devLongPress={DEV_PANEL_ENABLED ? press : undefined} endNavigation={(visible, raised) => <TabBar readerVisible={visible} raised={raised} />} /></Gate>}</Route>
         <Route path="/explore">{() => <Gate domains={['explore', 'poets']} title="Explore"><ExploreHub /></Gate>}</Route>
         <Route path="/explore/poets">{() => <Gate domains={['poets']} title="All poets"><AllPoets /></Gate>}</Route>
         <Route path="/explore/feelings">{() => <Gate domains={['explore']} title="Feelings"><FeelingShelves /></Gate>}</Route>

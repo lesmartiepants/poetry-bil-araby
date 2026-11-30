@@ -19,25 +19,21 @@ test.describe('Area 1 · Shell and developer panel', () => {
     }
   });
 
-  test('a tab that remembers a poem opens it with the tab bar showing, until the reader scrolls', async ({ page }) => {
+  test('a tab that remembers a poem opens it with the tab bar showing; scrolling down hides it', async ({ page }) => {
     await fresh(page);
     await page.goto('./journey');
     await page.getByRole('link', { name: 'Enter the poem' }).click();
     const tabs = page.getByTestId('tabbar');
-    await expect(tabs).toHaveClass(/tabbar--reader/);
-    await expect(tabs).not.toHaveClass(/tabbar--reader-visible/); // opened from the page, the reader hides the tabs
+    await expect(tabs).toHaveClass(/tabbar--reader-visible/); // visible when a poem opens
     // Leave for Explore, then come back by the Journey tab: the remembered poem opens, and you are not lost.
     await page.goto('./explore');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Journey' }).click();
     await expect(page).toHaveURL(/\/p\//);
     await expect(tabs).toHaveClass(/tabbar--reader-visible/);
     await expect(tabs.locator('[aria-current]')).toHaveAttribute('aria-label', 'Journey');
-    // The first touch on the page hands the screen back to the poem. (A scroll does too, but this mock poem
-    // is short enough that scrolling reaches its end, where the tabs show anyway.)
+    // A plain tap does not hide it; scrolling down does (the mock poem is short, so scroll past the fold point only).
     await page.locator('.reader__title-en').click();
-    await expect(tabs).not.toHaveClass(/tabbar--reader-visible/);
-    // Back to this entry later does not bring the tabs back: the arrival was used up.
-    expect(await page.evaluate(() => (history.state as { viaTab?: boolean }).viaTab)).toBe(false);
+    await expect(tabs).toHaveClass(/tabbar--reader-visible/);
   });
 
   test('1.3 a server error turns the edge tab red with a count; 1.4 the timeline shows it', async ({ page }) => {

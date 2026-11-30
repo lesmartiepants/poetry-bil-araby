@@ -12,9 +12,10 @@ const TABS: { key: TabKey; href: string; label: string; icon: (on: boolean) => J
   { key: 'you', href: '/you', label: 'You', icon: () => <Person /> },
 ];
 
-export function TabBar({ readerVisible }: { readerVisible?: boolean } = {}) {
+/** In the reader the bar follows the scroll (readerVisible); `raised` lifts it over the fan's scrim so it stays the way out. */
+export function TabBar({ readerVisible, raised }: { readerVisible?: boolean; raised?: boolean } = {}) {
   const inReader = readerVisible !== undefined;
-  const classes = ['tabbar', inReader && 'tabbar--reader', readerVisible && 'tabbar--reader-visible'];
+  const classes = ['tabbar', inReader && 'tabbar--reader', readerVisible && 'tabbar--reader-visible', raised && 'tabbar--raised'];
   const inert = readerVisible === false ? { inert: '' } : {};
   const [loc] = useLocation();
   // The tab a place lights: the reader belongs to the tab that opened it; Search from the Library is the Library's (11.1).

@@ -14,7 +14,7 @@ test.describe('Area 2 · Reading', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await openAa(page);
-    const aa = page.getByRole('dialog', { name: 'Reading settings' });
+    const aa = page.getByRole('dialog', { name: 'Aa', exact: true });
     await aa.getByRole('radio', { name: /NASKH/ }).click();
     await aa.getByRole('radio', { name: /PARCHMENT/ }).click();
     await aa.getByRole('switch', { name: 'Vowel marks' }).click();
@@ -89,7 +89,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(page).toHaveURL(/\/p\/araka$/);
   });
 
-  test('the standard reader tabs appear at the start of the Guide and return to Journey', async ({ page }) => {
+  test('the standard reader tabs are in view at the start of the Guide and return to Journey', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 700 });
     await fresh(page);
     await page.goto('./');
@@ -106,7 +106,7 @@ test.describe('Area 2 · Reading', () => {
     const guide = page.getByRole('region', { name: 'Where the guide would take you next' });
     const scrollTop = () => page.evaluate(() => window.scrollY);
     const toBottom = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect(tabs).toHaveCount(0);
+    await expect(tabs).toBeVisible(); // the tab bar is there when a poem opens
 
     await expect(guide.getByRole('link')).toHaveCount(3);
     await guide.evaluate((section) => {
@@ -128,7 +128,7 @@ test.describe('Area 2 · Reading', () => {
       await next.click();
       await expect(page).toHaveURL(new URL(href!, page.url()).href);
       await expect.poll(scrollTop).toBe(0);
-      await expect(tabs).toHaveCount(0);
+      await expect(tabs).toBeVisible();
     }
 
     await expect(guide.getByRole('link')).toHaveCount(3);

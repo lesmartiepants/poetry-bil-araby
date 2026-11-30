@@ -13,6 +13,8 @@ export interface PlaybackState {
   hasTimings: boolean;
   error?: 'load' | 'stopped' | 'voice';
   failedVoice?: string;
+  /** Paused at a remembered line with nothing loaded (coming back to a poem you left); Resume has to load it. */
+  restored?: boolean;
 }
 
 export type PlaybackEvent =
@@ -27,6 +29,7 @@ export type PlaybackEvent =
   | { type: 'SWITCH_VOICE'; voice: string }
   | { type: 'VOICE_FAILED'; voice: string; previous: string }
   | { type: 'ENDED' }
+  | { type: 'RESTORE'; poemId: string; lineCount: number; voice: string; line: number }
   | { type: 'STOP' };
 
 export const initialPlayback = (voice = DEFAULT_VOICE): PlaybackState => ({
@@ -36,14 +39,17 @@ export const initialPlayback = (voice = DEFAULT_VOICE): PlaybackState => ({
 export function playbackReducer(s: PlaybackState, e: PlaybackEvent): PlaybackState {
   switch (e.type) {
     case 'PLAY':
-      return { ...s, status: 'loading', poemId: e.poemId, lineCount: e.lineCount, voice: e.voice, line: e.fromLine ?? 0, word: -1, error: undefined };
+      return { ...s, status: 'loading', poemId: e.poemId, lineCount: e.lineCount, voice: e.voice, line: e.fromLine ?? 0, word: -1, error: undefined, restored: false };
     case 'LOADED':
       return s.status === 'loading' ? { ...s, status: 'playing', hasTimings: e.hasTimings } : s;
     case 'TICK':
       return s.status === 'playing' ? { ...s, line: e.line, word: s.hasTimings ? e.word : -1 } : s;
     case 'PAUSE':
       return s.status === 'playing' ? { ...s, status: 'paused' } : s;
+    case 'RESTORE':
+      return s.status === 'idle' ? { ...s, status: 'paused', poemId: e.poemId, lineCount: e.lineCount, voice: e.voice, line: Math.max(0, Math.min(e.line, e.lineCount - 1)), word: -1, restored: true, error: undefined } : s;
     case 'RESUME':
+      if (s.status === 'paused' && s.restored) return { ...s, status: 'loading', restored: false }; // nothing is loaded yet: fetch, then play from this line
       return s.status === 'paused' || s.status === 'stalled' ? { ...s, status: 'playing', error: undefined } : s;
     case 'STALL':
       return s.status === 'playing' ? { ...s, status: 'stalled', error: 'stopped' } : s;
@@ -51,10 +57,10 @@ export function playbackReducer(s: PlaybackState, e: PlaybackEvent): PlaybackSta
       return { ...s, status: 'error', error: 'load' };
     case 'SEEK_LINE':
       if (!s.poemId) return s;
-      return { ...s, status: 'loading', line: Math.max(0, Math.min(e.line, s.lineCount - 1)), word: -1 };
+      return { ...s, status: 'loading', line: Math.max(0, Math.min(e.line, s.lineCount - 1)), word: -1, restored: false };
     case 'SWITCH_VOICE':
       // Switching restarts the current line in the new voice.
-      return s.poemId ? { ...s, status: 'loading', voice: e.voice, word: -1, failedVoice: undefined } : { ...s, voice: e.voice };
+      return s.poemId ? { ...s, status: 'loading', voice: e.voice, word: -1, failedVoice: undefined, restored: false } : { ...s, voice: e.voice };
     case 'VOICE_FAILED':
       return { ...s, status: 'playing', voice: e.previous, failedVoice: e.voice };
     case 'ENDED':

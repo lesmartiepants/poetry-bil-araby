@@ -2,8 +2,9 @@
   padding-bottom: 186px;
   min-height: calc(100dvh + 160px);
 }
-.reader--end-navigation {
-  --reader-tab-lift: -76px;
+/* The tab bar is showing: everything that floats at the bottom (dock, mark, player, fan) rides 8px above it. */
+.reader--tabs {
+  --reader-tab-lift: -72px;
 }
 .reader__top {
   display: flex;
@@ -211,15 +212,6 @@
   font-size: 11px;
   letter-spacing: 0.2em;
   color: var(--c-accent);
-}
-/* The primary button at the end of Tonight's poem or a journey step is a link: it needs the button's own centring and no underline. */
-.end__journey {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  text-decoration: none;
-  margin-top: 6px;
 }
 /* 2.17 The guide's doors under the last verse: a rule with the mark, then three doors. */
 .end--doors {

@@ -6,11 +6,12 @@ import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
 import { transliterate } from '@core/logic/transliterate';
 import { glossTranslation } from '@core/logic/gloss';
-import { followTarget, initialFold, nextFold, shouldFollow, type FoldState } from '@core/logic/scroll';
+import { followTarget, nextFold, shouldFollow, type FoldState } from '@core/logic/scroll';
 import type { Poem } from '@core/types';
 import { DEFAULT_VOICE } from '@core/voices';
 import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch } from '@ds/primitives';
-import { TAB_ROOTS, arrivedByTab, clearTabArrival, readerOwner, useGoBack } from '@components/navigation';
+import { TAB_ROOTS, endProgrammaticScroll, isProgrammaticScroll, markProgrammaticScroll, readerOwner, restoreScroll, useGoBack } from '@components/navigation';
+import { forgetListening, forgetUnless, readReaderScroll, recallListening, rememberListening, saveReaderScroll } from '@components/listenMemory';
 import { Back, Heart, Lamp, Mark, Pause, Play, Share, Spinner, Stop } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
 import { useOverlay } from '@components/overlays';
@@ -25,8 +26,13 @@ export type SpeakWord = (word: string, voice: string, abort: AbortController, ct
 
 export interface PlayerSlotProps { poem: Poem; onMark: () => void; onRetry: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
 
+/** True when this page load is a reload that landed on a poem: only then does the scroll position come back by itself. */
+let reloadRestorable = typeof window !== 'undefined'
+  && (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload'
+  && /\/p\/[^/?#]+/.test(location.pathname + location.hash);
+
 export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress, endNavigation }: {
-  id: string; Player: ComponentType<PlayerSlotProps>; speakWord: SpeakWord; defaultVoice: string; devLongPress?: HTMLAttributes<HTMLElement>; endNavigation: (visible: boolean) => ReactNode;
+  id: string; Player: ComponentType<PlayerSlotProps>; speakWord: SpeakWord; defaultVoice: string; devLongPress?: HTMLAttributes<HTMLElement>; endNavigation: (visible: boolean, raised: boolean) => ReactNode;
 }) {
   const poemQ = usePoem(id);
   const prefs = usePrefs().data;
@@ -38,57 +44,86 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
   const [verseMenu, setVerseMenu] = useState<{ line: number; word?: number } | null>(null);
   const poemEnd = useRef<HTMLDivElement>(null);
   const [endInView, setEndInView] = useState(false);
-  const [folded, setFolded] = useState(() => initialFold(typeof window === 'undefined' ? 0 : window.scrollY).folded);
+  const [folded, setFolded] = useState(false);
+  // The mark is the way out: tapping it brings the tab bar up, and it stays until the next scroll down.
+  const [pinned, setPinned] = useState(false);
   const [progress, setProgress] = useState(0);
   const open = useOverlay((s) => s.open);
   const showToast = useOverlay((s) => s.showToast);
   const keeps = useKeeps().data;
   const inv = useInvalidate();
 
+  // The dock folds into the mark on the way down and the tab bar goes with it; a deliberate scroll up brings both back.
+  // Scrolls the app makes itself (restoring a position, following the voice) never count.
   useEffect(() => {
-    let fold: FoldState = initialFold(window.scrollY);
+    let fold: FoldState = { folded: false, lastY: window.scrollY, up: 0 };
+    let down = 0;
+    let saver: number | undefined;
     const on = () => {
-      fold = nextFold(fold, window.scrollY);
-      setFolded(fold.folded);
+      const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0);
+      setProgress(max > 0 ? Math.min(100, Math.round((y / max) * 100)) : 0);
+      if (isProgrammaticScroll()) { fold = { ...fold, lastY: y, up: 0 }; down = 0; return; }
+      down = y > fold.lastY ? down + (y - fold.lastY) : 0;
+      fold = nextFold(fold, y);
+      setFolded(fold.folded);
+      if (down >= 16) setPinned(false);
+      window.clearTimeout(saver);
+      saver = window.setTimeout(() => saveReaderScroll(id, window.scrollY), 120);
     };
+    const hand = () => endProgrammaticScroll();
     on();
     window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
+    window.addEventListener('wheel', hand, { passive: true });
+    window.addEventListener('touchmove', hand, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', on);
+      window.removeEventListener('wheel', hand);
+      window.removeEventListener('touchmove', hand);
+      window.clearTimeout(saver);
+    };
+  }, [id]);
   useEffect(() => {
     const end = poemEnd.current;
     if (!end) return;
-    // Reveal the tabs as the end of the reading comes into view above the controls.
+    // The tab bar is always in view once the end of the reading is above the controls.
     const observer = new IntersectionObserver(([entry]) => {
       setEndInView(entry.isIntersecting);
     }, { rootMargin: '0px 0px -174px 0px' });
     observer.observe(end);
     return () => observer.disconnect();
   }, [poemQ.data]);
-  // Arriving by a tab (the tab remembered this poem), the tab bar stays until the reader touches the page.
-  // Only real input counts: restoring scroll and following the voice scroll the page too.
-  const [tabsFromSwitch, setTabsFromSwitch] = useState(arrivedByTab);
-  useEffect(() => {
-    if (!tabsFromSwitch) return;
-    const done = () => { setTabsFromSwitch(false); clearTabArrival(); };
-    const onPointer = (e: PointerEvent) => { if (!(e.target as Element | null)?.closest?.('[data-testid="tabbar"]')) done(); };
-    addEventListener('wheel', done, { passive: true });
-    addEventListener('touchmove', done, { passive: true });
-    addEventListener('keydown', done);
-    addEventListener('pointerdown', onPointer);
-    return () => {
-      removeEventListener('wheel', done);
-      removeEventListener('touchmove', done);
-      removeEventListener('keydown', done);
-      removeEventListener('pointerdown', onPointer);
-    };
-  }, [tabsFromSwitch]);
-  useEffect(() => () => pb.send({ type: 'STOP' }), [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Leaving the poem stops the sound; where it stopped is remembered, so coming back shows it paused there.
+  const poemKey = useRef<string>();
+  useEffect(() => () => {
+    const s = usePlayback.getState();
+    if (s.poemId && s.poemId === poemKey.current && s.status !== 'idle') rememberListening({ poemId: s.poemId, line: s.line, voice: s.voice });
+    s.send({ type: 'STOP' });
+  }, [id]);
   useFollowVoice(pb.poemId === poemQ.data?.id ? pb.status : 'idle', pb.line, sheet === 'none' && !gloss && verseMenu === null);
 
   const poemId = poemQ.data?.id;
+  const lineCount = poemQ.data?.lines.length ?? 0;
+  poemKey.current = poemId;
+  // Coming back to a poem you were listening to: the player is there, paused at that line (Resume plays on).
+  useEffect(() => {
+    if (!poemId) return;
+    forgetUnless(poemId);
+    const m = recallListening(poemId);
+    const s = usePlayback.getState();
+    if (m && s.status === 'idle') s.send({ type: 'RESTORE', poemId, lineCount, voice: m.voice, line: m.line });
+  }, [poemId, lineCount]);
+  // The memory is spent once the listener picks the recitation up again, or it ends.
+  useEffect(() => {
+    if (pb.poemId === poemId && poemId && !pb.restored && (pb.status === 'idle' || pb.status === 'loading' || pb.status === 'playing')) forgetListening();
+  }, [pb.poemId, pb.status, pb.restored, poemId]);
+  // A reload lands where the poem was left.
+  useEffect(() => {
+    if (!poemId || !reloadRestorable) return;
+    reloadRestorable = false;
+    const y = readReaderScroll(id);
+    if (y > 0) restoreScroll(y);
+  }, [poemId, id]);
   const openedPoem = useRef<string>();
   useEffect(() => {
     if (!poemId || poemId === openedPoem.current) return;
@@ -110,7 +145,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
   const listening = pb.poemId === poem.id && pb.status !== 'idle';
   const marks = prefs?.vowelMarks ?? true;
   const under = prefs?.under ?? 'english';
-  const showEndNavigation = (progress > 0 && endInView) || tabsFromSwitch;
+  const showEndNavigation = !folded || pinned || endInView;
 
   const startListening = (fromLine = 0) => {
     pb.send({ type: 'PLAY', poemId: poem.id, lineCount: poem.lines.length, voice: pb.voice !== DEFAULT_VOICE ? pb.voice : defaultVoice, fromLine });
@@ -146,7 +181,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
   };
 
   return (
-    <div className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}`} data-testid="reader">
+    <div className={`screen reader${showEndNavigation ? ' reader--tabs' : ''}`} data-testid="reader">
       <ReaderBackdrop />
       <header className="reader__top">
         <button className="icon-btn" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>
@@ -169,13 +204,13 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
       <div ref={poemEnd}>
         <EndOfPoem poem={poem} />
       </div>
-      {endNavigation(showEndNavigation)}
+      {endNavigation(showEndNavigation, sheet === 'fan')}
 
       {listening ? (
-        <Player poem={poem} onMark={() => setSheet('fan')} onRetry={() => startListening(pb.line)} devLongPress={devLongPress} />
+        <Player poem={poem} onMark={() => { setPinned(true); setSheet('fan'); }} onRetry={() => startListening(pb.line)} devLongPress={devLongPress} />
       ) : folded ? (
         <div className="reader__fold">
-          <button className="reader__mark" aria-label="Actions" onClick={() => setSheet('fan')} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
+          <button className="reader__mark" aria-label="Actions" onClick={() => { setPinned(true); setSheet('fan'); }} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
           <span className="reader__progress" aria-hidden><span style={{ width: `${progress}%` }} /></span>
         </div>
       ) : (
@@ -237,7 +272,7 @@ const FAN = [
 
 function Fan({ listen, insights, keep, share, aa, listening, loading, kept, onClose }: Actions & { loading: boolean; onClose: () => void }) {
   const fns = { listen, insights, keep, share, aa };
-  const label = { listen: loading ? 'LOADING' : listening ? 'PAUSE' : 'LISTEN', insights: 'INSIGHTS', keep: 'KEEP', share: 'SHARE', aa: 'TEXT' };
+  const label = { listen: loading ? 'LOADING' : listening ? 'PAUSE' : 'LISTEN', insights: 'INSIGHTS', keep: 'KEEP', share: 'SHARE', aa: 'Aa' };
   const icon = { listen: loading ? <Spinner size={20} /> : listening ? <Pause size={20} /> : <Play size={20} />, insights: <Lamp />, keep: <Heart filled={kept} />, share: <Share />, aa: <span style={{ fontFamily: 'var(--font-serif)', fontSize: 20 }}>Aa</span> };
   return (
     <>
@@ -324,8 +359,8 @@ export function AppearanceControls({ preview }: { preview?: boolean }) {
 
 function AaSheet({ onClose }: { onClose: () => void }) {
   return (
-    <Sheet label="Reading settings" onClose={onClose}>
-      <div className="sheet__head"><span className="t-eyebrow t-eyebrow--accent">READING</span><button className="link-btn" onClick={onClose}>DONE</button></div>
+    <Sheet label="Aa" onClose={onClose}>
+      <div className="sheet__head"><span className="t-eyebrow t-eyebrow--accent" style={{ textTransform: 'none', fontFamily: 'var(--font-serif)', fontSize: 22, letterSpacing: 0 }}>Aa</span><button className="link-btn" onClick={onClose}>DONE</button></div>
       <AppearanceControls />
     </Sheet>
   );
@@ -451,6 +486,7 @@ function useFollowVoice(status: PlaybackStatus, line: number, enabled: boolean) 
     const top = followTarget(r.top, r.bottom, window.innerHeight, window.scrollY);
     if (top === null) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    markProgrammaticScroll(reduce ? 300 : 1500);
     window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
   }, [status, line]);
 }

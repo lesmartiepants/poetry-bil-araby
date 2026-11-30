@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
+import { setTimeout as wait } from 'node:timers/promises';
 import { m4aToPcm } from './recitation.js';
 
 const VERSION = 'arabic-ctc-v1';
@@ -47,12 +48,22 @@ export async function alignRecitation({ audio, lines, duration }) {
   if (!endpoint || !token || process.env.TTS_FAKE === '1' || duration > MAX_SECONDS) return null;
   const pcm = await m4aToPcm(audio, MAX_SECONDS + 1);
   if (pcm.length > 24_000 * 2 * MAX_SECONDS) return null;
-  const response = await fetch(new URL('/align', endpoint), {
+  const url = new URL('/align', endpoint);
+  const signal = AbortSignal.timeout(Number(process.env.RECITATION_ALIGNER_TIMEOUT_MS) || 30_000);
+  const request = {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ lines, pcm: Buffer.from(pcm).toString('base64'), version: VERSION }),
-    signal: AbortSignal.timeout(Number(process.env.RECITATION_ALIGNER_TIMEOUT_MS) || 30_000),
-  });
+    signal,
+  };
+  let response = await fetch(url, request);
+  // A voice change can start a second take while the one-slot worker is still aligning the first.
+  // Keep the same deadline for waiting and inference so a busy worker cannot extend the fallback.
+  for (let delayMs = 1_000; response.status === 503; delayMs = Math.min(delayMs * 2, 5_000)) {
+    await response.body?.cancel();
+    await wait(delayMs, undefined, { signal });
+    response = await fetch(url, request);
+  }
   if (!response.ok) throw new Error(`Word aligner HTTP ${response.status}`);
   const cues = await response.json();
   // Allow the final cue in encoder padding when it still lies on the actual media clock.

@@ -85,6 +85,8 @@ export interface Explanation {
 
 export interface Gloss {
   word: string;
+  /** The word in English, in context: a word or short phrase ("the dwellings"). Older cached glosses lack it; see glossTranslation. */
+  translation?: string;
   translit: string;
   root: string;
   partOfSpeech: string;

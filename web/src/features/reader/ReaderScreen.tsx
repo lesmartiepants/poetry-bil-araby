@@ -5,21 +5,28 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
 import { transliterate } from '@core/logic/transliterate';
+import { glossTranslation } from '@core/logic/gloss';
+import { followTarget, initialFold, nextFold, shouldFollow, type FoldState } from '@core/logic/scroll';
 import type { Poem } from '@core/types';
 import { DEFAULT_VOICE } from '@core/voices';
 import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch } from '@ds/primitives';
 import { TAB_ROOTS, readerOwner, useGoBack } from '@components/navigation';
-import { Back, Heart, Lamp, Mark, Pause, Play, Share } from '@ds/icons';
+import { Back, Heart, Lamp, Mark, Pause, Play, Share, Spinner, Stop } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
 import { useOverlay } from '@components/overlays';
 import { usePlayback } from '@components/playback';
 import { logEvent } from '@components/devlog';
+import type { PlaybackStatus } from '@core/logic/playback';
 import './reader.css';
 
-export interface PlayerSlotProps { poem: Poem; compact: boolean; onMark: () => void; onExpand: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
+/** What the word sheet needs from a spoken word; the listening feature's Live stream satisfies it. */
+export interface WordStream { play(): void; stop(): void; onEnded(cb: () => void): void; onFail(cb: () => void): void }
+export type SpeakWord = (word: string, voice: string, abort: AbortController, ctx: AudioContext) => Promise<WordStream>;
 
-export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNavigation }: {
-  id: string; Player: ComponentType<PlayerSlotProps>; defaultVoice: string; devLongPress?: HTMLAttributes<HTMLElement>; endNavigation: (visible: boolean) => ReactNode;
+export interface PlayerSlotProps { poem: Poem; onMark: () => void; onRetry: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
+
+export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress, endNavigation }: {
+  id: string; Player: ComponentType<PlayerSlotProps>; speakWord: SpeakWord; defaultVoice: string; devLongPress?: HTMLAttributes<HTMLElement>; endNavigation: (visible: boolean) => ReactNode;
 }) {
   const poemQ = usePoem(id);
   const prefs = usePrefs().data;
@@ -28,10 +35,10 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const pb = usePlayback();
   const [sheet, setSheet] = useState<'none' | 'aa' | 'insights' | 'fan'>('none');
   const [gloss, setGloss] = useState<{ line: number; word: number } | null>(null);
-  const [verseMenu, setVerseMenu] = useState<number | null>(null);
+  const [verseMenu, setVerseMenu] = useState<{ line: number; word?: number } | null>(null);
   const poemEnd = useRef<HTMLDivElement>(null);
   const [endInView, setEndInView] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [folded, setFolded] = useState(() => initialFold(typeof window === 'undefined' ? 0 : window.scrollY).folded);
   const [progress, setProgress] = useState(0);
   const open = useOverlay((s) => s.open);
   const showToast = useOverlay((s) => s.showToast);
@@ -39,8 +46,10 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const inv = useInvalidate();
 
   useEffect(() => {
+    let fold: FoldState = initialFold(window.scrollY);
     const on = () => {
-      setScrolled(window.scrollY > 80);
+      fold = nextFold(fold, window.scrollY);
+      setFolded(fold.folded);
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0);
     };
@@ -59,6 +68,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
     return () => observer.disconnect();
   }, [poemQ.data]);
   useEffect(() => () => pb.send({ type: 'STOP' }), [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useFollowVoice(pb.poemId === poemQ.data?.id ? pb.status : 'idle', pb.line, sheet === 'none' && !gloss && verseMenu === null);
 
   const poemId = poemQ.data?.id;
   const openedPoem = useRef<string>();
@@ -89,7 +99,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
     setSheet('none');
   };
   const onWord = (line: number, word: number) => {
-    if (listening) return setVerseMenu(line);
+    if (listening) return setVerseMenu({ line, word });
     if (prefs?.tapWord !== false) {
       logEvent({ kind: 'user', source: 'app', label: 'Gloss', text: `Tapped word ${word + 1} on line ${line + 1}` });
       setGloss({ line, word });
@@ -102,7 +112,12 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
     showToast({ text: 'Removed from your diwan', undo: async () => { await api.keeps.keep(poem.id); inv(qk.keeps, qk.lists); } });
   };
   const actions = {
-    listen: () => (listening ? pb.send(pb.status === 'playing' ? { type: 'PAUSE' } : { type: 'RESUME' }) : startListening()),
+    listen: () => {
+      if (!listening) return startListening();
+      if (pb.status === 'loading') return pb.send({ type: 'STOP' }); // the spinner cancels
+      if (pb.status === 'error') return startListening(pb.line);
+      pb.send(pb.status === 'playing' ? { type: 'PAUSE' } : { type: 'RESUME' });
+    },
     insights: () => {
       logEvent({ kind: 'user', source: 'app', label: 'Insights', text: `Tapped Insights for poem ${poem.id}` });
       setSheet('insights');
@@ -129,7 +144,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
         {poem.lines.map((l, i) => (
           <Verse key={i} line={l} index={i} showMarks={marks} under={under} translit={under === 'sounds' ? transliterate(l.ar) : undefined}
             active={listening ? pb.line === i : undefined} wordAt={listening ? (i === pb.line ? pb.word : i < pb.line ? 99 : -2) : undefined}
-            dimmed={listening && i !== pb.line} selectedWord={gloss?.line === i ? gloss.word : undefined} onWord={(w) => onWord(i, w)} onLine={listening ? () => setVerseMenu(i) : undefined} />
+            dimmed={listening && i !== pb.line} selectedWord={gloss?.line === i ? gloss.word : verseMenu?.line === i ? verseMenu.word : undefined} onWord={(w) => onWord(i, w)} onLine={listening ? () => setVerseMenu({ line: i }) : undefined} />
         ))}
         {listening && pb.status === 'error' && <MarginNote message="The recitation won’t load." onRetry={() => startListening(pb.line)} />}
       </main>
@@ -139,8 +154,8 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
       {endNavigation(showEndNavigation)}
 
       {listening ? (
-        <Player poem={poem} compact={scrolled} onMark={() => setSheet('fan')} onExpand={() => window.scrollTo({ top: 0, behavior: 'smooth' })} devLongPress={devLongPress} />
-      ) : scrolled ? (
+        <Player poem={poem} onMark={() => setSheet('fan')} onRetry={() => startListening(pb.line)} devLongPress={devLongPress} />
+      ) : folded ? (
         <div className="reader__fold">
           <button className="reader__mark" aria-label="Actions" onClick={() => setSheet('fan')} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
           <span className="reader__progress" aria-hidden><span style={{ width: `${progress}%` }} /></span>
@@ -149,15 +164,15 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
         <Dock {...actions} listening={false} kept={kept} devLongPress={devLongPress} />
       )}
 
-      {sheet === 'fan' && <Fan {...actions} kept={kept} listening={listening && pb.status === 'playing'} onClose={() => setSheet('none')} />}
+      {sheet === 'fan' && <Fan {...actions} kept={kept} listening={listening && pb.status === 'playing'} loading={listening && pb.status === 'loading'} onClose={() => setSheet('none')} />}
       {sheet === 'aa' && <AaSheet onClose={() => setSheet('none')} />}
       {sheet === 'insights' && <InsightsSheet poem={poem} onClose={() => setSheet('none')} />}
-      {gloss && <GlossSheet poem={poem} at={gloss} onClose={() => setGloss(null)} />}
+      {gloss && <GlossSheet poem={poem} at={gloss} speakWord={speakWord} onClose={() => setGloss(null)} />}
       {verseMenu !== null && (
         <Sheet label="This verse" onClose={() => setVerseMenu(null)}>
-          <p lang="ar" dir="rtl" className="ar" style={{ margin: 0, fontSize: 22, textAlign: 'right' }}>{poem.lines[verseMenu].ar}</p>
-          <button className="btn btn--primary btn--block" onClick={() => { pb.send({ type: 'SEEK_LINE', line: verseMenu }); setVerseMenu(null); }}>Play from here</button>
-          <button className="btn btn--block" onClick={() => { setGloss({ line: verseMenu, word: 0 }); setVerseMenu(null); }}>Meaning</button>
+          <p lang="ar" dir="rtl" className="ar" style={{ margin: 0, fontSize: 22, textAlign: 'right' }}>{poem.lines[verseMenu.line].ar}</p>
+          <button className="btn btn--primary btn--block" onClick={() => { pb.send({ type: 'SEEK_LINE', line: verseMenu.line }); setVerseMenu(null); }}>Play from here</button>
+          <button className="btn btn--block" onClick={() => { setGloss({ line: verseMenu.line, word: verseMenu.word ?? 0 }); setVerseMenu(null); }}>Meaning</button>
         </Sheet>
       )}
     </div>
@@ -202,10 +217,10 @@ const FAN = [
   { key: 'share', x: 244, b: 135 }, { key: 'aa', x: 284, b: 62 },
 ] as const;
 
-function Fan({ listen, insights, keep, share, aa, listening, kept, onClose }: Actions & { onClose: () => void }) {
+function Fan({ listen, insights, keep, share, aa, listening, loading, kept, onClose }: Actions & { loading: boolean; onClose: () => void }) {
   const fns = { listen, insights, keep, share, aa };
-  const label = { listen: listening ? 'PAUSE' : 'LISTEN', insights: 'INSIGHTS', keep: 'KEEP', share: 'SHARE', aa: 'TEXT' };
-  const icon = { listen: listening ? <Pause size={20} /> : <Play size={20} />, insights: <Lamp />, keep: <Heart filled={kept} />, share: <Share />, aa: <span style={{ fontFamily: 'var(--font-serif)', fontSize: 20 }}>Aa</span> };
+  const label = { listen: loading ? 'LOADING' : listening ? 'PAUSE' : 'LISTEN', insights: 'INSIGHTS', keep: 'KEEP', share: 'SHARE', aa: 'TEXT' };
+  const icon = { listen: loading ? <Spinner size={20} /> : listening ? <Pause size={20} /> : <Play size={20} />, insights: <Lamp />, keep: <Heart filled={kept} />, share: <Share />, aa: <span style={{ fontFamily: 'var(--font-serif)', fontSize: 20 }}>Aa</span> };
   return (
     <>
       <Dismiss onClose={onClose} scrollLock />
@@ -213,7 +228,7 @@ function Fan({ listen, insights, keep, share, aa, listening, kept, onClose }: Ac
       <div className="fan" role="menu" aria-label="Actions">
         {FAN.map((f) => (
           <div key={f.key} className="fan__item" style={{ left: f.x, bottom: f.b }}>
-            <button role="menuitem" aria-label={label[f.key][0] + label[f.key].slice(1).toLowerCase()} className="fan__btn" onClick={() => { if (f.key !== 'listen') onClose(); fns[f.key](); }}>{icon[f.key]}</button>
+            <button role="menuitem" aria-label={label[f.key][0] + label[f.key].slice(1).toLowerCase()} className="fan__btn" onClick={() => { if (f.key !== 'listen' || loading) onClose(); fns[f.key](); }}>{icon[f.key]}</button>
             <span className="fan__label">{label[f.key]}</span>
           </div>
         ))}
@@ -313,23 +328,67 @@ function InsightsSheet({ poem, onClose }: { poem: Poem; onClose: () => void }) {
   );
 }
 
-/** 2.6 Tap a word: root and meaning in this line. */
-function GlossSheet({ poem, at, onClose }: { poem: Poem; at: { line: number; word: number }; onClose: () => void }) {
+/** 2.6 Tap a word: the translation first, then root and meaning in this line, and the word spoken on its own. */
+function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: number; word: number }; speakWord: SpeakWord; onClose: () => void }) {
   const g = useGloss(poem.id, at.line, at.word);
+  const pb = usePlayback();
+  const [hear, setHear] = useState<'idle' | 'loading' | 'playing' | 'failed'>('idle');
+  const run = useRef<{ abort: AbortController; ctx: AudioContext | null; stream: WordStream | null } | null>(null);
+  const stop = () => {
+    const r = run.current;
+    run.current = null;
+    r?.stream?.stop();
+    r?.abort.abort();
+    void r?.ctx?.close().catch(() => undefined);
+  };
+  useEffect(() => stop, []);
+  const tapped = poem.lines[at.line]?.ar.split(/\s+/)[at.word] ?? '';
+  const hearWord = () => {
+    if (hear === 'loading' || hear === 'playing') { stop(); return setHear('idle'); }
+    const word = g.data?.word || tapped;
+    if (!word) return;
+    // A recitation that is playing pauses (it does not resume by itself); one still loading is cancelled.
+    if (pb.status === 'playing') pb.send({ type: 'PAUSE' });
+    else if (pb.status === 'loading') pb.send({ type: 'STOP' });
+    // The word gets its own audio context: pausing the recitation suspends the shared one.
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    let ctx: AudioContext | null = null;
+    try { ctx = Ctor ? new Ctor() : null; void ctx?.resume(); } catch { ctx = null; } // inside the tap, for iOS
+    const mine = { abort: new AbortController(), ctx, stream: null as WordStream | null };
+    run.current = mine;
+    setHear('loading');
+    const failed = () => { if (run.current === mine) { stop(); setHear('failed'); } };
+    if (!ctx) return failed();
+    speakWord(word, pb.voice, mine.abort, ctx).then((s) => {
+      if (run.current !== mine) return s.stop();
+      mine.stream = s;
+      s.onEnded(() => { if (run.current === mine) { stop(); setHear('idle'); } });
+      s.onFail(failed);
+      s.play();
+      setHear('playing');
+    }, failed);
+  };
+  const hearLabel = hear === 'loading' ? 'Loading' : hear === 'playing' ? 'Stop' : 'Hear this word';
   return (
     <Sheet label="Word meaning" onClose={onClose}>
-      <div className="sheet__head"><span className="t-eyebrow t-eyebrow--accent">THE WORD</span><button className="icon-btn icon-btn--muted" aria-label="Close" onClick={onClose}>×</button></div>
+      <div className="sheet__head">
+        {g.data ? <h2 className="gloss__translation">{glossTranslation(g.data)}</h2> : <span className="gloss__translation gloss__translation--wait" aria-hidden>…</span>}
+        <button className="icon-btn icon-btn--muted" aria-label="Close" onClick={onClose}>×</button>
+      </div>
       {g.isLoading && <Skeleton lines={3} />}
       {g.error && <MarginNote message="The meaning didn’t load." onRetry={() => g.refetch()} />}
       {g.data && (
         <div className="stack gap-10">
           <div className="row between">
-            <span className="icon-btn" style={{ border: '1px solid var(--c-accent-deep)' }} aria-hidden><Play size={12} /></span>
+            <button className="icon-btn gloss__hear" aria-label={hearLabel} onClick={hearWord}>
+              {hear === 'loading' ? <Spinner size={16} /> : hear === 'playing' ? <Stop size={14} /> : <Play size={12} />}
+            </button>
             <div className="stack" style={{ alignItems: 'flex-end' }}>
               <span lang="ar" className="ar" style={{ fontSize: 34, color: 'var(--c-accent)', lineHeight: 1.2 }}>{g.data.word}</span>
               <span className="t-small" style={{ fontStyle: 'italic' }}>{g.data.translit}</span>
             </div>
           </div>
+          {hear === 'failed' && <p className="t-note" role="status">Couldn’t play that word.</p>}
           <div className="row gap-8">
             <span className="chip chip--sm">ROOT <span lang="ar" className="ar" style={{ letterSpacing: 2 }}>{g.data.root}</span></span>
             <span className="chip chip--sm">{g.data.partOfSpeech.toUpperCase()}</span>
@@ -343,6 +402,40 @@ function GlossSheet({ poem, at, onClose }: { poem: Poem; at: { line: number; wor
       )}
     </Sheet>
   );
+}
+
+/**
+ * While the voice is reading, keeps the active verse comfortably in view. A wheel, touch or key press by the
+ * reader holds the page still for a few seconds; the next line change after that follows again.
+ * Scrolls made here never count as the reader's (only wheel/touch/key events do).
+ */
+function useFollowVoice(status: PlaybackStatus, line: number, enabled: boolean) {
+  const manualAt = useRef<number | null>(null);
+  const followed = useRef(-1);
+  const on = useRef(enabled);
+  on.current = enabled;
+  useEffect(() => {
+    const mark = () => { manualAt.current = Date.now(); };
+    const keys = (e: KeyboardEvent) => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) mark(); };
+    window.addEventListener('wheel', mark, { passive: true });
+    window.addEventListener('touchmove', mark, { passive: true });
+    window.addEventListener('keydown', keys);
+    return () => { window.removeEventListener('wheel', mark); window.removeEventListener('touchmove', mark); window.removeEventListener('keydown', keys); };
+  }, []);
+  useEffect(() => {
+    if (status === 'idle' || status === 'loading') followed.current = -1; // a fresh start follows from its first line
+    if (status !== 'playing') return;
+    if (followed.current === line) return;
+    followed.current = line;
+    if (!on.current || !shouldFollow(Date.now(), manualAt.current)) return;
+    const el = document.querySelector<HTMLElement>(`[data-line="${line}"]`);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const top = followTarget(r.top, r.bottom, window.innerHeight, window.scrollY);
+    if (top === null) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+  }, [status, line]);
 }
 
 /** A poem counts as read once the reader passes its last line (V2.3). */

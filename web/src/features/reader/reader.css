@@ -319,3 +319,21 @@
   letter-spacing: 0.16em;
   line-height: 1;
 }
+
+/* 2.6 The word sheet leads with the translation in context. */
+.gloss__translation {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--c-text);
+}
+.gloss__translation--wait {
+  color: var(--c-muted);
+}
+.gloss__hear {
+  border: 1px solid var(--c-accent-deep);
+  color: var(--c-accent);
+}

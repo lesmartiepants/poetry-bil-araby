@@ -71,6 +71,7 @@
       "name": "Reader and Appearance",
       "version": "V1.2",
       "journeys": [
+        "02-reading.spec.ts › 2.2 scrolling down folds the dock; a small scroll up brings it back, jitter does not",
         "02-reading.spec.ts › 2.2–2.3 scrolling folds the dock into the mark, which opens the fan"
       ]
     },
@@ -104,7 +105,12 @@
       "id": "2.6",
       "name": "Tap a word",
       "version": "V1.3",
-      "journeys": ["02-reading.spec.ts › 2.6 tap a word shows its root and meaning in this line"]
+      "journeys": [
+        "02-reading.spec.ts › 2.6 tap a word shows its root and meaning in this line",
+        "02-reading.spec.ts › 2.6 the word sheet leads with its English translation",
+        "03-listening.spec.ts › 2.6 a word that will not play says so quietly and the button returns to play",
+        "03-listening.spec.ts › 2.6 the gloss leads with the translation; Hear this word pauses the recitation and closing stops it"
+      ]
     },
     {
       "id": "2.7",
@@ -196,6 +202,8 @@
       "version": "V1.4",
       "journeys": [
         "03-listening.spec.ts › 3.1 Listen turns the dock into the player and the glow advances",
+        "03-listening.spec.ts › 3.1 loading shows a spinner, then Pause once playing",
+        "03-listening.spec.ts › 3.1 tapping the spinner stops the load and brings the dock back",
         "live.spec.ts › 3.1 a recitation is generated once, stored, and served as audio"
       ]
     },
@@ -225,7 +233,8 @@
       "name": "Listening",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.4–3.6 scrolling shrinks the player to a pill; the fan shows Pause and the recitation keeps going"
+        "03-listening.spec.ts › 3.4 the page follows the voice line by line, and holds still after a manual scroll",
+        "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full player; the fan shows Pause and the recitation keeps going"
       ]
     },
     {
@@ -233,7 +242,7 @@
       "name": "Listening",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.4–3.6 scrolling shrinks the player to a pill; the fan shows Pause and the recitation keeps going"
+        "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full player; the fan shows Pause and the recitation keeps going"
       ]
     },
     {
@@ -241,7 +250,7 @@
       "name": "Listening",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.4–3.6 scrolling shrinks the player to a pill; the fan shows Pause and the recitation keeps going"
+        "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full player; the fan shows Pause and the recitation keeps going"
       ]
     },
     {
@@ -249,7 +258,9 @@
       "name": "Play from a verse",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.7 tapping a verse while listening offers Play from here"
+        "03-listening.spec.ts › 3.7 closing the verse menu clears the tapped word",
+        "03-listening.spec.ts › 3.7 tapping a verse while listening offers Play from here",
+        "03-listening.spec.ts › 3.7 while listening, tapping a word highlights it and Meaning opens that word"
       ]
     },
     {
@@ -258,6 +269,7 @@
       "version": "V1.4",
       "journeys": [
         "03-listening.spec.ts › 3.8 a recitation that won’t load offers Try again",
+        "03-listening.spec.ts › 3.8 the player button reads Try again and restarts the recitation",
         "live.spec.ts › 3.8 a recitation that will not load offers Try again, and it recovers"
       ]
     },

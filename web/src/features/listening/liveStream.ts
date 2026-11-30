@@ -100,9 +100,10 @@ export interface LiveStream {
  * Opens the stream for `lines[fromLine..]` and resolves once the first chunk is scheduled.
  * Rejects if nothing was playable (so the caller can fall back to REST); after the first chunk,
  * a failure just ends the audio with what has arrived.
+ * `context` lets a caller (one spoken word) use its own AudioContext, so pausing the recitation's shared one does not touch it.
  */
-export async function openLiveStream(lines: string[], fromLine: number, voice: string, abort: AbortController): Promise<LiveStream> {
-  const audio = unlockAudio();
+export async function openLiveStream(lines: string[], fromLine: number, voice: string, abort: AbortController, context?: AudioContext): Promise<LiveStream> {
+  const audio = context ?? unlockAudio();
   if (!audio) throw new Error('no Web Audio');
   const t0 = performance.now();
   const spoken = lines.slice(fromLine);

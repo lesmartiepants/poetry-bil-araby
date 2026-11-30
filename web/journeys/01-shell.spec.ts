@@ -260,12 +260,12 @@ test.describe('Area 1 · Shell and developer panel', () => {
     await expect(page.getByTestId('edge-tab')).toHaveCount(0);
     await expect(page.getByRole('status')).toContainText('Developer tab hidden');
     await expect(page.getByRole('menu', { name: 'Actions' })).toHaveCount(0);
-    // Folded into the pill after scrolling, the mark answers the same way.
+    // The player stays whole after scrolling, and its mark answers the same way.
     await page.evaluate(() => window.scrollTo(0, 400));
-    await expect(page.locator('.player--pill')).toBeVisible();
-    await expect(page.getByRole('status')).toHaveCount(0, { timeout: 10000 }); // the first toast covers the pill until it clears
-    await page.waitForTimeout(600); // the pill settles into place
-    const pill = (await page.locator('.player--pill .player__mark').boundingBox())!;
+    await expect(page.locator('.player .player__voice')).toBeVisible();
+    await expect(page.getByRole('status')).toHaveCount(0, { timeout: 10000 }); // the first toast covers the player until it clears
+    await page.waitForTimeout(600); // the player settles into place
+    const pill = (await page.locator('.player .player__mark').boundingBox())!;
     await page.mouse.move(pill.x + pill.width / 2, pill.y + pill.height / 2);
     await page.mouse.down();
     await page.waitForTimeout(850);

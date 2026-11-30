@@ -148,6 +148,37 @@ test.describe('Area 2 · Reading', () => {
     await expect(page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Insights' })).toBeVisible();
   });
 
+  test('2.2 scrolling down folds the dock; a small scroll up brings it back, jitter does not', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    const dock = page.getByRole('navigation', { name: 'Poem actions' });
+    await expect(dock).toBeVisible();
+    const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    expect(max).toBeGreaterThan(150);
+    const to = (y: number) => page.evaluate((v) => window.scrollTo(0, v), y);
+    await to(max);
+    await expect(dock).toHaveCount(0);
+    await to(max - 5); // a few pixels of jitter
+    await page.waitForTimeout(150);
+    await expect(dock).toHaveCount(0);
+    await to(max - 30); // a deliberate step up
+    await expect(dock).toBeVisible();
+    await to(max);
+    await expect(dock).toHaveCount(0);
+    await to(40); // near the top
+    await expect(dock).toBeVisible();
+  });
+
+  test('2.6 the word sheet leads with its English translation', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.locator("[data-line='1'] [data-word='2']").click();
+    const s = page.getByRole('dialog', { name: 'Word meaning' });
+    await expect(s.getByRole('heading', { name: 'the wall' })).toBeVisible();
+    await expect(s.getByText('THE WORD')).toHaveCount(0);
+    await expect(s.getByRole('button', { name: 'Hear this word' })).toBeVisible();
+  });
+
   test('2.11 a broken link says so and offers Explore', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/no-such-poem');

@@ -1,6 +1,6 @@
 // The player that takes the dock's place while listening (3.1–3.11).
 import { useState, type HTMLAttributes } from 'react';
-import { Mark, Pause, Play } from '@ds/icons';
+import { Mark, Pause, Play, Retry, Spinner } from '@ds/icons';
 import { Segmented, Sheet, Toast } from '@ds/primitives';
 import { usePlayback } from '@components/playback';
 import { usePrefs, useSetPrefs } from '@core/hooks';
@@ -9,25 +9,22 @@ import type { Poem, RecitationSource, Voice } from '@core/types';
 import { useEngine } from './engine';
 import './listening.css';
 
-export interface PlayerProps { poem: Poem; compact: boolean; onMark: () => void; onExpand: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
+export interface PlayerProps { poem: Poem; onMark: () => void; onRetry: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
 
-export function Player({ poem, compact, onMark, onExpand, devLongPress }: PlayerProps) {
+export function Player({ poem, onMark, onRetry, devLongPress }: PlayerProps) {
   useEngine(poem);
   const pb = usePlayback();
   const [voiceOpen, setVoiceOpen] = useState(false);
-  const playing = pb.status === 'playing' || pb.status === 'loading';
-  const toggle = () => pb.send(pb.status === 'playing' ? { type: 'PAUSE' } : { type: 'RESUME' });
+  // One button, four faces: spinner while loading (tap cancels), pause while playing, retry on error, play otherwise.
+  const main = pb.status === 'loading'
+    ? { label: 'Loading', icon: <Spinner />, act: () => pb.send({ type: 'STOP' }) }
+    : pb.status === 'error'
+      ? { label: 'Try again', icon: <Retry />, act: onRetry }
+      : pb.status === 'playing'
+        ? { label: 'Pause', icon: <Pause />, act: () => pb.send({ type: 'PAUSE' }) }
+        : { label: 'Play', icon: <Play />, act: () => pb.send({ type: 'RESUME' }) };
   const segs = poem.lines.length;
 
-  if (compact) {
-    return (
-      <nav aria-label="Now playing" className="player player--pill" {...devLongPress}>
-        <button className="player__mark" aria-label="More actions" onClick={onMark}><Mark size={28} colour="var(--c-accent)" /></button>
-        <button className="player__line" onClick={onExpand} aria-label="Show the player">LINE {pb.line + 1} OF {segs} ⌃</button>
-        <button className="player__pp" aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}>{playing ? <Pause /> : <Play />}</button>
-      </nav>
-    );
-  }
   return (
     <>
       <nav aria-label="Now playing" className="player" {...devLongPress}>
@@ -41,7 +38,7 @@ export function Player({ poem, compact, onMark, onExpand, devLongPress }: Player
             {poem.lines.map((_, i) => <span key={i} className={i < pb.line ? 'seg-done' : i === pb.line ? 'seg-now' : ''} />)}
           </div>
         </div>
-        <button className="player__pp" aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}>{playing ? <Pause /> : <Play />}</button>
+        <button className="player__pp" aria-label={main.label} onClick={main.act}>{main.icon}</button>
       </nav>
       {voiceOpen && <VoiceSheet onClose={() => setVoiceOpen(false)} />}
       <PlaybackNotices />

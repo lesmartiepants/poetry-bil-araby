@@ -42,6 +42,17 @@ a {
   }
 }
 
+/* Loading ring (3.1, 2.6): turns in the accent colour; reduced motion leaves it still, as a partial ring. */
+.spinner {
+  color: var(--c-accent);
+  animation: spinner-turn 0.9s linear infinite;
+}
+@keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* The app is phone-shaped; on wide screens it sits centred (Later: desktop). */
 .app-frame {
   max-width: 430px;

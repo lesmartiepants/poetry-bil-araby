@@ -73,8 +73,25 @@ export const mockApi: Api = {
     async stored() {
       return null;
     },
-    async live() {
-      throw new Error('no live stream in mock mode');
+    // The player's mock engine never opens a stream, but a single word can be heard (2.6): a short soft tone, in the Live stream's SSE shape.
+    // localStorage 'mock.wordFail' = '1' refuses it, to show the quiet failure.
+    async live(_text, _voice, signal) {
+      if (Number(readJSON('mock.wordFail', 0)) === 1) throw new Error('live: refused');
+      const RATE = 24000;
+      const pcm = new Int16Array(Math.round(RATE * 1.2));
+      for (let i = 0; i < pcm.length; i++) pcm[i] = Math.round(Math.sin((2 * Math.PI * 330 * i) / RATE) * 2500 * Math.min(1, (pcm.length - i) / 2400));
+      let bin = '';
+      new Uint8Array(pcm.buffer).forEach((b) => { bin += String.fromCharCode(b); });
+      const enc = new TextEncoder();
+      const body = new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(enc.encode(`data: ${JSON.stringify({ chunk: btoa(bin) })}\n\n`));
+          const t = setTimeout(() => { c.enqueue(enc.encode(`data: ${JSON.stringify({ done: true })}\n\n`)); c.close(); }, 250);
+          signal.addEventListener('abort', () => { clearTimeout(t); try { c.close(); } catch { /* already closed */ } });
+        },
+      });
+      await wait(null, 350); // long enough to see the spinner
+      return new Response(body, { headers: { 'Content-Type': 'text/event-stream' } });
     },
   },
   ai: {
@@ -91,7 +108,7 @@ export const mockApi: Api = {
       const p = findPoem(poemId);
       const w = p?.lines[line]?.ar.split(/\s+/)[word] ?? '';
       return wait({
-        word: w, translit: 'al-jidāra', root: 'ج د ر', partOfSpeech: 'noun · object of “kiss”',
+        word: w, translation: 'the wall', translit: 'al-jidāra', root: 'ج د ر', partOfSpeech: 'noun · object of “kiss”',
         meaning: 'the wall: here, the walls of Layla’s empty home, which he kisses one after another.',
         otherSenses: 'an enclosure; a partition. From the same root, جدير: worthy, fit for.',
       }, 150);

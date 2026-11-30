@@ -45,6 +45,8 @@ const rand = rng(`${T}-${R}`);
 // round 2 (poemMeta present): takes that failed a gate stay out of the review
 // Suspected STT false positives: a take whose ONLY problem is 'missing lines' (STT said so, nothing else failed) and whose
 // duration is >= 0.9x the median passing duration for its poem is kept in the review and marked gateSuspect (hidden on the page).
+const suspectMin = Number(opt('suspect-min', 0.9)); // round 5: 0.9 of the passing median; round 6: --suspect-min 0.85 --suspect-base all
+const suspectBase = opt('suspect-base', 'passing');
 if (manifest.poemMeta) {
   const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
   for (const t of manifest.takes) {
@@ -52,8 +54,9 @@ if (manifest.poemMeta) {
     if (t.pass || !t.gates || !t.durationS || !t.file) continue;
     const g = t.gates;
     const onlyMissing = g.length?.pass && g.refusal?.pass && (g.stt?.flags || []).length > 0 && g.stt.flags.every((f) => /^missing lines/.test(f)) && (g.cutoff?.reasons || []).every((r) => r === 'last line not in transcript');
-    const m = med(manifest.takes.filter((x) => x.pass && String(x.poemId) === String(t.poemId) && x.durationS).map((x) => x.durationS));
-    if (onlyMissing && m && t.durationS >= 0.9 * m) t.gateSuspect = true;
+    const sibs = manifest.takes.filter((x) => (suspectBase === 'all' || x.pass) && String(x.poemId) === String(t.poemId) && x.durationS);
+    const m = med(sibs.map((x) => x.durationS));
+    if (onlyMissing && m && t.durationS >= suspectMin * m) t.gateSuspect = true;
   }
   fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 }

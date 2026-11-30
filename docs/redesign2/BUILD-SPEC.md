@@ -113,7 +113,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 
 - **Reading (2.1–2.3):** The poem has a fixed Back caret and an action dock with Listen, Insights, Keep, and Share (2.1). Scrolling down folds the dock into the mark. Near the Guide, the bottom tabs appear. Scrolling up restores the full dock and hides the tabs (2.2). Tapping the mark opens the action fan, which also includes Aa (2.3).
 - **Aa sheet (2.4):** show under the Arabic (English, Sounds or Nothing); Arabic font (Amiri, Naskh, Scheherazade); text size 1–5; vowel marks on or off (`diacritized_content` vs `content`); page (Night, Parchment, Indigo). Changes apply live and are saved to prefs.
-- **Insights (2.5):** a sheet over the poem with two tabs, The meaning and The poet; a player that's running stays at the bottom.
+- **Insights (2.5):** A sheet over the poem with two tabs, The meaning and The poet. The player stays at the bottom during playback. On the first eligible visit, a walkthrough hint rises above the Insights action after the dock settles. It opens Insights on tap and fades on dismiss or scroll. The browser remembers seeing it. The dock uses equal weight for all four actions.
 - **End of poem (2.7):** past the last line, END and three ways on: Next poem (swipe up or tap; today's curated draw), More by the poet (5.1), More of the feeling (4.4).
 - **Parchment (2.8, 2.9):** built through tokens; these frames are the spot checks.
 - **Errors and loading (2.10–2.16):** poem didn't open, shared link leads nowhere, translation missing, next poem didn't arrive, insights didn't load; loading for a poem and for insights.
@@ -152,7 +152,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 ### V1.6 · Poet pages · 5.1–5.4
 
 - **Behaviour:** a hero with the poet's names and a pattern chosen by region (Arabia reuses an existing pattern). Poems tab: every served poem by its first line (5.1); scrolling folds the hero into a band (5.2). The poet tab: the bio (5.3, 5.4). "Find Al-Khansa in" stays hidden until V3.
-- **Data:** `poets.region` and `poets.gender` (gender is stored for future collections, not shown). Gemini fills bio, region and gender when empty, into the existing `poets.bio`.
+- **Data:** `poets.region` and `poets.gender` (gender is stored for future collections, not shown). The poet page reads the editorial English profile from `poets.bio_en`. The original prose stays in `poets.bio`. The reader’s Poet insight uses an existing English poem-specific note when available and otherwise reads the current English profile.
 - **API:** `GET /api/poets/:slug` (poet, bio, poems in order).
 - **Done when:** every poet in Explore opens a page listing all their served poems.
 

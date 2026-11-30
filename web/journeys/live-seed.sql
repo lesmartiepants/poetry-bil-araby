@@ -2,7 +2,9 @@
 UPDATE poems SET cached_translation = 'This is an invented test text * A second line made for testing * A closing that says this poem is test data',
                  cached_explanation = 'A fixture explanation: the speaker addresses the test reader.' WHERE id = 24;
 INSERT INTO featured_poets (week_start, poet_id, note) VALUES (CURRENT_DATE - 1, 5, 'A fixture poet of the week.') ON CONFLICT (week_start) DO NOTHING;
-UPDATE poets SET region = 'Najd', gender = 'f' WHERE id = 5;
+UPDATE poets SET bio_en = 'The eighth fixture poet appears in the test reader.' WHERE id = 8;
+UPDATE poets SET region = 'Najd', gender = 'f',
+                 bio_en = 'This fixture poet appears in the test journey.' WHERE id = 5;
 -- V3: a published journey and collection, and tonight's pick (a journey step).
 INSERT INTO collections (slug, kind, title_en, title_ar, subtitle_en, subtitle_ar, intro, step_label_en, step_label_ar, colour, published) VALUES
   ('fixture-journey', 'journey', 'Fixture journey', 'رحلة الاختبار', 'A fixture arc, start to finish', 'قوس الاختبار من أوله إلى آخره', 'Three fixture poems, one step at a time.', 'Heaven', 'سماء', '#22406E', true),

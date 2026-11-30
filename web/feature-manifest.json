@@ -101,6 +101,9 @@
       "version": "V1.2",
       "journeys": [
         "02-reading.spec.ts › 2.5 Insights opens over the poem with The meaning and The poet",
+        "02-reading.spec.ts › 2.5 closing the first-use hint leaves the dock available",
+        "02-reading.spec.ts › 2.5 scrolling dismisses the first-use hint and it stays hidden when the dock returns",
+        "02-reading.spec.ts › 2.5 the first-use Insights hint opens the sheet and stays dismissed on later poems",
         "live.spec.ts › 2.1 + 2.5 a poem with its translation, and its stored explanation"
       ]
     },
@@ -375,7 +378,7 @@
       "journeys": [
         "04-explore-05-poet.spec.ts › 5.1 every poet in Explore opens a page of their poems; 5.3 the poet tab shows the bio",
         "04-explore-05-poet.spec.ts › 5.3 a poet with no bio or region yet says so, and the page still works",
-        "live.spec.ts › 5.3 the poet tab shows where to find the poet",
+        "live.spec.ts › 5.3 the poet tab shows the English bio and where to find the poet",
         "prod.spec.ts › 4.1 → 5.3 the poet of the week has a bio on the poet tab"
       ]
     },

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 
 const READING_INSET = 16;
 const MANUAL_SCROLL_GRACE_MS = 1_500;
@@ -6,21 +6,24 @@ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home
 
 /** Follow verse changes while listening, and give control back as soon as the reader scrolls. */
 export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: number | null) {
-  const manualUntil = useRef(0);
+  const [manualScroll, setManualScroll] = useState(false);
   const scroll = useRef<{ frame: number; target: number } | null>(null);
   const playing = activeLine !== null;
 
   useEffect(() => {
     if (!playing) return;
 
-    manualUntil.current = 0;
+    setManualScroll(false);
+    let resumeTimer: number | undefined;
     const stopScroll = () => {
       if (scroll.current !== null) window.cancelAnimationFrame(scroll.current.frame);
       scroll.current = null;
     };
     const release = () => {
-      manualUntil.current = performance.now() + MANUAL_SCROLL_GRACE_MS;
       stopScroll();
+      setManualScroll(true);
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => setManualScroll(false), MANUAL_SCROLL_GRACE_MS);
     };
     const onWheel = (event: WheelEvent) => {
       if (!event.ctrlKey && event.deltaY !== 0) release();
@@ -36,6 +39,7 @@ export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: n
     window.addEventListener('touchmove', release, { passive: true });
     window.addEventListener('keydown', onKey);
     return () => {
+      window.clearTimeout(resumeTimer);
       stopScroll();
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchmove', release);
@@ -44,7 +48,7 @@ export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: n
   }, [playing]);
 
   useEffect(() => {
-    if (activeLine === null || performance.now() < manualUntil.current) return;
+    if (activeLine === null || manualScroll) return;
     const screen = reader.current;
     const verses = screen?.querySelector('.reader__verses');
     const active = verses?.querySelector(`[data-line="${activeLine}"]`);
@@ -87,5 +91,5 @@ export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: n
       scroll.current = progress < 1 ? { frame: window.requestAnimationFrame(animate), target } : null;
     };
     scroll.current = { frame: window.requestAnimationFrame(animate), target };
-  }, [activeLine, reader]);
+  }, [activeLine, manualScroll, reader]);
 }

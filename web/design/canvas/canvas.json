@@ -1880,6 +1880,15 @@
       "w": 390,
       "x": 600,
       "y": 33308
+    },
+    "NInsightsHint.dc.html": {
+      "h": 1000,
+      "page": "bottom",
+      "radius": 24,
+      "title": "2.5 · First-use Insights hint",
+      "w": 1020,
+      "x": 4230,
+      "y": 4048
     }
   },
   "createdOnFiles": {
@@ -3597,6 +3606,7 @@
     "NFan.dc.html",
     "NListen.dc.html",
     "NInsights.dc.html",
+    "NInsightsHint.dc.html",
     "NKept.dc.html",
     "NSignin.dc.html",
     "NEnd.dc.html",

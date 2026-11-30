@@ -75,7 +75,7 @@
         "02-reading.spec.ts › 2.2 a remembered copy of the current poem still lets the reader switch tabs",
         "02-reading.spec.ts › 2.2 returning to a poem from another tab restores its original tab and can exit the reader",
         "02-reading.spec.ts › 2.2 scrolling up restores the action bar and hides the bottom tabs",
-        "02-reading.spec.ts › 2.2–2.3 the folded mark opens the fan and bottom tabs in place"
+        "02-reading.spec.ts › 2.2–2.3 the folded mark glides up to open the fan and bottom tabs"
       ]
     },
     {
@@ -83,7 +83,7 @@
       "name": "Reader and Appearance",
       "version": "V1.2",
       "journeys": [
-        "02-reading.spec.ts › 2.2–2.3 the folded mark opens the fan and bottom tabs in place"
+        "02-reading.spec.ts › 2.2–2.3 the folded mark glides up to open the fan and bottom tabs"
       ]
     },
     {

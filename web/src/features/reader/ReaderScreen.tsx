@@ -1,5 +1,5 @@
 // Area 2 · Reading (2.1–2.18) and the reader side of listening (3.7).
-import { useEffect, useMemo, useRef, useState, type ComponentType, type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
@@ -290,7 +290,10 @@ function Fan({ listen, insights, keep, share, aa, listening, kept, folded, onClo
       <div className="fan-scrim" onClick={onClose} />
       <div className={folded ? 'fan fan--folded' : 'fan'} role="menu" aria-label="Actions">
         {FAN.map((f) => (
-          <div key={f.key} className="fan__item" style={{ left: f.x, bottom: f.b }}>
+          <div key={f.key} className="fan__item" style={{
+            '--fan-item-left': `${f.x}px`,
+            '--fan-item-bottom': `${f.b}px`,
+          } as CSSProperties}>
             <button role="menuitem" aria-label={label[f.key][0] + label[f.key].slice(1).toLowerCase()} className="fan__btn" onClick={() => { if (f.key !== 'listen') onClose(); fns[f.key](); }}>{icon[f.key]}</button>
             <span className="fan__label">{label[f.key]}</span>
           </div>

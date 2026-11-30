@@ -15,7 +15,9 @@ import './journey.css';
 /** The arched door at the foot of Tonight: tap, or swipe up, to enter the poem. */
 function Door({ href }: { href: string }) {
   return (
-    <Link href={href} aria-label="Enter the poem" className="enter">
+    <Link href={href} aria-label="Enter the poem" className="enter" onClick={(event) => {
+      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) resetScroll();
+    }}>
       <svg aria-hidden width="118" height="150" viewBox="0 0 120 152" className="enter__arch">
         <path d="M4 150V72A67.2 67.2 0 0 1 60 5.74 67.2 67.2 0 0 1 116 72v78z" fill="#14120C" stroke="var(--c-accent)" strokeWidth="1.6" />
         <path d="M14 150V76a55.2 55.2 0 0 1 46-54.43A55.2 55.2 0 0 1 106 76v73.2" fill="none" stroke="#5C4C2A" />
@@ -57,7 +59,13 @@ export function TonightScreen() {
   return (
     <div className="screen journey tonight"
       onTouchStart={(e) => { startY.current = e.touches[0].clientY; }}
-      onTouchEnd={(e) => { if (startY.current !== null && startY.current - e.changedTouches[0].clientY > 80) nav(href); startY.current = null; }}>
+      onTouchEnd={(e) => {
+        if (startY.current !== null && startY.current - e.changedTouches[0].clientY > 80) {
+          nav(href);
+          resetScroll();
+        }
+        startY.current = null;
+      }}>
       <div className="tonight__hero panel">
         <Pattern name="pajarita" />
         <header className="hub-hdr tonight__hdr"><BrandMark /></header>

@@ -523,6 +523,66 @@ a {
   font-weight: 600;
 }
 
+/* Contextual walkthrough hint */
+.walkthrough-hint {
+  width: min(276px, calc(100vw - 72px));
+  min-height: 50px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  border: 1px solid var(--c-accent-deep);
+  border-radius: 15px;
+  background: var(--c-surface-2);
+  color: var(--c-text);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.24);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(7px);
+  transition:
+    opacity var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease),
+    visibility 0s linear var(--motion-fast);
+}
+.walkthrough-hint::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  margin-left: -5px;
+  background: var(--c-surface-2);
+  border-right: 1px solid var(--c-accent-deep);
+  border-bottom: 1px solid var(--c-accent-deep);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.walkthrough-hint[data-visible] {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition: opacity var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease);
+}
+.walkthrough-hint button {
+  border: 0;
+  border-radius: 13px;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+.walkthrough-hint .walkthrough-hint__copy {
+  min-height: 48px;
+  padding: 11px 0 9px 15px;
+  text-align: start;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.walkthrough-hint .walkthrough-hint__close {
+  height: 44px;
+  color: var(--c-muted);
+  font: 22px/1 system-ui, sans-serif;
+}
+
 /* Sheets */
 .scrim {
   position: fixed;

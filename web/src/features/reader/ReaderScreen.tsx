@@ -6,8 +6,9 @@ import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
 import { transliterate } from '@core/logic/transliterate';
 import type { Poem } from '@core/types';
+import { readJSON, writeJSON } from '@core/storage';
 import { DEFAULT_VOICE } from '@core/voices';
-import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch } from '@ds/primitives';
+import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch, WalkthroughHint } from '@ds/primitives';
 import { TAB_ROOTS, readerOwner, useGoBack } from '@components/navigation';
 import { Back, Heart, Lamp, Mark, Pause, Play, Share } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
@@ -15,6 +16,18 @@ import { useOverlay } from '@components/overlays';
 import { usePlayback } from '@components/playback';
 import { logEvent } from '@components/devlog';
 import './reader.css';
+
+const INSIGHTS_HINT_KEY = 'reader.insightsHint.v1';
+let insightsHintSeen = false;
+
+function hasSeenInsightsHint() {
+  return insightsHintSeen || readJSON(INSIGHTS_HINT_KEY, false);
+}
+
+function rememberInsightsHint() {
+  insightsHintSeen = true;
+  writeJSON(INSIGHTS_HINT_KEY, true);
+}
 
 export interface PlayerSlotProps { poem: Poem; onMark: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
 
@@ -30,6 +43,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const goBack = useGoBack();
   const pb = usePlayback();
   const [sheet, setSheet] = useState<'none' | 'aa' | 'insights' | 'fan'>('none');
+  const [hint, setHint] = useState<'pending' | 'visible' | 'hidden'>(() => hasSeenInsightsHint() ? 'hidden' : 'pending');
   const [gloss, setGloss] = useState<{ line: number; word: number } | null>(null);
   const [verseMenu, setVerseMenu] = useState<number | null>(null);
   const poemEnd = useRef<HTMLDivElement>(null);
@@ -37,6 +51,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const [scrolled, setScrolled] = useState(false);
   const [scrollingUp, setScrollingUp] = useState(false);
   const [progress, setProgress] = useState(0);
+  const overlayOpen = useOverlay((s) => s.overlay !== null);
   const open = useOverlay((s) => s.open);
   const showToast = useOverlay((s) => s.showToast);
   const keeps = useKeeps().data;
@@ -53,6 +68,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
       // Ignore small scroll adjustments from loading Guide cards or fonts.
       const layoutAdjustment = height !== previousHeight && Math.abs(delta) <= Math.max(48, Math.abs(height - previousHeight));
       if (y === 0 || (delta !== 0 && !layoutAdjustment)) setScrollingUp(y !== 0 && delta < 0);
+      if (y > 0 && delta !== 0 && !layoutAdjustment) setHint('hidden');
       previousY = y;
       previousHeight = height;
       setScrolled(y > 80);
@@ -75,6 +91,36 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   useEffect(() => () => pb.send({ type: 'STOP' }), [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const poemId = poemQ.data?.id;
+  const listening = Boolean(poemId && pb.poemId === poemId && pb.status !== 'idle');
+  const canShowHint = Boolean(poemId && !listening && !scrolled && sheet === 'none' && !gloss && verseMenu === null && !overlayOpen);
+  useEffect(() => {
+    if (!canShowHint) {
+      if (hint === 'visible') setHint('hidden');
+      return;
+    }
+    if (hint !== 'pending') return;
+
+    let timer: number | undefined;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      timer = window.setTimeout(() => {
+        if (window.scrollY > 0) return;
+        if (hasSeenInsightsHint()) {
+          setHint('hidden');
+          return;
+        }
+        rememberInsightsHint();
+        setHint('visible');
+      }, 560);
+    };
+    schedule();
+    document.addEventListener('visibilitychange', schedule);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', schedule);
+    };
+  }, [canShowHint, hint]);
   const openedPoem = useRef<string>();
   useEffect(() => {
     if (!poemId || poemId === openedPoem.current) return;
@@ -93,7 +139,6 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
     );
   }
   const poem = poemQ.data;
-  const listening = pb.poemId === poem.id && pb.status !== 'idle';
   const marks = prefs?.vowelMarks ?? true;
   const under = prefs?.under ?? 'english';
   const showEndNavigation = progress > 0 && endInView && !scrollingUp;
@@ -119,6 +164,8 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const actions = {
     listen: () => (listening ? pb.send(pb.status === 'playing' ? { type: 'PAUSE' } : { type: 'RESUME' }) : startListening()),
     insights: () => {
+      rememberInsightsHint();
+      setHint('hidden');
       logEvent({ kind: 'user', source: 'app', label: 'Insights', text: `Tapped Insights for poem ${poem.id}` });
       setSheet('insights');
     },
@@ -162,7 +209,8 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
           <span className="reader__progress" aria-hidden><span style={{ width: `${progress}%` }} /></span>
         </div>
       ) : (
-        <Dock {...actions} listening={false} kept={kept} devLongPress={devLongPress} />
+        <Dock {...actions} listening={false} kept={kept} devLongPress={devLongPress}
+          hintVisible={canShowHint && hint === 'visible'} onDismissHint={() => setHint('hidden')} />
       )}
 
       {sheet === 'fan' && <Fan {...actions} folded={foldedFanOpen} kept={kept} listening={listening && pb.status === 'playing'} onClose={() => setSheet('none')} />}
@@ -201,11 +249,25 @@ function ReaderBackdrop() {
 
 type Actions = { listen: () => void; insights: () => void; keep: () => void; share: () => void; aa: () => void; listening: boolean; kept: boolean };
 
-function Dock({ listen, insights, keep, share, kept, devLongPress }: Actions & { devLongPress?: HTMLAttributes<HTMLElement> }) {
+function Dock({ listen, insights, keep, share, kept, devLongPress, hintVisible, onDismissHint }: Actions & {
+  devLongPress?: HTMLAttributes<HTMLElement>; hintVisible: boolean; onDismissHint: () => void;
+}) {
+  const insightsButton = useRef<HTMLButtonElement>(null);
+  const fromHint = (action: () => void) => {
+    insightsButton.current?.focus({ preventScroll: true });
+    action();
+  };
   return (
     <nav aria-label="Poem actions" className="dock" {...devLongPress}>
       <button className="dock__btn" onClick={listen}><Play size={14} /> LISTEN</button>
-      <button className="dock__btn dock__btn--main" onClick={insights}><Lamp size={18} /> INSIGHTS</button>
+      <div className="dock__insights" onKeyDown={(event) => {
+        if (event.key === 'Escape' && hintVisible) fromHint(onDismissHint);
+      }}>
+        <button ref={insightsButton} className="dock__btn" onClick={insights} aria-haspopup="dialog"><Lamp size={18} /> INSIGHTS</button>
+        <WalkthroughHint visible={hintVisible} onAction={() => fromHint(insights)} onDismiss={() => fromHint(onDismissHint)}>
+          See what the poem means and learn about who wrote it.
+        </WalkthroughHint>
+      </div>
       <button className={`dock__btn${kept ? ' dock__btn--kept' : ''}`} aria-label={kept ? 'Kept. Tap to remove' : 'Keep'} onClick={keep}><Heart filled={kept} /></button>
       <button className="dock__btn" aria-label="Share" onClick={share}><Share /></button>
     </nav>

@@ -101,6 +101,9 @@
       "version": "V1.2",
       "journeys": [
         "02-reading.spec.ts › 2.5 Insights opens over the poem with The meaning and The poet",
+        "02-reading.spec.ts › 2.5 closing the first-use hint leaves the dock available",
+        "02-reading.spec.ts › 2.5 scrolling dismisses the first-use hint and it stays hidden when the dock returns",
+        "02-reading.spec.ts › 2.5 the first-use Insights hint opens the sheet and stays dismissed on later poems",
         "live.spec.ts › 2.1 + 2.5 a poem with its translation, and its stored explanation"
       ]
     },

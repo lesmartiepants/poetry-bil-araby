@@ -7,7 +7,7 @@ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home
 /** Follow verse changes while listening, and give control back as soon as the reader scrolls. */
 export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: number | null) {
   const manualUntil = useRef(0);
-  const scrollTarget = useRef<number | null>(null);
+  const scroll = useRef<{ frame: number; target: number } | null>(null);
   const playing = activeLine !== null;
 
   useEffect(() => {
@@ -15,10 +15,8 @@ export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: n
 
     manualUntil.current = 0;
     const stopScroll = () => {
-      if (scrollTarget.current !== null && Math.abs(window.scrollY - scrollTarget.current) > 1) {
-        window.scrollTo({ top: window.scrollY, behavior: 'instant' });
-      }
-      scrollTarget.current = null;
+      if (scroll.current !== null) window.cancelAnimationFrame(scroll.current.frame);
+      scroll.current = null;
     };
     const release = () => {
       manualUntil.current = performance.now() + MANUAL_SCROLL_GRACE_MS;
@@ -62,9 +60,27 @@ export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: n
     const distance = Math.min(row.top + row.height / 2 - midpoint, last.getBoundingClientRect().bottom - bottom);
     if (distance <= 1) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const target = window.scrollY + distance;
-    scrollTarget.current = reducedMotion ? null : target;
-    window.scrollTo({ top: target, behavior: reducedMotion ? 'instant' : 'smooth' });
+    const start = window.scrollY;
+    const target = start + distance;
+    if (scroll.current !== null) {
+      if (Math.abs(scroll.current.target - target) <= 1) return;
+      window.cancelAnimationFrame(scroll.current.frame);
+      scroll.current = null;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.scrollTo({ top: target, behavior: 'instant' });
+      return;
+    }
+
+    // Use the same gradual start and stop across browsers, even for a catch-up scroll.
+    const duration = Math.min(1_050, 550 + distance * 0.9);
+    const started = performance.now();
+    const animate = (now: number) => {
+      const progress = Math.min(1, Math.max(0, (now - started) / duration));
+      const eased = progress * progress * (3 - 2 * progress);
+      window.scrollTo({ top: start + distance * eased, behavior: 'instant' });
+      scroll.current = progress < 1 ? { frame: window.requestAnimationFrame(animate), target } : null;
+    };
+    scroll.current = { frame: window.requestAnimationFrame(animate), target };
   }, [activeLine, reader]);
 }

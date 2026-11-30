@@ -50,15 +50,16 @@ Gap: needs more surviving places: the Umayyad Mosque, the Damascus Ghouta, Córd
 
 ## C. They Were Just People · كانوا بشراً مثلنا
 
-**Question:** Flirting, gossip, showing off, roasting yourself — what hasn't changed?
+**Question:** Where does a life from centuries ago look exactly like ours? The selfie roast, the slogan tee, lockdown, gossip: parallels a reader today recognises before they know anything else about the poet.
 
-| Poem                                                                                    | Corpus  | Why it belongs                                                                                                                                                                                 |
-| --------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Wallada bint al-Mustakfi, _By God, I Was Made for High Things_ · أنا والله أصلح للمعالي | ✓ 86612 | Tradition says she had these lines embroidered on her sleeves: the medieval slogan T-shirt. **Already #7 in _Women Who Wrote the Canon_**, so a second placement needs a different reader cue. |
-| Al-Hutay'a, insulting his own face reflected in water · أرى لي وجهاً شوّه الله خلقه     | source  | A 7th-century selfie roast. The corpus has 8 al-Hutay'a poems, but not this one.                                                                                                               |
-| Umar ibn Abi Rabi'a (attributed), three sisters spot him · قالت الكبرى أتعرفن الفتى     | source  | Giggling gossip: "Isn't that Umar?" The attribution is debated, so say so. The corpus has 46 of his poems, but not this one.                                                                   |
+| Poem                                                                                            | Corpus  | Why it belongs                                                                                                                                                                                 |
+| ----------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wallada bint al-Mustakfi, _By God, I Was Made for High Things_ · أنا والله أصلح للمعالي         | ✓ 86612 | Tradition says she had these lines embroidered on her sleeves: the medieval slogan T-shirt. **Already #7 in _Women Who Wrote the Canon_**, so a second placement needs a different reader cue. |
+| Al-Hutay'a, insulting his own face reflected in water · أرى لي وجهاً شوّه الله خلقه             | source  | A 7th-century selfie roast. The corpus has 8 al-Hutay'a poems, but not this one.                                                                                                               |
+| Umar ibn Abi Rabi'a (attributed), three sisters spot him · قالت الكبرى أتعرفن الفتى             | source  | Giggling gossip: "Isn't that Umar?" The attribution is debated, so say so. The corpus has 46 of his poems, but not this one.                                                                   |
+| Al-Ma'arri, "the prisoner of two prisons" (blindness and the house) · أراني في الثلاثة من سجوني | source  | Reads differently after lockdown. **Correction:** 56595 is not this poem. The two-prisons lines are not in the app corpus, even though it has 214 al-Ma'arri poems.                            |
 
-Gap: needs more flirting and showing-off poems; Abu Nuwas and Ibn Zaydun are likely sources.
+Gap: needs more "that's us" moments (flirting, showing off, sick days, being broke). Abu Nuwas, Ibn Zaydun and al-Mutanabbi's fever poem are likely sources.
 
 ## D. Small Hands · أكفّ صغيرة
 
@@ -81,15 +82,9 @@ Gap: needs more flirting and showing-off poems; Abu Nuwas and Ibn Zaydun are lik
 | The poets who emigrated to New York (Gibran, Abu Madi, Naimy)                  | partly                      | Gibran (20 poems) and Abu Madi (22) are in the corpus, but none of their emigration or New York poems has been chosen yet. Naimy (أخي) is not in the corpus.     |
 | _Suggested:_ Abd al-Rahman I, the palm in Córdoba · تبدّت لنا وسط الرصافة نخلة | ✓ 86103 (also 85557, 87606) | The first emir of al-Andalus sees a palm tree and recognises a fellow exile. Not on your list; add it if it fits.                                                |
 
-## F. Stuck at Home · حبيس البيت
+## F. Stuck at Home · حبيس البيت (merged into C)
 
-**Question:** What does a life lived in one room look like?
-
-| Poem                                                                                            | Corpus | Why it belongs                                                                                                                                                      |
-| ----------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Al-Ma'arri, "the prisoner of two prisons" (blindness and the house) · أراني في الثلاثة من سجوني | source | Reads differently after lockdown. **Correction:** 56595 is not this poem. The two-prisons lines are not in the app corpus, even though it has 214 al-Ma'arri poems. |
-
-Gap: thin. Either find 3–4 companions (sickbeds, prison poems, winter indoors) or run it as a single Tonight pick.
+Folded into _They Were Just People_: al-Ma'arri's "lockdown" reads best next to the selfie roast and the slogan tee, as another moment that looks like ours.
 
 ---
 

@@ -318,6 +318,20 @@ describe('recitation', () => {
     expect(wav.readUInt32LE(24)).toBe(24000);
   });
 
+  it('plays the hand-picked Iapetus recording of 85954 when the reader is on Orus', async () => {
+    const tts = stub();
+    const h = harness({ tts, poems: { 85954: 'سطر أول * سطر ثان' } });
+    h.audio.set('85954:Iapetus', {
+      audio: Buffer.from('x'),
+      lineStarts: [0, 3],
+      duration: 6,
+      model: 'manual-override',
+    });
+    const r = await h.recitation(85954, { voice: 'Orus' });
+    expect(r.body).toMatchObject({ cached: true, duration: 6 });
+    expect(tts).not.toHaveBeenCalled();
+  });
+
   it('never wraps a RIFF payload in a second header', () => {
     const wav = pcmToWav(riffWithC2pa(Buffer.alloc(100, 1)));
     expect(wav.length).toBe(144);

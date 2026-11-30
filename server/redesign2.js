@@ -27,6 +27,11 @@ import {
 // Shapes match web/core/types.ts. Lines are the poem's '*'-separated hemistichs;
 // English lines come from cached_translation split the same way.
 
+// A hand-picked recording that stands in for a voice on one poem: poem id -> { requested voice: stored voice }.
+// 85954 (To My Mother): the reader's Iapetus take, starred best, plays when the reader is on Orus.
+export const PREFERRED_RECORDING = { 85954: { Orus: 'Iapetus' } };
+export const preferredVoice = (id, voice) => PREFERRED_RECORDING[id]?.[voice] ?? voice;
+
 const SEP = /\s*\*\s*|\n+/;
 export const splitLines = (s) =>
   s
@@ -534,7 +539,7 @@ export function registerRedesign2(
     const url = `/api/v2/poems/${id}/recitation.m4a?voice=${voice}`;
     try {
       const store = pickStore();
-      const hit = await store.get(id, voice);
+      const hit = (await store.get(id, preferredVoice(id, voice))) ?? (await store.get(id, voice));
       // ?stored=1: a cheap lookup that never generates. The player asks first, then streams from Live on a miss.
       if (!hit && req.query.stored === '1') return res.json({ cached: false });
       if (hit)
@@ -613,7 +618,9 @@ export function registerRedesign2(
     const q = ttsParse(req);
     if (!q) return res.status(400).json({ error: 'Bad request' });
     try {
-      const audio = await pickStore().read(q.id, q.voice);
+      const audio =
+        (await await pickStore().read(q.id, preferredVoice(q.id, q.voice))) ??
+        (await pickStore().read(q.id, q.voice));
       if (!audio) return res.status(404).json({ error: 'Not generated yet' });
       res.set({
         'Content-Type': 'audio/mp4',

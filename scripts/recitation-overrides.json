@@ -1,23 +1,17 @@
 {
-  "_readme": "Hand-picked takes used INSTEAD of generating. Each entry: { poemId, voice, file }. `file` is a local audio file (any format ffmpeg reads), absolute or relative to this folder; it is encoded to m4a 64k and stored in that voice slot with model 'manual-override'. An entry whose `file` is null is an undecided TODO and is ignored by the script.",
+  "_readme": "Hand-picked takes used INSTEAD of generating. Each entry: { poemId, voice, file }. `file` is a local audio file (any format ffmpeg reads), absolute or relative to this folder; it is encoded to m4a 64k and stored under that voice name with model 'manual-override'. An entry whose `file` is null is an undecided TODO and is ignored. The audio is gitignored and lives in the main checkout.",
   "overrides": [
     {
       "poemId": 85954,
-      "voice": "Orus",
-      "file": null,
-      "_TODO": "USER DECISION PENDING: pick the take for poem 85954 (Darwish, To My Mother) and which voice slot it fills. Set `file` to one candidate below and `voice` to the slot (Orus, Sulafat, or Iapetus if you want to ship that voice for this poem). The audio is gitignored and lives in the main checkout, so use an absolute path.",
-      "candidates": [
-        {
-          "id": "Ar6-iapD-85954-Iapetus-t2",
-          "note": "Iapetus take the user starred BEST for this poem (best['85954'])",
-          "file": "/Users/siraj/github/poetry-bil-araby/voice-optimization/optimizer/runs/A-r6/Ar6-iapD-85954-Iapetus-t2.m4a"
-        },
-        {
-          "id": "Ar6-orusD-85954-Orus-t1",
-          "note": "Orus take the user approved (ship: true), 74.33 s; the other Orus take (t2, 61.96 s) was rejected",
-          "file": "/Users/siraj/github/poetry-bil-araby/voice-optimization/optimizer/runs/A-r6/Ar6-orusD-85954-Orus-t1.m4a"
-        }
-      ]
+      "voice": "Iapetus",
+      "file": "/Users/siraj/github/poetry-bil-araby/voice-optimization/optimizer/runs/A-r6/Ar6-iapD-85954-Iapetus-t2.wav",
+      "note": "To My Mother (Darwish). The Iapetus take the user starred best (Ar6-iapD-85954-Iapetus-t2). Stored as Iapetus; the server plays it when the reader is on Orus (PREFERRED_RECORDING in server/redesign2.js)."
+    },
+    {
+      "poemId": 85954,
+      "voice": "Sulafat",
+      "file": "/Users/siraj/github/poetry-bil-araby/voice-optimization/optimizer/runs/A-r6/Ar6-sulD-85954-Sulafat-t1.wav",
+      "note": "The user-approved Sulafat take (Ar6-sulD-85954-Sulafat-t1)."
     }
   ]
 }

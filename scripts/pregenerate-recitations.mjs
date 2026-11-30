@@ -27,6 +27,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import pg from 'pg';
 import {
   expectedSeconds,
+  preferredVoice,
   lineStartsFor,
   plausibleDuration,
   splitLines,
@@ -64,19 +65,27 @@ export function loadOverrides(path) {
 /** What to do for each (poem, voice): skip what is stored, use an override file, or generate `takes` takes. */
 export function buildPlan({ poems, voices, stored, overrides, keepOld = false }) {
   const plan = [];
+  const decide = (poem, voice) => {
+    const k = `${poem.id}:${voice}`;
+    const model = stored.get(k);
+    const have = model !== undefined && (keepOld || model === TTS_MODEL || model === MANUAL_MODEL);
+    if (have) return { poem, voice, action: 'skip', why: `stored (${model})` };
+    if (overrides.has(k)) return { poem, voice, action: 'override', file: overrides.get(k) };
+    // A hand-picked recording that stands in for this voice (server/redesign2.js PREFERRED_RECORDING) makes a generated one pointless.
+    const pv = preferredVoice(poem.id, voice);
+    if (
+      pv !== voice &&
+      (overrides.has(`${poem.id}:${pv}`) || stored.get(`${poem.id}:${pv}`) === MANUAL_MODEL)
+    )
+      return { poem, voice, action: 'skip', why: `served by the ${pv} recording` };
+    return { poem, voice, action: 'generate', takes: RECIPE[voice] ?? 1 };
+  };
   for (const poem of poems) {
-    for (const voice of voices) {
-      const k = `${poem.id}:${voice}`;
-      const model = stored.get(k);
-      const have =
-        model !== undefined && (keepOld || model === TTS_MODEL || model === MANUAL_MODEL);
-      if (have) {
-        plan.push({ poem, voice, action: 'skip', why: `stored (${model})` });
-      } else if (overrides.has(k)) {
-        plan.push({ poem, voice, action: 'override', file: overrides.get(k) });
-      } else {
-        plan.push({ poem, voice, action: 'generate', takes: RECIPE[voice] ?? 1 });
-      }
+    for (const voice of voices) plan.push(decide(poem, voice));
+    // Overrides for voices outside the recipe (the Iapetus take standing in for Orus) are stored under their real name.
+    for (const k of overrides.keys()) {
+      const [pid, voice] = k.split(':');
+      if (Number(pid) === poem.id && !voices.includes(voice)) plan.push(decide(poem, voice));
     }
   }
   return plan;

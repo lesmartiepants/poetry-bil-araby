@@ -10,6 +10,7 @@ import {
   inlinedOf,
   loadOverrides,
 } from '../../scripts/pregenerate-recitations.mjs';
+import { preferredVoice } from '../../server/redesign2.js';
 import { TTS_MODEL } from '../../server/recitation.js';
 
 const line = 'ا'.repeat(52); // ~10 s at 5.2 letters a second
@@ -86,5 +87,26 @@ describe('pregenerate-recitations', () => {
     expect(inlinedOf({ response: { inlinedResponses: { inlinedResponses: items } } })).toBe(items);
     expect(inlinedOf({ dest: { inlinedResponses: items } })).toBe(items);
     expect(inlinedOf({})).toEqual([]);
+  });
+  it('stores the 85954 picks under their real voices and does not generate Orus for it', () => {
+    const plan = buildPlan({
+      poems: [{ id: 85954, lines: [line] }],
+      voices: ['Orus', 'Sulafat'],
+      stored: new Map(),
+      overrides: new Map([
+        ['85954:Iapetus', '/i.wav'],
+        ['85954:Sulafat', '/s.wav'],
+      ]),
+    });
+    expect(plan.map((p) => `${p.voice}:${p.action}`)).toEqual([
+      'Orus:skip',
+      'Sulafat:override',
+      'Iapetus:override',
+    ]);
+  });
+  it('serves the Iapetus recording of 85954 to a reader on Orus', () => {
+    expect(preferredVoice(85954, 'Orus')).toBe('Iapetus');
+    expect(preferredVoice(85954, 'Sulafat')).toBe('Sulafat');
+    expect(preferredVoice(1, 'Orus')).toBe('Orus');
   });
 });

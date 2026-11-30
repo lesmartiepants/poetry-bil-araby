@@ -199,6 +199,28 @@ test.describe('Area 2 · Reading', () => {
     expect(fits).toEqual({ scroll: true, wide: 0 });
   });
 
+  test('2.6 Hear this word only plays a take matching the selected word', async ({ page }) => {
+    await fresh(page, { 'mock.wordTranscript': JSON.stringify('الجدار ثم البيت') });
+    await page.addInitScript(() => {
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        document.documentElement.dataset.heardWord = 'true';
+        return start.apply(this, args);
+      };
+    });
+    await page.goto('./p/amurru');
+    await page.locator("[data-line='1'] [data-word='2']").click();
+    const gloss = page.getByRole('dialog', { name: 'Word meaning' });
+    const hear = gloss.getByRole('button', { name: 'Hear this word' });
+    await hear.tap();
+    await expect(gloss.getByText('Couldn’t play that word.')).toBeVisible();
+    await expect(page.locator('html')).not.toHaveAttribute('data-heard-word');
+    await page.evaluate(() => localStorage.removeItem('mock.wordTranscript'));
+    await hear.tap();
+    await expect(page.locator('html')).toHaveAttribute('data-heard-word', 'true');
+    await expect(hear).toBeVisible();
+  });
+
   test('2.11 a broken link says so and offers Explore', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/no-such-poem');

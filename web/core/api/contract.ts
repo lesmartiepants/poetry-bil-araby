@@ -36,7 +36,7 @@ export interface TtsApi {
   /** The stored recording if there is one. Never generates. */
   stored(poemId: string, voice: string): Promise<Recitation | null>;
   /** Opens the Gemini Live stream (server-sent events of PCM chunks) for these lines. Rejects when it cannot start. */
-  live(text: string, voice: string, signal: AbortSignal): Promise<Response>;
+  live(text: string, voice: string, signal: AbortSignal, systemInstruction?: string): Promise<Response>;
 }
 export interface PoetsApi {
   list(): Promise<Poet[]>;

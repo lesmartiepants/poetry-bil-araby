@@ -106,6 +106,7 @@
       "name": "Tap a word",
       "version": "V1.3",
       "journeys": [
+        "02-reading.spec.ts › 2.6 Hear this word only plays a take matching the selected word",
         "02-reading.spec.ts › 2.6 tap a word shows its root and meaning in this line",
         "02-reading.spec.ts › 2.6 the word sheet leads with its English translation",
         "02-reading.spec.ts › 2.6 the word sheet has no footer sentence, a real play button, and fits a 390px screen with the longest word",

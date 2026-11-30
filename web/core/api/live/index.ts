@@ -53,11 +53,11 @@ export const liveApi: Api = {
       if (!r.cached || !r.url) return null;
       return { ...r, url: /^https?:/.test(r.url) ? r.url : `${base}${r.url}` };
     },
-    async live(text, voice, signal) {
+    async live(text, voice, signal, systemInstruction = LIVE_SYSTEM_INSTRUCTION) {
       const res = await fetch(`${base}/api/ai/live-tts?stream=1`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, voiceName: voice, systemInstruction: LIVE_SYSTEM_INSTRUCTION }),
+        body: JSON.stringify({ text, voiceName: voice, systemInstruction }),
         signal,
       });
       if (!res.ok || !res.body) throw new Error(`live ${res.status}`);

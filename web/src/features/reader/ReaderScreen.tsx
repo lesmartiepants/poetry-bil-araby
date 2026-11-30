@@ -6,6 +6,7 @@ import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
 import { transliterate } from '@core/logic/transliterate';
 import { glossTranslation } from '@core/logic/gloss';
+import { words } from '@core/logic/arabic';
 import { followTarget, initialFold, nextFold, shouldFollow, type FoldState } from '@core/logic/scroll';
 import type { Poem } from '@core/types';
 import { DEFAULT_VOICE } from '@core/voices';
@@ -19,7 +20,7 @@ import { logEvent } from '@components/devlog';
 import type { PlaybackStatus } from '@core/logic/playback';
 import './reader.css';
 
-/** What the word sheet needs from a spoken word; the listening feature's Live stream satisfies it. */
+/** Playback controls for the verified word recording. */
 export interface WordStream { play(): void; stop(): void; onEnded(cb: () => void): void; onFail(cb: () => void): void }
 export type SpeakWord = (word: string, voice: string, abort: AbortController, ctx: AudioContext) => Promise<WordStream>;
 
@@ -360,31 +361,30 @@ function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: 
     void r?.ctx?.close().catch(() => undefined);
   };
   useEffect(() => stop, []);
-  const tapped = poem.lines[at.line]?.ar.split(/\s+/)[at.word] ?? '';
+  const tapped = words(poem.lines[at.line]?.ar ?? '')[at.word];
   const hearWord = () => {
     if (hear === 'loading' || hear === 'playing') { stop(); return setHear('idle'); }
-    const word = g.data?.word || tapped;
-    if (!word) return;
+    if (!tapped) return;
     // A recitation that is playing pauses (it does not resume by itself); one still loading is cancelled.
     if (pb.status === 'playing') pb.send({ type: 'PAUSE' });
     else if (pb.status === 'loading') pb.send({ type: 'STOP' });
     // The word gets its own audio context: pausing the recitation suspends the shared one.
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     let ctx: AudioContext | null = null;
-    try { ctx = Ctor ? new Ctor() : null; void ctx?.resume(); } catch { ctx = null; } // inside the tap, for iOS
+    try { ctx = Ctor ? new Ctor() : null; void ctx?.resume().catch(() => undefined); } catch { ctx = null; } // inside the tap, for iOS
     const mine = { abort: new AbortController(), ctx, stream: null as WordStream | null };
     run.current = mine;
     setHear('loading');
     const failed = () => { if (run.current === mine) { stop(); setHear('failed'); } };
     if (!ctx) return failed();
-    speakWord(word, pb.voice, mine.abort, ctx).then((s) => {
+    speakWord(tapped, pb.voice, mine.abort, ctx).then((s) => {
       if (run.current !== mine) return s.stop();
       mine.stream = s;
       s.onEnded(() => { if (run.current === mine) { stop(); setHear('idle'); } });
       s.onFail(failed);
       s.play();
       setHear('playing');
-    }, failed);
+    }).catch(failed);
   };
   const hearLabel = hear === 'loading' ? 'Loading' : hear === 'playing' ? 'Stop' : 'Hear this word';
   return (

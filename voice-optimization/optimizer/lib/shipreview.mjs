@@ -21,7 +21,7 @@ h1{font-size:16px;margin:0}.top{background:var(--bg);padding:6px 0;border-bottom
 .prog{height:6px;background:#2a2a2a;border-radius:3px;margin:4px 0}.prog i{display:block;height:100%;background:var(--ok);border-radius:3px;width:0}
 #big{font-size:44px;font-weight:800;line-height:1;color:var(--acc);min-width:90px;text-align:right}
 .skip{font-size:13px;color:var(--dim);margin:4px 0}.skip label{cursor:pointer}
-.legend{font-size:12px;color:var(--dim);margin:4px 0}.legend kbd{background:#2a2a2a;border:1px solid #444;border-radius:4px;padding:0 5px;color:var(--fg)}
+.legend{font-size:12px;color:var(--dim);margin:0;grid-column:1/-1}@media(hover:none){.legend{display:none}}.legend kbd{background:#2a2a2a;border:1px solid #444;border-radius:4px;padding:0 5px;color:var(--fg)}
 .feel{display:inline-block;background:#2b2b2b;border-radius:14px;padding:2px 12px;color:var(--acc);font-size:14px;margin:4px 0}
 .poem{direction:rtl;white-space:pre-line;font:21px/1.9 'Amiri','Noto Naskh Arabic',serif;background:var(--card);border-radius:8px;padding:8px 14px;margin:0;max-height:22vh;overflow:auto}
 .en{white-space:pre-line;font:14px/1.5 Georgia,serif;color:#aaa;background:var(--card);border-radius:8px;padding:6px 14px;margin:0;max-height:15vh;overflow:auto}
@@ -48,9 +48,8 @@ textarea.note{width:100%;background:#111;color:var(--fg);border:1px solid var(--
 <div class="top"><div class="row"><div><h1>Voice ship review, round ${data.round}</h1><div id="counter"></div></div><div style="text-align:right"><div id="big"></div><div id="saved"></div></div></div>
 <div class="prog"><i id="pbar"></i></div><div id="where"></div>
 <div class="skip"><label><input type="checkbox" id="skiptoggle" checked> Skip settled options</label> <span id="skipnote"></span></div></div>
-<div class="legend"><kbd>M</kbd> yes <kbd>N</kbd> no <kbd>B</kbd> best <kbd>R</kbd> replay <kbd>1</kbd>-<kbd>9</kbd> jump to clip (resumes) <kbd>Space</kbd> play/pause <kbd>&larr;</kbd><kbd>&rarr;</kbd> poem</div>
 <div><span class="feel" id="feel"></span></div>
-<div class="text"><div class="poem" id="poem"></div><div class="en" id="en"></div></div>
+<div class="text"><div class="legend"><kbd>M</kbd> yes <kbd>N</kbd> no <kbd>B</kbd> best <kbd>R</kbd> replay <kbd>1</kbd>-<kbd>9</kbd> jump to clip (resumes) <kbd>Space</kbd> play/pause <kbd>&larr;</kbd><kbd>&rarr;</kbd> poem</div><div class="poem" id="poem"></div><div class="en" id="en"></div></div>
 <div id="clips"></div>
 <div class="nav"><button id="prev">&larr; Prev poem</button><button id="next">Next poem &rarr;</button></div>
 <div class="bar"><button id="copy">Copy results JSON</button><span id="msg"></span></div>

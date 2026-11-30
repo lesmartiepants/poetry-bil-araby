@@ -130,19 +130,19 @@ test.describe('@live V3 against the real API', () => {
     expect(r.duration).toBeGreaterThan(0);
     expect((await (await request.get(url)).json()).cached).toBe(true);
     const wav = await request.get(`${API}${r.url}`);
-    expect(wav.headers()['content-type']).toBe('audio/wav');
-    expect((await wav.body()).subarray(0, 4).toString()).toBe('RIFF');
+    expect(wav.headers()['content-type']).toBe('audio/mp4');
+    expect((await wav.body()).subarray(4, 8).toString()).toBe('ftyp'); // an m4a
     expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Nobody`)).status()).toBe(400);
     expect((await request.get(`${API}/api/v2/poems/999999/recitation?voice=Orus`)).status()).toBe(404);
   });
 
   test('@live 3.2 with REST chosen, a stored recording plays first, line by line to the end', async ({ page, request }) => {
-    expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Enceladus`)).status()).toBe(200); // makes it exist
+    expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Orus`)).status()).toBe(200); // makes it exist
     await fresh(page, { 'mock.prefs': JSON.stringify({ recitationSource: 'rest' }) });
     let streamed = false;
     page.on('request', (r) => { if (r.url().includes('/api/ai/live-tts')) streamed = true; });
     await page.goto('./p/24');
-    const audio = page.waitForResponse((r) => r.url().includes('/recitation.wav'));
+    const audio = page.waitForResponse((r) => r.url().includes('/recitation.m4a'));
     await page.getByRole('button', { name: /LISTEN/ }).click();
     expect((await audio).status()).toBe(200);
     const player = page.getByRole('navigation', { name: 'Now playing' });
@@ -165,7 +165,7 @@ test.describe('@live V3 against the real API', () => {
   test('@live 3.2 with nothing stored, the recitation streams from Live and plays line by line to the end', async ({ page, request }) => {
     await fresh(page);
     let rest = false;
-    page.on('request', (r) => { if (/\/recitation(\.wav)?\?voice=Sulafat(?!&stored)/.test(r.url())) rest = true; });
+    page.on('request', (r) => { if (/\/recitation(\.m4a)?\?voice=Sulafat(?!&stored)/.test(r.url())) rest = true; });
     await chooseVoice(page, 'Sulafat');
     const live = page.waitForResponse((r) => r.url().includes('/api/ai/live-tts?stream=1'));
     await page.getByRole('button', { name: /LISTEN/ }).click();
@@ -187,7 +187,7 @@ test.describe('@live V3 against the real API', () => {
     await fresh(page);
     await page.route('**/api/ai/live-tts*', (route) => route.fulfill({ status: 503, json: { error: 'no key' } }));
     await chooseVoice(page, 'Autonoe');
-    const wav = page.waitForResponse((r) => r.url().includes('/recitation.wav'));
+    const wav = page.waitForResponse((r) => r.url().includes('/recitation.m4a'));
     await page.getByRole('button', { name: /LISTEN/ }).click();
     expect((await wav).status()).toBe(200);
     await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 1 OF 3')).toBeVisible();
@@ -197,7 +197,7 @@ test.describe('@live V3 against the real API', () => {
   test('@live 3.2 AUTO: a Live stream that answers with a refusal is stopped and the REST recitation plays instead', async ({ page }) => {
     await fresh(page);
     await chooseVoice(page, 'Iapetus');
-    const wav = page.waitForResponse((r) => r.url().includes('/recitation.wav'));
+    const wav = page.waitForResponse((r) => r.url().includes('/recitation.m4a'));
     await page.getByRole('button', { name: /LISTEN/ }).click();
     expect((await wav).status()).toBe(200);
     const player = page.getByRole('navigation', { name: 'Now playing' });
@@ -209,7 +209,7 @@ test.describe('@live V3 against the real API', () => {
   test('@live 3.2 LIVE: a refusal stops the sound and offers Try again, with no fallback', async ({ page }) => {
     await fresh(page, { 'mock.prefs': JSON.stringify({ recitationSource: 'live', voice: 'Iapetus' }) });
     let wav = false;
-    page.on('request', (r) => { if (r.url().includes('/recitation.wav')) wav = true; });
+    page.on('request', (r) => { if (r.url().includes('/recitation.m4a')) wav = true; });
     await page.goto('./p/24');
     await page.getByRole('button', { name: /LISTEN/ }).click();
     await expect(page.getByRole('button', { name: /The recitation won’t load/ })).toBeVisible();
@@ -230,14 +230,14 @@ test.describe('@live V3 against the real API', () => {
     await expect(page.getByRole('navigation', { name: 'Now playing' })).toBeVisible();
   });
   test('@live 3.3 the voice panel switches AUTO, LIVE and REST, and each calls its own path', async ({ page, request }) => {
-    expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Enceladus`)).status()).toBe(200); // a stored recording exists
+    expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Orus`)).status()).toBe(200); // a stored recording exists
     await fresh(page);
     const hits = { live: 0, wav: 0, generate: 0 };
     page.on('request', (r) => {
       const u = r.url();
       if (u.includes('/api/ai/live-tts')) hits.live++;
-      if (u.includes('/recitation.wav?voice=Enceladus')) hits.wav++;
-      if (/\/recitation\?voice=Enceladus$/.test(u)) hits.generate++;
+      if (u.includes('/recitation.m4a?voice=Orus')) hits.wav++;
+      if (/\/recitation\?voice=Orus$/.test(u)) hits.generate++;
     });
     const listen = async () => {
       await page.goto('./p/24');
@@ -245,7 +245,7 @@ test.describe('@live V3 against the real API', () => {
       await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 1 OF 3')).toBeVisible();
     };
     const choose = async (name: string) => {
-      await page.getByRole('button', { name: /ENCELADUS/ }).click();
+      await page.getByRole('button', { name: /ORUS/ }).click();
       await page.getByRole('radio', { name: name, exact: true }).click();
       await expect(page.getByRole('radio', { name, exact: true })).toBeChecked();
     };
@@ -268,7 +268,7 @@ test.describe('@live V3 against the real API', () => {
   // per-address limit (100 a minute), so the recitation request came back 429 "Too many requests". CI now raises the
   // limit (web.yml). The check below says so if it repeats, and a failure attaches the engine state.
   test('@live 12.6 Pause between lines holds a breath after each bayt', async ({ page, request }, info) => {
-    const res = await request.get(`${API}/api/v2/poems/24/recitation?voice=Enceladus`);
+    const res = await request.get(`${API}/api/v2/poems/24/recitation?voice=Orus`);
     expect(res.status(), await res.text()).toBe(200);
     const { lineStarts } = await res.json();
     await fresh(page);

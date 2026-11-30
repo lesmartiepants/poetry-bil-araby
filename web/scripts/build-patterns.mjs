@@ -1,9 +1,9 @@
 // Generates src/design-system/patterns.json from the canvas pattern library
-// (design-review/design-refresh/canvas/Pat*.dc.html), so panels draw the same tiles.
+// (web/design/canvas/Pat*.dc.html), so panels draw the same tiles.
 // Each pattern keeps one body with its colours numbered (%0, %1, …) and every
 // colourway as a list of colours plus the ground under the tile.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-const canvas = new URL('../../design-review/design-refresh/canvas/', import.meta.url);
+const canvas = new URL('../design/canvas/', import.meta.url);
 const out = new URL('../src/design-system/patterns.json', import.meta.url);
 
 const PATTERN = /<pattern\b[^>]*>[\s\S]*?<\/pattern>/g;

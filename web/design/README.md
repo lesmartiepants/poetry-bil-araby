@@ -36,7 +36,7 @@ Fonts load from Google Fonts, so text renders in the brand typefaces when you ar
 
 The `canvas/` folder is an exact copy of the Claude Design artifact's `project/` folder. To continue working on it in Claude:
 
-1. Attach this repo (or the `design-review/design-refresh/canvas` folder) to a Claude conversation.
+1. Attach this repo (or the `web/design/canvas` folder) to a Claude conversation.
 2. Ask Claude to create a new Claude Design artifact and publish every file in `canvas/` to it as `project/<same file name>`, including `canvas.json`.
 3. Claude can then keep iterating on the canvas as before. When you're done, copy the artifact's `project/` files back into `canvas/` and run the rebuild below.
 
@@ -45,7 +45,7 @@ The original artifact this was exported from is "Poetry بالعربي: Brand" i
 ## Rebuilding the viewer after changes
 
 ```sh
-python3 design-review/design-refresh/tools/build_viewer.py
+python3 web/design/tools/build_viewer.py
 ```
 
 This reads `canvas/canvas.json` and every frame it lists, and writes a new `index.html`. It needs only Python 3. Pass a folder to build a different canvas, for example one in `archive/`.

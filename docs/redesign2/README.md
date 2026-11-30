@@ -10,6 +10,6 @@ The rebuild of Poetry بالعربي as a four-tab app (Journey, Explore, Librar
 | [FEATURE-REVIEW.md](FEATURE-REVIEW.md)                | The analysis behind it: what today's app supports, the gaps, why the frontend is rebuilt.                |
 | [Editorial guide](../../editorial/EDITORIAL-GUIDE.md) | Principles for choosing and presenting poems, with links to the active editorial files.                  |
 
-Designs: the App flow page of the canvas export in [`design-review/design-refresh/`](../../design-review/design-refresh/) (open `index.html`; frames live in `canvas/`, numbered N.x by feature area).
+Designs: the App flow page of the canvas export in [`web/design/`](../../web/design/) (open `index.html`; frames live in `canvas/`, numbered N.x by feature area).
 
 The editable sources are Claude Docs (linked at the top of each file); these copies are refreshed at each phase merge.

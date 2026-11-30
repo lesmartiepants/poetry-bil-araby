@@ -8,7 +8,7 @@ Standing instructions from the user (2026-11-24). Re-read this before each step.
 4. Editorial seed: the other agent is done; this session takes care of it. It is a production data write, so confirm with the user before running it.
 5. Meanwhile a background agent starts V3 on a new branch. After steps 1–3, take over its work. Scope is ALL of V3 (every slice in BUILD-SPEC, not just doors), and every feature checked against its "Done when" criteria.
 6. Then: write a script that screenshots the app and compares it to the mocks, and checks reactive states (loading, empty, error, signed in/out, kept/unkept, progress). Collect every issue, then fix them together.
-7. Every design change goes into the app AND the design reference (canvas frame + its copy in `design-review/design-refresh/index.html`).
+7. Every design change goes into the app AND the design reference (canvas frame + its copy in `web/design/index.html`).
 8. Never echo secrets. Never commit to `main` directly. Production writes need the user's confirmation.
 
 ## Progress

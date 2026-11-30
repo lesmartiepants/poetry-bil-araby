@@ -107,11 +107,9 @@ test.describe('Area 3 · Listening', () => {
     await page.mouse.move(100, 280);
     await page.mouse.wheel(0, -800);
     await expect.poll(scrollY).toBe(0);
+    // The next verse starts after the scroll grace period, even though playback kept running.
     await expect(player.getByText('LINE 3 OF 4')).toBeVisible();
-    await expect.poll(scrollY).toBe(0);
-
-    // After the gesture settles, playback follows again on a later verse.
-    await expect(player.getByText('LINE 4 OF 4')).toBeVisible();
+    await expect.poll(scrollY).toBeGreaterThan(20);
     const lastVerse = page.locator('[data-line="3"]');
     await expect.poll(() => lastVerse.evaluate((verse) =>
       document.querySelector('.player')!.getBoundingClientRect().top - verse.getBoundingClientRect().bottom,

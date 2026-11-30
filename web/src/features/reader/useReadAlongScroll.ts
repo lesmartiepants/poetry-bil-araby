@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
 const READING_INSET = 16;
-const MANUAL_SCROLL_GRACE_MS = 3_000;
+const MANUAL_SCROLL_GRACE_MS = 1_500;
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
 
 /** Follow verse changes while listening, and give control back as soon as the reader scrolls. */

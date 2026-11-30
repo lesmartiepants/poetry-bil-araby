@@ -6,9 +6,10 @@ import { api } from '@core/api';
 import { useCollection, useCollections, useDoors, useEras, useLastRead, usePoem, usePrefs, useProgress, useSetPrefs, useSetProgress, useTonight } from '@core/hooks';
 import type { Collection } from '@core/types';
 import { Header, Pending, Segmented } from '@ds/primitives';
+import { useGoBack } from '@components/navigation';
 import { Back, Bookmark, Chevron, Mark } from '@ds/icons';
 import { Pattern } from '@ds/Pattern';
-import { BrandLogo, collectionArt, DoorCard, PathDock } from '@components/index';
+import { collectionArt, DoorCard, PathDock } from '@components/index';
 import './journey.css';
 
 /** The arched door at the foot of Tonight: tap, or swipe up, to enter the poem. */
@@ -35,15 +36,18 @@ export function TonightScreen() {
   const t = useTonight();
   const poem = usePoem(t.data?.poem.slug ?? '').data;
   const eras = useEras().data;
-  const [tab, setTab] = useState<'tonight' | 'pathways'>('tonight');
   const [, nav] = useLocation();
   const startY = useRef<number | null>(null);
   // Straight from the welcome (9.3): the first poem greets the reader by name.
-  const welcome = new URLSearchParams(useSearch()).has('welcome');
+  const query = new URLSearchParams(useSearch());
+  const welcome = query.has('welcome');
+  // The segment is part of the address (?tab=pathways), so coming back from a journey lands on it again.
+  const tab: 'tonight' | 'pathways' = query.get('tab') === 'pathways' ? 'pathways' : 'tonight';
+  const setTab = (v: 'tonight' | 'pathways') => nav(v === 'pathways' ? '/journey?tab=pathways' : '/journey', { replace: true });
   const name = usePrefs().data?.displayName?.trim();
   if (tab === 'pathways') return <Pathways onTonight={() => setTab('tonight')} />;
   const step = t.data?.journeyStep;
-  // A journey step opens as that step (its end completes it, 9.7); otherwise its end is You finished (2.18).
+  // A journey step opens as that step (its end completes it, 9.7); otherwise it ends in the guide’s doors like any poem (2.18).
   const href = !t.data ? '/' : step ? `/p/${t.data.poem.slug}?journey=${step.slug}&step=${step.index}` : `/p/${t.data.poem.slug}?from=tonight`;
   const era = eras?.find((e) => e.slug === t.data?.poem.eraKey);
   const minutes = poem ? Math.max(1, Math.round(poem.lines.length / 4)) : 0;
@@ -178,7 +182,7 @@ export function JourneyScreen({ slug }: { slug: string }) {
   const progress = useProgress();
   const prog = progress.data?.find((p) => p.slug === slug);
   const saveProgress = useSetProgress();
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const poems = useQueries({ queries: (j?.poemIds ?? []).map((id) => ({ queryKey: ['poem', id], queryFn: () => api.poems.get(id) })) });
   if (!j) return <div className="screen pad" style={{ paddingTop: 120 }} aria-busy="true"><Pending of={jq} lines={7} /></div>;
   const of = j.poemIds.length;
@@ -189,7 +193,7 @@ export function JourneyScreen({ slug }: { slug: string }) {
   const toggleSave = () => saveProgress.mutate({ slug, position: pos, saved: !saved, completedAt: prog?.completedAt });
   return (
     <div className="screen journey">
-      <Header onBack={() => nav('/journey')} right={
+      <Header onBack={() => goBack('/journey')} right={
         <button className="icon-btn" disabled={progress.isPending || saveProgress.isPending} aria-pressed={saved} aria-label={saved ? 'Saved' : 'Save'} onClick={toggleSave}><Bookmark style={saved ? { fill: 'currentColor' } : undefined} /></button>
       } />
       <main className="journey__main">
@@ -231,6 +235,7 @@ export function StepDone({ slug, step }: { slug: string; step: number }) {
   const done = usePoem(j?.poemIds[step - 1] ?? '').data;
   const next = usePoem(j?.poemIds[step] ?? '').data;
   const [, nav] = useLocation();
+  const goBack = useGoBack();
   if (!j) return <div className="screen pad" style={{ paddingTop: 120 }} aria-busy="true"><Pending of={jq} lines={5} /></div>;
   const of = j.poemIds.length;
   const finished = step >= of;
@@ -241,7 +246,7 @@ export function StepDone({ slug, step }: { slug: string; step: number }) {
   return (
     <div className="screen journey">
       <header className="step-done__top">
-        <button className="icon-btn" aria-label="Back to the poem" onClick={() => history.back()}><Back /></button>
+        <button className="icon-btn" aria-label="Back to the poem" onClick={() => goBack(`/journey/${j.slug}`)}><Back /></button>
         <span className="t-eyebrow">{j.titleEn.toUpperCase()}</span>
         <span className="hdr__spacer" />
       </header>
@@ -276,6 +281,7 @@ export function StepDone({ slug, step }: { slug: string; step: number }) {
 }
 /** 9.8 The last step read: the whole journey complete, and where to go next. */
 function JourneyDone({ j }: { j: Collection }) {
+  const goBack = useGoBack();
   const others = useCollections('journey').data?.filter((x) => x.slug !== j.slug).slice(0, 2) ?? [];
   const prog = useProgress().data;
   const first = usePoem(j.poemIds[0] ?? '').data;
@@ -290,7 +296,7 @@ function JourneyDone({ j }: { j: Collection }) {
   return (
     <div className="screen journey">
       <header className="step-done__top">
-        <button className="icon-btn" aria-label="Back to the poem" onClick={() => history.back()}><Back /></button>
+        <button className="icon-btn" aria-label="Back to the poem" onClick={() => goBack(`/journey/${j.slug}`)}><Back /></button>
         <span className="t-eyebrow">{j.titleEn.toUpperCase()}</span>
         <span className="hdr__spacer" />
       </header>
@@ -320,28 +326,6 @@ function JourneyDone({ j }: { j: Collection }) {
   );
 }
 
-/** 2.18 You finished Tonight's poem: three doors with their reasons, or enough for tonight. */
-export function FinishedScreen({ id }: { id: string }) {
-  const poem = usePoem(id).data;
-  const doors = useDoors(poem?.id);
-  const [, nav] = useLocation();
-  return (
-    <div className="screen journey">
-      <header className="finished__top">
-        <button className="icon-btn finished__back" aria-label="Back to the poem" onClick={() => history.back()}><Back /></button>
-        <BrandLogo />
-      </header>
-      <main className="finished">
-        <div className="finished__head">
-          <h1 className="finished__title">{poem ? `You finished ${poem.titleEn}.` : 'You finished.'}</h1>
-          <p className="finished__body">The guide would take you to one of these next.</p>
-        </div>
-        {doors.data ? doors.data.map((d) => <DoorCard key={d.poem.id} door={d} size="finished" />) : <Pending of={doors} lines={4} />}
-        <button className="finished__enough" onClick={() => nav('/journey')}>ENOUGH FOR TONIGHT</button>
-      </main>
-    </div>
-  );
-}
 
 const READ_OPTS = [
   { under: 'nothing', en: 'Arabic only', desc: 'The poem as it was written.', ar: 'عربي فقط' },

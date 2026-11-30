@@ -120,4 +120,173 @@ test.describe('@live V3 against the real API', () => {
     expect(png.readUInt32BE(20)).toBe(1350);
     expect((await request.get(`${API}/api/v2/poems/24/card.png?lines=99`)).status()).toBe(400);
   });
+  // V7 recitation. The server runs with TTS_FAKE=1 (a quiet tone), so no Gemini key is needed.
+  test('@live 3.1 a recitation is generated once, stored, and served as audio', async ({ request }) => {
+    const url = `${API}/api/v2/poems/24/recitation?voice=Orus`;
+    const first = await request.get(url);
+    expect(first.status()).toBe(200);
+    const r = await first.json();
+    expect(r.lineStarts).toHaveLength(3);
+    expect(r.duration).toBeGreaterThan(0);
+    expect((await (await request.get(url)).json()).cached).toBe(true);
+    const wav = await request.get(`${API}${r.url}`);
+    expect(wav.headers()['content-type']).toBe('audio/mp4');
+    expect((await wav.body()).subarray(4, 8).toString()).toBe('ftyp'); // an m4a
+    expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Nobody`)).status()).toBe(400);
+    expect((await request.get(`${API}/api/v2/poems/999999/recitation?voice=Orus`)).status()).toBe(404);
+  });
+
+  test('@live 3.2 with REST chosen, a stored recording plays first, line by line to the end', async ({ page, request }) => {
+    expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Orus`)).status()).toBe(200); // makes it exist
+    await fresh(page, { 'mock.prefs': JSON.stringify({ recitationSource: 'rest' }) });
+    let streamed = false;
+    page.on('request', (r) => { if (r.url().includes('/api/ai/live-tts')) streamed = true; });
+    await page.goto('./p/24');
+    const audio = page.waitForResponse((r) => r.url().includes('/recitation.m4a'));
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    expect((await audio).status()).toBe(200);
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    await expect(player.getByText('LINE 1 OF 3')).toBeVisible();
+    await expect(player.getByText('LINE 2 OF 3')).toBeVisible({ timeout: 8000 });
+    await player.getByRole('button', { name: 'Pause' }).click();
+    await expect(player.getByRole('button', { name: 'Play' })).toBeVisible();
+    await player.getByRole('button', { name: 'Play' }).click();
+    await expect(player).toHaveCount(0, { timeout: 10_000 }); // the recitation ended
+    expect(streamed).toBe(false);
+  });
+
+  // No stored recording for Sulafat: the player streams from Gemini Live (a fake stream under TTS_FAKE=1).
+  const chooseVoice = async (page: import('@playwright/test').Page, voice: string) => {
+    await page.goto('./you/reciter');
+    await page.getByRole('radio', { name: new RegExp(voice) }).click();
+    await expect(page.getByRole('radio', { name: new RegExp(voice) })).toBeChecked();
+    await page.evaluate(() => { history.pushState({}, '', '/new/p/24'); dispatchEvent(new PopStateEvent('popstate')); });
+  };
+  test('@live 3.2 with nothing stored, the recitation streams from Live and plays line by line to the end', async ({ page, request }) => {
+    await fresh(page);
+    let rest = false;
+    page.on('request', (r) => { if (/\/recitation(\.m4a)?\?voice=Sulafat(?!&stored)/.test(r.url())) rest = true; });
+    await chooseVoice(page, 'Sulafat');
+    const live = page.waitForResponse((r) => r.url().includes('/api/ai/live-tts?stream=1'));
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    expect((await live).status()).toBe(200);
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    await expect(player.getByText('LINE 1 OF 3')).toBeVisible();
+    const state = () => page.evaluate(() => (window as unknown as { __listening: () => { path: string; firstSoundMs: number } }).__listening());
+    await expect.poll(async () => (await state()).path).toBe('live');
+    expect((await state()).firstSoundMs).toBeLessThan(2000);
+    await expect(player.getByText('LINE 3 OF 3')).toBeVisible({ timeout: 15_000 });
+    await expect(player).toHaveCount(0, { timeout: 15_000 });
+    expect(rest).toBe(false); // the stream never fell back to REST
+    // Nothing was stored by listening: the next listener still streams.
+    const peek = await (await request.get(`${API}/api/v2/poems/24/recitation?voice=Sulafat&stored=1`)).json();
+    expect(peek.cached).toBe(false);
+  });
+
+  test('@live 3.2 a Live stream that fails falls back to the REST recitation', async ({ page }) => {
+    await fresh(page);
+    await page.route('**/api/ai/live-tts*', (route) => route.fulfill({ status: 503, json: { error: 'no key' } }));
+    await chooseVoice(page, 'Autonoe');
+    const wav = page.waitForResponse((r) => r.url().includes('/recitation.m4a'));
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    expect((await wav).status()).toBe(200);
+    await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 1 OF 3')).toBeVisible();
+  });
+
+  // Under TTS_FAKE the Iapetus stream refuses ("I'm just a language model...") after a second of tone, like Gemini Live sometimes does.
+  test('@live 3.2 AUTO: a Live stream that answers with a refusal is stopped and the REST recitation plays instead', async ({ page }) => {
+    await fresh(page);
+    await chooseVoice(page, 'Iapetus');
+    const wav = page.waitForResponse((r) => r.url().includes('/recitation.m4a'));
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    expect((await wav).status()).toBe(200);
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    await expect(player.getByText('LINE 1 OF 3')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __listening: () => { path: string } }).__listening().path)).toBe('file');
+    await expect(page.getByRole('button', { name: /won’t load/ })).toHaveCount(0);
+  });
+
+  test('@live 3.2 LIVE: a refusal stops the sound and offers Try again, with no fallback', async ({ page }) => {
+    await fresh(page, { 'mock.prefs': JSON.stringify({ recitationSource: 'live', voice: 'Iapetus' }) });
+    let wav = false;
+    page.on('request', (r) => { if (r.url().includes('/recitation.m4a')) wav = true; });
+    await page.goto('./p/24');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    await expect(page.getByRole('button', { name: /The recitation won’t load/ })).toBeVisible();
+    expect(wav).toBe(false);
+  });
+
+  test('@live 3.8 a recitation that will not load offers Try again, and it recovers', async ({ page }) => {
+    await fresh(page);
+    await page.route('**/recitation?*', (route) => route.fulfill({ status: 500, json: { error: 'x' } }));
+    await page.route('**/api/ai/live-tts*', (route) => route.fulfill({ status: 503, json: { error: 'no key' } }));
+    await page.goto('./p/24');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    const note = page.getByRole('button', { name: /The recitation won’t load/ });
+    await expect(note).toBeVisible();
+    await page.unroute('**/recitation?*');
+    await page.unroute('**/api/ai/live-tts*');
+    await note.click();
+    await expect(page.getByRole('navigation', { name: 'Now playing' })).toBeVisible();
+  });
+  test('@live 3.3 the voice panel switches AUTO, LIVE and REST, and each calls its own path', async ({ page, request }) => {
+    expect((await request.get(`${API}/api/v2/poems/24/recitation?voice=Orus`)).status()).toBe(200); // a stored recording exists
+    await fresh(page);
+    const hits = { live: 0, wav: 0, generate: 0 };
+    page.on('request', (r) => {
+      const u = r.url();
+      if (u.includes('/api/ai/live-tts')) hits.live++;
+      if (u.includes('/recitation.m4a?voice=Orus')) hits.wav++;
+      if (/\/recitation\?voice=Orus$/.test(u)) hits.generate++;
+    });
+    const listen = async () => {
+      await page.goto('./p/24');
+      await page.getByRole('button', { name: /LISTEN/ }).click();
+      await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 1 OF 3')).toBeVisible();
+    };
+    const choose = async (name: string) => {
+      await page.getByRole('button', { name: /ORUS/ }).click();
+      await page.getByRole('radio', { name: name, exact: true }).click();
+      await expect(page.getByRole('radio', { name, exact: true })).toBeChecked();
+    };
+    await listen(); // AUTO is the default: the stored recording plays, the stream stays closed
+    await expect.poll(() => hits.wav).toBeGreaterThan(0);
+    expect(hits.live).toBe(0);
+    await choose('LIVE');
+    const wavs = hits.wav;
+    await listen(); // LIVE streams even though a recording is stored
+    await expect.poll(() => hits.live).toBeGreaterThan(0);
+    expect(hits.wav).toBe(wavs);
+    await choose('REST');
+    const streams = hits.live;
+    await listen(); // REST plays the stored recording and never opens the stream
+    await expect.poll(() => hits.wav).toBeGreaterThan(wavs);
+    expect(hits.live).toBe(streams);
+  });
+
+  // The flake (2 CI runs in ~20) was not the audio. This is the last live test, and by then the suite had spent the API's
+  // per-address limit (100 a minute), so the recitation request came back 429 "Too many requests". CI now raises the
+  // limit (web.yml). The check below says so if it repeats, and a failure attaches the engine state.
+  test('@live 12.6 Pause between lines holds a breath after each bayt', async ({ page, request }, info) => {
+    const res = await request.get(`${API}/api/v2/poems/24/recitation?voice=Orus`);
+    expect(res.status(), await res.text()).toBe(200);
+    const { lineStarts } = await res.json();
+    await fresh(page);
+    try {
+      await page.goto('./you/reciter');
+      await page.getByRole('switch', { name: 'Pause between lines' }).click();
+      await page.evaluate(() => { history.pushState({}, '', '/new/p/24'); dispatchEvent(new PopStateEvent('popstate')); });
+      await page.getByRole('button', { name: /LISTEN/ }).click();
+      const player = page.getByRole('navigation', { name: 'Now playing' });
+      await expect(player.getByText('LINE 1 OF 3')).toBeVisible();
+      const t0 = Date.now();
+      await expect(player.getByText('LINE 3 OF 3')).toBeVisible({ timeout: 30_000 });
+      // Without breaths, line 3 begins lineStarts[2] seconds in; with one before it, about 0.9 s later.
+      expect((Date.now() - t0) / 1000).toBeGreaterThan(lineStarts[2] + 0.6);
+    } catch (e) {
+      const state = await page.evaluate(() => (window as unknown as { __listening?: () => unknown }).__listening?.()).catch(() => null);
+      await info.attach('engine-state', { body: JSON.stringify({ state, lineStarts }, null, 2), contentType: 'application/json' });
+      throw e;
+    }
+  });
 });

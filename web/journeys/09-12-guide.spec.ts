@@ -70,14 +70,62 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await expect(last.getByRole('link', { name: /Dry-eyed, I see Tears, from grief to love/ })).toBeVisible();
   });
 
-  test('2.18 Tonight’s poem, read to the end, offers three doors with reasons, or enough for tonight', async ({ page }) => {
+  test('9.5 and 2.18 the doors on Pathways and at the end of Tonight’s poem follow the guide’s settings', async ({ page }) => {
+    await fresh(page, { 'mock.lastRead': JSON.stringify('1002') });
+    await page.goto('./journey');
+    await expect(page.getByText(/A poem about loving a place/)).toBeVisible();
+    await page.getByRole('radio', { name: 'PATHWAYS' }).click();
+    const doors = page.getByRole('region', { name: 'From your last poem' }).locator('.door-card');
+    await expect(doors).toHaveCount(3);
+    const before = await doors.allTextContents();
+    await page.evaluate(() => localStorage.setItem('mock.prefs', JSON.stringify({ classicalModern: 1 })));
+    await page.reload();
+    await page.getByRole('radio', { name: 'PATHWAYS' }).click();
+    await expect(doors).toHaveCount(3);
+    await expect.poll(async () => (await doors.allTextContents()).join('|')).not.toBe(before.join('|'));
+    // The end of Tonight's poem asks the same guide, with the same settings.
+    const finished = async () => {
+      await page.goto('./p/qadhan?from=tonight');
+      await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
+      const end = page.getByRole('region', { name: 'Where the guide would take you next' }).locator('.door-card');
+      await expect(end).toHaveCount(3);
+      return (await end.allTextContents()).join('|');
+    };
+    const modern = await finished();
+    await page.evaluate(() => localStorage.setItem('mock.prefs', JSON.stringify({ classicalModern: 0 })));
+    expect(await finished()).not.toBe(modern);
+  });
+
+  test('9.7 the end-of-step button is a centred pill, not a bare link', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./journey/your-first-seven');
+    await page.getByRole('link', { name: /HEAVEN 3/ }).last().click();
+    await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
+    const button = page.getByRole('link', { name: 'Heaven 3 complete' });
+    await expect(button).toBeVisible();
+    await expect(button).toHaveCSS('height', '52px');
+    await expect(button).toHaveCSS('justify-content', 'center');
+    await expect(button).toHaveCSS('align-items', 'center');
+    await expect(button).toHaveCSS('text-decoration-line', 'none');
+    // The label sits in the middle of the pill, not in its top-left corner.
+    const box = (await button.boundingBox())!;
+    const label = await button.evaluate((el) => {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const b = r.getBoundingClientRect();
+      return { cx: b.x + b.width / 2, cy: b.y + b.height / 2 };
+    });
+    expect(Math.abs(label.cx - (box.x + box.width / 2))).toBeLessThan(4);
+    expect(Math.abs(label.cy - (box.y + box.height / 2))).toBeLessThan(6);
+  });
+
+  test('2.18 Tonight’s poem ends like any poem, in three doors with reasons', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/qadhan?from=tonight');
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
-    await page.getByRole('link', { name: 'Tonight’s poem, finished' }).click();
-    await expect(page.getByRole('heading', { name: 'You finished A mote in your eye.' })).toBeVisible();
-    await expect(page.getByText('The guide would take you to one of these next.')).toBeVisible();
-    const doors = page.locator('.door-card--finished');
+    // No detour through a separate screen: the doors are right under the last verse.
+    await expect(page.getByRole('link', { name: 'Tonight’s poem, finished' })).toHaveCount(0);
+    const doors = page.getByRole('region', { name: 'Where the guide would take you next' }).locator('.door-card');
     await expect(doors).toHaveCount(3);
     const image = doors.filter({ hasText: 'Tears, from grief to love' });
     await expect(image.locator('.door-card__text > span')).toHaveText([
@@ -85,8 +133,8 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
       'Tears, from grief to love',
       'Abu Firas',
     ]);
-    await page.getByRole('button', { name: 'ENOUGH FOR TONIGHT' }).click();
-    await expect(page).toHaveURL(/\/journey$/);
+    // Nothing extra under the doors: the tab bar is the way out.
+    await expect(page.getByRole('link', { name: /enough for tonight/i })).toHaveCount(0);
   });
 
   test('10.2 a collection can be saved and continued', async ({ page }) => {
@@ -115,6 +163,36 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await expect(page.getByText(/gentle/)).toBeVisible();
   });
 
+  test('12.6 each reciter has a sample, and picking one sets the voice', async ({ page }) => {
+    // Headless Chromium has no AAC decoder, so the clip itself is stubbed; what matters is which file is asked for, and when.
+    await page.addInitScript(() => {
+      const played: string[] = [];
+      (window as unknown as { __played: string[] }).__played = played;
+      HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { played.push(this.src); return Promise.resolve(); };
+      HTMLMediaElement.prototype.pause = function () {};
+    });
+    const clips: string[] = [];
+    page.on('request', (r) => { if (r.url().endsWith('.m4a')) clips.push(r.url()); });
+    await fresh(page);
+    await page.goto('./you/reciter');
+    await expect(page.getByRole('radio', { name: /Orus/ })).toBeChecked();
+    expect(clips).toEqual([]); // nothing is fetched until you tap
+    const play = page.getByRole('button', { name: 'Play a sample of Sulafat' });
+    await play.click();
+    await expect(page.getByRole('button', { name: 'Stop the Sulafat sample' })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { __played: string[] }).__played)).toEqual([expect.stringMatching(/\/voices\/Sulafat\.m4a$/)]);
+    // Starting another clip stops this one.
+    await page.getByRole('button', { name: 'Play a sample of Orus' }).click();
+    await expect(page.getByRole('button', { name: 'Stop the Orus sample' })).toBeVisible();
+    await expect(play).toBeVisible();
+    await page.getByRole('button', { name: 'Stop the Orus sample' }).click();
+    await expect(page.getByRole('button', { name: 'Play a sample of Orus' })).toBeVisible();
+    await page.getByRole('radio', { name: /Sulafat/ }).click();
+    await expect(page.getByRole('radio', { name: /Sulafat/ })).toBeChecked();
+    await page.goto('./you');
+    await expect(page.getByText('Sulafat', { exact: true })).toBeVisible();
+  });
+
   test('12.7 the translation choice is previewed on a real line', async ({ page }) => {
     await fresh(page);
     await page.goto('./you/translation');
@@ -125,6 +203,8 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await page.getByRole('radio', { name: 'NOTHING' }).click();
     await expect(preview).not.toContainText('I pass by the dwellings');
     await expect(preview).not.toContainText('amurru');
+    // Faithful / Poetic and the Sounds style are Later: not offered.
+    await expect(page.getByText(/FAITHFUL|POETIC|SCHOLARLY/)).toHaveCount(0);
   });
 
   test('12.8 account only offers supported actions', async ({ page }) => {

@@ -29,6 +29,9 @@
 .verse--dim .verse__en {
   opacity: 0.4;
 }
+.verse--active .verse__ar {
+  text-shadow: 0 0 12px rgba(201, 168, 76, 0.35);
+}
 .verse--active .verse__en {
   color: var(--c-accent);
   opacity: 0.9;
@@ -371,7 +374,7 @@ button.see-all {
   display: flex;
   justify-content: space-between;
 }
-/* The guide's doors (2.17 end of poem, 2.18 you finished, 9.5 Pathways). */
+/* The guide's doors (2.17 end of poem, 2.18 end of Tonight’s poem, 9.5 Pathways). */
 .door-card {
   display: flex;
   gap: 12px;
@@ -423,23 +426,4 @@ button.see-all {
 }
 .door-card--path .door-card__poet {
   font-size: 11px;
-}
-.door-card--finished {
-  gap: 14px;
-  padding: 14px;
-  border-radius: 16px;
-}
-.door-card--finished .door-card__art {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-}
-.door-card--finished .door-card__title {
-  font-size: 15px;
-}
-.door-card--finished .door-card__text {
-  gap: 4px;
-}
-.door-card--finished .door-card__connection {
-  font-size: 13px;
 }

@@ -143,7 +143,7 @@ test.describe('Area 2 · Reading', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await expect(page.getByRole('navigation', { name: 'Poem actions' })).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2));
     await page.getByRole('button', { name: 'Actions' }).click();
     await expect(page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Insights' })).toBeVisible();
   });

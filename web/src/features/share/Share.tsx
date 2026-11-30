@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@core/api';
 import { usePoem, usePrefs } from '@core/hooks';
 import { cardSvg, cardsFor, COLOURWAYS, RECIPIENTS, type CardSpec } from '@core/logic/shareCard';
-import { Segmented, Sheet, Skeleton } from '@ds/primitives';
+import { Dismiss, Segmented, Sheet, Skeleton } from '@ds/primitives';
 import { Back, Check, Copy, Link as LinkIcon, Share as SendIcon } from '@ds/icons';
 import { useOverlay } from '@components/overlays';
 import './share.css';
@@ -129,7 +129,8 @@ export function ShareScreen({ poemId }: { poemId: string }) {
   const plainText = lines.map((i) => `${poem.lines[i].ar}\n${poem.lines[i].en}`).join('\n\n') + `\n\n${poem.titleEn} · ${poem.poetEn}\n${link}`;
 
   return (
-    <div className="share-screen" role="dialog" aria-label="Share">
+    <div className="share-screen" role="dialog" aria-modal="true" aria-label="Share">
+      <Dismiss onClose={close} scrollLock />
       <header className="share__top"><button className="icon-btn" aria-label="Back to the poem" onClick={close}><Back /></button></header>
       <div className="share__title"><h1 className="t-title">Share</h1><span lang="ar" className="t-title-ar">شارِك</span></div>
       {editing ? (
@@ -179,6 +180,7 @@ export function ShareScreen({ poemId }: { poemId: string }) {
           <button className="share__round" aria-label="Copy" aria-expanded={menu} onClick={() => setMenu(!menu)}><LinkIcon /></button>
           {menu && (
             <div className="share__menu" role="menu">
+              <Dismiss onClose={() => setMenu(false)} />
               <button role="menuitem" onClick={() => copy(link, 'Link copied')}><LinkIcon size={16} /> Copy link</button>
               <button role="menuitem" onClick={() => copy(plainText, 'Text copied')}><Copy size={16} /> Copy text</button>
             </div>

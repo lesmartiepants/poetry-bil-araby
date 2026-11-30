@@ -33,7 +33,7 @@ export function PoemRow({ poem, initial, href, badge }: { poem: PoemSummary; ini
   );
 }
 
-export function PoetRow({ poet, sub, href }: { poet: Poet; sub?: string; href?: string }) {
+export function PoetRow({ poet, sub, href, inkAr }: { poet: Poet; sub?: string; href?: string; inkAr?: boolean }) {
   return (
     <Link href={href ?? `/poet/${poet.slug}`} className="list-row" style={{ padding: '10px 0' }}>
       <PoetAvatar initial={poet.initial} eraKey={poet.eraKey} size={40} />
@@ -41,7 +41,7 @@ export function PoetRow({ poet, sub, href }: { poet: Poet; sub?: string; href?: 
         <p className="list-row__title">{poet.nameEn}</p>
         <p className="list-row__sub">{sub ?? `${poet.years} · ${poet.poemCount} poems`}</p>
       </div>
-      <span lang="ar" className="list-row__ar" style={{ fontFamily: 'var(--font-amiri)' }}>{poet.nameAr}</span>
+      <span lang="ar" className={inkAr ? 'list-row__ar list-row__ar--ink' : 'list-row__ar'} style={inkAr ? undefined : { fontFamily: 'var(--font-amiri)' }}>{poet.nameAr}</span>
     </Link>
   );
 }
@@ -173,14 +173,14 @@ export function PoemTile({ poem, href, small }: { poem: PoemSummary; href?: stri
 }
 
 /** A guide recommendation. The title names the destination and the connection explains the pick. */
-export function DoorCard({ door, size = 'end' }: { door: Door; size?: 'end' | 'path' | 'finished' }) {
+export function DoorCard({ door, size = 'end' }: { door: Door; size?: 'end' | 'path' }) {
   const { poem, connection } = door;
   const title = poem.titleEn || poem.titleAr;
   const poet = poem.poetEn || poem.poetAr;
   return (
     <Link href={`/p/${poem.slug}`} className={`door-card door-card--${size}`}
       onClick={() => requestAnimationFrame(() => window.scrollTo(0, 0))}>
-      <span className="door-card__art panel" aria-hidden><Pattern {...eraArt(poem.eraKey)} scale={size === 'finished' ? 0.55 : 0.45} /></span>
+      <span className="door-card__art panel" aria-hidden><Pattern {...eraArt(poem.eraKey)} scale={0.45} /></span>
       <span className="door-card__text">
         <span className="door-card__title" lang={title === poem.titleAr ? 'ar' : undefined} dir="auto">{title}</span>
         {connection?.label && <span className="door-card__connection">{connection.label}</span>}

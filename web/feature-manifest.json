@@ -5,9 +5,7 @@
       "id": "1.1",
       "name": "Foundations and developer panel",
       "version": "V1.1",
-      "journeys": [
-        "01-shell.spec.ts › 1.1 the splash shows on first open, then the app"
-      ]
+      "journeys": ["01-shell.spec.ts › 1.1 the splash shows on first open, then the app"]
     },
     {
       "id": "1.2",
@@ -28,7 +26,9 @@
       "name": "Foundations and developer panel",
       "version": "V1.1",
       "journeys": [
-        "01-shell.spec.ts › 1.3 a server error turns the edge tab red with a count; 1.4 the timeline shows it"
+        "01-shell.spec.ts › 1.3 a server error turns the edge tab red with a count; 1.4 the timeline shows it",
+        "01-shell.spec.ts › 1.4 filters by source and errors, and copies the whole timeline",
+        "01-shell.spec.ts › 1.4 pairs concurrent calls to the same path with their own replies"
       ]
     },
     {
@@ -36,22 +36,25 @@
       "name": "Foundations and developer panel",
       "version": "V1.1",
       "journeys": [
-        "01-shell.spec.ts › 1.5 Report a bug sends the description and the timeline to the bug-report endpoint"
+        "01-shell.spec.ts › 1.5 Report a bug sends the description and the timeline to the bug-report endpoint",
+        "01-shell.spec.ts › 1.5 keeps the report draft on failure and sends only selected attachments",
+        "01-shell.spec.ts › 1.5 the description grows, scrolls at its cap, and keeps Send visible"
       ]
     },
     {
       "id": "1.6",
       "name": "Foundations and developer panel",
       "version": "V1.1",
-      "journeys": [
-        "01-shell.spec.ts › 1.6 long-press the tab bar hides and shows the edge tab"
-      ]
+      "journeys": ["01-shell.spec.ts › 1.6 long-press the tab bar hides and shows the edge tab"]
     },
     {
       "id": "1.7",
       "name": "Foundations and developer panel",
       "version": "V1.1",
-      "gap": "no journey yet"
+      "journeys": [
+        "01-shell.spec.ts › 1.7 long-pressing the mark in the Player while a poem plays toggles the edge tab; a tap still opens actions",
+        "01-shell.spec.ts › 1.7 the reader dock and folded mark toggle the same saved edge tab"
+      ]
     },
     {
       "id": "2.1",
@@ -101,9 +104,7 @@
       "id": "2.6",
       "name": "Tap a word",
       "version": "V1.3",
-      "journeys": [
-        "02-reading.spec.ts › 2.6 tap a word shows its root and meaning in this line"
-      ]
+      "journeys": ["02-reading.spec.ts › 2.6 tap a word shows its root and meaning in this line"]
     },
     {
       "id": "2.7",
@@ -185,7 +186,8 @@
       "name": "The guide's doors",
       "version": "V3.2",
       "journeys": [
-        "09-12-guide.spec.ts › 2.18 Tonight’s poem, read to the end, offers three doors with reasons, or enough for tonight"
+        "09-12-guide.spec.ts › 2.18 Tonight’s poem ends like any poem, in three doors with reasons",
+        "09-12-guide.spec.ts › 9.5 and 2.18 the doors on Pathways and at the end of Tonight’s poem follow the guide’s settings"
       ]
     },
     {
@@ -193,21 +195,29 @@
       "name": "Listening",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.1 Listen turns the dock into the player and the glow advances"
+        "03-listening.spec.ts › 3.1 Listen turns the dock into the player and the glow advances",
+        "live.spec.ts › 3.1 a recitation is generated once, stored, and served as audio"
       ]
     },
     {
       "id": "3.2",
       "name": "Listening",
       "version": "V1.4",
-      "gap": "no journey yet"
+      "journeys": [
+        "live.spec.ts › 3.2 AUTO: a Live stream that answers with a refusal is stopped and the REST recitation plays instead",
+        "live.spec.ts › 3.2 LIVE: a refusal stops the sound and offers Try again, with no fallback",
+        "live.spec.ts › 3.2 a Live stream that fails falls back to the REST recitation",
+        "live.spec.ts › 3.2 with REST chosen, a stored recording plays first, line by line to the end",
+        "live.spec.ts › 3.2 with nothing stored, the recitation streams from Live and plays line by line to the end"
+      ]
     },
     {
       "id": "3.3",
       "name": "Voice sheet",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.3 switching voice restarts the current line and becomes the default"
+        "03-listening.spec.ts › 3.3 switching voice restarts the current line and becomes the default",
+        "live.spec.ts › 3.3 the voice panel switches AUTO, LIVE and REST, and each calls its own path"
       ]
     },
     {
@@ -247,7 +257,8 @@
       "name": "Listening",
       "version": "V1.4",
       "journeys": [
-        "03-listening.spec.ts › 3.8 a recitation that won’t load offers Try again"
+        "03-listening.spec.ts › 3.8 a recitation that won’t load offers Try again",
+        "live.spec.ts › 3.8 a recitation that will not load offers Try again, and it recovers"
       ]
     },
     {
@@ -314,17 +325,13 @@
       "id": "4.5",
       "name": "Explore",
       "version": "V1.5",
-      "journeys": [
-        "04-explore-05-poet.spec.ts › 4.5 → 4.6 an era shelf opens one era"
-      ]
+      "journeys": ["04-explore-05-poet.spec.ts › 4.5 → 4.6 an era shelf opens one era"]
     },
     {
       "id": "4.6",
       "name": "Explore",
       "version": "V1.5",
-      "journeys": [
-        "04-explore-05-poet.spec.ts › 4.5 → 4.6 an era shelf opens one era"
-      ]
+      "journeys": ["04-explore-05-poet.spec.ts › 4.5 → 4.6 an era shelf opens one era"]
     },
     {
       "id": "4.7",
@@ -359,6 +366,7 @@
       "version": "V1.6",
       "journeys": [
         "04-explore-05-poet.spec.ts › 5.1 every poet in Explore opens a page of their poems; 5.3 the poet tab shows the bio",
+        "04-explore-05-poet.spec.ts › 5.3 a poet with no bio or region yet says so, and the page still works",
         "live.spec.ts › 5.3 the poet tab shows where to find the poet",
         "prod.spec.ts › 4.1 → 5.3 the poet of the week has a bio on the poet tab"
       ]
@@ -572,6 +580,7 @@
       "name": "Follow",
       "version": "V2.3",
       "journeys": [
+        "06-keep-07-share-08-library.spec.ts › 8.5 poets you follow: sort menu offers Arabic and English A–Z; names in ink, outlined Find more button",
         "supabase.spec.ts › 8.5 following a poet shows in the Library, with poems read"
       ]
     },
@@ -580,6 +589,7 @@
       "name": "Library",
       "version": "V2.3",
       "journeys": [
+        "06-keep-07-share-08-library.spec.ts › 8.6 Your poems by poet files poets in Arabic letter order; the A–Z rail jumps to a letter",
         "06-keep-07-share-08-library.spec.ts › 8.6–8.9 your poems group by poet, feeling and era; the sort label switches to English order"
       ]
     },
@@ -620,9 +630,7 @@
       "id": "8.11",
       "name": "Library",
       "version": "V2.3",
-      "journeys": [
-        "06-keep-07-share-08-library.spec.ts › 8.10–8.11 select, remove, then undo"
-      ]
+      "journeys": ["06-keep-07-share-08-library.spec.ts › 8.10–8.11 select, remove, then undo"]
     },
     {
       "id": "8.12",
@@ -690,6 +698,7 @@
       "version": "V3.1",
       "journeys": [
         "09-12-guide.spec.ts › 9.5 Pathways shows the doors of the last poem finished, and none before the first",
+        "09-12-guide.spec.ts › 9.5 and 2.18 the doors on Pathways and at the end of Tonight’s poem follow the guide’s settings",
         "live.spec.ts › 9.5–9.6 Pathways lists the published journeys and opens one"
       ]
     },
@@ -708,7 +717,8 @@
       "name": "First run, Tonight and journeys",
       "version": "V3.1",
       "journeys": [
-        "09-12-guide.spec.ts › 9.6–9.7 reading a journey step to its end completes it and shows the next"
+        "09-12-guide.spec.ts › 9.6–9.7 reading a journey step to its end completes it and shows the next",
+        "09-12-guide.spec.ts › 9.7 the end-of-step button is a centred pill, not a bare link"
       ]
     },
     {
@@ -763,7 +773,8 @@
       "name": "Search",
       "version": "V3.4",
       "journeys": [
-        "10-collections-11-search.spec.ts › 11.1 recent searches stay on the device and can be forgotten"
+        "10-collections-11-search.spec.ts › 11.1 recent searches stay on the device and can be forgotten",
+        "10-collections-11-search.spec.ts › 11.1 search opens from Explore and from the Library, and Cancel goes back to where it began"
       ]
     },
     {
@@ -797,9 +808,7 @@
       "id": "12.2",
       "name": "Reader and Appearance",
       "version": "V1.2",
-      "journeys": [
-        "supabase.spec.ts › 12.2 settings follow the reader to another device"
-      ]
+      "journeys": ["supabase.spec.ts › 12.2 settings follow the reader to another device"]
     },
     {
       "id": "12.3",
@@ -825,23 +834,22 @@
       "id": "12.6",
       "name": "Reciter",
       "version": "V3.5",
-      "gap": "no journey yet"
+      "journeys": [
+        "09-12-guide.spec.ts › 12.6 each reciter has a sample, and picking one sets the voice",
+        "live.spec.ts › 12.6 Pause between lines holds a breath after each bayt"
+      ]
     },
     {
       "id": "12.7",
       "name": "Translation and sounds",
       "version": "V3.5",
-      "journeys": [
-        "09-12-guide.spec.ts › 12.7 the translation choice is previewed on a real line"
-      ]
+      "journeys": ["09-12-guide.spec.ts › 12.7 the translation choice is previewed on a real line"]
     },
     {
       "id": "12.8",
       "name": "Delete account",
       "version": "Later",
-      "journeys": [
-        "09-12-guide.spec.ts › 12.8 account only offers supported actions"
-      ]
+      "journeys": ["09-12-guide.spec.ts › 12.8 account only offers supported actions"]
     }
   ]
 }

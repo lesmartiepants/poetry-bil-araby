@@ -92,15 +92,30 @@ test.describe('Areas 6–8 · Keep, share and the Library', () => {
     await expect(page.getByRole('link', { name: /I pass by the dwellings/ })).toBeVisible();
   });
 
+  test('8.5 poets you follow: sort menu offers Arabic and English A–Z; names in ink, outlined Find more button', async ({ page }) => {
+    await fresh(page, { ...signedIn, 'mock.follows': JSON.stringify(['al-khansa', 'imru-al-qais', 'abu-firas', 'gibran']) });
+    await page.goto('./library/poets');
+    const names = page.locator('.list-row__title');
+    await expect(names).toHaveCount(4);
+    await page.getByRole('button', { name: /ARABIC A–Z/ }).click();
+    await expect(page.getByRole('menuitemradio', { name: 'ARABIC A–Z' })).toHaveAttribute('aria-checked', 'true');
+    await page.getByRole('menuitemradio', { name: 'ENGLISH A–Z' }).click();
+    await expect(names).toHaveText([/Abu Firas/, /Al-Khansa/, /Gibran/, /Imru/]);
+    await expect(page.getByRole('button', { name: /ENGLISH A–Z/ })).toBeVisible();
+    await expect(page.locator('.list-row__ar--ink').first()).toHaveCSS('color', 'rgb(228, 222, 210)');
+    await expect(page.getByRole('link', { name: /Find more poets/i })).toHaveClass(/btn--outline/);
+  });
+
   test('8.6–8.9 your poems group by poet, feeling and era; the sort label switches to English order', async ({ page }) => {
     await fresh(page, signedIn);
     for (const p of ['amurru', 'qadhan', 'al-khayl']) { await page.goto(`./p/${p}`); await page.getByRole('button', { name: 'Keep' }).click(); await page.waitForTimeout(300); }
     await page.goto('./library');
     await openYourPoems(page);
-    const heads = page.locator('.t-eyebrow.mt-8');
-    await expect(heads).toHaveCount(3);
+    const poets = page.locator('.poet-group__name');
+    await expect(poets).toHaveText([/Al-Khansa/, /Majnun Layla/, /Al-Mutanabbi/]); // Arabic order: خ ق م
     await page.getByRole('button', { name: 'ARABIC A–Z' }).click();
-    await expect(heads).toHaveText(['Al-Khansa', 'Al-Mutanabbi', 'Majnun Layla']);
+    await expect(poets).toHaveText([/Al-Khansa/, /Al-Mutanabbi/, /Majnun Layla/]);
+    const heads = page.locator('.t-eyebrow.mt-8');
     await page.getByRole('button', { name: 'BY FEELING' }).click();
     await expect(heads).toHaveText(['grief', 'longing', 'pride']);
     await page.getByRole('button', { name: 'BY ERA' }).click();
@@ -152,5 +167,22 @@ test.describe('Areas 6–8 · Keep, share and the Library', () => {
     await page.getByRole('menuitem', { name: 'Copy text' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Text copied' })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('أَمُرُّ');
+  });
+
+  test('8.6 Your poems by poet files poets in Arabic letter order; the A–Z rail jumps to a letter', async ({ page }) => {
+    await fresh(page, { ...signedIn, 'dev.tabVisible': 'false', 'mock.keeps': JSON.stringify(['87201', '1001', '1002', '1003', '1004', '1006']) }); // the dev edge tab would sit over the rail
+    await page.goto('./library');
+    await openYourPoems(page);
+    // Dictionary order: "ال" and vowel marks are ignored (Al-Khansa files under خ, after Al-Sayyab under ب).
+    const names = page.locator('.poet-group__name');
+    await expect(names).toHaveText([/Abu Firas/, /Imru/, /Al-Sayyab/, /Al-Khansa/, /Majnun/, /Kaʿb/]);
+    // The rail jumps to a letter, and to the next one with poets when that letter has none.
+    await page.getByRole('navigation', { name: 'Jump to an Arabic letter' }).getByRole('button', { name: 'Jump to ك' }).click();
+    await expect(page.getByRole('navigation', { name: 'Jump to an Arabic letter' })).toBeVisible();
+    await expect(page.locator('.poet-group', { hasText: 'Kaʿb' })).toBeInViewport();
+    // English order is plain A–Z with an A–Z rail.
+    await page.getByRole('button', { name: 'ARABIC A–Z' }).click();
+    await expect(names).toHaveText([/Abu Firas/, /Al-Khansa/, /Al-Sayyab/, /Imru/, /Kaʿb/, /Majnun/]);
+    await expect(page.getByRole('navigation', { name: 'Jump to a letter' }).getByRole('button')).toHaveCount(26);
   });
 });

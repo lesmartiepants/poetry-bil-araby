@@ -313,6 +313,25 @@ Testing Library. End-to-end suites in `e2e/` exercise core flows, audio and TTS 
 the reader feed, translation caching, PWA behavior, and UI/UX quality. The GitHub Actions
 pipeline builds, runs unit tests, then runs the E2E suite against a PostgreSQL service.
 
+## Recitations (pre-generation)
+
+Recitations are Gemini 3.8 Flash TTS (`gemini-3.8-flash-tts`), stored as AAC m4a at 64 kbps in the Supabase Storage bucket `recitations`, with one `poem_audio` row per poem and voice. Default voices are **Orus** (male) and **Sulafat** (female). `server/recitation.js` holds the request body (the 25 Nov recipe: no temperature, no systemInstruction), the RIFF parser that drops the trailing C2PA chunk, the gates (refusal, cut-off, length) and the m4a encode (`ffmpeg-static`).
+
+`scripts/pregenerate-recitations.mjs` fills the curated set (`featured_poems` plus every poem in a published collection, about 90 poems):
+
+- Orus: 2 takes through the Gemini Batch API; the shorter take that passes the gates is kept.
+- Sulafat: 1 take.
+- Failed pairs are regenerated, up to `--retries` rounds (default 3).
+- Resumable: pairs already stored by 3.8 are skipped, rows from an older model are replaced (`--keep-old` skips them instead), and an in-flight batch job is resumed from `scripts/.pregen-state.json`.
+
+```bash
+set -a; . /path/to/.env; set +a        # DATABASE_URL, GEMINI_API_KEY, SUPABASE_PROJECT_URL, SUPABASE_SECRET_KEY
+node scripts/pregenerate-recitations.mjs --dry-run --limit 2   # show the plan; read-only SELECTs, no writes
+node scripts/pregenerate-recitations.mjs                       # PRODUCTION WRITES: generate, encode, upload
+```
+
+`scripts/recitation-overrides.json` maps `{ poemId, voice }` to a local audio file that is used instead of generating (any format ffmpeg reads; stored with model `manual-override`). An entry with `"file": null` is an undecided TODO and is ignored.
+
 ## Deployment
 
 | Variable                 | Vercel | Render | GitHub Actions |
@@ -326,9 +345,11 @@ pipeline builds, runs unit tests, then runs the E2E suite against a PostgreSQL s
 **Frontend (Vercel)** — framework preset Vite, build `npm run build`, output `dist`.
 Auto-deploys on push to `main` with preview URLs for pull requests.
 
-**Backend (Render)** — runtime Node, build `npm install`, start `node server.js`. The
-`DATABASE_URL` must point at the Supabase pooler host; the direct host is not reachable from
-external services.
+**Backend (Render)** — runtime Node. The Render build installs GitHub CLI for
+native bug-report attachments during `npm install`. Set `DATABASE_URL` to the Supabase pooler host. To enable
+GitHub issues with screenshots, configure `GITHUB_TOKEN_SUBMIT_BUG` with a classic personal
+access token or OAuth token with push access to the repository. For local testing, use GitHub
+CLI 2.99 or later on `PATH` or set `GITHUB_CLI_PATH` to its executable.
 
 ## Project Structure
 

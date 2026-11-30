@@ -6,7 +6,7 @@ Nov 24, 2026
 
 ## Context
 
-This spec says what gets built for ReDesign2, version by version, in an order you can turn into tickets. Each version is a list of slices; each slice names its screens, behaviour, data, API and a done-when test. For the analysis behind it (what exists today, gaps, alternatives) see the [support plan](https://claude.ai/artifact/LHgTQAkQ5AhokHWinTq5gr). Designs are on the App flow page of the [canvas](https://claude.ai/artifact/CEnvFen637adhmNMr99ZAx).
+This spec says what gets built for ReDesign2, version by version, in an order you can turn into tickets. Each version is a list of slices; each slice names its screens, behaviour, data, API and a done-when test. For the analysis behind it (what exists today, gaps, alternatives) see the [support plan](https://claude.ai/artifact/LHgTQAkQ5AhokHWinTq5gr). Designs are on the App flow page of the [canvas export](../../web/design/index.html) from [Claude Design](https://claude.ai/artifact/CEnvFen637adhmNMr99ZAx).
 
 **What the app is.** Poetry بالعربي is a web app for reading Arabic poetry with translation, transliteration, AI insights and recitation. Today it is a single reader with drawers. ReDesign2 makes it a four-tab app: **Journey**, **Explore**, **Library**, **You**.
 
@@ -104,9 +104,9 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 ### V1.1 · Foundations and developer panel · 1.1–1.7
 
 - **Build:** the `web/` app with its folder layers and lint rules; the `core/` package; the typed API client; tokens from one JSON file; the design-system primitives with stories; the four-tab shell and splash (1.1).
-- **Developer panel (dev builds only):** an edge tab on every screen, quiet grey (1.2), red with a count after an error (1.3). It opens one timeline of front-end and server events and errors (1.4) and a Report a bug form that files a GitHub issue through today's bug-report endpoint (1.5). Long-press the tab bar (1.6), or the dock or mark while reading (1.7), to hide or show the edge tab. Old fonts, effects, the TTS engine and temperature switches live here, not in the app.
+- **Developer panel (dev builds only):** an edge tab on every screen, quiet grey (1.2), red with a count after an error (1.3). It opens a relative timeline of front-end events and API exchanges (1.4). Requests and replies share a card and one HTTP path, with source and error filters. It also opens a Report a bug form that files a GitHub issue through today's bug-report endpoint (1.5). Long-press the tab bar (1.6), or the dock or mark while reading (1.7), to hide or show the edge tab. Old fonts, effects, the TTS engine and temperature switches live here, not in the app.
 - **Data:** `settings_defaults` (one row of default prefs); `user_settings.prefs` (jsonb).
-- **API:** `GET /api/dev/events` behind `ENABLE_DEV_LAB`.
+- **API:** The browser logs requests and replies from its own session. The build line checks `GET /api/health`.
 - **Done when:** every primitive passes its stories in Night and Parchment at sizes 1 and 5; forcing a server error turns the edge tab red with a count.
 
 ### V1.2 · Reader and Appearance · 2.1–2.5, 2.7–2.16, 12.1–12.2
@@ -210,7 +210,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 
 ### V3.2 · The guide's doors · 2.17, 2.18
 
-- **Behaviour** · The reader's "Where the guide would take you next" section, Pathways, and You finished all show the destination title, factual connection, and poet. A journey step ends with its completion action (9.7). Tonight's poem outside a journey opens You finished (2.18, `/journey/finished/:id`) with the recommendations and "Enough for tonight". Pathways (9.5) shows the recommendations from the last finished poem once `library.lastRead()` has one.
+- **Behaviour** · The reader's "Where the guide would take you next" section and Pathways both show the destination title, factual connection, and poet. A journey step ends with its completion action (9.7). Tonight's poem outside a journey ends like every other poem, in the guide's three doors (2.18), with nothing extra: no separate You finished screen and no "Enough for tonight" link. The tab bar is the way out. Pathways (9.5) shows the recommendations from the last finished poem once `library.lastRead()` has one.
 - **Choosing** · The guide offers the complete poem first for a linked excerpt, then the same feeling from another poet, more from the same poet, and a shared image with a different feeling. "Somewhere new" fills any remaining spots, up to three. The rules live in `web/core/logic/guide.js`, shared by the server and mock API.
 - **Steering:** the guide's settings (classical or modern, difficulty band, length, feelings) go with every doors and Next poem request (`?cm=&difficulty=&length=&feelings=`) and rank each pool; a cut-down `preferenceWeighting.js` (`guideScore`). Changing a setting changes the doors (journey 2.17).
 - **Words** · Each card's label comes from the rule and the catalog, for example "Tears, from grief to melancholy". Recommendations run without a Gemini or AI-cache request.
@@ -333,7 +333,7 @@ Not built: `/api/voices` (the voice list is a constant in the app; samples are s
 - [ ] Keep and Share in the V1 dock and fan. Recommendation: in V1, Share sends the poem's link (deep links and previews already work) and Keep is hidden until V2.
 - [x] Where V1 and V2 go live before cut-over: decided, at `/new` on the main app.
 - [ ] 16 or 30 voices. The repo's catalogue holds 16; the other 14 were shelved, most for poor read-along timing.
-- [ ] 12.7 Translation and sounds still shows Faithful / Poetic and the Sounds style, which are Later. Redraw without them before V3.5.
+- [x] 12.7 Translation and sounds redrawn without Faithful / Poetic and the Sounds style (Later).
 
 **Risks:**
 

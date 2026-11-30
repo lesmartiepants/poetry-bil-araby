@@ -60,15 +60,13 @@ jobs:
               - 'postcss.config.js'
               - '.github/workflows/ci.yml'
 
-      # design-review/ prototypes, except the ReDesign2 canvas export (design-refresh/).
+      # Legacy prototypes in design-review/.
       - uses: dorny/paths-filter@v3
         id: design
         with:
-          predicate-quantifier: every
           filters: |
             design:
               - 'design-review/**'
-              - '!design-review/design-refresh/**'
 
   # Stage 0b: Feature-manifest drift gate (fast, no deps — pure Node built-ins)
   manifest-check:

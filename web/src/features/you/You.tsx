@@ -1,14 +1,16 @@
 // Area 12 · You (12.1–12.8).
-import { useState, type ComponentType, type ReactNode } from 'react';
-import { Link, useLocation } from 'wouter';
+import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
+import { Link } from 'wouter';
 import { api } from '@core/api';
 import { qk, useAccount, useFeelings, useInvalidate, usePrefs, useSetPrefs } from '@core/hooks';
 import { isAvailable } from '@core/sources';
 import { FEMALE_VOICES, MALE_VOICES } from '@core/voices';
 import { GroupCard, Header, LoadNote, Segmented, Skeleton, Slider, Switch, TitleRow } from '@ds/primitives';
-import { Check, Chevron, Play } from '@ds/icons';
+import { useGoBack } from '@components/navigation';
+import { Check, Chevron, Pause, Play } from '@ds/icons';
 import { BrandLogo, RowLink } from '@components/index';
 import './you.css';
+import { stopPreview, togglePreview, usePreviewing } from './voicePreview';
 import { useOverlay } from '@components/overlays';
 
 function AccountCard() {
@@ -92,10 +94,10 @@ export function YouHub() {
 }
 
 export function AppearanceScreen({ Controls }: { Controls: ComponentType<{ preview?: boolean }> }) {
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   return (
     <div className="screen">
-      <Header onBack={() => nav('/you')} label="Back to You" />
+      <Header onBack={() => goBack('/you')} label="Back to You" />
       <TitleRow en="Appearance" ar="المظهر" />
       <div className="pad mt-12"><Controls preview /></div>
     </div>
@@ -103,7 +105,7 @@ export function AppearanceScreen({ Controls }: { Controls: ComponentType<{ previ
 }
 
 export function MovesScreen() {
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const feelings = useFeelings().data;
   const p = usePrefs().data;
   const set = useSetPrefs();
@@ -111,7 +113,7 @@ export function MovesScreen() {
   const toggle = (k: string) => set.mutate({ feelings: p.feelings.includes(k) ? p.feelings.filter((x) => x !== k) : [...p.feelings, k] });
   return (
     <div className="screen">
-      <Header onBack={() => nav('/you')} label="Back to You" />
+      <Header onBack={() => goBack('/you')} label="Back to You" />
       <TitleRow en="What moves you" ar="ما يحرّكك" />
       <div className="pad stack gap-16 mt-12">
         <p className="t-lede">Pick as many as you like. The guide leans toward these, and still surprises you.</p>
@@ -129,13 +131,13 @@ export function MovesScreen() {
 }
 
 export function GuideScreen() {
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const p = usePrefs().data;
   const set = useSetPrefs();
   if (!p) return null;
   return (
     <div className="screen">
-      <Header onBack={() => nav('/you')} label="Back to You" />
+      <Header onBack={() => goBack('/you')} label="Back to You" />
       <TitleRow en="The guide" ar="الدليل" />
       <div className="pad stack gap-16 mt-12">
         <p className="t-eyebrow">CLASSICAL OR MODERN</p>
@@ -155,10 +157,13 @@ export function GuideScreen() {
 }
 
 export function ReciterScreen() {
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const p = usePrefs().data;
   const set = useSetPrefs();
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  // Each voice has a clip shipped with the app (12.6); one plays at a time, and leaving the screen stops it.
+  const sampling = usePreviewing();
+  useEffect(() => stopPreview, []);
   if (!p) return null;
   const group = (key: string, title: ReactNode, list: typeof FEMALE_VOICES) => {
     // Three show at first, with the chosen voice always among them.
@@ -170,11 +175,15 @@ export function ReciterScreen() {
         <div className="row between you-voices__head"><p className="t-eyebrow">{title}</p><span className="t-eyebrow">{list.length}</span></div>
         <div className="reciter-group" role="radiogroup" aria-label={key}>
           {shown.map((v) => (
-            <button key={v.name} role="radio" aria-checked={p.voice === v.name} className="voice-row" onClick={() => set.mutate({ voice: v.name })}>
-              <span className="voice-row__play" aria-hidden><Play size={12} /></span>
-              <span className="voice-row__name">{v.name} <span className="voice-row__desc">{v.descriptor}</span></span>
-              {p.voice === v.name && <Check size={16} className="voice-row__check" />}
-            </button>
+            <div key={v.name} className="voice-row voice-row--sample">
+              <button className="voice-row__play" aria-label={sampling === v.name ? `Stop the ${v.name} sample` : `Play a sample of ${v.name}`} aria-pressed={sampling === v.name} onClick={() => togglePreview(v.name)}>
+                {sampling === v.name ? <Pause size={12} /> : <Play size={12} />}
+              </button>
+              <button role="radio" aria-checked={p.voice === v.name} className="voice-row__pick" onClick={() => set.mutate({ voice: v.name })}>
+                <span className="voice-row__name">{v.name} <span className="voice-row__desc">{v.descriptor}</span></span>
+                {p.voice === v.name && <Check size={16} className="voice-row__check" />}
+              </button>
+            </div>
           ))}
           {!open[key] && list.length > shown.length && (
             <button className="voice-more" onClick={() => setOpen({ ...open, [key]: true })}>{list.length - shown.length} MORE <Chevron size={16} /></button>
@@ -185,11 +194,11 @@ export function ReciterScreen() {
   };
   return (
     <div className="screen">
-      <Header onBack={() => nav('/you')} label="Back to You" />
+      <Header onBack={() => goBack('/you')} label="Back to You" />
       <TitleRow en="Reciter" ar="القارئ" />
       <div className="pad stack gap-8 mt-8">
-        {group('Female voices', <>FEMALE · <span lang="ar">نساء</span></>, FEMALE_VOICES)}
         {group('Male voices', <>MALE · <span lang="ar">رجال</span></>, MALE_VOICES)}
+        {group('Female voices', <>FEMALE · <span lang="ar">نساء</span></>, FEMALE_VOICES)}
         <div className="reciter-group mt-8">
           <div className="voice-setting"><p className="group-row__title">Play through silent mode</p><Switch label="Play through silent mode" on={p.silentMode} onChange={(silentMode) => set.mutate({ silentMode })} /></div>
           <div className="voice-setting"><div><p className="group-row__title">Pause between lines</p><p className="group-row__sub">A breath after each bayt</p></div><Switch label="Pause between lines" on={p.pauseLines} onChange={(pauseLines) => set.mutate({ pauseLines })} /></div>
@@ -200,13 +209,13 @@ export function ReciterScreen() {
 }
 
 export function TranslationScreen() {
-  const [, nav] = useLocation();
+  const goBack = useGoBack();
   const p = usePrefs().data;
   const set = useSetPrefs();
   if (!p) return null;
   return (
     <div className="screen">
-      <Header onBack={() => nav('/you')} label="Back to You" />
+      <Header onBack={() => goBack('/you')} label="Back to You" />
       <TitleRow en="Translation" ar="الترجمة" />
       <div className="pad stack gap-16 mt-12">
         {/* The choice previewed on a real opening line (12.7). */}

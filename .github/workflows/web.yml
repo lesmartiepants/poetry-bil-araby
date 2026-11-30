@@ -4,9 +4,9 @@ on:
   # Pushes only on main; a PR is covered by pull_request (otherwise every push to a PR branch ran twice).
   push:
     branches: [main]
-    paths: ['web/**', 'server.js', 'server/**', 'supabase/**', 'scripts/db-*.sh', 'package.json', 'package-lock.json', 'design-review/design-refresh/canvas/**', '.github/workflows/web.yml']
+    paths: ['web/**', 'server.js', 'server/**', 'supabase/**', 'scripts/db-*.sh', 'package.json', 'package-lock.json', '.github/workflows/web.yml']
   pull_request:
-    paths: ['web/**', 'server.js', 'server/**', 'supabase/**', 'scripts/db-*.sh', 'package.json', 'package-lock.json', 'design-review/design-refresh/canvas/**', '.github/workflows/web.yml']
+    paths: ['web/**', 'server.js', 'server/**', 'supabase/**', 'scripts/db-*.sh', 'package.json', 'package-lock.json', '.github/workflows/web.yml']
 
 permissions:
   contents: read
@@ -96,6 +96,10 @@ jobs:
         run: psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/redesign2_rules.sql
       - name: Start API
         working-directory: .
+        # TTS_FAKE: recitation (REST and the Live stream) returns a quiet tone, no Gemini key in CI.
+        # API_RATE_LIMIT_PER_MIN: the suite sends from one address; at the default 100 a minute the last journeys
+        # (12.6 was the casualty) got "Too many requests", more often the faster the runner.
+        env: { TTS_FAKE: '1', API_RATE_LIMIT_PER_MIN: '100000' }
         run: node server.js > /tmp/server.log 2>&1 &
       - run: npm ci && npx playwright install --with-deps chromium && npm run tokens
       - name: Live journeys (only domains already live)

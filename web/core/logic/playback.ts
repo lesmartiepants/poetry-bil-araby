@@ -1,3 +1,4 @@
+import { DEFAULT_VOICE } from '../voices';
 // The playback engine's state machine: events in, state out. No audio here;
 // an adapter in the app turns state into sound.
 export type PlaybackStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'stalled' | 'error';
@@ -28,7 +29,7 @@ export type PlaybackEvent =
   | { type: 'ENDED' }
   | { type: 'STOP' };
 
-export const initialPlayback = (voice = 'Zephyr'): PlaybackState => ({
+export const initialPlayback = (voice = DEFAULT_VOICE): PlaybackState => ({
   status: 'idle', poemId: null, voice, line: 0, word: -1, lineCount: 0, hasTimings: true,
 });
 

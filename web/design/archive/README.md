@@ -11,5 +11,5 @@ The canvases that came before the design refresh, in the order they were made. E
 To rebuild one viewer after changing its canvas:
 
 ```
-python3 design-review/design-refresh/tools/build_viewer.py design-review/design-refresh/archive/02-reader-concepts
+python3 web/design/tools/build_viewer.py web/design/archive/02-reader-concepts
 ```

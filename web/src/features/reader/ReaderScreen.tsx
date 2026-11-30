@@ -1,26 +1,30 @@
 // Area 2 · Reading (2.1–2.18) and the reader side of listening (3.7).
-import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentType, type HTMLAttributes, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
 import { transliterate } from '@core/logic/transliterate';
 import type { Poem } from '@core/types';
-import { FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch } from '@ds/primitives';
+import { DEFAULT_VOICE } from '@core/voices';
+import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch } from '@ds/primitives';
+import { TAB_ROOTS, readerOwner, useGoBack } from '@components/navigation';
 import { Back, Heart, Lamp, Mark, Pause, Play, Share } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
 import { useOverlay } from '@components/overlays';
 import { usePlayback } from '@components/playback';
+import { logEvent } from '@components/devlog';
 import './reader.css';
 
-export interface PlayerSlotProps { poem: Poem; onMark: () => void }
+export interface PlayerSlotProps { poem: Poem; onMark: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
 
-export function ReaderScreen({ id, Player, defaultVoice, onLongPressMark, endNavigation }: {
-  id: string; Player: ComponentType<PlayerSlotProps>; defaultVoice: string; onLongPressMark?: Record<string, unknown>; endNavigation: (visible: boolean) => ReactNode;
+export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNavigation }: {
+  id: string; Player: ComponentType<PlayerSlotProps>; defaultVoice: string; devLongPress?: HTMLAttributes<HTMLElement>; endNavigation: (visible: boolean) => ReactNode;
 }) {
   const poemQ = usePoem(id);
   const prefs = usePrefs().data;
   const [, nav] = useLocation();
+  const goBack = useGoBack();
   const pb = usePlayback();
   const [sheet, setSheet] = useState<'none' | 'aa' | 'insights' | 'fan'>('none');
   const [gloss, setGloss] = useState<{ line: number; word: number } | null>(null);
@@ -42,8 +46,10 @@ export function ReaderScreen({ id, Player, defaultVoice, onLongPressMark, endNav
       const height = document.documentElement.scrollHeight;
       const max = Math.max(0, height - window.innerHeight);
       const y = Math.min(max, Math.max(0, window.scrollY));
-      // Guide loading can move the scroll position. Only track direction on a stable layout.
-      if (height === previousHeight && y !== previousY) setScrollingUp(y < previousY);
+      const delta = y - previousY;
+      // Ignore small scroll adjustments from loading Guide cards or fonts.
+      const layoutAdjustment = height !== previousHeight && Math.abs(delta) <= Math.max(48, Math.abs(height - previousHeight));
+      if (y === 0 || (delta !== 0 && !layoutAdjustment)) setScrollingUp(y !== 0 && delta < 0);
       previousY = y;
       previousHeight = height;
       setScrolled(y > 80);
@@ -65,12 +71,20 @@ export function ReaderScreen({ id, Player, defaultVoice, onLongPressMark, endNav
   }, [poemQ.data]);
   useEffect(() => () => pb.send({ type: 'STOP' }), [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const poemId = poemQ.data?.id;
+  const openedPoem = useRef<string>();
+  useEffect(() => {
+    if (!poemId || poemId === openedPoem.current) return;
+    openedPoem.current = poemId;
+    logEvent({ kind: 'event', source: 'app', label: 'Reader', text: `Opened poem ${poemId}` });
+  }, [poemId]);
+
   if (poemQ.isLoading) return <PoemLoading />;
   if (poemQ.error || !poemQ.data) {
     const notFound = poemQ.error instanceof NotFoundError || (poemQ.error as { status?: number })?.status === 404;
     return notFound ? (
-      <div className="screen"><button className="icon-btn" style={{ margin: '48px 12px 0' }} aria-label="Back" onClick={() => nav('/explore')}><Back /></button>
-        <FullAreaError title="This link leads nowhere" body="The poem may have moved, or the link was cut short. Explore has the rest." action="Go to Explore" onAction={() => nav('/explore')} /></div>
+      <div className="screen"><button className="icon-btn" style={{ margin: '48px 12px 0' }} aria-label="Back" onClick={() => goBack('/explore')}><Back /></button>
+        <FullAreaError title="This link leads nowhere" body="The poem may have moved, or the link was cut short. Explore has the rest." action="Go to Explore" onAction={() => nav('/explore', { replace: true })} /></div>
     ) : (
       <div className="screen"><FullAreaError title="A poem didn’t open" body="Check your connection, then try again." action="Try again" onAction={() => poemQ.refetch()} /></div>
     );
@@ -82,12 +96,15 @@ export function ReaderScreen({ id, Player, defaultVoice, onLongPressMark, endNav
   const showEndNavigation = progress > 0 && endInView && !scrollingUp;
 
   const startListening = (fromLine = 0) => {
-    pb.send({ type: 'PLAY', poemId: poem.id, lineCount: poem.lines.length, voice: pb.voice !== 'Zephyr' ? pb.voice : defaultVoice, fromLine });
+    pb.send({ type: 'PLAY', poemId: poem.id, lineCount: poem.lines.length, voice: pb.voice !== DEFAULT_VOICE ? pb.voice : defaultVoice, fromLine });
     setSheet('none');
   };
   const onWord = (line: number, word: number) => {
     if (listening) return setVerseMenu(line);
-    if (prefs?.tapWord !== false) setGloss({ line, word });
+    if (prefs?.tapWord !== false) {
+      logEvent({ kind: 'user', source: 'app', label: 'Gloss', text: `Tapped word ${word + 1} on line ${line + 1}` });
+      setGloss({ line, word });
+    }
   };
   const kept = keeps?.includes(poem.id) ?? false;
   const unkeep = async () => {
@@ -97,7 +114,10 @@ export function ReaderScreen({ id, Player, defaultVoice, onLongPressMark, endNav
   };
   const actions = {
     listen: () => (listening ? pb.send(pb.status === 'playing' ? { type: 'PAUSE' } : { type: 'RESUME' }) : startListening()),
-    insights: () => setSheet('insights'),
+    insights: () => {
+      logEvent({ kind: 'user', source: 'app', label: 'Insights', text: `Tapped Insights for poem ${poem.id}` });
+      setSheet('insights');
+    },
     keep: () => (kept ? unkeep() : open({ type: 'keep', poemId: poem.id })),
     share: () => open({ type: 'share', poemId: poem.id }),
     aa: () => setSheet('aa'),
@@ -107,7 +127,7 @@ export function ReaderScreen({ id, Player, defaultVoice, onLongPressMark, endNav
     <div className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}`} data-testid="reader">
       <ReaderBackdrop />
       <header className="reader__top">
-        <button className="icon-btn" aria-label="Back" onClick={() => history.length > 1 ? history.back() : nav('/explore')}><Back /></button>
+        <button className="icon-btn" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>
         <Mark size={28} colour="var(--c-accent-line)" />
         <span className="hdr__spacer" />
       </header>
@@ -130,14 +150,14 @@ export function ReaderScreen({ id, Player, defaultVoice, onLongPressMark, endNav
       {endNavigation(showEndNavigation)}
 
       {listening ? (
-        <Player poem={poem} onMark={() => setSheet('fan')} />
+        <Player poem={poem} onMark={() => setSheet('fan')} devLongPress={devLongPress} />
       ) : showEndNavigation || (scrolled && !scrollingUp) ? (
         <div className="reader__fold">
-          <button className="reader__mark" aria-label="Actions" onClick={() => setSheet('fan')} {...onLongPressMark}><Mark size={34} colour="var(--c-accent)" /></button>
+          <button className="reader__mark" aria-label="Actions" onClick={() => setSheet('fan')} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
           <span className="reader__progress" aria-hidden><span style={{ width: `${progress}%` }} /></span>
         </div>
       ) : (
-        <Dock {...actions} listening={false} kept={kept} />
+        <Dock {...actions} listening={false} kept={kept} devLongPress={devLongPress} />
       )}
 
       {sheet === 'fan' && <Fan {...actions} kept={kept} listening={listening && pb.status === 'playing'} onClose={() => setSheet('none')} />}
@@ -176,9 +196,9 @@ function ReaderBackdrop() {
 
 type Actions = { listen: () => void; insights: () => void; keep: () => void; share: () => void; aa: () => void; listening: boolean; kept: boolean };
 
-function Dock({ listen, insights, keep, share, kept }: Actions) {
+function Dock({ listen, insights, keep, share, kept, devLongPress }: Actions & { devLongPress?: HTMLAttributes<HTMLElement> }) {
   return (
-    <nav aria-label="Poem actions" className="dock">
+    <nav aria-label="Poem actions" className="dock" {...devLongPress}>
       <button className="dock__btn" onClick={listen}><Play size={14} /> LISTEN</button>
       <button className="dock__btn dock__btn--main" onClick={insights}><Lamp size={18} /> INSIGHTS</button>
       <button className={`dock__btn${kept ? ' dock__btn--kept' : ''}`} aria-label={kept ? 'Kept. Tap to remove' : 'Keep'} onClick={keep}><Heart filled={kept} /></button>
@@ -199,6 +219,7 @@ function Fan({ listen, insights, keep, share, aa, listening, kept, onClose }: Ac
   const icon = { listen: listening ? <Pause size={20} /> : <Play size={20} />, insights: <Lamp />, keep: <Heart filled={kept} />, share: <Share />, aa: <span style={{ fontFamily: 'var(--font-serif)', fontSize: 20 }}>Aa</span> };
   return (
     <>
+      <Dismiss onClose={onClose} scrollLock />
       <div className="fan-scrim" onClick={onClose} />
       <div className="fan" role="menu" aria-label="Actions">
         {FAN.map((f) => (
@@ -381,7 +402,7 @@ function EndOfPoem({ poem }: { poem: Poem }) {
   const readRef = useMarkReadAtEnd(poem.id, () => setAtEnd(true));
   const journey = useJourneyStep(atEnd);
   const end = <p className="end__mark">END · <span lang="ar" className="ar" style={{ fontSize: 14, letterSpacing: 0 }}>تمّت</span></p>;
-  // A journey step ends in step complete (9.7); Tonight's poem in You finished (2.18).
+  // A journey step ends in step complete (9.7). Every other poem, Tonight's included (2.18), ends in the guide's doors (2.17).
   if (journey) {
     return (
       <>
@@ -394,19 +415,10 @@ function EndOfPoem({ poem }: { poem: Poem }) {
       </>
     );
   }
-  if (new URLSearchParams(location.search).get('from') === 'tonight') {
-    return (
-      <section className="end" aria-label="End of poem">
-        <div ref={readRef} data-testid="read-sentinel" />
-        {end}
-        <Link href={`/journey/finished/${poem.slug}`} className="btn btn--primary btn--block end__journey">Tonight’s poem, finished</Link>
-      </section>
-    );
-  }
   return <><div ref={readRef} data-testid="read-sentinel" /><GuideDoors poem={poem} /></>;
 }
 
-/** 2.17 Every other poem ends with the guide's three doors (V3, replacing V1's Next poem). */
+/** 2.17 Every other poem, Tonight's included (2.18), ends with the guide's three doors (V3, replacing V1's Next poem). */
 function GuideDoors({ poem }: { poem: Poem }) {
   const d = useDoors(poem.id);
   return (

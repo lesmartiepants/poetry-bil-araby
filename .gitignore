@@ -67,6 +67,7 @@ scripts/diacritize-data/
 scripts/__pycache__/
 poetry-splash-ci-fixes/
 .vercel
+.render-bin/
 .env*.local
 
 # Curation pipeline intermediate data (Parquet files, cached datasets, generated reports)
@@ -110,3 +111,4 @@ backups/
 
 # Transient request payloads from scripts/batch-translate.mjs
 .batch-translate-*.jsonl
+scripts/.pregen-state.json

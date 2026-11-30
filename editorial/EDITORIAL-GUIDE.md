@@ -51,6 +51,7 @@ Use the same observation at three scales. **Tonight** offers the gesture and lea
 - [The Foundational Voices](collections/the-foundational-voices.md)
 - [At the Ruins, We Begin](collections/at-the-ruins-we-begin.md)
 - [The Canon That Exists Through Music](collections/the-canon-that-exists-through-music.md)
+- Idea backlog (not cards yet): [As They Saw It](ideas/as-they-saw-it.md)
 
 ## Before a selection goes live
 
@@ -59,4 +60,4 @@ Use the same observation at three scales. **Tonight** offers the gesture and lea
 - Write one reading cue and one reason for the placement. Check whether the cue spoils the poem’s turn and whether the placement adds something to the sequence or shelf.
 - Check the result in the app with the actual text. Confirm order, credits, and any Tonight journey label against the published journey.
 
-The opening selections are a starting roster. Confirm exact texts and translations in the corpus before seeding them. [App flow mocks](../design-review/design-refresh/index.html) · [Build spec](../docs/redesign2/BUILD-SPEC.md)
+The opening selections are a starting roster. Confirm exact texts and translations in the corpus before seeding them. [App flow mocks](../web/design/index.html) · [Build spec](../docs/redesign2/BUILD-SPEC.md)

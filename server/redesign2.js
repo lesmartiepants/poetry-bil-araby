@@ -1,4 +1,14 @@
+import { Buffer } from 'node:buffer';
 import process from 'node:process';
+import {
+  PCM_RATE,
+  TTS_MODEL,
+  pcmSeconds,
+  parseTtsResponse,
+  pcmToM4a,
+  rawPcm,
+  ttsBody,
+} from './recitation.js';
 import { cardRequest, renderCardPng } from './share-card.js';
 import {
   byFit,
@@ -17,8 +27,13 @@ import {
 // Shapes match web/core/types.ts. Lines are the poem's '*'-separated hemistichs;
 // English lines come from cached_translation split the same way.
 
+// A hand-picked recording that stands in for a voice on one poem: poem id -> { requested voice: stored voice }.
+// 85954 (To My Mother): the reader's Iapetus take, starred best, plays when the reader is on Orus.
+export const PREFERRED_RECORDING = { 85954: { Orus: 'Iapetus' } };
+export const preferredVoice = (id, voice) => PREFERRED_RECORDING[id]?.[voice] ?? voice;
+
 const SEP = /\s*\*\s*|\n+/;
-const splitLines = (s) =>
+export const splitLines = (s) =>
   s
     ? s
         .split(SEP)
@@ -109,7 +124,154 @@ export async function geminiText(kind, input) {
   return JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text ?? 'null');
 }
 
-export function registerRedesign2(app, { pool, log, contentExpr, servingFilters, gemini }) {
+// ── Recitation: Gemini TTS, server-side only ───────────────────────────────
+// The six shortlisted voices the player offers (web/core/voices.ts, #769); anything else is a 400.
+// Keep in step with that list: the others stay commented out there until they are re-auditioned.
+export const TTS_VOICES = ['Orus', 'Enceladus', 'Iapetus', 'Zephyr', 'Autonoe', 'Sulafat'];
+
+/** 16-bit mono PCM to a WAV file. */
+export function pcmToWav(pcm, rate = PCM_RATE) {
+  pcm = rawPcm(pcm); // never wrap a RIFF payload (Gemini's WAV, C2PA chunk and all): only its raw samples
+  const head = Buffer.alloc(44);
+  head.write('RIFF', 0);
+  head.writeUInt32LE(36 + pcm.length, 4);
+  head.write('WAVEfmt ', 8);
+  head.writeUInt32LE(16, 16);
+  head.writeUInt16LE(1, 20);
+  head.writeUInt16LE(1, 22);
+  head.writeUInt32LE(rate, 24);
+  head.writeUInt32LE(rate * 2, 28);
+  head.writeUInt16LE(2, 32);
+  head.writeUInt16LE(16, 34);
+  head.write('data', 36);
+  head.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([head, pcm]);
+}
+
+// A recitation that runs far too long (the model reads the directions aloud, or pads) or far too short is not stored:
+// one bad take would be served from the cache forever. Recitation speed is about 5.2 Arabic letters a second (3.8 Flash).
+export const LETTERS_PER_SECOND = 5.2; // 3.8 Flash recites faster: the round-6 takes ran 0.74 to 1.17 of this
+export const TTS_MAX_RATIO = 1.8; // longer than this many times the expected length is rejected
+export const TTS_MIN_RATIO = 0.6; // shorter than this fraction is rejected
+export const TTS_NEGATIVE_TTL_MS = 10 * 60_000; // a poem+voice whose two takes were both refused is not retried for this long
+
+const letterCount = (line) => Math.max(1, line.replace(/[\sً-ٰٟـ]/g, '').length);
+/** Roughly how long the lines take to recite, in seconds. */
+export const expectedSeconds = (lines) =>
+  lines.reduce((n, l) => n + letterCount(l), 0) / LETTERS_PER_SECOND;
+/** Is this duration plausible for these lines? */
+export const plausibleDuration = (lines, seconds) => {
+  const expected = expectedSeconds(lines);
+  return seconds <= expected * TTS_MAX_RATIO && seconds >= expected * TTS_MIN_RATIO;
+};
+
+/** Where each line starts, in seconds: the total length shared out by letters per line (REST TTS returns no timings). */
+export function lineStartsFor(lines, seconds) {
+  const weight = lines.map((l) => Math.max(1, l.replace(/[\sً-ٰٟـ]/g, '').length));
+  const total = weight.reduce((a, b) => a + b, 0);
+  let at = 0;
+  return weight.map((w) => {
+    const start = Math.round(at * 100) / 100;
+    at += (w / total) * seconds;
+    return start;
+  });
+}
+
+/** Raw PCM for the lines in one voice. TTS_FAKE=1 returns a quiet tone instead (CI and local runs without a key). */
+export async function geminiTts({ lines, voice }) {
+  if (process.env.TTS_FAKE === '1') {
+    const seconds = Math.max(2, lines.length * 2);
+    const pcm = Buffer.alloc(Math.round(seconds * PCM_RATE) * 2);
+    for (let i = 0; i < pcm.length / 2; i++)
+      pcm.writeInt16LE(Math.round(Math.sin((i / PCM_RATE) * 2 * Math.PI * 220) * 600), i * 2);
+    return { pcm, model: 'fake' };
+  }
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return null;
+  // Gemini 3.8 Flash TTS, the 25 Nov recipe. No fallback model: a failure is a failure (the route retries once, then refuses).
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(ttsBody({ lines, voice })),
+      signal: AbortSignal.timeout(120_000),
+    }
+  );
+  if (!res.ok) throw new Error(`Gemini TTS ${res.status}`);
+  const { pcm, problem } = parseTtsResponse(await res.json());
+  return { pcm: pcm ?? Buffer.alloc(0), model: TTS_MODEL, problem };
+}
+
+/** Where finished recitations live. Memory: lost on restart, for CI and local runs with no Storage. */
+const memory = new Map();
+export function memoryRecitations() {
+  return {
+    async get(id, voice) {
+      const r = memory.get(`${id}:${voice}`);
+      return r ? { url: null, lineStarts: r.lineStarts, duration: r.duration } : null;
+    },
+    async put(id, voice, row) {
+      memory.set(`${id}:${voice}`, row);
+    },
+    async read(id, voice) {
+      return memory.get(`${id}:${voice}`)?.audio ?? null;
+    },
+  };
+}
+/** The m4a goes to the public Supabase Storage bucket `recitations` (immutable path poem/voice.m4a); poem_audio keeps the small facts. */
+export function supabaseRecitations(pool, { url, key }) {
+  const root = url.replace(/\/$/, '');
+  const pathOf = (id, voice) => `${id}/${voice}.m4a`;
+  return {
+    async get(id, voice) {
+      const { rows } = await pool.query(
+        'SELECT path, line_starts, duration FROM poem_audio WHERE poem_id = $1 AND voice = $2',
+        [id, voice]
+      );
+      if (!rows.length) return null;
+      return {
+        url: `${root}/storage/v1/object/public/recitations/${rows[0].path}`,
+        lineStarts: rows[0].line_starts,
+        duration: Number(rows[0].duration),
+      };
+    },
+    async put(id, voice, row) {
+      const path = pathOf(id, voice);
+      const up = await fetch(`${root}/storage/v1/object/recitations/${path}`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${key}`,
+          apikey: key,
+          'Content-Type': 'audio/mp4',
+          'Cache-Control': 'max-age=31536000',
+          'x-upsert': 'true',
+        },
+        body: row.audio,
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!up.ok) throw new Error(`Storage ${up.status}`);
+      await pool.query(
+        `INSERT INTO poem_audio (poem_id, voice, path, line_starts, duration, model) VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (poem_id, voice) ${
+           row.replace // the pre-generation script replaces rows an older model made
+             ? 'DO UPDATE SET path = EXCLUDED.path, line_starts = EXCLUDED.line_starts, duration = EXCLUDED.duration, model = EXCLUDED.model'
+             : 'DO NOTHING'
+         }`,
+        [id, voice, path, JSON.stringify(row.lineStarts), row.duration, row.model]
+      );
+      return `${root}/storage/v1/object/public/recitations/${path}`;
+    },
+    async read() {
+      return null; // served from Storage directly
+    },
+  };
+}
+
+export function registerRedesign2(
+  app,
+  { pool, log, contentExpr, servingFilters, gemini, tts, recitations }
+) {
   const servable = (alias = 'p') =>
     `${alias}.id IN (SELECT p.id FROM poems p WHERE p.full_poem_id IS NULL ${servingFilters()})`;
   let bandsCache = null;
@@ -335,6 +497,138 @@ export function registerRedesign2(app, { pool, log, contentExpr, servingFilters,
       res.json(payload);
     } catch (e) {
       fail(res, 'ai', e);
+    }
+  });
+
+  // ── Recitation: one audio file per poem and voice, generated once ───────────
+  // GET /api/v2/poems/:id/recitation?voice=      -> { url, lineStarts, duration } (generates on a miss)
+  // GET /api/v2/poems/:id/recitation.m4a?voice=  -> the audio itself (immutable, so browsers keep it)
+  const ttsIp = new Map(); // ip -> recent generation times (only cache misses count)
+  const ttsDay = { day: '', n: 0 };
+  const ttsRefused = new Map(); // "poem:voice" -> when the pair may be tried again (both takes were off)
+  const TTS_PER_IP = Number(process.env.TTS_PER_IP_HOUR) || 6;
+  const TTS_PER_DAY = Number(process.env.TTS_DAILY_CAP) || 200;
+  const ttsAllowed = (ip) => {
+    const today = new Date().toISOString().slice(0, 10);
+    if (ttsDay.day !== today) Object.assign(ttsDay, { day: today, n: 0 });
+    if (ttsDay.n >= TTS_PER_DAY) return false;
+    const recent = (ttsIp.get(ip) ?? []).filter((t) => Date.now() - t < 3_600_000);
+    if (recent.length >= TTS_PER_IP) return false;
+    ttsIp.set(ip, [...recent, Date.now()]);
+    ttsDay.n++;
+    return true;
+  };
+  const pickStore = () => {
+    if (recitations) return recitations;
+    const url = process.env.SUPABASE_PROJECT_URL;
+    const key = process.env.SUPABASE_SECRET_KEY;
+    return url && key && process.env.TTS_FAKE !== '1'
+      ? supabaseRecitations(pool, { url, key })
+      : memoryRecitations();
+  };
+  const ttsInflight = new Map(); // "poem:voice" -> promise, so a double tap generates once
+  const ttsParse = (req) => {
+    const id = Number(req.params.id);
+    const voice = String(req.query.voice ?? 'Enceladus');
+    return Number.isInteger(id) && TTS_VOICES.includes(voice) ? { id, voice } : null;
+  };
+  app.get('/api/v2/poems/:id/recitation', async (req, res) => {
+    const q = ttsParse(req);
+    if (!q) return res.status(400).json({ error: 'Bad request' });
+    const { id, voice } = q;
+    const url = `/api/v2/poems/${id}/recitation.m4a?voice=${voice}`;
+    try {
+      const store = pickStore();
+      const hit = (await store.get(id, preferredVoice(id, voice))) ?? (await store.get(id, voice));
+      // ?stored=1: a cheap lookup that never generates. The player asks first, then streams from Live on a miss.
+      if (!hit && req.query.stored === '1') return res.json({ cached: false });
+      if (hit)
+        return res.json({
+          url: hit.url ?? url,
+          lineStarts: hit.lineStarts,
+          duration: hit.duration,
+          cached: true,
+        });
+      if (!tts) return res.status(503).json({ error: 'Recitation unavailable' });
+      const { rows } = await pool.query(
+        `SELECT ${contentExpr()} AS arabic FROM poems p WHERE p.id = $1 AND ${servable('p')}`,
+        [id]
+      );
+      if (!rows.length) return res.status(404).json({ error: 'Poem not found' });
+      const lines = splitLines(rows[0].arabic);
+      const k = `${id}:${voice}`;
+      if (!ttsInflight.has(k)) {
+        // Both takes were refused a moment ago: answer straight away, no Gemini call, no budget spent.
+        if ((ttsRefused.get(k) ?? 0) > Date.now())
+          return res.status(503).json({ error: 'Recitation unavailable' });
+        ttsRefused.delete(k);
+        if (!ttsAllowed(req.ip))
+          return res.status(429).json({ error: 'Too many recitations. Try again later.' });
+        ttsInflight.set(
+          k,
+          (async () => {
+            // Two takes at most; both durations are logged, and a take that is still off is not stored.
+            let out = null;
+            let duration = 0;
+            const expected = expectedSeconds(lines);
+            for (let attempt = 1; attempt <= 2; attempt++) {
+              // The first take was counted above; the retry is a Gemini call too, so it is counted (per visitor and per day).
+              if (attempt === 2 && !ttsAllowed(req.ip)) {
+                log.error?.('V2', `recitation ${id}:${voice}: no budget left for a retry`);
+                return null;
+              }
+              out = await tts({ lines, voice });
+              if (!out) return null;
+              duration = pcmSeconds(out.pcm);
+              // TTS_FAKE tones run two seconds a line, whatever the text: the guard is for real takes.
+              const ok =
+                !out.problem &&
+                (process.env.TTS_FAKE === '1' || plausibleDuration(lines, duration));
+              const note = `recitation ${id}:${voice} take ${attempt}: ${duration}s, expected about ${expected.toFixed(1)}s${ok ? '' : ` (off${out.problem ? `: ${out.problem}` : ''})`}`;
+              (ok ? log.info : log.error)?.('V2', note);
+              if (ok) break;
+              out = null;
+            }
+            if (!out) {
+              ttsRefused.set(k, Date.now() + TTS_NEGATIVE_TTL_MS);
+              return null;
+            }
+            // A refused pair answers 503 "Recitation unavailable" (the client offers Try again).
+            const row = {
+              audio: await pcmToM4a(out.pcm),
+              lineStarts: lineStartsFor(lines, duration),
+              duration,
+              model: out.model,
+            };
+            // Storage returns its public URL; the memory store serves the .wav route itself.
+            const stored = await store.put(id, voice, row);
+            if (typeof stored === 'string') row.url = stored;
+            return row;
+          })().finally(() => ttsInflight.delete(k))
+        );
+      }
+      const made = await ttsInflight.get(k);
+      if (!made) return res.status(503).json({ error: 'Recitation unavailable' });
+      res.json({ url: made.url ?? url, lineStarts: made.lineStarts, duration: made.duration });
+    } catch (e) {
+      fail(res, 'recitation', e);
+    }
+  });
+  app.get('/api/v2/poems/:id/recitation.m4a', async (req, res) => {
+    const q = ttsParse(req);
+    if (!q) return res.status(400).json({ error: 'Bad request' });
+    try {
+      const audio =
+        (await await pickStore().read(q.id, preferredVoice(q.id, q.voice))) ??
+        (await pickStore().read(q.id, q.voice));
+      if (!audio) return res.status(404).json({ error: 'Not generated yet' });
+      res.set({
+        'Content-Type': 'audio/mp4',
+        'Cache-Control': 'public, max-age=31536000, immutable',
+      });
+      res.send(audio);
+    } catch (e) {
+      fail(res, 'recitation.m4a', e);
     }
   });
 

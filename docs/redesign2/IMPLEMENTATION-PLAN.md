@@ -18,9 +18,9 @@ Repo facts that shape this: plain JS today, no workspaces, no TypeScript; `verce
 
 - **One branch per phase**, cut from the working branch `claude/fervent-galileo-u0johv`, named `claude/redesign2-<phase>` (e.g. `claude/redesign2-p0-setup`, `claude/redesign2-p1-skeleton`, `claude/redesign2-v1.2-reader`). When a phase's checks pass, it merges back into the working branch with `git merge --no-ff` (one merge commit per phase), and both branches are pushed. No pull requests unless asked. Conventional commits throughout.
 - **Phase D (first, before setup): commit the designs and documents.**
-  - Refresh `design-review/design-refresh/canvas/` from the canvas artifact (every `project/*.dc.html` plus `canvas.json`; adds the new frames 4.7, 12.1, 12.8 and the reworked 3.3, 3.11, 12.5, 12.6; removes 0.1 Coverage), then rebuild the standalone viewer with `design-review/design-refresh/tools/build_viewer.py` and update that folder's `README.md`.
+  - Refresh `web/design/canvas/` from the canvas artifact (every `project/*.dc.html` plus `canvas.json`; adds the new frames 4.7, 12.1, 12.8 and the reworked 3.3, 3.11, 12.5, 12.6; removes 0.1 Coverage), then rebuild the standalone viewer with `web/design/tools/build_viewer.py` and update that folder's `README.md`.
   - Export the three docs as Markdown into `docs/redesign2/`: `BUILD-SPEC.md` (the build spec), `FEATURE-REVIEW.md` (the support plan), and `IMPLEMENTATION-PLAN.md` (this plan). The Claude Docs stay the editable source; the repo copies are refreshed at each phase merge.
-- Mock QA reads frames straight from `design-review/design-refresh/canvas/` (no second copy in `web/qa/`), so refreshing the canvas export refreshes the QA reference.
+- Mock QA reads frames straight from `web/design/canvas/` (no second copy in `web/qa/`), so refreshing the canvas export refreshes the QA reference.
 - Already done before this update: the build spec's "Done means" now describes mock QA and journey tests, and records `/new`; the working branch was fast-forwarded to `DesignRefresh`; an uncommitted `web/package.json` with installed dependencies exists and becomes the start of Phase 0.
 
 ## How the work runs
@@ -29,7 +29,7 @@ Repo facts that shape this: plain JS today, no workspaces, no TypeScript; `verce
 
 **Mock fixtures** come from two places: the poem pool `scripts/generate-poem-pool.js` already produces (real poems, real Arabic), and the frames' own content (poet of the week, lists, journeys, collections, search results) hand-copied into `web/core/api/mock/fixtures/*.json`.
 
-**Mock QA.** The canvas frames come from the committed export in `design-review/design-refresh/canvas/` (refreshed when designs change). `web/qa/frames.json` maps each frame to the app state that should match it: route, page colour, and Playwright steps to reach it ("open Aa", "start listening", "tap word 3 of line 2"). `npm run qa:mocks -- --area 2` renders each frame and the app state at 390×844 (mock mode), writes side-by-side PNGs and a contact sheet (`web/qa/out/index.html`), and a perceptual-difference score per pair to flag drift. It is a review aid, not a CI gate: data and live fonts differ. I review every pair of a slice, fix, and attach the contact sheet to the PR.
+**Mock QA.** The canvas frames come from the committed export in `web/design/canvas/` (refreshed when designs change). `web/qa/frames.json` maps each frame to the app state that should match it: route, page colour, and Playwright steps to reach it ("open Aa", "start listening", "tap word 3 of line 2"). `npm run qa:mocks -- --area 2` renders each frame and the app state at 390×844 (mock mode), writes side-by-side PNGs and a contact sheet (`web/qa/out/index.html`), and a perceptual-difference score per pair to flag drift. It is a review aid, not a CI gate: data and live fonts differ. I review every pair of a slice, fix, and attach the contact sheet to the PR.
 
 **Tests that matter.**
 - **Journeys (Playwright):** one spec per area, each test named by frame ("2.5 Insights opens over the poem"), driving real flows: read → Aa → change font → reload keeps it; listen → switch voice → line restarts; keep → Change → new list → delete list keeps poem. Run against mock mode in CI (fast, deterministic) at 390×844 in Chromium.
@@ -81,7 +81,7 @@ Editorial seeding (4 journeys, 24 collections, featured poems) runs alongside fr
 ## Files
 
 - New: `web/**` (app, `core/`, `qa/`), `.github/workflows/web.yml`, migrations in `supabase/migrations/` per slice, `docs/redesign2/{BUILD-SPEC,FEATURE-REVIEW,IMPLEMENTATION-PLAN}.md`.
-- Refreshed: `design-review/design-refresh/canvas/**`, `design-review/design-refresh/index.html`, its `README.md`.
+- Refreshed: `web/design/canvas/**`, `web/design/index.html`, its `README.md`.
 - Changed: `vercel.json` (build + `/new` rewrite), `server.js` (new endpoints per slice), `feature-manifest.json` + `docs/APP-STATE.md` (via `npm run manifest:update` when endpoints are added), `api/og/[id].js` (V2.2).
 - Reused (copied into `web/core`, tested there): `transliterate`, `consumeSSE`/`createStreamingPlayer`, `computeWordTimingsFromAudio`, `cacheOperations`, `deriveDifficultyBands`, `VOICE_CATALOG`, `scorePoem`/`sampleByScore`.
 

@@ -115,8 +115,17 @@ export interface Prefs {
   // 12.6 listening
   silentMode: boolean; // play through the phone's silent switch (native app; the web always plays)
   pauseLines: boolean; // a breath after each bayt
+  recitationSource: RecitationSource; // 3.3: where the sound comes from
   displayName?: string;
 }
+
+/**
+ * auto: a stored recording, else the Live stream, else REST if Live fails or refuses.
+ * live: only the Live stream; a failure or refusal shows Try again.
+ * rest: a stored recording, else generated through REST and stored; a failure shows Try again.
+ */
+export type RecitationSource = 'auto' | 'live' | 'rest';
+export const RECITATION_SOURCES: readonly RecitationSource[] = ['auto', 'live', 'rest'];
 
 export interface UserList {
   id: string;

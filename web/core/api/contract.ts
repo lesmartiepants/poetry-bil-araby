@@ -23,6 +23,21 @@ export interface AiApi {
   /** 2.17 The guide's three doors, steered by the guide's settings. */
   doors(poemId: string, prefs?: Prefs): Promise<Door[]>;
 }
+/** A recitation: one audio file for the whole poem, with the second each verse line begins. */
+export interface Recitation {
+  /** Absolute URL of the audio; null where nothing is generated (mocks), so the player keeps time itself. */
+  url: string | null;
+  lineStarts: number[];
+  duration: number;
+}
+export interface TtsApi {
+  /** The recording for this poem and voice, generating it on a miss (the REST fallback). */
+  recitation(poemId: string, voice: string): Promise<Recitation>;
+  /** The stored recording if there is one. Never generates. */
+  stored(poemId: string, voice: string): Promise<Recitation | null>;
+  /** Opens the Gemini Live stream (server-sent events of PCM chunks) for these lines. Rejects when it cannot start. */
+  live(text: string, voice: string, signal: AbortSignal): Promise<Response>;
+}
 export interface PoetsApi {
   list(): Promise<Poet[]>;
   get(slug: string): Promise<Poet>;
@@ -83,6 +98,7 @@ export interface ShareApi {
 export interface Api {
   poems: PoemsApi;
   ai: AiApi;
+  tts: TtsApi;
   poets: PoetsApi;
   explore: ExploreApi;
   profile: ProfileApi;

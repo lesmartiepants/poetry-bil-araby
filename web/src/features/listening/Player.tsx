@@ -1,17 +1,17 @@
 // The player that takes the dock's place while listening (3.1–3.11).
-import { useState } from 'react';
+import { useState, type HTMLAttributes } from 'react';
 import { Mark, Pause, Play } from '@ds/icons';
-import { Sheet, Toast } from '@ds/primitives';
+import { Segmented, Sheet, Toast } from '@ds/primitives';
 import { usePlayback } from '@components/playback';
 import { usePrefs, useSetPrefs } from '@core/hooks';
-import { FEMALE_VOICES, MALE_VOICES } from '@core/voices';
-import type { Poem, Voice } from '@core/types';
+import { DEFAULT_VOICE, FEMALE_VOICES, MALE_VOICES } from '@core/voices';
+import type { Poem, RecitationSource, Voice } from '@core/types';
 import { useEngine } from './engine';
 import './listening.css';
 
-export interface PlayerProps { poem: Poem; onMark: () => void }
+export interface PlayerProps { poem: Poem; onMark: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
 
-export function Player({ poem, onMark }: PlayerProps) {
+export function Player({ poem, onMark, devLongPress }: PlayerProps) {
   useEngine(poem);
   const pb = usePlayback();
   const [voiceOpen, setVoiceOpen] = useState(false);
@@ -21,7 +21,7 @@ export function Player({ poem, onMark }: PlayerProps) {
 
   return (
     <>
-      <nav aria-label="Now playing" className="player">
+      <nav aria-label="Now playing" className="player" {...devLongPress}>
         <button className="player__mark" aria-label="More actions" onClick={onMark}><Mark size={31} colour="var(--c-accent)" /></button>
         <div className="player__mid">
           <div className="row between player__labels">
@@ -49,6 +49,10 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
     pb.send({ type: 'SWITCH_VOICE', voice: v.name });
     setPrefs.mutate({ voice: v.name }); // the last voice picked becomes the default
   };
+  const source = usePrefs().data?.recitationSource ?? 'auto';
+  const pickSource = (s: RecitationSource) => {
+    setPrefs.mutate({ recitationSource: s }); // remembered like the voice
+  };
   const group = (title: string, ar: string, list: Voice[]) => (
     <>
       <div className="row between voice-group"><span>{title} · <span lang="ar" className="ar" style={{ fontSize: 13 }}>{ar}</span></span><span>{list.length}</span></div>
@@ -68,8 +72,12 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
     <Sheet label="Choose a voice" onClose={onClose}>
       <div className="sheet__head"><span className="t-eyebrow t-eyebrow--accent">VOICE · {FEMALE_VOICES.length + MALE_VOICES.length}</span><span lang="ar" className="t-title-ar" style={{ fontSize: 20 }}>القارئ</span></div>
       <p className="t-note">Tap a voice to switch; the line restarts in it. The last one you pick stays your default.</p>
-      {group('FEMALE', 'نساء', FEMALE_VOICES)}
+      <div className="source-pick">
+        <span className="t-eyebrow">SOURCE</span>
+        <Segmented label="Recitation source" value={source} onChange={pickSource} options={[{ value: 'auto', label: 'AUTO' }, { value: 'live', label: 'LIVE' }, { value: 'rest', label: 'REST' }]} />
+      </div>
       {group('MALE', 'رجال', MALE_VOICES)}
+      {group('FEMALE', 'نساء', FEMALE_VOICES)}
     </Sheet>
   );
 }
@@ -83,5 +91,5 @@ function PlaybackNotices() {
 
 /** The default voice from prefs, for starting playback. */
 export function useDefaultVoice() {
-  return usePrefs().data?.voice ?? 'Zephyr';
+  return usePrefs().data?.voice ?? DEFAULT_VOICE;
 }

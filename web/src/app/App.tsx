@@ -10,7 +10,11 @@ import { readJSON, writeJSON } from '@core/storage';
 import { Coming, Toast } from '@ds/primitives';
 import { useOverlay } from '@components/overlays';
 import { forgetSignIn, readSignIn } from '@components/signInIntent';
+import { useTabMemory } from '@components/navigation';
 import { TabBar } from './TabBar';
+import { DEV_PANEL_ENABLED } from '@components/devlog';
+import { useLongPress } from './useLongPress';
+import { useDevPanel } from '../features/shell/devPanelState';
 import { DevPanel } from '../features/shell/DevPanel';
 import { Splash } from '../features/shell/Splash';
 import { AppearanceControls, ReaderScreen } from '../features/reader/ReaderScreen';
@@ -20,7 +24,7 @@ import { FollowAfterSignIn, PoetScreen } from '../features/poet/PoetScreen';
 import { KeepFlow, KeepListsSheet, ListIcon, NewListSheet, SignInSheet } from '../features/keep/Keep';
 import { ShareScreen } from '../features/share/Share';
 import { AllLists, FollowedPoets, LibraryHub, ListScreen } from '../features/library/Library';
-import { FinishedScreen, JourneyScreen, StepDone, TonightScreen, WelcomeFlow } from '../features/journey/Journey';
+import { JourneyScreen, StepDone, TonightScreen, WelcomeFlow } from '../features/journey/Journey';
 import { AllCollections, CollectionScreen } from '../features/collections/Collections';
 import { SearchScreen } from '../features/search/Search';
 import { AppearanceScreen, GuideScreen, MovesScreen, ReciterScreen, TranslationScreen, YouHub } from '../features/you/You';
@@ -64,7 +68,7 @@ function Overlays() {
 function Gate({ domains, children, title }: { domains: Domain[]; children: React.ReactNode; title: string }) {
   const [, nav] = useLocation();
   if (isAvailable(...domains)) return <>{children}</>;
-  return <div className="screen"><Coming title={title} body="This part of the app is on its way." action={<button className="btn" onClick={() => nav('/explore')}>Explore poems</button>} /></div>;
+  return <div className="screen"><Coming title={title} body="This part of the app is on its way." action={<button className="btn" onClick={() => nav('/explore', { replace: true })}>Explore poems</button>} /></div>;
 }
 
 function Home() {
@@ -75,8 +79,11 @@ function Home() {
 
 function Routes() {
   const voice = useDefaultVoice();
+  const toggleDevTab = useDevPanel((s) => s.toggleTab);
+  const press = useLongPress(toggleDevTab, 800);
   const [, nav] = useLocation();
   const [loc] = useLocation();
+  useTabMemory();
   const hideTabs = loc.startsWith('/p/') || loc === '/welcome';
   return (
     <>
@@ -84,10 +91,9 @@ function Routes() {
         <Route path="/" component={Home} />
         <Route path="/welcome">{() => <Gate domains={['journey']} title="Welcome"><WelcomeFlow onDone={() => { writeJSON('welcomed', true); nav('/journey?welcome=1', { replace: true }); }} /></Gate>}</Route>
         <Route path="/journey">{() => <Gate domains={['journey']} title="Tonight’s poem"><TonightScreen /></Gate>}</Route>
-        <Route path="/journey/finished/:id">{(p) => <Gate domains={['journey', 'ai']} title="Tonight’s poem"><FinishedScreen id={p.id} /></Gate>}</Route>
         <Route path="/journey/:slug/done/:step">{(p) => <Gate domains={['journey', 'collections']} title="Journeys"><StepDone slug={p.slug} step={Number(p.step)} /></Gate>}</Route>
         <Route path="/journey/:slug">{(p) => <Gate domains={['journey', 'collections']} title="Journeys"><JourneyScreen slug={p.slug} /></Gate>}</Route>
-        <Route path="/p/:id">{(p) => <Gate domains={['poems']} title="The reader"><ReaderScreen key={p.id} id={p.id} Player={Player} defaultVoice={voice} endNavigation={(visible) => <TabBar readerVisible={visible} />} /></Gate>}</Route>
+        <Route path="/p/:id">{(p) => <Gate domains={['poems']} title="The reader"><ReaderScreen key={p.id} id={p.id} Player={Player} defaultVoice={voice} devLongPress={DEV_PANEL_ENABLED ? press : undefined} endNavigation={(visible) => <TabBar readerVisible={visible} />} /></Gate>}</Route>
         <Route path="/explore">{() => <Gate domains={['explore', 'poets']} title="Explore"><ExploreHub /></Gate>}</Route>
         <Route path="/explore/poets">{() => <Gate domains={['poets']} title="All poets"><AllPoets /></Gate>}</Route>
         <Route path="/explore/feelings">{() => <Gate domains={['explore']} title="Feelings"><FeelingShelves /></Gate>}</Route>
@@ -108,7 +114,7 @@ function Routes() {
         <Route path="/you/guide">{() => <Gate domains={['journey']} title="The guide"><GuideScreen /></Gate>}</Route>
         <Route path="/you/reciter">{() => <ReciterScreen />}</Route>
         <Route path="/you/translation">{() => <TranslationScreen />}</Route>
-        <Route><div className="screen"><Coming title="Nothing here" body="This page doesn’t exist." action={<button className="btn" onClick={() => nav('/explore')}>Explore poems</button>} /></div></Route>
+        <Route><div className="screen"><Coming title="Nothing here" body="This page doesn’t exist." action={<button className="btn" onClick={() => nav('/explore', { replace: true })}>Explore poems</button>} /></div></Route>
       </Switch>
       {!hideTabs && <TabBar />}
     </>
@@ -174,7 +180,7 @@ export function App({ supabase = null }: { supabase?: SupabaseClient | null }) {
           <div className="app-frame">
             <Routes />
             <Overlays />
-            <DevPanel />
+            {DEV_PANEL_ENABLED && <DevPanel />}
           </div>
         </Router>
       </AuthSync>

@@ -1,5 +1,5 @@
 import json,os,html,re,sys
-# Usage: build_viewer.py [folder]  (folder holds canvas/; defaults to the design-refresh root)
+# Usage: build_viewer.py [folder]  (folder holds canvas/; defaults to web/design)
 ROOT=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D=ROOT+"/canvas/"
 c=json.load(open(D+"canvas.json"))

@@ -233,55 +233,6 @@
   font: inherit;
   font-size: 16px;
 }
-/* 2.18 You finished: brand header with a way back, the line, three doors, enough for tonight. */
-.finished__top {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 44px;
-  padding: 16px 16px 0;
-}
-.finished__back {
-  position: absolute;
-  left: 12px;
-  top: 16px;
-}
-.finished {
-  padding: 36px 22px 120px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.finished__head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 6px;
-  text-align: center;
-}
-.finished__title {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 26px;
-  color: var(--c-text);
-}
-.finished__body {
-  margin: 0;
-  font-size: 13px;
-  color: var(--c-muted);
-}
-.finished__enough {
-  border: none;
-  background: none;
-  padding: 10px;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: var(--c-muted);
-}
 .tonight {
   min-height: 100dvh;
   display: flex;

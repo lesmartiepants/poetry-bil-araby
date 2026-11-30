@@ -214,7 +214,7 @@ test.describe('@live @supabase per-user data', () => {
     const other = await as(browser, user);
     await other.goto('./library/poets');
     await expect(other.getByText(/Test Poet Eight/)).toBeVisible();
-    await expect(other.getByText(/1 read/)).toBeVisible();
+    await expect(other.getByText(/1 read/i)).toBeVisible();
   });
 
   test('@live @supabase 9.6 journey progress is kept per reader', async ({ browser }) => {

@@ -5,6 +5,7 @@ import { qk, useAccount, useAppearsIn, useFollows, useInvalidate, useKeeps, useP
 import { api } from '@core/api';
 import { isAvailable } from '@core/sources';
 import { FullAreaError, Segmented, Skeleton } from '@ds/primitives';
+import { useGoBack } from '@components/navigation';
 import { Back, Bookmark, Chevron, Heart } from '@ds/icons';
 import { Pattern, patternGround } from '@ds/Pattern';
 import { collectionArt, poetArt } from '@components/index';
@@ -42,6 +43,7 @@ export function PoetScreen({ slug, tab: initialTab }: { slug: string; tab: 'poem
   const kept = new Set(useKeeps().data ?? []);
   const inv = useInvalidate();
   const [, nav] = useLocation();
+  const goBack = useGoBack();
   const [tab, setTab] = useState(initialTab);
   const [folded, setFolded] = useState(false);
   useEffect(() => {
@@ -50,7 +52,7 @@ export function PoetScreen({ slug, tab: initialTab }: { slug: string; tab: 'poem
     return () => window.removeEventListener('scroll', on);
   }, []);
   if (poetQ.isLoading) return <div className="screen pad" style={{ paddingTop: 120 }}><Skeleton lines={6} /></div>;
-  if (!poetQ.data) return <div className="screen"><FullAreaError title="This poet didn’t open" body="Try again in a moment." action="Back to Explore" onAction={() => nav('/explore')} /></div>;
+  if (!poetQ.data) return <div className="screen"><FullAreaError title="This poet didn’t open" body="Try again in a moment." action="Back to Explore" onAction={() => nav('/explore', { replace: true })} /></div>;
   const p = poetQ.data;
   const art = poetArt(p.region, p.eraKey);
   const following = follows.data?.includes(p.slug) ?? false;
@@ -70,7 +72,9 @@ export function PoetScreen({ slug, tab: initialTab }: { slug: string; tab: 'poem
       setSavingFollow(false);
     }
   };
-  const [lead, ...rest] = p.bio.split(/(?<=\.)\s+/);
+  // Most poets have no bio or region yet, and many bios are in Arabic: show what the data has, set the way it reads.
+  const [lead, ...rest] = p.bio.split(/(?<=[.؟!])\s+/);
+  const bioProps = /[\u0600-\u06FF]/.test(p.bio) ? { lang: 'ar', dir: 'rtl' as const } : {};
   return (
     <div className="screen">
       <div className="poet-hero panel" style={{ background: patternGround(art.name, art.tone) }}>
@@ -83,7 +87,7 @@ export function PoetScreen({ slug, tab: initialTab }: { slug: string; tab: 'poem
       </div>
       <header className={`poet-bar${folded ? ' poet-bar--folded panel' : ''}`} style={folded ? { background: patternGround(art.name, art.tone) } : undefined}>
         {folded && <Pattern {...art} scale={0.6} scrim={0.6} />}
-        <button className="icon-btn poet-bar__btn" aria-label="Back" onClick={() => (history.length > 1 ? history.back() : nav('/explore'))}><Back /></button>
+        <button className="icon-btn poet-bar__btn" aria-label="Back" onClick={() => goBack('/explore')}><Back /></button>
         {folded && <span lang="ar" className="poet-bar__name">{p.nameAr}</span>}
         {canFollow ? <button className="icon-btn poet-bar__btn" disabled={!account || savingFollow || (account.signedIn && follows.isPending)} aria-pressed={following} aria-label={following ? 'Following' : 'Follow'} onClick={toggleFollow}><Bookmark style={following ? { fill: 'currentColor' } : undefined} /></button> : <span className="hdr__spacer" />}
       </header>
@@ -107,8 +111,8 @@ export function PoetScreen({ slug, tab: initialTab }: { slug: string; tab: 'poem
           </div>
         ) : (
           <div className="stack gap-10">
-            <p className="poet-bio__lead">{lead}</p>
-            {rest.length > 0 && <p className="poet-bio">{rest.join(' ')}</p>}
+            {p.bio ? <p className="poet-bio__lead" {...bioProps}>{lead}</p> : <p className="poet-bio" data-testid="no-bio">Nothing has been written about {p.nameEn} here yet.</p>}
+            {rest.length > 0 && <p className="poet-bio" {...bioProps}>{rest.join(' ')}</p>}
             {isAvailable('collections') && appears && appears.length > 0 && (
               <>
                 <p className="t-eyebrow" style={{ marginTop: 4 }}>FIND {p.nameEn.toUpperCase()} IN</p>

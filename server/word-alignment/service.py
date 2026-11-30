@@ -26,6 +26,31 @@ MAX_PCM_BYTES = 180 * INPUT_SAMPLE_RATE * 2
 MAX_BODY = MAX_PCM_BYTES * 4 // 3 + 128 * 1024
 
 
+def ctc_emissions(engine, waveform):
+    """Bound model inference memory while keeping one frame grid for the full take."""
+    torch = engine.torch
+    sample_rate = 16000
+    stride = 320
+    receptive_field = 400
+    window_frames = 12 * sample_rate // stride
+    context_frames = 2 * sample_rate // stride
+    inputs = engine.processor(waveform, sampling_rate=sample_rate, return_tensors='pt').input_values
+    frames = (inputs.shape[-1] - receptive_field) // stride + 1
+    if frames <= 0:
+        raise ValueError('Audio is too short for model inference')
+    chunks = []
+    with torch.inference_mode():
+        for start in range(0, frames, window_frames):
+            end = min(frames, start + window_frames)
+            left = max(0, start - context_frames)
+            right = min(frames, end + context_frames)
+            samples = inputs[:, left * stride:(right - 1) * stride + receptive_field]
+            logits = engine.model(samples).logits[0]
+            center = logits[start - left:end - left]
+            chunks.append(torch.log_softmax(center, dim=-1).cpu())
+    return torch.cat(chunks)
+
+
 def word_cues(engine, pcm, lines):
     """Apply the pilot's frame center and weakest-base-letter evidence threshold."""
     by_line = [line.split() for line in lines]
@@ -34,9 +59,7 @@ def word_cues(engine, pcm, lines):
     samples = np.frombuffer(pcm, dtype='<i2').astype(np.float32) / 32768
     waveform = resample_24k_to_16k(samples)
     torch = engine.torch
-    inputs = engine.processor(waveform, sampling_rate=16000, return_tensors='pt').input_values
-    with torch.inference_mode():
-        emissions = torch.log_softmax(engine.model(inputs).logits[0], dim=-1).cpu()
+    emissions = ctc_emissions(engine, waveform)
     path = engine._force_align(emissions, target)
     marks = [None] * len(words)
     starts = [None] * len(words)

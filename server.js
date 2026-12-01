@@ -3864,7 +3864,7 @@ const redesign2 = registerRedesign2(app, {
   log,
   contentExpr: poemContentExpr,
   servingFilters,
-  gemini: geminiText,
+  gemini: (kind, input) => geminiText(kind, input, (problem) => log.error('V2', problem)),
   tts: geminiTts,
 });
 

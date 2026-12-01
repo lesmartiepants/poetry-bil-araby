@@ -127,6 +127,12 @@ describe('word meaning lookup', () => {
       null,
     ]);
   });
+
+  it('returns 503 without caching when details cannot be generated', async () => {
+    const { read, pool } = harness({ gemini: vi.fn().mockResolvedValue(null) });
+    await read(true).expect(503, { error: 'AI text unavailable' });
+    expect(pool.query).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('gloss model request', () => {
@@ -152,5 +158,74 @@ describe('gloss model request', () => {
     const body = JSON.parse(options.body);
     expect(body.contents[0].parts[0].text).toContain('Return JSON {"translation": string}');
     expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'minimal' });
+    expect(body.generationConfig.responseJsonSchema).toMatchObject({
+      properties: { translation: { type: 'string' } },
+      required: ['translation'],
+    });
+  });
+
+  const input = { verse: 'أَمَا وَالعُيُونُ النُّجْلُ حَلْفَة', token: 'حَلْفَة' };
+  const candidate = (...parts) => ({
+    ok: true,
+    json: async () => ({ candidates: [{ finishReason: 'STOP', content: { parts } }] }),
+  });
+
+  it.each([
+    ['{"meaning":', 'malformed JSON'],
+    ['{}', 'missing or invalid meaning'],
+    ['{"meaning":" "}', 'missing or invalid meaning'],
+    ['{"meaning":42}', 'missing or invalid meaning'],
+  ])(
+    'retries an unusable details response (%s) within the original deadline',
+    async (text, problem) => {
+      vi.stubEnv('GEMINI_API_KEY', 'test');
+      const fetch = vi
+        .fn()
+        .mockResolvedValueOnce(candidate({ text }))
+        .mockResolvedValueOnce(
+          candidate(
+            { thought: true, text: 'internal reasoning' },
+            { text: '{"meaning":' },
+            { text: '"An oath."}' }
+          )
+        );
+      vi.stubGlobal('fetch', fetch);
+      const onInvalid = vi.fn();
+      await expect(geminiText('glossDetails', input, onInvalid)).resolves.toEqual({
+        meaning: 'An oath.',
+      });
+      expect(fetch).toHaveBeenCalledTimes(2);
+      const [, first] = fetch.mock.calls[0];
+      const [, second] = fetch.mock.calls[1];
+      expect(first.signal).toBe(second.signal);
+      expect(JSON.parse(first.body).generationConfig.responseJsonSchema).toMatchObject({
+        properties: { meaning: { type: 'string' }, family: { type: 'array' } },
+        required: ['meaning'],
+      });
+      expect(onInvalid).toHaveBeenCalledExactlyOnceWith(`glossDetails attempt 1: ${problem}`);
+    }
+  );
+
+  it('stops after a second unusable details response and reports both finish reasons', async () => {
+    vi.stubEnv('GEMINI_API_KEY', 'test');
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ candidates: [] }) })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          candidates: [
+            { finishReason: 'MAX_TOKENS', content: { parts: [{ text: '{"meaning":' }] } },
+          ],
+        }),
+      });
+    vi.stubGlobal('fetch', fetch);
+    const onInvalid = vi.fn();
+    await expect(geminiText('glossDetails', input, onInvalid)).resolves.toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(onInvalid.mock.calls.flat()).toEqual([
+      'glossDetails attempt 1: no candidate (no block reason)',
+      'glossDetails attempt 2: finish reason MAX_TOKENS',
+    ]);
   });
 });

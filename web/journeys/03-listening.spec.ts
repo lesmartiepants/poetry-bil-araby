@@ -57,13 +57,20 @@ test.describe('Area 3 · Listening', () => {
     await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 4 OF 4')).toBeVisible();
   });
 
-  test('3.10 without word timings the verse is highlighted instead of words', async ({ page }) => {
+  test('3.10 without word timings the whole active line glows like a word and read lines grey', async ({ page }) => {
     await fresh(page, { 'mock.noTimings': '1' });
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
     await expect(page.locator('.verse--active')).toHaveCount(1, { timeout: 3000 });
-    await page.waitForTimeout(800);
-    await expect(page.locator('.word--now')).toHaveCount(0);
+    const active = page.locator('.verse--active .word');
+    const count = await active.count();
+    await expect(page.locator('.word--now')).toHaveCount(count);
+    await expect(page.locator('.verse--active .word--now')).toHaveCount(count);
+    await expect(page.locator('.verse--active .verse__en .word')).toHaveCount(0); // English is unchanged
+    await expect(page.locator('.verse--active')).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 2 OF 4')).toBeVisible({ timeout: 6000 });
+    await expect(page.locator('.verse[data-line="0"] .word--past').first()).toBeVisible();
+    await expect(page.locator('.verse[data-line="0"] .word--now')).toHaveCount(0);
   });
 
   test('3.11 a voice that fails keeps the current one and says so', async ({ page }) => {

@@ -2,6 +2,7 @@
 import { Link } from 'wouter';
 import type { Collection, Door, Line, PoemSummary, Poet } from '@core/types';
 import { stripMarks, words } from '@core/logic/arabic';
+import { wordState } from '@core/logic/readAlong';
 import { Bookmark, Chevron, Mark, Play } from '@ds/icons';
 import { isPatternName, Pattern, type PatternName, type Tone } from '@ds/Pattern';
 
@@ -46,23 +47,16 @@ export function PoetRow({ poet, sub, href, inkAr }: { poet: Poet; sub?: string; 
   );
 }
 
-export type WordState = 'past' | 'now' | 'future' | 'plain';
-
 /** One verse line: Arabic words as tappable spans, the English line beneath. */
 export function Verse({
-  line, index, showMarks, under, translit, active, wordAt, onWord, onLine, dimmed, selectedWord,
+  line, index, showMarks, under, translit, active, wordAt, lineOnly, onWord, onLine, dimmed, selectedWord,
 }: {
   line: Line; index: number; showMarks: boolean; under: 'english' | 'sounds' | 'nothing'; translit?: string;
-  active?: boolean; wordAt?: number; onWord?: (word: number) => void; onLine?: () => void; dimmed?: boolean; selectedWord?: number;
+  active?: boolean; wordAt?: number; lineOnly?: boolean; onWord?: (word: number) => void; onLine?: () => void; dimmed?: boolean; selectedWord?: number;
 }) {
   const text = showMarks ? line.ar : line.plain ?? stripMarks(line.ar);
   const ws = words(text);
-  const stateOf = (w: number): WordState => {
-    if (wordAt === undefined || wordAt < 0) return 'plain';
-    if (w < wordAt) return 'past';
-    if (!active) return 'plain';
-    return w === wordAt ? 'now' : 'future';
-  };
+  const stateOf = (w: number) => wordState(w, wordAt, !!active, !!lineOnly);
   return (
     <div className={`verse${active ? ' verse--active' : ''}${dimmed ? ' verse--dim' : ''}`} aria-current={active ? 'true' : undefined} data-line={index} onClick={onLine}>
       <p lang="ar" dir="rtl" className="verse__ar">

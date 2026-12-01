@@ -94,7 +94,7 @@ export function WalkthroughHint({ anchor, align, children, onAction, onDismiss }
 }) {
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const onOutsidePointer = (event: PointerEvent) => {
+    const onOutsideClick = (event: MouseEvent) => {
       if (!(event.target instanceof Node)) return;
       if (!button.current?.contains(event.target) && !anchor.current?.contains(event.target)) onDismiss();
     };
@@ -103,10 +103,10 @@ export function WalkthroughHint({ anchor, align, children, onAction, onDismiss }
       if (document.activeElement === button.current) anchor.current?.focus({ preventScroll: true });
       onDismiss();
     };
-    document.addEventListener('pointerdown', onOutsidePointer, true);
+    document.addEventListener('click', onOutsideClick, true);
     document.addEventListener('keydown', onEscape);
     return () => {
-      document.removeEventListener('pointerdown', onOutsidePointer, true);
+      document.removeEventListener('click', onOutsideClick, true);
       document.removeEventListener('keydown', onEscape);
     };
   }, [anchor, onDismiss]);

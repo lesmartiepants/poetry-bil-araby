@@ -6,7 +6,7 @@ import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
 import { transliterate } from '@core/logic/transliterate';
 import { glossTranslation, glossTransliteration } from '@core/logic/gloss';
-import { normalizeArabic, words } from '@core/logic/arabic';
+import { words } from '@core/logic/arabic';
 import { nextFold, type FoldState } from '@core/logic/scroll';
 import type { Gloss, Poem } from '@core/types';
 import { readJSON, writeJSON } from '@core/storage';
@@ -536,7 +536,7 @@ function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: 
   const hearLabel = hear === 'loading' ? 'Loading' : hear === 'playing' ? 'Stop' : 'Hear this word';
   const displayWord = g.data?.word || tapped || '';
   const translation = summary?.translation?.trim() || 'Meaning';
-  const sounds = glossTransliteration(displayWord, summary?.translit || details.data?.translit);
+  const sounds = glossTransliteration(displayWord, summary?.translit?.trim() || details.data?.translit);
   return (
     <Sheet label="Word meaning" onClose={onClose}>
       <div className="gloss__top">
@@ -580,9 +580,11 @@ function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: 
 function GlossRoot({ g, word, root }: { g: Gloss; word: string; root: string }) {
   const [open, setOpen] = useState(false);
   const letters = root.includes(' ') ? root.split(/\s+/) : [...root];
-  const seen = new Set([normalizeArabic(word)]);
+  // Distinct vowelled words can share all their consonants.
+  const tileKey = (text: string) => text.normalize('NFC').replaceAll('ـ', '').trim();
+  const seen = new Set([tileKey(word)]);
   const family = (g.family ?? []).filter(({ ar, en }) => {
-    const key = normalizeArabic(ar);
+    const key = tileKey(ar);
     if (!key || !en.trim() || seen.has(key)) return false;
     seen.add(key);
     return true;

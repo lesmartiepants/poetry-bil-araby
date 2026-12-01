@@ -6,6 +6,30 @@ import { cardSvg, splitForCards } from './shareCard';
 import { arabicInitial, arabicSortKey, matchRange, normalizeArabic, stripMarks } from './arabic';
 import { chooseDoors, doorPools, parseSteer, uniqueHooks, wordDoors } from './guide';
 import { initialPlayback, playbackReducer } from './playback';
+import { lineReached, parsePlace, shouldRecord } from './continueReading';
+
+describe('continue reading', () => {
+  const tops = [-300, -120, 90, 420, 520, 900];
+  it('line reached is the last verse whose top is above 60% of the viewport', () => {
+    expect(lineReached(tops, 844)).toBe(3); // 60% of 844 is 506: the verse at 420 counts, the one at 520 does not
+  });
+  it('is the first verse when nothing is above the line yet', () => expect(lineReached([700, 900], 800)).toBe(0));
+  it('is the first verse with no verses', () => expect(lineReached([], 800)).toBe(0));
+  it('records an unfinished poem that was scrolled past 80 px or listened to', () => {
+    expect(shouldRecord({ y: 81, listened: false, endSeen: false })).toBe(true);
+    expect(shouldRecord({ y: 0, listened: true, endSeen: false })).toBe(true);
+  });
+  it('does not record a poem left at the top, or one whose end was in view', () => {
+    expect(shouldRecord({ y: 80, listened: false, endSeen: false })).toBe(false);
+    expect(shouldRecord({ y: 900, listened: true, endSeen: true })).toBe(false);
+  });
+  it('parses only a usable place', () => {
+    expect(parsePlace({ poemId: '1', slug: 'a', line: 3, of: 4, y: 240, at: 1 })).toEqual({ poemId: '1', slug: 'a', line: 3, of: 4, y: 240, at: 1 });
+    expect(parsePlace({ poemId: '1', slug: 'a', line: 9, of: 4, y: 240, at: 1 })?.line).toBe(4);
+    expect(parsePlace({ poemId: '1' })).toBeNull();
+    expect(parsePlace(null)).toBeNull();
+  });
+});
 
 describe('difficulty bands', () => {
   it('cuts a clustered histogram into three roughly equal thirds, easy to hard', () => {

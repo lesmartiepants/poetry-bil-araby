@@ -9,7 +9,7 @@ import { Header, Pending, Segmented } from '@ds/primitives';
 import { useGoBack } from '@components/navigation';
 import { Bookmark, Chevron, Mark } from '@ds/icons';
 import { Pattern } from '@ds/Pattern';
-import { collectionArt, DoorCard, PathDock } from '@components/index';
+import { collectionArt, ContinueStrip, DoorCard, PathDock } from '@components/index';
 import './journey.css';
 
 /** The arched door at the foot of Tonight opens the poem. */
@@ -87,6 +87,7 @@ export function TonightScreen() {
           <span className="tonight__swipe">TAP TO ENTER</span>
         </div>
       )}
+      <ContinueStrip owner="journey" />
     </div>
   );
 }
@@ -145,6 +146,7 @@ function Pathways({ onTonight }: { onTonight: () => void }) {
           </section>
         ) : null}
       </main>
+      <ContinueStrip owner="journey" />
     </div>
   );
 }

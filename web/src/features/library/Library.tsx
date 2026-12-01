@@ -10,7 +10,7 @@ import type { Poem, Poet, UserList } from '@core/types';
 import { Dismiss, FullAreaError, Header, Pending, SectionLabel, Segmented, Sheet, Skeleton, TitleRow } from '@ds/primitives';
 import { useGoBack } from '@components/navigation';
 import { Compass, Dots, Lock, Mark, Search } from '@ds/icons';
-import { BrandLogo, CollectionCard, PoemRow, PoemTile, PoetAvatar, PoetRow } from '@components/index';
+import { BrandLogo, CollectionCard, ContinueHero, ContinueStrip, PoemRow, PoemTile, PoetAvatar, PoetRow } from '@components/index';
 import { useOverlay } from '@components/overlays';
 import './library.css';
 
@@ -81,7 +81,12 @@ export function LibraryHub({ ListIcon }: { ListIcon: ListIconT }) {
               <Link href="/explore/collections" className="btn btn--block lib-empty__btn"><Compass size={16} /> Browse collections</Link>
             </div>
           </div>
-        ) : tab === 'poems' ? (ids.length ? <YourPoems /> : <p className="t-note">Nothing kept yet</p>) : (
+        ) : tab === 'poems' ? (
+          <>
+            <ContinueHero owner="library" />
+            {ids.length ? <YourPoems /> : <p className="t-note">Nothing kept yet</p>}
+          </>
+        ) : (
           <>
             <SectionLabel action={<Link href="/library/lists" className="see-all">SEE ALL</Link>}>YOUR LISTS · {lists?.length ?? 0}</SectionLabel>
             <div className="chips" style={{ gap: 10 }}>
@@ -117,6 +122,7 @@ export function LibraryHub({ ListIcon }: { ListIcon: ListIconT }) {
           </>
         )}
       </main>
+      {tab === 'hub' && <ContinueStrip owner="library" />}
     </div>
   );
 }

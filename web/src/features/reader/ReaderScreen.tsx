@@ -8,6 +8,7 @@ import { transliterate } from '@core/logic/transliterate';
 import { glossTranslation } from '@core/logic/gloss';
 import { words } from '@core/logic/arabic';
 import { nextFold, type FoldState } from '@core/logic/scroll';
+import { lineReached, shouldRecord } from '@core/logic/continueReading';
 import type { Gloss, Poem } from '@core/types';
 import { readJSON, writeJSON } from '@core/storage';
 import { DEFAULT_VOICE } from '@core/voices';
@@ -16,6 +17,7 @@ import { TAB_ROOTS, endProgrammaticScroll, isProgrammaticScroll, readerOwner, re
 import { forgetListening, forgetUnless, readReaderScroll, recallListening, rememberListening, saveReaderScroll } from '@components/listenMemory';
 import { Back, Chevron, Close, Heart, Lamp, Mark, Pause, Play, Share, Spinner, Stop } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
+import { forgetPlace, rememberPlace } from '@components/continueReading';
 import { useOverlay } from '@components/overlays';
 import { usePlayback } from '@components/playback';
 import { logEvent } from '@components/devlog';
@@ -74,6 +76,8 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
   const reader = useRef<HTMLDivElement>(null);
   const poemEnd = useRef<HTMLDivElement>(null);
   const [endInView, setEndInView] = useState(false);
+  // Where the reader got to, tracked as they go so leaving the poem can record it without touching the DOM (Continue reading, #820).
+  const place = useRef({ poemId: '', y: 0, line: 0, endSeen: false, listened: false, listenLine: 0, of: 0, slug: '' });
   const [scrolled, setScrolled] = useState(false);
   // The dock folds into the mark on the way down and the tab bar goes with it; a deliberate scroll up brings both back.
   const [folded, setFolded] = useState(false);
@@ -92,6 +96,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
     let fold: FoldState = { folded: false, lastY: window.scrollY, up: 0 };
     let down = 0;
     let saver: number | undefined;
+    let measurer: number | undefined;
     let previousHeight = document.documentElement.scrollHeight;
     const on = () => {
       const height = document.documentElement.scrollHeight;
@@ -102,6 +107,14 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
       const layoutAdjustment = height < previousHeight && delta < 0 && y >= max - 1 && Math.abs(delta) <= previousHeight - height;
       previousHeight = height;
       setScrolled(y > 80);
+      place.current.y = y;
+      // Which verse was reached is measured once the scroll settles, not on every frame (it reads layout).
+      // It runs for the app's own scrolls too, so a Continue that restores the place and leaves again keeps its line.
+      window.clearTimeout(measurer);
+      measurer = window.setTimeout(() => {
+        const tops = [...(reader.current?.querySelectorAll<HTMLElement>('.verse') ?? [])].map((v) => v.getBoundingClientRect().top);
+        if (tops.length) place.current.line = lineReached(tops, window.innerHeight);
+      }, 120);
       setProgress(max > 0 ? Math.round((y / max) * 100) : 0);
       if (isProgrammaticScroll() || layoutAdjustment) { fold = { ...fold, lastY: y, up: 0 }; down = 0; return; }
       if (y > 0 && delta !== 0) setInsightsHint('hidden');
@@ -128,23 +141,56 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
     const end = poemEnd.current;
     if (!end) return;
     // The tab bar is always in view once the end of the reading is above the controls.
+    const finished = poemQ.data?.id;
     const observer = new IntersectionObserver(([entry]) => {
       setEndInView(entry.isIntersecting);
+      // The end of the poem came into view: it is finished, so nothing is left to continue (Continue reading, #820).
+      if (entry.isIntersecting && finished) { place.current.endSeen = true; forgetPlace(finished); }
     }, { rootMargin: '0px 0px -174px 0px' });
     observer.observe(end);
     return () => observer.disconnect();
   }, [poemQ.data]);
   // Leaving the poem stops the sound; where it stopped is remembered, so coming back shows it paused there.
   const poemKey = useRef<string>();
-  useEffect(() => () => {
-    const s = usePlayback.getState();
-    if (s.poemId && s.poemId === poemKey.current && s.status !== 'idle') rememberListening({ poemId: s.poemId, line: s.line, voice: s.voice });
-    s.send({ type: 'STOP' });
+  useEffect(() => {
+    // Leaving unfinished keeps the place so Journey, Explore and the Library can offer it back (Continue reading, #820).
+    // Writing is idempotent, so the page closing and the unmount never fight; values come from refs, not the DOM.
+    const save = () => {
+      const s = usePlayback.getState();
+      const p = place.current;
+      const live = Boolean(p.poemId && s.poemId === p.poemId && s.status !== 'idle');
+      const listened = p.listened || live;
+      const listenLine = live ? s.line : p.listenLine;
+      if (p.poemId && p.of > 0 && shouldRecord({ y: p.y, listened, endSeen: p.endSeen })) {
+        rememberPlace({ poemId: p.poemId, slug: p.slug, line: (listened ? listenLine : p.line) + 1, of: p.of, y: Math.round(p.y), at: Date.now() });
+      }
+    };
+    const onHide = () => { if (document.visibilityState === 'hidden') save(); };
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', save);
+      document.removeEventListener('visibilitychange', onHide);
+      const s = usePlayback.getState();
+      if (s.poemId && s.poemId === poemKey.current && s.status !== 'idle') rememberListening({ poemId: s.poemId, line: s.line, voice: s.voice });
+      save();
+      s.send({ type: 'STOP' });
+      place.current = { poemId: '', y: 0, line: 0, endSeen: false, listened: false, listenLine: 0, of: 0, slug: '' };
+    };
   }, [id]);
 
   const poemId = poemQ.data?.id;
   const lineCount = poemQ.data?.lines.length ?? 0;
   poemKey.current = poemId;
+  // What leaving needs to know, kept in a ref (effects, so a change of poem is recorded before the next one is noted).
+  useEffect(() => {
+    if (!poemId) return;
+    Object.assign(place.current, { poemId, of: lineCount, slug: poemQ.data?.slug ?? '' });
+  }, [poemId, lineCount, poemQ.data?.slug]);
+  // Listening to this poem counts as having started it; the line being recited is where it stopped.
+  useEffect(() => {
+    if (poemId && pb.poemId === poemId && pb.status !== 'idle') Object.assign(place.current, { listened: true, listenLine: pb.line });
+  }, [poemId, pb.poemId, pb.status, pb.line]);
   // Coming back to a poem you were listening to: the player is there, paused at that line (Resume plays on).
   useEffect(() => {
     if (!poemId) return;

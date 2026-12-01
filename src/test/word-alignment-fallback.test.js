@@ -51,6 +51,33 @@ describe('Gemini cue mapping', () => {
     expect(matchingAlignment(cues, lines, 4)).not.toBeNull();
   });
 
+  // Eight verses; Gemini hears every word except those of `skip` (verse k starts at 2k s, words at +0.1/+0.5/+0.9).
+  const long = Array.from({ length: 8 }, (_, k) => lines[k % 2]);
+  const hearAllBut = (skip) =>
+    response(
+      long.flatMap((line, k) =>
+        skip.includes(k) ? [] : line.split(' ').map((w, j) => [normalise(w), 2 * k + 0.1 + 0.4 * j])
+      )
+    );
+
+  it('places a verse Gemini did not hear between its neighbours, leaving its words null', () => {
+    const cues = cuesFromResponse(hearAllBut([3]), long, 16);
+    expect(cues).not.toBeNull();
+    expect(cues.wordStarts[3]).toEqual([null, null, null]);
+    const lastBefore = cues.wordStarts[2].at(-1);
+    expect(cues.lineStarts[3]).toBeGreaterThan(lastBefore);
+    expect(cues.lineStarts[3]).toBeLessThan(cues.lineStarts[4]);
+    expect(cues.lineStarts[4]).toBe(8.15);
+    expect(matchingAlignment(cues, long, 16)).not.toBeNull();
+  });
+
+  it('places a trailing unheard verse before the end of the take', () => {
+    const cues = cuesFromResponse(hearAllBut([7]), long, 16);
+    expect(cues.wordStarts[7]).toEqual([null, null, null]);
+    expect(cues.lineStarts[7]).toBeGreaterThan(cues.wordStarts[6].at(-1));
+    expect(cues.lineStarts[7]).toBeLessThan(16);
+  });
+
   it('rejects an answer that covers under 85% of the words', () => {
     const sparse = response([
       ['جلا', 0.1],

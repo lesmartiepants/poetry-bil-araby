@@ -166,6 +166,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
   }, [poemId, id]);
   useReadAlongScroll(reader, poemId && pb.poemId === poemId && pb.status === 'playing' ? pb.line : null);
   const listening = Boolean(poemId && pb.poemId === poemId && pb.status !== 'idle');
+  const lineOnly = useLineOnly(listening, pb.line, pb.word, pb.hasTimings);
   const foldedFanOpen = sheet === 'fan' && !listening;
   // The tab bar follows the scroll. The end, the fan, and the mark can also bring it up.
   const atEnd = progress > 0 && endInView;
@@ -285,7 +286,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
       <main className="reader__verses">
         {poem.lines.map((l, i) => (
           <Verse key={i} line={l} index={i} showMarks={marks} under={under} translit={under === 'sounds' ? transliterate(l.ar) : undefined}
-            active={listening ? pb.line === i : undefined} wordAt={listening ? (i === pb.line ? pb.word : i < pb.line ? Infinity : -2) : undefined}
+            active={listening ? pb.line === i : undefined} wordAt={listening ? (i === pb.line ? pb.word : i < pb.line ? Infinity : -2) : undefined} lineOnly={i === pb.line && lineOnly}
             dimmed={listening && i !== pb.line} selectedWord={gloss?.line === i ? gloss.word : verseMenu?.line === i ? verseMenu.word : undefined} onWord={(w) => onWord(i, w)} onLine={listening ? () => setVerseMenu({ line: i }) : undefined} />
         ))}
         {listening && pb.status === 'error' && <MarginNote message="The recitation won’t load." onRetry={() => startListening(pb.line)} />}
@@ -625,6 +626,21 @@ function GlossBuilt({ summary, word, poemId, at }: { summary: Gloss; word: strin
 }
 
 /** A poem counts as read once the reader passes its last line (V2.3). */
+/** A recording that plays but gives the line no word (stored lineStarts only, or a Live transcript that never came) glows the whole active line.
+ *  Known line-only recordings do so at once; otherwise a line that has had no word for a moment is taken to have none, so a word-timed line never flashes whole before its first word. */
+const NO_WORD_GRACE_MS = 1200;
+function useLineOnly(listening: boolean, line: number, word: number, hasTimings: boolean) {
+  const [waited, setWaited] = useState(false);
+  const noWord = listening && word < 0;
+  useEffect(() => {
+    setWaited(false);
+    if (!noWord) return;
+    const t = window.setTimeout(() => setWaited(true), NO_WORD_GRACE_MS);
+    return () => window.clearTimeout(t);
+  }, [noWord, line]);
+  return noWord && (!hasTimings || waited);
+}
+
 function useMarkReadAtEnd(poemId: string, onEnd?: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   const endRef = useRef(onEnd);

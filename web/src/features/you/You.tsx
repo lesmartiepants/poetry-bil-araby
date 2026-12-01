@@ -46,7 +46,7 @@ function AccountCard() {
 
 const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
 
-export function YouHub() {
+export function YouHub({ developerSettings }: { developerSettings?: ReactNode }) {
   const pq = usePrefs();
   const p = pq.data;
   const set = useSetPrefs();
@@ -87,6 +87,12 @@ export function YouHub() {
         </GroupCard>
         <p className="you-label">ACCOUNT</p>
         <AccountCard />
+        {developerSettings && (
+          <>
+            <p className="you-label">ADVANCED</p>
+            {developerSettings}
+          </>
+        )}
         {!guide && <p className="t-note mt-12">Your voice is the last one you picked while listening. The guide’s settings arrive with the guide.</p>}
       </main>
     </div>

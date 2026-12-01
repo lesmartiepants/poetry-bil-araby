@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'wouter';
 import { Bug, Close } from '@ds/icons';
-import { Segmented, Switch } from '@ds/primitives';
+import { GroupCard, Segmented, Switch } from '@ds/primitives';
 import { apiFetch, devApiUrl, getDevLog, subscribeDevLog, type DevEvent } from '@components/devlog';
 import { useDevPanel } from './devPanelState';
 import { ReportBug } from './ReportBug';
@@ -73,6 +73,22 @@ function EventRow({ event, showPath }: { event: DevEvent; showPath: boolean }) {
         {showPath && event.apiPath && <code className="dev-ev__path">{event.apiPath}</code>}
       </div>
     </li>
+  );
+}
+
+export function DeveloperModeSetting() {
+  const visible = useDevPanel((s) => s.tabVisible);
+  const setVisible = useDevPanel((s) => s.setTabVisible);
+  return (
+    <GroupCard>
+      <div className="group-row">
+        <div className="group-row__main">
+          <p className="group-row__title">Developer mode</p>
+          <p className="group-row__sub">View request logs and report bugs</p>
+        </div>
+        <Switch label="Developer mode" on={visible} onChange={setVisible} />
+      </div>
+    </GroupCard>
   );
 }
 

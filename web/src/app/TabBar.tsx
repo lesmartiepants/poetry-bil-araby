@@ -1,9 +1,6 @@
 import { Link, useLocation, useSearch } from 'wouter';
 import { Bookmark, Compass, Mark, Person } from '@ds/icons';
 import { activeTab, useTabPress, type TabKey } from '@components/navigation';
-import { useLongPress } from './useLongPress';
-import { DEV_PANEL_ENABLED } from '@components/devlog';
-import { useDevPanel } from '../features/shell/devPanelState';
 
 const TABS: { key: TabKey; href: string; label: string; icon: (on: boolean) => JSX.Element }[] = [
   { key: 'journey', href: '/journey', label: 'Journey', icon: (on: boolean) => <Mark size={22} colour={on ? '#17140D' : 'currentColor'} weight={1.1} /> },
@@ -22,10 +19,8 @@ export function TabBar({ readerVisible, raised }: { readerVisible?: boolean; rai
   const query = useSearch();
   const lit = activeTab(loc, query);
   const press = useTabPress();
-  const toggle = useDevPanel((s) => s.toggleTab);
-  const longPress = useLongPress(toggle, 800);
   return (
-    <nav aria-label="Main" aria-hidden={readerVisible === false || undefined} className={classes.filter(Boolean).join(' ')} {...inert} {...(DEV_PANEL_ENABLED ? longPress : undefined)} data-testid="tabbar">
+    <nav aria-label="Main" aria-hidden={readerVisible === false || undefined} className={classes.filter(Boolean).join(' ')} {...inert} data-testid="tabbar">
       {TABS.map((t) => {
         const on = lit === t.key;
         const current = on ? (inReader ? 'location' : 'page') : undefined;

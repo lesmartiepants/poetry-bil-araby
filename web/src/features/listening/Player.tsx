@@ -1,5 +1,5 @@
 // The player that takes the dock's place while listening (3.1–3.11).
-import { useRef, useState, type HTMLAttributes } from 'react';
+import { useRef, useState } from 'react';
 import { Mark, Pause, Play, Retry, Spinner } from '@ds/icons';
 import { Segmented, Sheet, Toast, WalkthroughHint } from '@ds/primitives';
 import { usePlayback } from '@components/playback';
@@ -9,9 +9,9 @@ import type { Poem, RecitationSource, Voice } from '@core/types';
 import { useEngine } from './engine';
 import './listening.css';
 
-export interface PlayerProps { poem: Poem; onMark: () => void; onRetry: () => void; markHint?: { text: string; onDismiss: () => void }; devLongPress?: HTMLAttributes<HTMLElement> }
+export interface PlayerProps { poem: Poem; onMark: () => void; onRetry: () => void; markHint?: { text: string; onDismiss: () => void } }
 
-export function Player({ poem, onMark, onRetry, markHint, devLongPress }: PlayerProps) {
+export function Player({ poem, onMark, onRetry, markHint }: PlayerProps) {
   useEngine(poem);
   const pb = usePlayback();
   const markButton = useRef<HTMLButtonElement>(null);
@@ -29,7 +29,7 @@ export function Player({ poem, onMark, onRetry, markHint, devLongPress }: Player
 
   return (
     <>
-      <nav aria-label="Now playing" className="player" {...devLongPress}>
+      <nav aria-label="Now playing" className="player">
         <div className="player__mark-anchor">
           <button ref={markButton} className="player__mark" aria-label="More actions" onClick={onMark}><Mark size={31} colour="var(--c-accent)" /></button>
           {markHint && !voiceOpen && (

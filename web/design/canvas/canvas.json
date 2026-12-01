@@ -51,7 +51,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "2.6 · Tap a word · How it’s built open: the root and its family",
+      "title": "2.6 · Tap a word · Explore the Root, expanded",
       "w": 390,
       "x": 2350,
       "y": 4048
@@ -1894,7 +1894,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "2.6a · Tap a word · meaning first, How it’s built folded",
+      "title": "2.6a · Tap a word · Explore the Root, folded",
       "w": 390,
       "x": 5340,
       "y": 4048
@@ -1934,6 +1934,15 @@
       "w": 390,
       "x": 4700,
       "y": 9520
+    },
+    "ArchivedWordGlossRoot.dc.html": {
+      "h": 844,
+      "page": "archive",
+      "radius": 44,
+      "title": "Word gloss · The Root ladder",
+      "w": 390,
+      "x": 3000,
+      "y": 110
     }
   },
   "createdOnFiles": {
@@ -2085,7 +2094,8 @@
     "brErr",
     "numbering",
     "frN0a",
-    "fl_Continue820"
+    "fl_Continue820",
+    "archWordGlossRoot"
   ],
   "notes": {
     "frN14": {
@@ -2128,7 +2138,7 @@
       "w": 390,
       "x": 2350,
       "y": 4932,
-      "text": "From: tapping any Arabic word on the reading screen (2.1), or MEANING after tapping a word while listening (3.7).\nMeaning first, grammar folded. Top row: the word, a round Hear this word button and close. Then the translation in this line as the header (here “to the night caller”), its sounds, and the meaning in this line as body text. Then How it’s built ⌄ with the root letters; folded, that is 2.6a.\nOpen (this frame): THE ROOT · BARKING with the large root letters, the root’s family in tiles (it barked, barking, and this word highlighted, “makes dogs bark”) and “Here with li-, ‘to’: the one who makes dogs bark”; then OTHER SENSES. Hear this word recites just that word, pausing the recitation first. Glosses are written by the guide (Gemini) once per word in its line and cached.\nSwipe down or × closes, back to 2.1 in place."
+      "text": "From: tapping an Arabic word (2.1), or MEANING while listening (3.7).\nThe Arabic word has transliteration directly beneath it. The short translation appears first, and IN THIS LINE fills in above Explore the Root.\nExpanded here: THE ROOT · BARKING, the root letters, related words, the highlighted tapped word and the grammar note. OTHER SENSES stays outside the fold."
     },
     "frN1": {
       "page": "bottom",
@@ -2156,7 +2166,7 @@
       "w": 390,
       "x": 2820,
       "y": 8580,
-      "text": "While listening, tapping a word highlights the whole word, as in reading mode, and frames its verse with two chips: PLAY FROM HERE jumps the recitation to that verse (the player shows LINE 3 OF 4), and MEANING opens the sheet for the word tapped, folded (2.6a); How it’s built opens it (2.6). Closing the menu clears the highlight. Not listening: a tap goes straight to 2.6a."
+      "text": "While listening, tapping a word highlights the whole word, as in reading mode, and frames its verse with two chips: PLAY FROM HERE jumps the recitation to that verse (the player shows LINE 3 OF 4), and MEANING opens the sheet for the word tapped, folded (2.6a); Explore the Root opens it (2.6). Closing the menu clears the highlight. Not listening: a tap goes straight to 2.6a."
     },
     "frN5": {
       "page": "bottom",
@@ -3631,7 +3641,7 @@
       "w": 390,
       "x": 5340,
       "y": 4932,
-      "text": "From: tapping a word (2.1), or MEANING while listening (3.7).\nThe sheet always opens like this: the Arabic word, Hear this word and close, the translation, the sounds and the meaning in this line. How it’s built shows only the root letters; tapping the row opens it (2.6), tapping again folds it."
+      "text": "From: tapping a word (2.1), or MEANING while listening (3.7).\nExplore the Root starts collapsed, with the Arabic root letters to the right of its label. The translation, contextual meaning and other senses are available while the root is collapsed."
     },
     "fl_Continue820": {
       "page": "bottom",
@@ -3639,6 +3649,14 @@
       "x": 3290,
       "y": 10404,
       "text": "Continue reading (#820): designed, not built yet.\nTapping a tab opens that tab's top screen. If your last place was an unfinished poem, a resume strip docked just above the tab bar offers to pick it up on Journey (Tonight), Explore and the Library hub; on Library → Poems a hero card at the top does the same, with START OVER beside CONTINUE.\nCONTINUE (the arrow) reopens the poem at that line (2.1, with the tab you came from lit). The strip hides after Continue, after ×, or when the poem is finished, and it is not shown on a poem or a sheet. Same rule in all four frames; there is no strip when there is nothing unfinished."
+    },
+    "archWordGlossRoot": {
+      "x": 3000,
+      "y": 0,
+      "text": "Word gloss · explored layouts",
+      "kind": "title1",
+      "maxW": 900,
+      "page": "archive"
     }
   },
   "order": [
@@ -3860,7 +3878,8 @@
     "ContinueStripJourney.dc.html",
     "ContinueStripExplore.dc.html",
     "ContinueStripHub.dc.html",
-    "ContinueHeroPoems.dc.html"
+    "ContinueHeroPoems.dc.html",
+    "ArchivedWordGlossRoot.dc.html"
   ],
   "pages": [
     {

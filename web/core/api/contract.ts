@@ -20,7 +20,7 @@ export interface PoemsApi {
 }
 export interface AiApi {
   explanation(poemId: string): Promise<Explanation>;
-  gloss(poemId: string, line: number, word: number): Promise<Gloss>;
+  gloss(poemId: string, line: number, word: number, details?: boolean): Promise<Gloss>;
   /** 2.17 The guide's three doors, steered by the guide's settings. */
   doors(poemId: string, prefs?: Prefs): Promise<Door[]>;
 }

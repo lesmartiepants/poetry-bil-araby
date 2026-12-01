@@ -551,7 +551,7 @@ function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: 
             {g.data.translit && g.data.translit !== translation && <span className="gloss__translit">{g.data.translit}</span>}
           </div>
           {g.data.meaning && <p className="gloss__meaning">{g.data.meaning}</p>}
-          <GlossBuilt g={g.data} word={displayWord} />
+          <GlossBuilt summary={g.data} word={displayWord} poemId={poem.id} at={at} />
         </div>
       )}
     </Sheet>
@@ -559,17 +559,19 @@ function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: 
 }
 
 /** The folded "How it's built" area: the root with its family, how this word is put together, and other senses. */
-function GlossBuilt({ g, word }: { g: Gloss; word: string }) {
+function GlossBuilt({ summary, word, poemId, at }: { summary: Gloss; word: string; poemId: string; at: { line: number; word: number } }) {
   const [open, setOpen] = useState(false);
+  const hasSavedDetails = Boolean(summary.root?.trim() || summary.rootMeaning || summary.family?.length || summary.built || summary.partOfSpeech || summary.otherSenses);
+  const details = useGloss(poemId, at.line, at.word, open && !hasSavedDetails, true);
+  const g = details.data ?? summary;
   const root = g.root?.trim() ?? '';
   const letters = root.includes(' ') ? root.split(/\s+/) : [...root];
   const family = (g.family ?? []).slice(0, 2);
   const hasBuild = Boolean(root || g.rootMeaning || family.length || g.built || g.partOfSpeech);
-  if (!hasBuild && !g.otherSenses) return null;
   const sep = g.built?.indexOf(': ') ?? -1;
   // This word's tile stays short: the sense after ": " in `built`, at most four words, else the translation.
   const sense = sep > 0 ? g.built!.slice(sep + 2) : '';
-  const hereTile = sense ? sense.trim().replace(/^(the one who|one who|the|an?)\s+/i, '').split(/\s+/).slice(0, 4).join(' ') : glossTranslation(g);
+  const hereTile = sense ? sense.trim().replace(/^(the one who|one who|the|an?)\s+/i, '').split(/\s+/).slice(0, 4).join(' ') : glossTranslation(summary);
   const tiles = family.length ? [...family.map((f) => ({ ...f, here: false })), { ar: word, en: hereTile, here: true }] : [];
   return (
     <div className="gloss__fold">
@@ -582,6 +584,9 @@ function GlossBuilt({ g, word }: { g: Gloss; word: string }) {
       </button>
       {open && (
         <div id="gloss-built" className="gloss__open">
+          {details.isLoading && <div role="status" aria-label="Loading word details"><Skeleton lines={2} /></div>}
+          {details.isError && !details.data && <MarginNote message="The word details didn’t load." onRetry={() => details.refetch()} />}
+          {details.data?.meaning && details.data.meaning !== summary.meaning && <p className="gloss__meaning">{details.data.meaning}</p>}
           {hasBuild && (
             <div className="gloss__root">
               {(root || g.rootMeaning) && <span className="t-eyebrow">THE ROOT{g.rootMeaning ? ` · ${g.rootMeaning.toUpperCase()}` : ''}</span>}

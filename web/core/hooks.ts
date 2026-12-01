@@ -29,8 +29,8 @@ export const useFeelings = () => useQuery({ queryKey: ['feelings'], queryFn: () 
 export const useEras = () => useQuery({ queryKey: ['eras'], queryFn: () => api.explore.eras() });
 export const useBands = () => useQuery({ queryKey: ['bands'], queryFn: () => api.explore.bands() });
 export const useExplanation = (id: string, on = true) => useQuery({ queryKey: ['explanation', id], queryFn: () => api.ai.explanation(id), enabled: on, retry: false });
-export const useGloss = (id: string, line: number, word: number, on = true) =>
-  useQuery({ queryKey: ['gloss', id, line, word], queryFn: () => api.ai.gloss(id, line, word), enabled: on && line >= 0, retry: false });
+export const useGloss = (id: string, line: number, word: number, on = true, details = false) =>
+  useQuery({ queryKey: [details ? 'gloss-details' : 'gloss', id, line, word], queryFn: () => api.ai.gloss(id, line, word, details), enabled: on && line >= 0, retry: false });
 /** 2.17 The doors for a poem, steered by the guide's settings: changing one changes the doors. */
 export function useDoors(id: string | null | undefined) {
   const prefs = usePrefs().data;

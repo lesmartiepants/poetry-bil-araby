@@ -25,7 +25,10 @@ function harness({ saved, write, gemini = vi.fn().mockResolvedValue(answer) } = 
   const log = { error: vi.fn() };
   registerRedesign2(app, { pool, log, contentExpr: () => 'p.content', gemini });
   return {
-    read: () => request(app).get('/api/v2/poems/24/ai?kind=gloss&line=0&word=1'),
+    read: (details = false) =>
+      request(app).get(
+        `/api/v2/poems/24/ai?kind=gloss&line=0&word=1${details ? '&details=1' : ''}`
+      ),
     pool,
     log,
     gemini,
@@ -96,6 +99,33 @@ describe('word meaning lookup', () => {
     const { read, pool } = harness({ gemini });
     await read().expect(503);
     expect(pool.query).toHaveBeenCalledTimes(2);
+  });
+
+  it('fetches and saves optional details under a different key', async () => {
+    const meaning = 'The poet invites his companions to weep.';
+    const gemini = vi.fn().mockResolvedValue({ meaning });
+    const { read, pool } = harness({ gemini });
+    await read(true).expect(200, {
+      word: answer.word,
+      meaning,
+      root: '',
+      rootMeaning: '',
+      built: '',
+      family: [],
+      otherSenses: '',
+    });
+    expect(gemini).toHaveBeenCalledExactlyOnceWith('glossDetails', {
+      verse: 'قِفَا  نَبْكِ مِنْ ذِكْرَى',
+      token: answer.word,
+    });
+    expect(pool.query).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO poem_ai_text'), [
+      24,
+      'gloss',
+      '0:1:details',
+      expect.objectContaining({ meaning }),
+      'gemini-3.5-flash-lite',
+      null,
+    ]);
   });
 });
 

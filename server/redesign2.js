@@ -118,6 +118,13 @@ const PROMPTS = {
     'Give a short natural English phrase for only the selected word in this verse. Preserve number, ' +
     'person, and the sense of any attached particles or pronouns. Use the verse to choose the sense. ' +
     'Return JSON {"translation": string} with no explanation or trailing punctuation.',
+  glossDetails: ({ verse, token }) =>
+    `Arabic verse: ${verse}\nSelected word: ${token}\n` +
+    'Explain the selected word as used in this verse, including its grammatical function and any attached particles. ' +
+    'Use clear contemporary English. Supply a root and same-root examples only when applicable and certain. ' +
+    'Return JSON {"meaning": one short sentence in context, "root": spaced Arabic root letters or empty, ' +
+    '"rootMeaning": short English phrase or empty, "built": short plain English explanation or empty, ' +
+    '"family": up to two same-root examples with {"ar": Arabic, "en": English}, "otherSenses": short note or empty}.',
 };
 const GLOSS_MODEL = 'gemini-3.5-flash-lite';
 const nonblank = (value) => typeof value === 'string' && value.trim().length > 0;
@@ -132,7 +139,8 @@ const glossResponse = (payload) => ({
 export async function geminiText(kind, input) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
-  const model = kind === 'gloss' ? GLOSS_MODEL : 'gemini-2.5-flash';
+  const isGloss = kind === 'gloss' || kind === 'glossDetails';
+  const model = isGloss ? GLOSS_MODEL : 'gemini-2.5-flash';
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
     {
@@ -142,7 +150,7 @@ export async function geminiText(kind, input) {
         contents: [{ parts: [{ text: PROMPTS[kind](input) }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          ...(kind === 'gloss' ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}),
+          ...(isGloss ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}),
         },
       }),
       signal: AbortSignal.timeout(12_000),
@@ -520,7 +528,8 @@ export function registerRedesign2(
       return res.status(400).json({ error: 'Bad request' });
     const line = Number(req.query.line) || 0;
     const word = Number(req.query.word) || 0;
-    const key = kind === 'gloss' ? `${line}:${word}` : '';
+    const details = kind === 'gloss' && req.query.details === '1';
+    const key = kind === 'gloss' ? `${line}:${word}${details ? ':details' : ''}` : '';
     try {
       // Older clients can still request recommendations through this route.
       if (kind === 'doors') return res.json(await doors(id, parseSteer(req.query)));
@@ -536,8 +545,8 @@ export function registerRedesign2(
       if (
         saved &&
         (kind === 'explanation' ||
-          nonblank(saved.payload?.translation) ||
-          nonblank(saved.payload?.meaning))
+          nonblank(saved.payload?.meaning) ||
+          (!details && nonblank(saved.payload?.translation)))
       ) {
         const payload =
           kind === 'gloss'
@@ -555,11 +564,25 @@ export function registerRedesign2(
         const verse = splitLines(r.arabic)[line];
         const token = verse?.split(/\s+/).filter(Boolean)[word];
         if (!token) return res.status(404).json({ error: 'Word not found' });
-        const answer = await gemini?.(kind, { verse, token });
-        if (!nonblank(answer?.translation)) {
+        const answer = await gemini?.(details ? 'glossDetails' : kind, { verse, token });
+        if (!nonblank(details ? answer?.meaning : answer?.translation)) {
           return res.status(503).json({ error: 'AI text unavailable' });
         }
-        const payload = { ...saved?.payload, word: token, translation: answer.translation.trim() };
+        const payload = details
+          ? {
+              word: token,
+              meaning: answer.meaning.trim(),
+              root: nonblank(answer.root) ? answer.root.trim() : '',
+              rootMeaning: nonblank(answer.rootMeaning) ? answer.rootMeaning.trim() : '',
+              built: nonblank(answer.built) ? answer.built.trim() : '',
+              family: Array.isArray(answer.family)
+                ? answer.family
+                    .filter((item) => nonblank(item?.ar) && nonblank(item?.en))
+                    .slice(0, 2)
+                : [],
+              otherSenses: nonblank(answer.otherSenses) ? answer.otherSenses.trim() : '',
+            }
+          : { ...saved?.payload, word: token, translation: answer.translation.trim() };
         res.json(glossResponse(payload));
         // Express stays running after sending the response. Only replace the unusable row we read,
         // so concurrent lookups or editorial updates cannot overwrite a newer answer.

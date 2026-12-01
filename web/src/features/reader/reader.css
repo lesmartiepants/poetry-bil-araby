@@ -1,9 +1,7 @@
 .screen.reader {
   --reader-controls-bottom: 30px;
   --reader-mark-bottom: 46px;
-  --reader-lift-distance: calc(
-    var(--reader-controls-bottom) - var(--tabbar-bottom) - var(--tabbar-height) - 8px
-  );
+  --reader-lift-distance: calc(var(--reader-controls-bottom) - var(--tabbar-bottom) - var(--tabbar-height) - 8px);
   padding-bottom: 186px;
   min-height: calc(100dvh + 160px);
 }

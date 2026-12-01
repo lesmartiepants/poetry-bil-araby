@@ -1,7 +1,7 @@
 // The player that takes the dock's place while listening (3.1–3.11).
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Mark, Pause, Play, Retry, Spinner } from '@ds/icons';
-import { Segmented, Sheet, Toast } from '@ds/primitives';
+import { Segmented, Sheet, Toast, WalkthroughHint } from '@ds/primitives';
 import { usePlayback } from '@components/playback';
 import { usePrefs, useSetPrefs } from '@core/hooks';
 import { DEFAULT_VOICE, FEMALE_VOICES, MALE_VOICES } from '@core/voices';
@@ -9,11 +9,12 @@ import type { Poem, RecitationSource, Voice } from '@core/types';
 import { useEngine } from './engine';
 import './listening.css';
 
-export interface PlayerProps { poem: Poem; onMark: () => void; onRetry: () => void }
+export interface PlayerProps { poem: Poem; onMark: () => void; onRetry: () => void; markHint?: { text: string; onDismiss: () => void } }
 
-export function Player({ poem, onMark, onRetry }: PlayerProps) {
+export function Player({ poem, onMark, onRetry, markHint }: PlayerProps) {
   useEngine(poem);
   const pb = usePlayback();
+  const markButton = useRef<HTMLButtonElement>(null);
   const [voiceOpen, setVoiceOpen] = useState(false);
   // One button, four faces: spinner while loading (tap cancels), pause while playing, retry on error, play otherwise.
   const main = pb.status === 'loading'
@@ -29,7 +30,12 @@ export function Player({ poem, onMark, onRetry }: PlayerProps) {
   return (
     <>
       <nav aria-label="Now playing" className="player">
-        <button className="player__mark" aria-label="More actions" onClick={onMark}><Mark size={31} colour="var(--c-accent)" /></button>
+        <div className="player__mark-anchor">
+          <button ref={markButton} className="player__mark" aria-label="More actions" onClick={onMark}><Mark size={31} colour="var(--c-accent)" /></button>
+          {markHint && !voiceOpen && (
+            <WalkthroughHint anchor={markButton} align="start" onAction={onMark} onDismiss={markHint.onDismiss}>{markHint.text}</WalkthroughHint>
+          )}
+        </div>
         <div className="player__mid">
           <div className="row between player__labels">
             <span style={{ color: 'var(--c-accent)' }}>

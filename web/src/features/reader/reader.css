@@ -140,12 +140,6 @@
 .dock__insights {
   position: relative;
 }
-.dock__insights .walkthrough-hint {
-  position: absolute;
-  bottom: calc(100% + 24px);
-  left: 50%;
-  translate: -50% 0;
-}
 .dock__btn {
   font-size: 13px;
 }

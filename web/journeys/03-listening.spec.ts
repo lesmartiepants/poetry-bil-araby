@@ -94,6 +94,24 @@ test.describe('Area 3 · Listening', () => {
     await expect(player.getByText(/LINE [2-4] OF 4/)).toBeVisible({ timeout: 6000 });
   });
 
+  test('3.4 the player shows the mark hint when scrolling hides navigation', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 550 });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /^listen$/i }).tap();
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    const hint = player.getByRole('button', { name: 'Listen, save, share, and more' });
+    await expect(player).toBeVisible();
+    await expect(hint).toHaveCount(0);
+    await page.mouse.move(180, 200);
+    await page.mouse.wheel(0, 130);
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await hint.tap();
+    await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
+    await expect(hint).toHaveCount(0);
+  });
+
   test('3.4 read-along follows verses and stops at the poem end', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 620 });
     await page.emulateMedia({ reducedMotion: 'reduce' });

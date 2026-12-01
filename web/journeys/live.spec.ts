@@ -65,6 +65,50 @@ test.describe('@live V1 against the real API', () => {
     await expect(insights.getByText('The eighth fixture poet appears in the test reader.')).toBeVisible();
   });
 
+  test('@live 2.6 the word sheet accepts partial glosses and only retries on request', async ({ page }) => {
+    await fresh(page);
+    let showMeaning = () => {};
+    const pendingMeaning = new Promise<void>((resolve) => { showMeaning = resolve; });
+    let lookups = 0;
+    await page.route((url) => url.pathname.endsWith('/poems/24/ai') && url.searchParams.get('kind') === 'gloss', async (route) => {
+      const word = new URL(route.request().url()).searchParams.get('word');
+      if (word === '0') {
+        await route.fulfill({ json: { meaning: 'A saved meaning without grammar.', cached: true } });
+      } else {
+        lookups++;
+        if (lookups === 1) {
+          await pendingMeaning;
+          await route.fulfill({ status: 503, json: { error: 'AI text unavailable' } });
+        } else {
+          await route.fulfill({ json: { translation: 'a contextual phrase' } });
+        }
+      }
+    });
+    await page.goto('./p/24');
+    const words = page.locator("[data-line='0'] [data-word]");
+    const sheet = page.getByRole('dialog', { name: 'Word meaning' });
+    await words.nth(0).click();
+    await expect(sheet.getByText('A saved meaning without grammar.')).toBeVisible();
+    await expect(sheet.getByRole('button', { name: /How it’s built/ })).toHaveCount(0);
+    await sheet.getByRole('button', { name: 'Close' }).click();
+
+    try {
+      const tapped = await words.nth(1).textContent();
+      await words.nth(1).click();
+      await expect(sheet.locator('.gloss__ar')).toHaveText(tapped ?? '');
+      await expect(sheet.getByRole('button', { name: 'Hear this word' })).toBeVisible();
+      await expect(sheet.getByRole('heading')).toHaveCount(0);
+    } finally {
+      showMeaning();
+    }
+    await expect(sheet.getByText('The meaning didn’t load.')).toBeVisible();
+    expect(lookups).toBe(1);
+    await sheet.getByRole('button', { name: /try again/i }).click();
+    await expect(sheet.getByRole('heading', { name: 'a contextual phrase' })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: /How it’s built/ })).toHaveCount(0);
+    expect(lookups).toBe(2);
+  });
+
   test('@live 2.17 with the guide live, every poem ends with three doors that have reasons', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/24');

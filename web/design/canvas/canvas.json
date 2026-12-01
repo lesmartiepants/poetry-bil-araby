@@ -296,7 +296,7 @@
       "y": 1620
     },
     "Components.dc.html": {
-      "h": 2650,
+      "h": 3160,
       "page": "brand",
       "title": "S5 · Components",
       "w": 1440,
@@ -1171,7 +1171,7 @@
       "title": "S7 · Screen types",
       "w": 2000,
       "x": 0,
-      "y": 6800
+      "y": 7100
     },
     "ShA.dc.html": {
       "h": 844,
@@ -1508,7 +1508,7 @@
       "title": "S8 · Language and taxonomy",
       "w": 2000,
       "x": 0,
-      "y": 7800
+      "y": 8100
     },
     "TypeRoles.dc.html": {
       "h": 820,
@@ -1903,7 +1903,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "#820 · Continue reading · Journey (Tonight): resume strip",
+      "title": "9.11 · Continue reading · Tonight: resume strip (#820)",
       "w": 390,
       "x": 3290,
       "y": 9520
@@ -1912,7 +1912,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "#820 · Continue reading · Explore: resume strip",
+      "title": "4.8 · Continue reading · Explore: resume strip (#820)",
       "w": 390,
       "x": 3760,
       "y": 9520
@@ -1921,7 +1921,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "#820 · Continue reading · Library hub: resume strip",
+      "title": "8.16 · Continue reading · Library hub: resume strip (#820)",
       "w": 390,
       "x": 4230,
       "y": 9520
@@ -1930,7 +1930,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "#820 · Continue reading · Library → Poems: hero card",
+      "title": "8.17 · Continue reading · Library → Poems: hero card (#820)",
       "w": 390,
       "x": 4700,
       "y": 9520
@@ -3638,7 +3638,7 @@
       "w": 860,
       "x": 3290,
       "y": 10404,
-      "text": "Continue reading (#820): designed, not built yet.\nTapping a tab opens that tab's top screen. If your last place was an unfinished poem, a resume strip docked just above the tab bar offers to pick it up on Journey (Tonight), Explore and the Library hub; on Library → Poems a hero card at the top does the same, with START OVER beside CONTINUE.\nCONTINUE (the arrow) reopens the poem at that line (2.1, with the tab you came from lit). The strip hides after Continue, after ×, or when the poem is finished, and it is not shown on a poem or a sheet. Same rule in all four frames; there is no strip when there is nothing unfinished."
+      "text": "Continue reading (#820): chosen 2026-11-30 — the resume strip above the tab bar (9.11, 4.8, 8.16); the hero card on Library → Poems (8.17).\nTapping a tab opens that tab's top screen, never a poem. If you left a poem unfinished (you scrolled into it or listened, and never reached its end), the strip offers it back on Journey, Explore and the Library hub: CONTINUE · LINE n OF N, the title, × and ›. On Library → Poems the hero card does the same, with START OVER beside CONTINUE; Poems never shows the strip as well.\nCONTINUE reopens the poem at that line with the tab you tapped from lit; if you were listening, the player is there paused at that line. START OVER opens it at the top. The strip goes after Continue, Start over or ×, or when the poem is finished; opening a poem and leaving it at the top doesn't replace it. One poem at a time, kept on this device. Never shown in a poem or over a sheet. Other remembered places (a collection, a poet, a list) still reopen from their tab as before."
     }
   },
   "order": [

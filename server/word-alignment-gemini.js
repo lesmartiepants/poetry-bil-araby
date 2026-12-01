@@ -13,13 +13,17 @@
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import { textHash, validCues } from './word-alignment-cues.js';
+import {
+  geminiMaxInlineBytes,
+  geminiMaxSeconds,
+  geminiTimeoutMs,
+} from './word-alignment-budget.js';
 
 export const GEMINI_VERSION = 'gemini-transcribe-v1';
 const MODEL = 'models/gemini-3.5-transcribe';
 const URL_ = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const EARLY_S = 0.05; // Gemini's starts land about 50 ms early
 const MIN_COVERAGE = 0.85;
-const MAX_SECONDS = 180;
 
 const FOLD = { أ: 'ا', إ: 'ا', آ: 'ا', ٱ: 'ا', ى: 'ي', ة: 'ه', ؤ: 'و', ئ: 'ي', ء: '' };
 /** Letters only: no tashkeel, tatweel, punctuation or Latin; alef, ya, ta marbuta and hamza folded. */
@@ -86,7 +90,9 @@ export function mapWords(known, cues, accept = 0.5) {
 /** Cues for the exact delivery file, or null (no key, over budget, API error is thrown, coverage under 85%, invalid). */
 export async function alignGemini({ audio, lines, duration, canCall = () => true }) {
   const key = process.env.GEMINI_API_KEY;
-  if (!key || process.env.TTS_FAKE === '1' || duration > MAX_SECONDS) return null;
+  if (!key || process.env.TTS_FAKE === '1' || duration > geminiMaxSeconds()) return null;
+  // Word timestamps are limited to 30 minutes (longer audio is silently truncated); inline requests to 100 MB of base64.
+  if (audio.length > geminiMaxInlineBytes()) return null;
   if (!canCall()) return null; // the shared daily budget is spent
   const res = await fetch(URL_, {
     method: 'POST',
@@ -100,7 +106,7 @@ export async function alignGemini({ audio, lines, duration, canCall = () => true
         transcription_config: { mode: { type: 'verbatim', timestamp_granularities: ['word'] } },
       },
     }),
-    signal: AbortSignal.timeout(Number(process.env.RECITATION_ALIGNER_GEMINI_TIMEOUT_MS) || 60_000),
+    signal: AbortSignal.timeout(geminiTimeoutMs(duration)),
   });
   if (!res.ok) throw new Error(`Gemini transcribe HTTP ${res.status}`);
   return cuesFromResponse(await res.json(), lines, duration);

@@ -3,13 +3,19 @@ import process from 'node:process';
 import { setTimeout as wait } from 'node:timers/promises';
 import { m4aToPcm } from './recitation.js';
 import { textHash, validCues } from './word-alignment-cues.js';
-import { alignLocal, LOCAL_VERSION, localModelPresent } from './word-alignment-local.js';
+import {
+  alignLocal,
+  LOCAL_VERSION,
+  localModelPresent,
+  OverBudgetError,
+} from './word-alignment-local.js';
+import { localTimeoutMs, planAlignment } from './word-alignment-budget.js';
 import { alignGemini, GEMINI_VERSION } from './word-alignment-gemini.js';
 
 export { textHash, validCues };
 
 const VERSION = 'arabic-ctc-v1'; // the Render worker (wav2vec2)
-const MAX_SECONDS = 180;
+const MAX_SECONDS = 180; // the Render worker's own limit; local and Gemini have no fixed cap (word-alignment-budget.js)
 
 /**
  * Which engine aligns: RECITATION_ALIGNER=local|gemini|worker|off.
@@ -45,14 +51,27 @@ export async function alignRecitation(job) {
   if (mode === 'worker') return alignWithWorker(job);
   if (mode === 'gemini') return alignGemini(job);
   if (mode !== 'local') return null;
-  try {
-    const cues = await withTimeout(
-      alignLocal(job),
-      Number(process.env.RECITATION_ALIGNER_LOCAL_TIMEOUT_MS) || 120_000
-    );
-    if (cues && coverage(cues) >= 0.85) return cues;
-  } catch (error) {
-    job.log?.error?.('Align', `local aligner: ${error.message}; trying Gemini`);
+  // No fixed duration cap: estimate local memory from (frames x CTC states); over budget goes to Gemini; past Gemini's own
+  // limit there are no word cues (the reader glows line by line). Thresholds: server/word-alignment-budget.js.
+  const plan = planAlignment({
+    seconds: job.duration,
+    bytes: job.audio?.length ?? 0,
+    lines: job.lines,
+    localReady: localModelPresent(),
+  });
+  job.log?.info?.(
+    'Align',
+    `${Math.round(job.duration)} s take: ${plan.engine} (${plan.reason}, local estimate ${plan.estimatedMB} MB)`
+  );
+  if (plan.engine === 'none') return null;
+  if (plan.engine === 'local') {
+    try {
+      const cues = await withTimeout(alignLocal(job), localTimeoutMs(job.duration));
+      if (cues && coverage(cues) >= 0.85) return cues;
+    } catch (error) {
+      const why = error instanceof OverBudgetError ? 'over budget' : error.message;
+      job.log?.error?.('Align', `local aligner: ${why}; trying Gemini`);
+    }
   }
   return alignGemini(job);
 }

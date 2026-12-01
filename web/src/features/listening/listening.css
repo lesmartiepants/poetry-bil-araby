@@ -3,7 +3,7 @@
   left: 50%;
   transform: translateX(-50%);
   translate: 0 var(--reader-tab-lift, 0px);
-  bottom: 30px;
+  bottom: var(--reader-controls-bottom);
   transition: translate 310ms var(--motion-ease);
   width: min(358px, calc(100vw - 32px));
   height: 68px;

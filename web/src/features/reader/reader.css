@@ -1,10 +1,11 @@
 .screen.reader {
+  --reader-controls-bottom: 30px;
   --reader-mark-bottom: 46px;
-  --reader-lift-distance: -72px;
+  --reader-lift-distance: calc(var(--reader-controls-bottom) - var(--tabbar-bottom) - var(--tabbar-height) - 8px);
   padding-bottom: 186px;
   min-height: calc(100dvh + 160px);
 }
-/* The tab bar is showing: everything that floats at the bottom (dock, mark, player, fan) rides 8px above it. */
+/* Leave 8px between the dock or player and the visible tab bar. */
 .reader--end-navigation {
   --reader-tab-lift: var(--reader-lift-distance);
 }
@@ -109,7 +110,7 @@
   position: fixed;
   left: 50%;
   transform: translate(-50%, var(--reader-tab-lift, 0px));
-  bottom: 30px;
+  bottom: var(--reader-controls-bottom);
   width: min(358px, calc(100vw - 32px));
   height: 64px;
   border-radius: 32px;

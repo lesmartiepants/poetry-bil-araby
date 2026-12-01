@@ -73,7 +73,7 @@ Branch `worktree-redesign2-polish` (worktree `.claude/worktrees/redesign2-polish
 
 **Progress**
 - [x] 0. Plan + this worklog
-- [ ] 1. Pure logic `web/core/logic/continueReading.ts` (slots, `putPlace`, `clearPoem`, `mergeSlots`, `restoreBy`) + unit tests
+- [x] 1. Pure logic `web/core/logic/continueReading.ts` (slots, `putPlace`, `clearPoem`, `mergeSlots`, `restoreBy`) + unit tests — 8 new unit tests, 67 pass in core/logic. A cleared slot is a blank record with `at` (no device).
 - [ ] 2. Store `web/src/components/continueReading.ts` (per-tab hooks, device id, `syncPlaces`)
 - [ ] 3. Reader writes its owner's slot; the end of the poem → `finishPoem`
 - [ ] 4. Strips and card read their own slot; Continue on another device scrolls to the line
@@ -84,4 +84,4 @@ Branch `worktree-redesign2-polish` (worktree `.claude/worktrees/redesign2-polish
 - [ ] 9. Sonnet QA pass (mock), Opus review
 - [ ] 10. PR #856 description updated; live two-browser check on the preview after the migration is approved
 
-Next: step 1–5 by the Sonnet builder (one agent), then review.
+Next: step 2 (store).

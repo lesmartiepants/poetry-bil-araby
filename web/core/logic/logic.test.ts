@@ -6,7 +6,7 @@ import { cardSvg, splitForCards } from './shareCard';
 import { arabicInitial, arabicSortKey, matchRange, normalizeArabic, stripMarks } from './arabic';
 import { chooseDoors, doorPools, parseSteer, uniqueHooks, wordDoors } from './guide';
 import { initialPlayback, playbackReducer } from './playback';
-import { lineReached, parsePlace, shouldRecord } from './continueReading';
+import { clearPoem, clearTab, lineReached, mergeSlots, parsePlace, parseSlots, putPlace, restoreBy, shouldRecord, type Slot } from './continueReading';
 
 describe('continue reading', () => {
   const tops = [-300, -120, 90, 420, 520, 900];
@@ -28,6 +28,57 @@ describe('continue reading', () => {
     expect(parsePlace({ poemId: '1', slug: 'a', line: 9, of: 4, y: 240, at: 1 })?.line).toBe(4);
     expect(parsePlace({ poemId: '1' })).toBeNull();
     expect(parsePlace(null)).toBeNull();
+  });
+});
+
+describe('continue reading, one place per tab', () => {
+  const slot = (poemId: string, at: number, device = 'd1'): Slot => ({ poemId, slug: `s${poemId}`, line: 2, of: 4, y: 200, at, device });
+  it('treats the old single-place value and junk as empty', () => {
+    expect(parseSlots({ poemId: '1', slug: 'a', line: 3, of: 4, y: 240, at: 1 })).toEqual({});
+    expect(parseSlots(null)).toEqual({});
+    expect(parseSlots('x')).toEqual({});
+  });
+  it('parses slots per tab and keeps a cleared record with its time', () => {
+    const s = parseSlots({ journey: slot('1', 5), explore: { cleared: true, at: 9 }, library: { poemId: '' } });
+    expect(s.journey).toEqual(slot('1', 5));
+    expect(s.explore).toMatchObject({ cleared: true, at: 9 });
+    expect(s.library).toBeUndefined();
+  });
+  it('a poem sits in one slot: saving it under a tab clears it from the others', () => {
+    const s = putPlace({ journey: slot('1', 1), explore: slot('2', 1) }, 'library', slot('1', 7));
+    expect(s.library).toEqual(slot('1', 7));
+    expect(s.journey).toMatchObject({ cleared: true, at: 7 });
+    expect(s.explore).toEqual(slot('2', 1));
+  });
+  it('clears one tab, or a finished poem from every tab', () => {
+    expect(clearTab({ journey: slot('1', 1), explore: slot('2', 1) }, 'journey', 5).journey).toMatchObject({ cleared: true, at: 5 });
+    const s = clearPoem({ journey: slot('1', 1), explore: slot('1', 2), library: slot('3', 1) }, '1', 9);
+    expect(s.journey).toMatchObject({ cleared: true, at: 9 });
+    expect(s.explore).toMatchObject({ cleared: true, at: 9 });
+    expect(s.library).toEqual(slot('3', 1));
+  });
+  it('merges per slot: the newer wins, a newer cleared record beats an older place, equal keeps local', () => {
+    const local = { journey: slot('1', 10), explore: slot('2', 5), library: slot('3', 4, 'local') };
+    const remote = { journey: slot('9', 3), explore: { ...slot('', 8), cleared: true }, library: slot('4', 4, 'remote') };
+    const { slots, push } = mergeSlots(local, remote);
+    expect(slots.journey).toEqual(slot('1', 10));
+    expect(slots.explore).toMatchObject({ cleared: true, at: 8 });
+    expect(slots.library?.device).toBe('local');
+    expect(push).toEqual(['journey']);
+  });
+  it('takes a remote slot when local has none, and pushes a local one the remote lacks', () => {
+    expect(mergeSlots({}, { explore: slot('2', 3) })).toEqual({ slots: { explore: slot('2', 3) }, push: [] });
+    expect(mergeSlots({ explore: slot('2', 3) }, {}).push).toEqual(['explore']);
+  });
+  it('re-applies one slot per poem after a merge: the newer keeps it and the older tab is pushed cleared', () => {
+    const { slots, push } = mergeSlots({ journey: slot('1', 5) }, { explore: slot('1', 8) });
+    expect(slots.explore).toEqual(slot('1', 8));
+    expect(slots.journey).toMatchObject({ cleared: true, at: 8 });
+    expect(push).toEqual(['journey']);
+  });
+  it('restores by scroll on the device that saved the place, by verse on another', () => {
+    expect(restoreBy(slot('1', 1, 'a'), 'a')).toBe('y');
+    expect(restoreBy(slot('1', 1, 'a'), 'b')).toBe('line');
   });
 });
 

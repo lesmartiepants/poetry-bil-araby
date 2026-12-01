@@ -61,22 +61,25 @@ test.describe('Area 2 · Reading', () => {
     await expect(page.getByRole('button', { name: /^insights$/i })).toBeFocused();
     await page.goto('./p/qifa');
     await expect(page.getByRole('button', { name: /^insights$/i })).toBeVisible();
-    await expect(page.locator('.walkthrough-hint')).toHaveAttribute('aria-hidden', 'true');
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('reader.insightsHint.v1'))).toBe('true');
+    await expect(hint).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('reader.insightsHintEngaged.v1'))).toBe('true');
   });
 
-  test('2.5 closing the first-use hint leaves the dock available', async ({ page }) => {
+  test('2.5 an outside tap clears the Insights hint until the next reader visit', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 570 });
-    await fresh(page);
+    await fresh(page, { 'reader.insightsHint.v1': 'true' });
     await page.goto('./p/amurru');
     const hint = page.getByRole('button', { name: 'See what the poem means and learn about who wrote it.' });
     await expect(hint).toBeInViewport({ ratio: 1 });
-    await page.getByRole('button', { name: 'Dismiss hint' }).tap();
+    await page.getByRole('heading', { name: 'أمرُّ على الديار' }).tap();
     await expect(hint).toHaveCount(0);
-    const insights = page.getByRole('button', { name: /^insights$/i });
-    await expect(insights).toBeFocused();
-    await insights.tap();
+    await expect(page.getByRole('button', { name: /^insights$/i })).toBeVisible();
+
+    await page.goto('./p/qifa');
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await page.getByRole('button', { name: /^insights$/i }).tap();
     await expect(page.getByRole('dialog', { name: 'Insights' })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('reader.insightsHintEngaged.v1'))).toBe('true');
   });
 
   test('2.5 scrolling dismisses the first-use hint and it stays hidden when the dock returns', async ({ page }) => {
@@ -88,7 +91,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(hint).toHaveCount(0);
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.getByRole('button', { name: /^insights$/i })).toBeVisible();
-    await expect(page.locator('.walkthrough-hint')).toHaveAttribute('aria-hidden', 'true');
+    await expect(hint).toHaveCount(0);
   });
 
   test('2.6 tap a word shows its translation and its meaning in this line, with the grammar folded', async ({ page }) => {
@@ -217,6 +220,35 @@ test.describe('Area 2 · Reading', () => {
     await mark.tap();
     await journey.tap();
     await expect(page).toHaveURL(/\/new\/journey$/);
+  });
+
+  test('2.3 the mark hint returns on the next fold until Actions opens', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 550 });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    const dock = page.getByRole('navigation', { name: 'Poem actions' });
+    const mark = page.getByRole('button', { name: 'Actions', exact: true });
+    const hint = page.getByRole('button', { name: 'Listen, save, share, and more' });
+    await expect(dock).toBeVisible();
+    await expect(hint).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo(0, 130));
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await page.touchscreen.tap(10, 200);
+    await expect(hint).toHaveCount(0);
+    await expect(mark).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(dock).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 130));
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await hint.tap();
+    await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('reader.markHintEngaged.v1'))).toBe('true');
+
+    await page.goto('./p/qifa');
+    await expect(dock).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 130));
+    await expect(mark).toBeVisible();
+    await expect(hint).toHaveCount(0);
   });
 
   test('2.2 scrolling up restores the action bar and brings the bottom tabs back', async ({ page }) => {

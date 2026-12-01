@@ -1,5 +1,5 @@
 // Area 2 · Reading (2.1–2.18) and the reader side of listening (3.7).
-import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
@@ -26,19 +26,23 @@ import './reader.css';
 export interface WordStream { play(): void; stop(): void; onEnded(cb: () => void): void; onFail(cb: () => void): void }
 export type SpeakWord = (word: string, voice: string, abort: AbortController, ctx: AudioContext) => Promise<WordStream>;
 
-const INSIGHTS_HINT_KEY = 'reader.insightsHint.v1';
-let insightsHintSeen = false;
+// The old Insights key recorded impressions. These keys only record opening an action.
+const INSIGHTS_HINT_KEY = 'reader.insightsHintEngaged.v1';
+const MARK_HINT_KEY = 'reader.markHintEngaged.v1';
+const MARK_HINT_TEXT = 'Listen, save, share, and more';
+const engagedHints = new Set<string>();
 
-function hasSeenInsightsHint() {
-  return insightsHintSeen || readJSON(INSIGHTS_HINT_KEY, false);
+function hasEngagedWithHint(key: string) {
+  return engagedHints.has(key) || readJSON(key, false);
 }
 
-function rememberInsightsHint() {
-  insightsHintSeen = true;
-  writeJSON(INSIGHTS_HINT_KEY, true);
+function rememberHintEngagement(key: string) {
+  engagedHints.add(key);
+  writeJSON(key, true);
 }
 
-export interface PlayerSlotProps { poem: Poem; onMark: () => void; onRetry: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
+interface MarkHintProps { text: string; onDismiss: () => void }
+export interface PlayerSlotProps { poem: Poem; onMark: () => void; onRetry: () => void; markHint?: MarkHintProps; devLongPress?: HTMLAttributes<HTMLElement> }
 
 type JourneyEndProps = { slug: string; step: number; atEnd: boolean };
 
@@ -59,7 +63,12 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
   const goBack = useGoBack();
   const pb = usePlayback();
   const [sheet, setSheet] = useState<'none' | 'aa' | 'insights' | 'fan'>('none');
-  const [hint, setHint] = useState<'pending' | 'visible' | 'hidden'>(() => hasSeenInsightsHint() ? 'hidden' : 'pending');
+  const [insightsHint, setInsightsHint] = useState<'pending' | 'visible' | 'hidden'>(() => hasEngagedWithHint(INSIGHTS_HINT_KEY) ? 'hidden' : 'pending');
+  const [markEngaged, setMarkEngaged] = useState(() => hasEngagedWithHint(MARK_HINT_KEY));
+  const [markHintDismissed, setMarkHintDismissed] = useState(false);
+  const markButton = useRef<HTMLButtonElement>(null);
+  const dismissInsightsHint = useCallback(() => setInsightsHint('hidden'), []);
+  const dismissMarkHint = useCallback(() => setMarkHintDismissed(true), []);
   const [gloss, setGloss] = useState<{ line: number; word: number } | null>(null);
   const [verseMenu, setVerseMenu] = useState<{ line: number; word?: number } | null>(null);
   const reader = useRef<HTMLDivElement>(null);
@@ -95,7 +104,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
       setScrolled(y > 80);
       setProgress(max > 0 ? Math.round((y / max) * 100) : 0);
       if (isProgrammaticScroll() || layoutAdjustment) { fold = { ...fold, lastY: y, up: 0 }; down = 0; return; }
-      if (y > 0 && delta !== 0) setHint('hidden');
+      if (y > 0 && delta !== 0) setInsightsHint('hidden');
       down = delta > 0 ? down + delta : 0;
       fold = nextFold(fold, y);
       setFolded(fold.folded);
@@ -157,13 +166,28 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
   }, [poemId, id]);
   useReadAlongScroll(reader, poemId && pb.poemId === poemId && pb.status === 'playing' ? pb.line : null);
   const listening = Boolean(poemId && pb.poemId === poemId && pb.status !== 'idle');
-  const canShowHint = Boolean(poemId && !listening && !scrolled && sheet === 'none' && !gloss && verseMenu === null && !overlayOpen);
+  const foldedFanOpen = sheet === 'fan' && !listening;
+  // The tab bar follows the scroll. The end, the fan, and the mark can also bring it up.
+  const atEnd = progress > 0 && endInView;
+  const showEndNavigation = !folded || pinned || atEnd || foldedFanOpen;
+  const showMark = folded || foldedFanOpen;
+  const controlsClear = Boolean(poemId && sheet === 'none' && !gloss && verseMenu === null && !overlayOpen);
+  const canShowInsightsHint = controlsClear && !listening && !scrolled && !showMark;
+  const markHintEligible = folded && (!listening || !showEndNavigation);
+  const markHint = controlsClear && markHintEligible && !markEngaged && !markHintDismissed
+    ? { text: MARK_HINT_TEXT, onDismiss: dismissMarkHint }
+    : undefined;
+
   useEffect(() => {
-    if (!canShowHint) {
-      if (hint === 'visible') setHint('hidden');
+    if (!markHintEligible) setMarkHintDismissed(false);
+  }, [markHintEligible]);
+
+  useEffect(() => {
+    if (!canShowInsightsHint) {
+      if (insightsHint === 'visible') setInsightsHint('hidden');
       return;
     }
-    if (hint !== 'pending') return;
+    if (insightsHint !== 'pending') return;
 
     let timer: number | undefined;
     const schedule = () => {
@@ -171,12 +195,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
       if (document.hidden) return;
       timer = window.setTimeout(() => {
         if (window.scrollY > 0) return;
-        if (hasSeenInsightsHint()) {
-          setHint('hidden');
-          return;
-        }
-        rememberInsightsHint();
-        setHint('visible');
+        setInsightsHint(hasEngagedWithHint(INSIGHTS_HINT_KEY) ? 'hidden' : 'visible');
       }, 560);
     };
     schedule();
@@ -185,7 +204,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', schedule);
     };
-  }, [canShowHint, hint]);
+  }, [canShowInsightsHint, insightsHint]);
   const openedPoem = useRef<string>();
   useEffect(() => {
     if (!poemId || poemId === openedPoem.current) return;
@@ -206,12 +225,14 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
   const poem = poemQ.data;
   const marks = prefs?.vowelMarks ?? true;
   const under = prefs?.under ?? 'english';
-  const foldedFanOpen = sheet === 'fan' && !listening;
-  // The tab bar follows the scroll: up on entry and on any deliberate scroll up, away on the way down; the end, the fan
-  // and the mark always bring it. The mark takes the dock's place once folded.
-  const atEnd = progress > 0 && endInView;
-  const showEndNavigation = !folded || pinned || atEnd || foldedFanOpen;
-  const showMark = folded || foldedFanOpen;
+  const openMarkActions = () => {
+    if (!markEngaged) {
+      rememberHintEngagement(MARK_HINT_KEY);
+      setMarkEngaged(true);
+    }
+    setPinned(true);
+    setSheet('fan');
+  };
 
   const startListening = (fromLine = 0) => {
     pb.send({ type: 'PLAY', poemId: poem.id, lineCount: poem.lines.length, voice: pb.voice !== DEFAULT_VOICE ? pb.voice : defaultVoice, fromLine });
@@ -238,8 +259,8 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
       pb.send(pb.status === 'playing' ? { type: 'PAUSE' } : { type: 'RESUME' });
     },
     insights: () => {
-      rememberInsightsHint();
-      setHint('hidden');
+      rememberHintEngagement(INSIGHTS_HINT_KEY);
+      dismissInsightsHint();
       logEvent({ kind: 'user', source: 'app', label: 'Insights', text: `Tapped Insights for poem ${poem.id}` });
       setSheet('insights');
     },
@@ -275,16 +296,17 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
       {endNavigation(showEndNavigation, sheet === 'fan')}
 
       {listening ? (
-        <Player poem={poem} onMark={() => { setPinned(true); setSheet('fan'); }} onRetry={() => startListening(pb.line)} devLongPress={devLongPress} />
+        <Player poem={poem} onMark={openMarkActions} markHint={markHint} onRetry={() => startListening(pb.line)} devLongPress={devLongPress} />
       ) : showMark ? (
         <div className="reader__fold">
-          <button className="reader__mark" aria-label={foldedFanOpen ? 'Close actions' : 'Actions'} aria-expanded={foldedFanOpen}
-            onClick={() => { if (foldedFanOpen) setSheet('none'); else { setPinned(true); setSheet('fan'); } }} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
+          <button ref={markButton} className="reader__mark" aria-label={foldedFanOpen ? 'Close actions' : 'Actions'} aria-expanded={foldedFanOpen}
+            onClick={foldedFanOpen ? () => setSheet('none') : openMarkActions} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
+          {markHint && <WalkthroughHint anchor={markButton} onAction={openMarkActions} onDismiss={markHint.onDismiss}>{markHint.text}</WalkthroughHint>}
           <span className="reader__progress" aria-hidden><span style={{ width: `${progress}%` }} /></span>
         </div>
       ) : (
         <Dock {...actions} listening={false} kept={kept} devLongPress={devLongPress}
-          hintVisible={canShowHint && hint === 'visible'} onDismissHint={() => setHint('hidden')} />
+          hintVisible={canShowInsightsHint && insightsHint === 'visible'} onDismissHint={dismissInsightsHint} />
       )}
 
       {sheet === 'fan' && <Fan {...actions} folded={foldedFanOpen} kept={kept} listening={listening && pb.status === 'playing'} loading={listening && pb.status === 'loading'} onClose={() => setSheet('none')} />}
@@ -327,20 +349,16 @@ function Dock({ listen, insights, keep, share, kept, devLongPress, hintVisible, 
   devLongPress?: HTMLAttributes<HTMLElement>; hintVisible: boolean; onDismissHint: () => void;
 }) {
   const insightsButton = useRef<HTMLButtonElement>(null);
-  const fromHint = (action: () => void) => {
-    insightsButton.current?.focus({ preventScroll: true });
-    action();
-  };
   return (
     <nav aria-label="Poem actions" className="dock" {...devLongPress}>
       <button className="dock__btn" onClick={listen}><Play size={14} /> LISTEN</button>
-      <div className="dock__insights" onKeyDown={(event) => {
-        if (event.key === 'Escape' && hintVisible) fromHint(onDismissHint);
-      }}>
+      <div className="dock__insights">
         <button ref={insightsButton} className="dock__btn" onClick={insights} aria-haspopup="dialog"><Lamp size={18} /> INSIGHTS</button>
-        <WalkthroughHint visible={hintVisible} onAction={() => fromHint(insights)} onDismiss={() => fromHint(onDismissHint)}>
-          See what the poem means and learn about who wrote it.
-        </WalkthroughHint>
+        {hintVisible && (
+          <WalkthroughHint anchor={insightsButton} onAction={insights} onDismiss={onDismissHint}>
+            See what the poem means and learn about who wrote it.
+          </WalkthroughHint>
+        )}
       </div>
       <button className={`dock__btn${kept ? ' dock__btn--kept' : ''}`} aria-label={kept ? 'Kept. Tap to remove' : 'Keep'} onClick={keep}><Heart filled={kept} /></button>
       <button className="dock__btn" aria-label="Share" onClick={share}><Share /></button>

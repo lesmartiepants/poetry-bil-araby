@@ -1,6 +1,6 @@
 // The playback store shared by the reader and the player. State comes from
 // the pure machine in core; the listening feature's engine drives it.
-import { DEV_PANEL_ENABLED, logEvent, type DevEvent } from './devlog';
+import { logEvent, type DevEvent } from './devlog';
 import { create } from 'zustand';
 import {
   initialPlayback,
@@ -37,7 +37,6 @@ export const usePlayback = create<S>((set, get) => ({
     const next = playbackReducer(state, e);
     set(next);
     if (
-      !DEV_PANEL_ENABLED ||
       next === state ||
       e.type === 'TICK' ||
       (!next.poemId && !state.poemId)

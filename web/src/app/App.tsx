@@ -12,7 +12,6 @@ import { useOverlay } from '@components/overlays';
 import { forgetSignIn, readSignIn } from '@components/signInIntent';
 import { useTabMemory } from '@components/navigation';
 import { TabBar } from './TabBar';
-import { DEV_PANEL_ENABLED } from '@components/devlog';
 import { DeveloperModeSetting, DevPanel } from '../features/shell/DevPanel';
 import { Splash } from '../features/shell/Splash';
 import { AppearanceControls, ReaderScreen } from '../features/reader/ReaderScreen';
@@ -105,7 +104,7 @@ function Routes() {
         <Route path="/library/list/:id">{(p) => <Gate domains={['lists']} title="Your lists"><ListScreen id={p.id} ListIcon={ListIcon} /></Gate>}</Route>
         <Route path="/library/poets">{() => <Gate domains={['library']} title="Poets you follow"><FollowedPoets /></Gate>}</Route>
         <Route path="/search">{() => <Gate domains={['search']} title="Search"><SearchScreen /></Gate>}</Route>
-        <Route path="/you">{() => <YouHub developerSettings={DEV_PANEL_ENABLED ? <DeveloperModeSetting /> : undefined} />}</Route>
+        <Route path="/you">{() => <YouHub developerSettings={<DeveloperModeSetting />} />}</Route>
         <Route path="/you/appearance">{() => <AppearanceScreen Controls={AppearanceControls} />}</Route>
         <Route path="/you/moves">{() => <Gate domains={['journey']} title="What moves you"><MovesScreen /></Gate>}</Route>
         <Route path="/you/guide">{() => <Gate domains={['journey']} title="The guide"><GuideScreen /></Gate>}</Route>
@@ -177,7 +176,7 @@ export function App({ supabase = null }: { supabase?: SupabaseClient | null }) {
           <div className="app-frame">
             <Routes />
             <Overlays />
-            {DEV_PANEL_ENABLED && <DevPanel />}
+            <DevPanel />
           </div>
         </Router>
       </AuthSync>

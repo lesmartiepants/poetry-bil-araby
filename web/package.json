@@ -17,7 +17,7 @@
     "check:features": "node scripts/check-features.mjs",
     "qa:mocks": "node qa/qa-mocks.mjs",
     "qa:states": "node qa/qa-states.mjs",
-    "build:vercel": "if [ \"$VERCEL_ENV\" = production ]; then npm run build; else VITE_SHOW_MOCKS=1 VITE_DEV_PANEL=1 npm run build; fi",
+    "build:vercel": "if [ \"$VERCEL_ENV\" = production ]; then npm run build; else VITE_SHOW_MOCKS=1 npm run build; fi",
     "build:preview": "scripts/build-preview.sh"
   },
   "dependencies": {

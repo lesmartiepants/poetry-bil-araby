@@ -221,6 +221,7 @@ test.describe('Area 1 · Shell and developer panel', () => {
   });
 
   test('1.6 developer mode is off by default and You remembers the switch', async ({ page }) => {
+    await page.route('**/api/dev-mode-check-*', (route) => route.fulfill({ json: {} }));
     await fresh(page);
     await page.goto('./explore');
     const edge = page.getByTestId('edge-tab');
@@ -229,12 +230,16 @@ test.describe('Area 1 · Shell and developer panel', () => {
 
     const developerMode = page.getByRole('switch', { name: 'Developer mode' });
     await expect(developerMode).not.toBeChecked();
+    await page.evaluate(() => fetch('/api/dev-mode-check-off'));
     await developerMode.click();
     await expect(developerMode).toBeChecked();
     await expect(edge).toBeVisible();
+    await page.evaluate(() => fetch('/api/dev-mode-check-on'));
     await edge.click();
     const panel = page.getByRole('dialog', { name: 'Developer panel' });
     await expect(panel).toBeVisible();
+    await expect(panel.getByText('GET /api/dev-mode-check-on', { exact: true })).toBeVisible();
+    await expect(panel.getByText('GET /api/dev-mode-check-off', { exact: true })).toHaveCount(0);
     await panel.getByRole('button', { name: 'Close developer panel' }).click();
 
     await page.reload();

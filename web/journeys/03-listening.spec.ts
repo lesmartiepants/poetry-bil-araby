@@ -148,18 +148,18 @@ test.describe('Area 3 · Listening', () => {
     await expect.poll(scrollY).toBe(endScroll);
   });
 
-  test('3.1 loading shows a spinner, then Pause once playing', async ({ page }) => {
+  test('3.1 loading shows Gold Arc, then Pause once playing', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
     const player = page.getByRole('navigation', { name: 'Now playing' });
     await expect(player.getByRole('button', { name: 'Loading' })).toBeVisible();
-    await expect(player.locator('.spinner')).toBeVisible();
+    await expect(player.locator('.player__loading')).toBeVisible();
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
-    await expect(player.locator('.spinner')).toHaveCount(0);
+    await expect(player.locator('.player__loading')).toHaveCount(0);
   });
 
-  test('3.1 tapping the spinner stops the load and brings the dock back', async ({ page }) => {
+  test('3.1 tapping Gold Arc stops the load and brings the dock back', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();

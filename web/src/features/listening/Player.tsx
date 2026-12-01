@@ -1,6 +1,6 @@
 // The player that takes the dock's place while listening (3.1–3.11).
 import { useRef, useState } from 'react';
-import { Mark, Pause, Play, Retry, Spinner } from '@ds/icons';
+import { Mark, Pause, Play, Retry } from '@ds/icons';
 import { Segmented, Sheet, Toast, WalkthroughHint } from '@ds/primitives';
 import { usePlayback } from '@components/playback';
 import { usePrefs, useSetPrefs } from '@core/hooks';
@@ -16,9 +16,9 @@ export function Player({ poem, onMark, onRetry, markHint }: PlayerProps) {
   const pb = usePlayback();
   const markButton = useRef<HTMLButtonElement>(null);
   const [voiceOpen, setVoiceOpen] = useState(false);
-  // One button, four faces: spinner while loading (tap cancels), pause while playing, retry on error, play otherwise.
+  // One button: cancel while loading, pause while playing, retry on error, play otherwise.
   const main = pb.status === 'loading'
-    ? { label: 'Loading', icon: <Spinner />, act: () => pb.send({ type: 'STOP' }) }
+    ? { label: 'Loading', icon: <span className="player__loading" aria-hidden="true" />, act: () => pb.send({ type: 'STOP' }) }
     : pb.status === 'error'
       ? { label: 'Try again', icon: <Retry />, act: onRetry }
       : pb.status === 'playing'

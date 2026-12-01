@@ -74,14 +74,14 @@ Branch `worktree-redesign2-polish` (worktree `.claude/worktrees/redesign2-polish
 **Progress**
 - [x] 0. Plan + this worklog
 - [x] 1. Pure logic `web/core/logic/continueReading.ts` (slots, `putPlace`, `clearPoem`, `mergeSlots`, `restoreBy`) + unit tests — 8 new unit tests, 67 pass in core/logic. A cleared slot is a blank record with `at` (no device).
-- [ ] 2. Store `web/src/components/continueReading.ts` (per-tab hooks, device id, `syncPlaces`)
-- [ ] 3. Reader writes its owner's slot; the end of the poem → `finishPoem`
-- [ ] 4. Strips and card read their own slot; Continue on another device scrolls to the line
-- [ ] 5. API `places` in contract + supabase + mock; sync wired to auth and visibility
-- [ ] 6. Migration `reading_place`
+- [x] 2. Store `web/src/components/continueReading.ts` (per-tab hooks, device id, `syncPlaces`) — store keyed by tab; `slotTab()` maps You to Explore; `deviceOf()`; `syncPlaces`/`useSyncPlaces` (mounted in `Routes`).
+- [x] 3. Reader writes its owner's slot; the end of the poem → `finishPoem` — owner is read when the poem opens (history has moved on by the time it is left); end in view → `finishPoem`.
+- [x] 4. Strips and card read their own slot; Continue on another device scrolls to the line — Continue on another device passes `{line}` in history state; the reader scrolls verse `line-1` to 72 px from the top (the fixed back button) and spends it.
+- [x] 5. API `places` in contract + supabase + mock; sync wired to auth and visibility — `places` in the contract (routed with the `library` domain, no new domain); mock gives `[]`/no-op when signed out; sign-out clears local slots from `useSyncPlaces`.
+- [x] 6. Migration `reading_place` — `20261201181024_reading_place.sql`, not applied anywhere.
 - [ ] 7. Design record: note `fl_Continue820`, BUILD-SPEC, C25/C26 "one per tab", viewer rebuilt
 - [ ] 8. Journeys updated (per-tab, other device, sign-out, doors unchanged) + full gate
 - [ ] 9. Sonnet QA pass (mock), Opus review
 - [ ] 10. PR #856 description updated; live two-browser check on the preview after the migration is approved
 
-Next: step 2 (store).
+Next: step 7 (design record), then the full gate.

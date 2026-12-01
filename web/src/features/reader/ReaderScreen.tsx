@@ -13,11 +13,11 @@ import type { Gloss, Poem } from '@core/types';
 import { readJSON, writeJSON } from '@core/storage';
 import { DEFAULT_VOICE } from '@core/voices';
 import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch, WalkthroughHint } from '@ds/primitives';
-import { TAB_ROOTS, endProgrammaticScroll, isProgrammaticScroll, readerOwner, restoreScroll, useGoBack } from '@components/navigation';
+import { TAB_ROOTS, endProgrammaticScroll, isProgrammaticScroll, markProgrammaticScroll, readerOwner, restoreScroll, useGoBack } from '@components/navigation';
 import { forgetListening, forgetUnless, readReaderScroll, recallListening, rememberListening, saveReaderScroll } from '@components/listenMemory';
 import { Back, Chevron, Close, Heart, Lamp, Mark, Pause, Play, Share, Spinner, Stop } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
-import { forgetPlace, rememberPlace } from '@components/continueReading';
+import { finishPoem, rememberPlace, slotTab } from '@components/continueReading';
 import { useOverlay } from '@components/overlays';
 import { usePlayback } from '@components/playback';
 import { logEvent } from '@components/devlog';
@@ -78,6 +78,9 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
   const [endInView, setEndInView] = useState(false);
   // Where the reader got to, tracked as they go so leaving the poem can record it without touching the DOM (Continue reading, #820).
   const place = useRef({ poemId: '', y: 0, line: 0, endSeen: false, listened: false, listenLine: 0, of: 0, slug: '' });
+  // The tab this visit belongs to, read when the poem opens: by the time it is left, history already points elsewhere.
+  const tab = useRef(slotTab(readerOwner()));
+  useEffect(() => { tab.current = slotTab(readerOwner()); }, [id]);
   const [scrolled, setScrolled] = useState(false);
   // The dock folds into the mark on the way down and the tab bar goes with it; a deliberate scroll up brings both back.
   const [folded, setFolded] = useState(false);
@@ -150,7 +153,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
     const observer = new IntersectionObserver(([entry]) => {
       setEndInView(entry.isIntersecting);
       // The end of the poem came into view: it is finished, so nothing is left to continue (Continue reading, #820).
-      if (entry.isIntersecting && finished) { place.current.endSeen = true; forgetPlace(finished); }
+      if (entry.isIntersecting && finished) { place.current.endSeen = true; finishPoem(finished); }
     }, { rootMargin: '0px 0px -174px 0px' });
     observer.observe(end);
     return () => observer.disconnect();
@@ -167,7 +170,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
       const listened = p.listened || live;
       const listenLine = live ? s.line : p.listenLine;
       if (p.poemId && p.of > 0 && shouldRecord({ y: p.y, listened, endSeen: p.endSeen })) {
-        rememberPlace({ poemId: p.poemId, slug: p.slug, line: (listened ? listenLine : p.line) + 1, of: p.of, y: Math.round(p.y), at: Date.now() });
+        rememberPlace(tab.current, { poemId: p.poemId, slug: p.slug, line: (listened ? listenLine : p.line) + 1, of: p.of, y: Math.round(p.y), at: Date.now() });
       }
     };
     const onHide = () => { if (document.visibilityState === 'hidden') save(); };
@@ -214,6 +217,16 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
     reloadRestorable = false;
     const y = readReaderScroll(id);
     if (y > 0) restoreScroll(y);
+  }, [poemId, id]);
+  // Continue from another device: its scroll position means nothing here, so the verse it stopped at goes just below the back button.
+  useEffect(() => {
+    const line = (history.state as { line?: number } | null)?.line;
+    if (!poemId || !line || line < 2) return;
+    const verse = reader.current?.querySelectorAll<HTMLElement>('.verse')[line - 1];
+    if (!verse) return;
+    markProgrammaticScroll();
+    window.scrollTo(0, Math.max(0, window.scrollY + verse.getBoundingClientRect().top - 72));
+    history.replaceState({ ...history.state, line: undefined }, ''); // spent: a reload restores by scroll
   }, [poemId, id]);
   useReadAlongScroll(reader, poemId && pb.poemId === poemId && pb.status === 'playing' ? pb.line : null);
   const listening = Boolean(poemId && pb.poemId === poemId && pb.status !== 'idle');

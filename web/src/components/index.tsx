@@ -8,7 +8,8 @@ import { stripMarks, words } from '@core/logic/arabic';
 import { wordState } from '@core/logic/readAlong';
 import { Bookmark, Chevron, Close, Mark, Play } from '@ds/icons';
 import { isPatternName, Pattern, type PatternName, type Tone } from '@ds/Pattern';
-import { forgetPlace, useContinueReading } from './continueReading';
+import { restoreBy } from '@core/logic/continueReading';
+import { deviceOf, forgetPlace, slotTab, useContinueReading, type Slot } from './continueReading';
 import { forgetListening } from './listenMemory';
 import { restoreScroll, type TabKey } from './navigation';
 import { useOverlay } from './overlays';
@@ -219,30 +220,33 @@ export function PathDock({ label, pos, of, title, next }: { label: string; pos: 
 
 // ---- Continue reading (#820) ----------------------------------------------------------------------
 
-/** The saved place and its poem. Nothing until the poem has loaded; a poem that no longer exists clears the place. */
-function useContinuePlace() {
-  const place = useContinueReading();
+/** A tab's saved place and its poem. Nothing until the poem has loaded; a poem that no longer exists clears the place. */
+function useContinuePlace(owner: TabKey) {
+  const tab = slotTab(owner);
+  const place = useContinueReading(tab);
   const q = usePoem(place?.poemId ?? '');
   const gone = q.error instanceof NotFoundError || (q.error as { status?: number } | null)?.status === 404;
-  useEffect(() => { if (place && gone) forgetPlace(place.poemId); }, [place, gone]);
+  useEffect(() => { if (place && gone) forgetPlace(tab); }, [place, gone, tab]);
   return place && q.data && !gone ? { place, poem: q.data } : null;
 }
 
 /** Opens the saved poem in the tab that is showing the offer, so that tab stays lit. */
 function useResume(owner: TabKey) {
   const [, nav] = useLocation();
-  return (slug: string, y: number, fromStart: boolean) => {
+  return (place: Slot, fromStart: boolean) => {
     window.scrollTo(0, 0);
     if (fromStart) forgetListening();
-    forgetPlace();
-    nav(`/p/${slug}`, { state: { __nav: { owner } } });
-    if (!fromStart) restoreScroll(y);
+    forgetPlace(slotTab(owner));
+    // Left on another device, the scroll position means nothing here: the reader goes to the verse instead.
+    const byLine = !fromStart && restoreBy(place, deviceOf()) === 'line' && place.line > 1;
+    nav(`/p/${place.slug}`, { state: { __nav: { owner }, ...(byLine ? { line: place.line } : {}) } });
+    if (!fromStart && !byLine) restoreScroll(place.y);
   };
 }
 
 /** The resume strip docked above the tab bar (9.11, 4.8, 8.16). `owner` is the tab whose screen it sits on. */
 export function ContinueStrip({ owner }: { owner: TabKey }) {
-  const found = useContinuePlace();
+  const found = useContinuePlace(owner);
   const overlayOpen = useOverlay((s) => s.overlay !== null);
   const resume = useResume(owner);
   if (!found) return null;
@@ -255,16 +259,16 @@ export function ContinueStrip({ owner }: { owner: TabKey }) {
       {!overlayOpen && (
         <section className="continue-strip" aria-label="Continue reading">
           <span className="continue-strip__disc panel" aria-hidden><Pattern {...art} scale={0.35} /></span>
-          <button type="button" className="continue-strip__main" aria-label={`Continue reading ${poem.titleEn}, ${at}`} onClick={() => resume(place.slug, place.y, false)}>
+          <button type="button" className="continue-strip__main" aria-label={`Continue reading ${poem.titleEn}, ${at}`} onClick={() => resume(place, false)}>
             <span className="continue-strip__eyebrow">CONTINUE · LINE {place.line} OF {place.of}</span>
             <span className="continue-strip__titles">
               <span lang="ar" dir="rtl" className="continue-strip__ar">{poem.titleAr}</span>
               <span className="continue-strip__en">{poem.titleEn}</span>
             </span>
           </button>
-          <button type="button" className="continue-strip__x" aria-label="Dismiss" onClick={() => forgetPlace()}><Close size={16} /></button>
+          <button type="button" className="continue-strip__x" aria-label="Dismiss" onClick={() => forgetPlace(slotTab(owner))}><Close size={16} /></button>
           {/* The gold disc continues too; it is a second hand-sized target for the same action, so it stays out of the tab order. */}
-          <button type="button" className="continue-strip__go" tabIndex={-1} aria-hidden onClick={() => resume(place.slug, place.y, false)}><Chevron size={18} /></button>
+          <button type="button" className="continue-strip__go" tabIndex={-1} aria-hidden onClick={() => resume(place, false)}><Chevron size={18} /></button>
         </section>
       )}
     </>
@@ -273,7 +277,7 @@ export function ContinueStrip({ owner }: { owner: TabKey }) {
 
 /** The hero card at the top of Library · Poems (8.17): the same place, with START OVER beside CONTINUE. */
 export function ContinueHero({ owner }: { owner: TabKey }) {
-  const found = useContinuePlace();
+  const found = useContinuePlace(owner);
   const resume = useResume(owner);
   if (!found) return null;
   const { place, poem } = found;
@@ -300,8 +304,8 @@ export function ContinueHero({ owner }: { owner: TabKey }) {
         <p className="continue-hero__at">You stopped at line {place.line} of {place.of}</p>
       </div>
       <div className="continue-hero__actions">
-        <button type="button" className="continue-hero__go" aria-label={`Continue reading ${poem.titleEn}, line ${place.line} of ${place.of}`} onClick={() => resume(place.slug, place.y, false)}>CONTINUE <Chevron size={18} /></button>
-        <button type="button" className="continue-hero__again" onClick={() => resume(place.slug, 0, true)}>START OVER</button>
+        <button type="button" className="continue-hero__go" aria-label={`Continue reading ${poem.titleEn}, line ${place.line} of ${place.of}`} onClick={() => resume(place, false)}>CONTINUE <Chevron size={18} /></button>
+        <button type="button" className="continue-hero__again" onClick={() => resume(place, true)}>START OVER</button>
       </div>
     </section>
   );

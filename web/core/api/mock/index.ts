@@ -3,6 +3,7 @@
 import type { Api, PoemFilter } from '../contract';
 import { NotFoundError } from '../contract';
 import type { Poem, PoemSummary, Prefs, Progress, UserList } from '../../types';
+import type { SyncedPlace } from '../../logic/continueReading';
 import { BANDS, COLLECTIONS, ERAS, FEATURED_NOTE, FEELINGS, POEMS, POETS } from './fixtures';
 import { DEFAULT_PREFS, mergePrefs } from '../../logic/prefs';
 import { normalizeArabic, stripMarks } from '../../logic/arabic';
@@ -13,7 +14,7 @@ import poemLengths from '../../logic/poem-lengths.json';
 const wait = <T>(v: T, ms = 60): Promise<T> => new Promise((r) => setTimeout(() => r(v), ms));
 const summary = ({ lines: _l, feelingKeys: _f, band: _b, readingMinutes: _r, ...s }: Poem): PoemSummary => s;
 const findPoem = (idOrSlug: string) => POEMS.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
-const K = { prefs: 'mock.prefs', account: 'mock.account', keeps: 'mock.keeps', lists: 'mock.lists', follows: 'mock.follows', reads: 'mock.reads', lastRead: 'mock.lastRead', progress: 'mock.progress' };
+const K = { prefs: 'mock.prefs', account: 'mock.account', keeps: 'mock.keeps', lists: 'mock.lists', follows: 'mock.follows', reads: 'mock.reads', lastRead: 'mock.lastRead', progress: 'mock.progress', readingPlace: 'mock.readingPlace' };
 
 // The guide runs the same rules as the server (core/logic/guide.js) over the fixtures.
 type MockRow = GuideRow & { poem: Poem };
@@ -276,6 +277,16 @@ export const mockApi: Api = {
     async setProgress(p) {
       const all = readJSON<Progress[]>(K.progress, [{ slug: 'your-first-seven', position: 2, saved: true }]).filter((x) => x.slug !== p.slug);
       writeJSON(K.progress, [p, ...all]);
+    },
+  },
+  // Stands in for the account's server: another device's place is a record here, and nothing is shared when signed out.
+  places: {
+    async get() {
+      return wait(readJSON(K.account, { signedIn: false }).signedIn ? readJSON<SyncedPlace[]>(K.readingPlace, []) : [], 10);
+    },
+    async set(tab, place) {
+      if (!readJSON(K.account, { signedIn: false }).signedIn) return;
+      writeJSON(K.readingPlace, [{ ...place, tab }, ...readJSON<SyncedPlace[]>(K.readingPlace, []).filter((x) => x.tab !== tab)]);
     },
   },
   search: {

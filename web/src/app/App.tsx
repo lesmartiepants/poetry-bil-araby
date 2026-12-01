@@ -11,6 +11,7 @@ import { Coming, Toast } from '@ds/primitives';
 import { useOverlay } from '@components/overlays';
 import { forgetSignIn, readSignIn } from '@components/signInIntent';
 import { useTabMemory } from '@components/navigation';
+import { useSyncPlaces } from '@components/continueReading';
 import { TabBar } from './TabBar';
 import { DeveloperModeSetting, DevPanel } from '../features/shell/DevPanel';
 import { Splash } from '../features/shell/Splash';
@@ -80,6 +81,7 @@ function Routes() {
   const [, nav] = useLocation();
   const [loc] = useLocation();
   useTabMemory();
+  useSyncPlaces();
   const hideTabs = loc.startsWith('/p/') || loc === '/welcome';
   return (
     <>

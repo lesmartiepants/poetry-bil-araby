@@ -67,7 +67,11 @@ export const liveApi: Api = {
   ai: {
     ...mockApi.ai,
     explanation: (id) => getJSON<Explanation>(`/api/v2/poems/${id}/ai?kind=explanation`),
-    gloss: (id, line, word) => getJSON<Gloss>(`/api/v2/poems/${id}/ai?kind=gloss&line=${line}&word=${word}`),
+    async gloss(id, line, word, details) {
+      const gloss = await getJSON<Gloss>(`/api/v2/poems/${id}/ai?kind=gloss&line=${line}&word=${word}${details ? '&details=1' : ''}`);
+      if (details && !gloss.meaning?.trim()) throw new Error('Word details unavailable');
+      return gloss;
+    },
     doors: (id, prefs) => getJSON<Door[]>(`/api/v2/poems/${id}/doors?${steerQuery(prefs)}`),
   },
   poets: {

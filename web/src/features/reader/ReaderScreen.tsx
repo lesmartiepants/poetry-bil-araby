@@ -1,5 +1,5 @@
 // Area 2 · Reading (2.1–2.18) and the reader side of listening (3.7).
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
@@ -90,6 +90,11 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
   const keeps = useKeeps().data;
   const inv = useInvalidate();
 
+  // A poem opens at its title, not at the scroll of the list it was tapped from; only a reload or Continue lands further down.
+  useLayoutEffect(() => {
+    if (reloadRestorable || isProgrammaticScroll() || window.scrollY === 0) return;
+    window.scrollTo(0, 0); // before the scroll handler arms, so it is never read as the reader scrolling
+  }, [id]);
   // The dock folds into the mark on the way down and the tab bar goes with it; a deliberate scroll up brings both back.
   // Scrolls the app makes itself (restoring a position, following the voice) never count.
   useEffect(() => {

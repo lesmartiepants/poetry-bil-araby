@@ -238,6 +238,30 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     expect(await stored(page)).toBeNull();
   });
 
+  test('4.8 the gold round › on the strip continues too (a tap, not only the text)', async ({ page }) => {
+    await fresh(page, seeded());
+    await page.goto('./explore');
+    await strip(page).locator('.continue-strip__go').click(); // by position: the disc is aria-hidden, so a role click would miss a dead target
+    await expect(page).toHaveURL(/\/p\/amurru$/);
+    await expect(page.getByTestId('tabbar').locator('[aria-current]')).toHaveAttribute('aria-label', 'Explore');
+  });
+
+  test('a poem tapped from a scrolled list opens at its title, and leaving it at once keeps the earlier strip', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 550 });
+    await fresh(page, { ...seeded(), 'mock.keeps': JSON.stringify(['87201', '1001', '1002', '1003', '1004', '1006']) });
+    await page.goto('./library?tab=poems');
+    await page.waitForFunction(() => document.documentElement.scrollHeight - innerHeight > 150);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(150);
+    await page.locator('main').getByText('Stop, let us weep').last().click();
+    await expect(page).toHaveURL(/\/p\//);
+    await expect(page.getByTestId('reader')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(0);
+    await mainTab(page, 'Journey').click();
+    await expect(page).toHaveURL(/\/new\/journey$/);
+    expect(JSON.parse((await stored(page))!)).toMatchObject({ poemId: '87201' });
+  });
+
   test('8.17 Continue on the hero reopens the poem', async ({ page }) => {
     await fresh(page, seeded());
     await page.goto('./library?tab=poems');

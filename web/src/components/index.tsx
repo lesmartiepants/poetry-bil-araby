@@ -263,7 +263,8 @@ export function ContinueStrip({ owner }: { owner: TabKey }) {
             </span>
           </button>
           <button type="button" className="continue-strip__x" aria-label="Dismiss" onClick={() => forgetPlace()}><Close size={16} /></button>
-          <span className="continue-strip__go" aria-hidden><Chevron size={18} /></span>
+          {/* The gold disc continues too; it is a second hand-sized target for the same action, so it stays out of the tab order. */}
+          <button type="button" className="continue-strip__go" tabIndex={-1} aria-hidden onClick={() => resume(place.slug, place.y, false)}><Chevron size={18} /></button>
         </section>
       )}
     </>

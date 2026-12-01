@@ -122,7 +122,10 @@ const PROMPTS = {
   glossDetails: ({ verse, token }) =>
     `Arabic verse: ${verse}\nSelected word: ${token}\n` +
     'Explain the selected word as used in this verse, including its grammatical function and any attached particles. ' +
-    'Use clear contemporary English. Supply a root and same-root examples only when applicable and certain. ' +
+    'Use clear contemporary English. Supply a root only when applicable and certain. ' +
+    'Choose up to two distinct and familiar same-root words, excluding the selected word. Prefer a helpful base word ' +
+    'and a related form that clarifies the selected word. Return fewer when a second example adds little. ' +
+    'Use otherSenses only for a distinct meaning of the selected word. ' +
     'Return JSON {"meaning": one short sentence in context, "root": spaced Arabic root letters or empty, ' +
     '"rootMeaning": short English phrase or empty, "built": short plain English explanation or empty, ' +
     '"family": up to two same-root examples with {"ar": Arabic, "en": English}, "otherSenses": short note or empty}.',

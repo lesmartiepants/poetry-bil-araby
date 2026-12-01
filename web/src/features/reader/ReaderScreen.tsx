@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
 import { transliterate } from '@core/logic/transliterate';
-import { glossTranslation } from '@core/logic/gloss';
+import { glossTranslation, glossTransliteration } from '@core/logic/gloss';
 import { words } from '@core/logic/arabic';
 import { nextFold, type FoldState } from '@core/logic/scroll';
 import type { Gloss, Poem } from '@core/types';
@@ -490,6 +490,13 @@ function InsightsSheet({ poem, onClose }: { poem: Poem; onClose: () => void }) {
 /** 2.6 Tap a word: the translation first, then root and meaning in this line, and the word spoken on its own. */
 function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: number; word: number }; speakWord: SpeakWord; onClose: () => void }) {
   const g = useGloss(poem.id, at.line, at.word);
+  const summary = g.data;
+  const hasGrammar = summary?.root?.trim() || summary?.built?.trim() || summary?.partOfSpeech?.trim() || summary?.otherSenses?.trim();
+  const needsDetails = Boolean(summary && (!summary.meaning?.trim() || !hasGrammar));
+  const details = useGloss(poem.id, at.line, at.word, needsDetails, true);
+  const meaning = summary?.meaning?.trim() || details.data?.meaning?.trim();
+  const otherSenses = summary?.otherSenses?.trim() || details.data?.otherSenses?.trim();
+  const root = summary?.root?.trim() || details.data?.root?.trim();
   const pb = usePlayback();
   const [hear, setHear] = useState<'idle' | 'loading' | 'playing' | 'failed'>('idle');
   const run = useRef<{ abort: AbortController; ctx: AudioContext | null; stream: WordStream | null } | null>(null);
@@ -528,11 +535,15 @@ function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: 
   };
   const hearLabel = hear === 'loading' ? 'Loading' : hear === 'playing' ? 'Stop' : 'Hear this word';
   const displayWord = g.data?.word || tapped || '';
-  const translation = g.data ? glossTranslation(g.data) : '';
+  const translation = summary?.translation?.trim() || 'Meaning';
+  const sounds = glossTransliteration(displayWord, summary?.translit?.trim() || details.data?.translit);
   return (
     <Sheet label="Word meaning" onClose={onClose}>
       <div className="gloss__top">
-        <span lang="ar" className={`ar gloss__ar${displayWord.length > 9 ? ' gloss__ar--long' : ''}`}>{displayWord}</span>
+        <div className="gloss__word">
+          <span lang="ar" dir="rtl" className={`ar gloss__ar${displayWord.length > 9 ? ' gloss__ar--long' : ''}`}>{displayWord}</span>
+          {sounds && <span className="gloss__translit">{sounds}</span>}
+        </div>
         <div className="gloss__actions">
           {tapped && (
             <button className="gloss__hear" aria-label={hearLabel} onClick={hearWord}>
@@ -545,80 +556,76 @@ function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: 
       {g.isLoading && <Skeleton lines={3} />}
       {g.error && !g.data && <MarginNote message="The meaning didn’t load." onRetry={() => g.refetch()} />}
       {hear === 'failed' && <p className="t-note" role="status">Couldn’t play that word.</p>}
-      {g.data && (
+      {summary && (
         <div className="gloss__body">
-          <div className="gloss__title">
-            <h2 className="gloss__translation">{translation}</h2>
-            {g.data.translit && g.data.translit !== translation && <span className="gloss__translit">{g.data.translit}</span>}
-          </div>
-          {g.data.meaning && <p className="gloss__meaning">{g.data.meaning}</p>}
-          <GlossBuilt summary={g.data} word={displayWord} poemId={poem.id} at={at} />
+          <h2 className="gloss__translation">{translation}</h2>
+          {meaning && <div className="gloss__copy"><span className="t-eyebrow">IN THIS LINE</span><p className="gloss__meaning">{meaning}</p></div>}
+          {details.isLoading && <div role="status" aria-label="Loading word details"><Skeleton lines={2} /></div>}
+          {needsDetails && details.isError && !details.data && <MarginNote message="The word details didn’t load." onRetry={() => details.refetch()} />}
+          {root && <GlossRoot word={tapped || displayWord} root={root} g={{
+            translation: summary.translation,
+            translit: summary.translit,
+            rootMeaning: summary.rootMeaning?.trim() || details.data?.rootMeaning,
+            built: summary.built?.trim() || details.data?.built,
+            partOfSpeech: summary.partOfSpeech?.trim() || details.data?.partOfSpeech,
+            family: summary.family?.length ? summary.family : details.data?.family,
+          }} />}
+          {otherSenses && <div className="gloss__copy"><span className="t-eyebrow">OTHER SENSES</span><p className="gloss__meaning">{otherSenses}</p></div>}
         </div>
       )}
     </Sheet>
   );
 }
 
-/** The folded "How it's built" area: the root with its family, how this word is put together, and other senses. */
-function GlossBuilt({ summary, word, poemId, at }: { summary: Gloss; word: string; poemId: string; at: { line: number; word: number } }) {
+function GlossRoot({ g, word, root }: { g: Gloss; word: string; root: string }) {
   const [open, setOpen] = useState(false);
-  const hasSavedDetails = Boolean(summary.root?.trim() || summary.rootMeaning || summary.family?.length || summary.built || summary.partOfSpeech || summary.otherSenses);
-  const details = useGloss(poemId, at.line, at.word, open && !hasSavedDetails, true);
-  const g = details.data ?? summary;
-  const root = g.root?.trim() ?? '';
   const letters = root.includes(' ') ? root.split(/\s+/) : [...root];
-  const family = (g.family ?? []).slice(0, 2);
-  const hasBuild = Boolean(root || g.rootMeaning || family.length || g.built || g.partOfSpeech);
+  // Distinct vowelled words can share all their consonants.
+  const tileKey = (text: string) => text.normalize('NFC').replaceAll('ـ', '').trim();
+  const seen = new Set([tileKey(word)]);
+  const family = (g.family ?? []).filter(({ ar, en }) => {
+    const key = tileKey(ar);
+    if (!key || !en.trim() || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 2);
   const sep = g.built?.indexOf(': ') ?? -1;
   // This word's tile stays short: the sense after ": " in `built`, at most four words, else the translation.
   const sense = sep > 0 ? g.built!.slice(sep + 2) : '';
-  const hereTile = sense ? sense.trim().replace(/^(the one who|one who|the|an?)\s+/i, '').split(/\s+/).slice(0, 4).join(' ') : glossTranslation(summary);
-  const tiles = family.length ? [...family.map((f) => ({ ...f, here: false })), { ar: word, en: hereTile, here: true }] : [];
+  const hereTile = sense ? sense.trim().replace(/^(the one who|one who|the|an?)\s+/i, '').split(/\s+/).slice(0, 4).join(' ') : glossTranslation(g);
+  const tiles = [...family.map((f) => ({ ...f, here: false })), { ar: word, en: hereTile, here: true }];
   return (
     <div className="gloss__fold">
       <button className="gloss__foldbtn" aria-expanded={open} aria-controls="gloss-built" onClick={() => setOpen(!open)}>
         <span className="gloss__foldlabel">
-          {root && <span lang="ar" className="ar gloss__rootmini">{letters.join(' ')}</span>}
-          <span>How it’s built</span>
+          <span>Explore the Root</span>
+          <span lang="ar" dir="rtl" className="ar gloss__rootmini">{letters.join(' ')}</span>
         </span>
         <Chevron size={16} style={{ transform: open ? 'rotate(-90deg)' : 'rotate(90deg)' }} />
       </button>
       {open && (
         <div id="gloss-built" className="gloss__open">
-          {details.isLoading && <div role="status" aria-label="Loading word details"><Skeleton lines={2} /></div>}
-          {details.isError && !details.data && <MarginNote message="The word details didn’t load." onRetry={() => details.refetch()} />}
-          {details.data?.meaning && details.data.meaning !== summary.meaning && <p className="gloss__meaning">{details.data.meaning}</p>}
-          {hasBuild && (
-            <div className="gloss__root">
-              {(root || g.rootMeaning) && <span className="t-eyebrow">THE ROOT{g.rootMeaning ? ` · ${g.rootMeaning.toUpperCase()}` : ''}</span>}
-              {root && <div lang="ar" dir="rtl" className="gloss__letters">{letters.map((l, i) => <span key={i}>{l}</span>)}</div>}
-              {tiles.length > 0 && (
-                <div className="gloss__tiles" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
-                  {tiles.map((t, i) => (
-                    <div key={i} className={`gloss__tile${t.here ? ' gloss__tile--here' : ''}`} data-here={t.here || undefined}>
-                      <span lang="ar" className="ar gloss__tilear">{t.ar}</span>
-                      <span className="gloss__tileen">{t.en}</span>
-                    </div>
-                  ))}
+          <div className="gloss__root">
+            <span className="t-eyebrow">THE ROOT{g.rootMeaning ? ` · ${g.rootMeaning.toUpperCase()}` : ''}</span>
+            <div lang="ar" dir="rtl" className="gloss__letters">{letters.map((l, i) => <span key={i}>{l}</span>)}</div>
+            <div className="gloss__tiles" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
+              {tiles.map((t) => (
+                <div key={t.ar} className={`gloss__tile${t.here ? ' gloss__tile--here' : ''}`} data-here={t.here || undefined}>
+                  <span lang="ar" className="ar gloss__tilear">{t.ar}</span>
+                  <span className="gloss__tileen">{t.en}</span>
                 </div>
-              )}
-              {(g.built || g.partOfSpeech) && (
-                <p className="gloss__here">
-                  {g.built
-                    ? sep > 0
-                      ? <>Here with {g.built.slice(0, sep)}: <b>{g.built.slice(sep + 2)}</b></>
-                      : <>Here: <b>{g.built}</b></>
-                    : <>Here: <b>{g.partOfSpeech?.charAt(0).toLowerCase()}{g.partOfSpeech?.slice(1)}</b></>}
-                </p>
-              )}
+              ))}
             </div>
-          )}
-          {g.otherSenses && (
-            <div className="gloss__other">
-              <span className="t-eyebrow">OTHER SENSES</span>
-              <p className="t-small">{g.otherSenses}</p>
-            </div>
-          )}
+            {(g.built || g.partOfSpeech) && (
+              <p className="gloss__here">
+                {g.built
+                  ? sep > 0
+                    ? <>Here with {g.built.slice(0, sep)}: <b>{g.built.slice(sep + 2)}</b></>
+                    : <>Here: <b>{g.built}</b></>
+                  : <>Here: <b>{g.partOfSpeech?.charAt(0).toLowerCase()}{g.partOfSpeech?.slice(1)}</b></>}
+              </p>
+            )}
+          </div>
         </div>
       )}
     </div>

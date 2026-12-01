@@ -100,7 +100,7 @@ test.describe('Area 2 · Reading', () => {
     await page.locator("[data-line='1'] [data-word='2']").click();
     const s = page.getByRole('dialog', { name: 'Word meaning' });
     await expect(s.getByText(/the walls of Layla/)).toBeVisible();
-    await expect(s.getByRole('button', { name: /How it’s built/ })).toHaveAttribute('aria-expanded', 'false');
+    await expect(s.getByRole('button', { name: /Explore the Root/ })).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('.word--selected')).toHaveCount(1);
   });
 
@@ -375,14 +375,14 @@ test.describe('Area 2 · Reading', () => {
     await expect(s.getByRole('button', { name: 'Hear this word' })).toBeVisible();
   });
 
-  test('2.6 How it’s built unfolds the root, its family, how the word is put together, and other senses', async ({ page }) => {
+  test('2.6 Explore the Root unfolds the family and keeps other senses visible', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.locator("[data-line='1'] [data-word='2']").click();
     const s = page.getByRole('dialog', { name: 'Word meaning' });
     await expect(s.getByText('THE ROOT')).toHaveCount(0);
-    await expect(s.getByText('OTHER SENSES')).toHaveCount(0);
-    const fold = s.getByRole('button', { name: /How it’s built/ });
+    await expect(s.getByText('OTHER SENSES')).toBeVisible();
+    const fold = s.getByRole('button', { name: /Explore the Root/ });
     await fold.click();
     await expect(fold).toHaveAttribute('aria-expanded', 'true');
     await expect(s.getByText('THE ROOT · BEING SOLID')).toBeVisible();
@@ -392,7 +392,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(s.getByText('OTHER SENSES')).toBeVisible();
     await expect(page.getByText('Written by the guide')).toHaveCount(0);
     await fold.click();
-    await expect(s.getByText('OTHER SENSES')).toHaveCount(0);
+    await expect(s.getByText('OTHER SENSES')).toBeVisible();
   });
 
   test('2.6 the sheet fits a 390px screen with the longest word, folded and unfolded, and Hear this word is a real button', async ({ page }) => {
@@ -412,7 +412,7 @@ test.describe('Area 2 · Reading', () => {
       return { scroll: el.scrollWidth <= el.clientWidth, wide: wide.length };
     });
     expect(await fits()).toEqual({ scroll: true, wide: 0 });
-    await s.getByRole('button', { name: /How it’s built/ }).click();
+    await s.getByRole('button', { name: /Explore the Root/ }).click();
     await expect(s.getByText('OTHER SENSES')).toBeVisible();
     expect(await fits()).toEqual({ scroll: true, wide: 0 });
   });

@@ -412,11 +412,16 @@
   gap: 18px;
   min-width: 0;
 }
-.gloss__title {
+.gloss__word,
+.gloss__copy {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+}
+.gloss__word {
+  align-items: flex-start;
+  gap: 0;
 }
 .gloss__translit {
   overflow-wrap: anywhere;
@@ -534,12 +539,4 @@
 .gloss__here b {
   font-weight: 400;
   color: var(--c-text);
-}
-.gloss__other {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.gloss__other p {
-  margin: 0;
 }

@@ -93,7 +93,7 @@
       "steps": [
         { "click": "[data-line='1'] [data-word='2']" },
         { "wait": 300 },
-        { "click": "button[aria-expanded]:has-text(\"built\")" },
+        { "click": "button[aria-expanded]:has-text(\"Explore the Root\")" },
         { "wait": 200 }
       ]
     },

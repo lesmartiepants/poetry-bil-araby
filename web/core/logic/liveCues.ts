@@ -1,4 +1,5 @@
 import { words } from './arabic';
+import { fillLiveCues } from './cueFill';
 import { alignTranscriptTimings, type TranscriptWordTiming } from '../../../src/utils/alignTranscriptTimings.js';
 import { applyLiveTimingProfile, DEFAULT_LIVE_TIMING_PROFILE } from '../../../src/utils/liveTimingProfiles.js';
 
@@ -54,7 +55,7 @@ export function prepareLiveCues(lines: string[], fromLine: number) {
     update(timings: TranscriptWordTiming[]) { updated = timings; },
     read() {
       if (updated) {
-        cues = alignLiveCues(verseWords, updated, fromLine);
+        cues = fillLiveCues(alignLiveCues(verseWords, updated, fromLine), verseWords, fromLine);
         updated = undefined;
       }
       return cues;

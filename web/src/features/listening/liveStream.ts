@@ -1,8 +1,11 @@
 // Gemini Live streaming playback, ported from the old app (src/utils/liveAudioStream.js).
 // The server forwards each PCM chunk (16-bit mono, 24 kHz) as a server-sent event; every chunk is
 // scheduled into Web Audio the moment it arrives, so the first sound does not wait for the whole recitation.
-// Live sends no word timings here, so the verse is estimated from the audio clock and Arabic letter counts.
+// The server also sends estimates derived from Gemini's transcript. Fall back to verse timing until they arrive.
 import { api } from '@core/api';
+import { normalizeArabic } from '@core/logic/arabic';
+import type { TranscriptWordTiming } from '../../../../src/utils/alignTranscriptTimings.js';
+import { liveCuePosition, prepareLiveCues, type LiveCue } from '@core/logic/liveCues';
 
 const RATE = 24000;
 /** Seconds per Arabic letter while the length is still unknown; replaced by the real figure once the stream ends. */
@@ -53,7 +56,16 @@ function toInt16(b64: string): Int16Array {
   return new Int16Array(bytes.buffer, 0, Math.floor(bin.length / 2));
 }
 
-type Event = { meta?: unknown; chunk?: string; transcript?: string; done?: boolean; error?: string };
+type Event = {
+  meta?: unknown;
+  chunk?: string;
+  transcript?: string;
+  partialTimings?: TranscriptWordTiming[];
+  wordTimings?: TranscriptWordTiming[];
+  done?: boolean;
+  reason?: string;
+  error?: string;
+};
 async function readEvents(body: ReadableStream<Uint8Array>, on: (e: Event) => void) {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -74,13 +86,80 @@ async function readEvents(body: ReadableStream<Uint8Array>, on: (e: Event) => vo
   }
 }
 
+const WORD_INSTRUCTION = 'Pronounce the single Arabic word in the user message exactly once. Use clear Modern Standard Arabic and respect its vowel marks. Begin directly with the word and stop after it. No introduction, explanation, translation, repetition, or extra speech.';
+const wordText = (text: string) => text.trim().replace(/^\p{P}+|\p{P}+$/gu, '');
+const comparableWord = (text: string) => normalizeArabic(wordText(text).replace(/\p{Cf}/gu, ''));
+
+/** Buffer the word until the transcript confirms that no other speech would play. */
+export async function openWordStream(word: string, voice: string, abort: AbortController, audio: AudioContext) {
+  const text = wordText(word);
+  const expected = comparableWord(text);
+  if (!/^\p{Script=Arabic}+$/u.test(expected)) throw new Error('Expected one Arabic word');
+
+  const { signal } = abort;
+  const res = await api.tts.live(text, voice, signal, WORD_INSTRUCTION);
+  const chunks: Int16Array[] = [];
+  let samples = 0;
+  let transcript = '';
+  let complete = false;
+  let streamError: string | undefined;
+  await readEvents(res.body!, (event) => {
+    if (signal.aborted) return;
+    if (event.chunk) {
+      const chunk = toInt16(event.chunk);
+      samples += chunk.length;
+      if (samples > RATE * 6) { abort.abort(); return; }
+      chunks.push(chunk);
+    } else if (event.transcript) {
+      transcript += event.transcript;
+    } else if (event.done) {
+      complete = !event.reason || event.reason === 'complete';
+    } else if (event.error) {
+      streamError = event.error;
+    }
+  });
+  signal.throwIfAborted();
+  if (streamError || !complete || !samples || comparableWord(transcript) !== expected) {
+    throw new Error('The recording did not finish with just the selected word');
+  }
+
+  const buffer = audio.createBuffer(1, samples, RATE);
+  const channel = buffer.getChannelData(0);
+  let offset = 0;
+  for (const chunk of chunks) {
+    for (const sample of chunk) channel[offset++] = sample / 32768;
+  }
+
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+  let playing = false;
+  let ended: (() => void) | undefined;
+  let failed: (() => void) | undefined;
+  source.onended = () => { playing = false; ended?.(); };
+  return {
+    play() {
+      source.connect(audio.destination);
+      source.start();
+      playing = true;
+      void audio.resume().catch(() => failed?.());
+    },
+    stop() {
+      source.onended = null;
+      if (playing) { source.stop(); playing = false; }
+      source.disconnect();
+    },
+    onEnded(cb: () => void) { ended = cb; },
+    onFail(cb: () => void) { failed = cb; },
+  };
+}
+
 export interface LiveStream {
   /** The first line this stream reads from (it starts where the listener is). */
   fromLine: number;
   play(): void;
   pause(): void;
-  /** The line the audio clock is on, estimated from letters (absolute index in the poem). */
-  line(): number;
+  /** The verse and, where available, the word at the audio playhead. */
+  position(): { line: number; word: number };
   /** Seconds of audio played so far. */
   elapsed(): number;
   /** Every chunk has arrived. */
@@ -90,7 +169,7 @@ export interface LiveStream {
   /** Fires once if the audio turns out not to be the recitation (a refusal, or far too short). The stream has already stopped. */
   onFail(cb: () => void): void;
   /** The whole recitation as a WAV once complete and read from line 0, otherwise null. */
-  wav(): { blob: Blob; starts: number[] } | null;
+  wav(): { blob: Blob; starts: number[]; cues: LiveCue[] } | null;
   stop(): void;
   /** Milliseconds from the request to the first scheduled sound (for diagnostics). */
   firstSoundMs: number;
@@ -106,6 +185,9 @@ export async function openLiveStream(lines: string[], fromLine: number, voice: s
   if (!audio) throw new Error('no Web Audio');
   const t0 = performance.now();
   const spoken = lines.slice(fromLine);
+  const lineWeights = spoken.map(letters);
+  const totalWeight = lineWeights.reduce((sum, count) => sum + count, 0);
+  const liveCues = prepareLiveCues(spoken, fromLine);
   const res = await api.tts.live(spoken.join('\n'), voice, abort.signal);
 
   const chunks: Int16Array[] = [];
@@ -120,7 +202,7 @@ export async function openLiveStream(lines: string[], fromLine: number, voice: s
   let endCb: (() => void) | null = null;
   let failCb: (() => void) | null = null;
   let heard = '';
-  const expected = lines.slice(fromLine).reduce((n, l) => n + letters(l), 0) / 3.5; // seconds, at about 3.5 letters a second
+  const expected = totalWeight / 3.5; // seconds, at about 3.5 letters a second
   const sources = new Set<AudioBufferSourceNode>();
   const out = audio.createGain();
   out.connect(audio.destination);
@@ -160,19 +242,18 @@ export async function openLiveStream(lines: string[], fromLine: number, voice: s
     pause: () => { if (!stopped) void audio.suspend(); },
     elapsed: () => (startAt < 0 ? 0 : Math.max(0, audio.currentTime - startAt - gap)),
     complete: () => inputDone,
-    line() {
+    position() {
       const total = inputDone ? samples / RATE : null;
-      const w = spoken.map(letters);
-      const sum = w.reduce((a, b) => a + b, 0);
-      const spl = total ? total / sum : GUESS_SECONDS_PER_LETTER;
+      const spl = total ? total / totalWeight : GUESS_SECONDS_PER_LETTER;
       const t = this.elapsed();
       let at = 0;
       let idx = 0;
-      for (let i = 0; i < w.length; i++) {
-        if (at <= t + 0.05) idx = i;
-        at += w[i] * spl;
+      for (let i = 0; i < lineWeights.length; i++) {
+        if (at > t + 0.05) break;
+        idx = i;
+        at += lineWeights[i] * spl;
       }
-      return fromLine + idx;
+      return liveCuePosition(liveCues.read(), t, fromLine + idx);
     },
     onEnded: (cb) => { endCb = cb; },
     onFail: (cb) => { failCb = cb; },
@@ -181,7 +262,7 @@ export async function openLiveStream(lines: string[], fromLine: number, voice: s
       const all = new Int16Array(samples);
       let o = 0;
       for (const c of chunks) { all.set(c, o); o += c.length; }
-      return { blob: pcmToWav(all), starts: startsByLetters(lines, samples / RATE) };
+      return { blob: pcmToWav(all), starts: startsByLetters(lines, samples / RATE), cues: liveCues.read() };
     },
     stop() {
       stopped = true;
@@ -202,7 +283,10 @@ export async function openLiveStream(lines: string[], fromLine: number, voice: s
         heard += e.transcript;
         // A recitation is Arabic. Plain English words mean the model declined and read out an apology.
         if (/[A-Za-z]{4,}/.test(heard) && first) { stream.stop(); failCb?.(); }
+      } else if (e.partialTimings) {
+        liveCues.update(e.partialTimings);
       } else if (e.done) {
+        if (e.wordTimings?.length) liveCues.update(e.wordTimings);
         inputDone = true;
         if (!first) bad(new Error('live: no audio'));
         // Backstop: audio far shorter than the poem needs (a quarter of the expected length) is not the poem.

@@ -1,5 +1,5 @@
 // Design-system primitives. They know nothing about poetry.
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { Back, Mark } from './icons';
 import { useDismissable } from './dismissable';
 
@@ -87,16 +87,35 @@ export function Sheet({ label, onClose, children, height }: { label: string; onC
   );
 }
 
-/** A non-modal, contextual introduction to an action. Position it above its trigger. */
-export function WalkthroughHint({ visible, children, onAction, onDismiss }: {
-  visible: boolean; children: ReactNode; onAction: () => void; onDismiss: () => void;
+/** A contextual action beside its anchor button. The parent positions both. */
+export function WalkthroughHint({ anchor, align, children, onAction, onDismiss }: {
+  anchor: RefObject<HTMLButtonElement>; align?: 'start'; children: ReactNode;
+  onAction: () => void; onDismiss: () => void;
 }) {
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const onOutsideClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Node)) return;
+      if (!button.current?.contains(event.target) && !anchor.current?.contains(event.target)) onDismiss();
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (document.activeElement === button.current) anchor.current?.focus({ preventScroll: true });
+      onDismiss();
+    };
+    document.addEventListener('click', onOutsideClick, true);
+    document.addEventListener('keydown', onEscape);
+    return () => {
+      document.removeEventListener('click', onOutsideClick, true);
+      document.removeEventListener('keydown', onEscape);
+    };
+  }, [anchor, onDismiss]);
+
   return (
-    <div className="walkthrough-hint" data-visible={visible || undefined} aria-hidden={!visible || undefined}
-      {...(!visible ? { inert: '' } : {})}>
-      <button type="button" className="walkthrough-hint__copy" onClick={onAction}>{children}</button>
-      <button type="button" className="walkthrough-hint__close" aria-label="Dismiss hint" onClick={onDismiss}>×</button>
-    </div>
+    <button ref={button} type="button" className="walkthrough-hint" data-align={align} onClick={() => {
+      anchor.current?.focus({ preventScroll: true });
+      onAction();
+    }}>{children}</button>
   );
 }
 

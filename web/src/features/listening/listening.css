@@ -17,6 +17,10 @@
   z-index: 25;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
+.player__mark-anchor {
+  position: relative;
+  flex: none;
+}
 .player__mark {
   flex: none;
   width: 48px;
@@ -100,14 +104,20 @@
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 4px color-mix(in srgb, currentColor 45%, transparent);
-  offset-path: path("M11 1 L13.3 5.6 L18 4 L16.4 8.7 L21 11 L16.4 13.3 L18 18 L13.3 16.4 L11 21 L8.7 16.4 L4 18 L5.6 13.3 L1 11 L5.6 8.7 L4 4 L8.7 5.6 Z");
+  offset-path: path(
+    'M11 1 L13.3 5.6 L18 4 L16.4 8.7 L21 11 L16.4 13.3 L18 18 L13.3 16.4 L11 21 L8.7 16.4 L4 18 L5.6 13.3 L1 11 L5.6 8.7 L4 4 L8.7 5.6 Z'
+  );
   animation: player-star-trace 2.75s linear infinite;
 }
 @keyframes player-star-trace {
-  to { offset-distance: 100%; }
+  to {
+    offset-distance: 100%;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .player__loading::after { animation: none; }
+  .player__loading::after {
+    animation: none;
+  }
 }
 .voice-group {
   font-size: 10px;

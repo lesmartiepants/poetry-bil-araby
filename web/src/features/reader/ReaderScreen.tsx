@@ -1,16 +1,20 @@
 // Area 2 · Reading (2.1–2.18) and the reader side of listening (3.7).
-import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
 import { transliterate } from '@core/logic/transliterate';
-import type { Poem } from '@core/types';
+import { glossTranslation } from '@core/logic/gloss';
+import { words } from '@core/logic/arabic';
+import { nextFold, type FoldState } from '@core/logic/scroll';
+import type { Gloss, Poem } from '@core/types';
 import { readJSON, writeJSON } from '@core/storage';
 import { DEFAULT_VOICE } from '@core/voices';
 import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch, WalkthroughHint } from '@ds/primitives';
-import { TAB_ROOTS, readerOwner, useGoBack } from '@components/navigation';
-import { Back, Heart, Lamp, Mark, Pause, Play, Share } from '@ds/icons';
+import { TAB_ROOTS, endProgrammaticScroll, isProgrammaticScroll, readerOwner, restoreScroll, useGoBack } from '@components/navigation';
+import { forgetListening, forgetUnless, readReaderScroll, recallListening, rememberListening, saveReaderScroll } from '@components/listenMemory';
+import { Back, Chevron, Close, Heart, Lamp, Mark, Pause, Play, Share, Spinner, Stop } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
 import { useOverlay } from '@components/overlays';
 import { usePlayback } from '@components/playback';
@@ -18,24 +22,39 @@ import { logEvent } from '@components/devlog';
 import { useReadAlongScroll } from './useReadAlongScroll';
 import './reader.css';
 
-const INSIGHTS_HINT_KEY = 'reader.insightsHint.v1';
-let insightsHintSeen = false;
+/** Playback controls for the verified word recording. */
+export interface WordStream { play(): void; stop(): void; onEnded(cb: () => void): void; onFail(cb: () => void): void }
+export type SpeakWord = (word: string, voice: string, abort: AbortController, ctx: AudioContext) => Promise<WordStream>;
 
-function hasSeenInsightsHint() {
-  return insightsHintSeen || readJSON(INSIGHTS_HINT_KEY, false);
+// The old Insights key recorded impressions. These keys only record opening an action.
+const INSIGHTS_HINT_KEY = 'reader.insightsHintEngaged.v1';
+const MARK_HINT_KEY = 'reader.markHintEngaged.v1';
+const MARK_HINT_TEXT = 'Listen, save, share, and more';
+const engagedHints = new Set<string>();
+
+function hasEngagedWithHint(key: string) {
+  return engagedHints.has(key) || readJSON(key, false);
 }
 
-function rememberInsightsHint() {
-  insightsHintSeen = true;
-  writeJSON(INSIGHTS_HINT_KEY, true);
+function rememberHintEngagement(key: string) {
+  engagedHints.add(key);
+  writeJSON(key, true);
 }
 
-export interface PlayerSlotProps { poem: Poem; onMark: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
+interface MarkHintProps { text: string; onDismiss: () => void }
+export interface PlayerSlotProps { poem: Poem; onMark: () => void; onRetry: () => void; markHint?: MarkHintProps }
 
 type JourneyEndProps = { slug: string; step: number; atEnd: boolean };
 
-export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNavigation, JourneyEnd }: {
-  id: string; Player: ComponentType<PlayerSlotProps>; defaultVoice: string; devLongPress?: HTMLAttributes<HTMLElement>; endNavigation: (visible: boolean) => ReactNode;
+/** True when this page load is a reload that landed on a poem: only then does the scroll position come back by itself. */
+let reloadRestorable = typeof window !== 'undefined'
+  && (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload'
+  && /\/p\/[^/?#]+/.test(location.pathname + location.hash);
+
+export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigation, JourneyEnd }: {
+  id: string; Player: ComponentType<PlayerSlotProps>; speakWord: SpeakWord; defaultVoice: string;
+  /** `visible`: the tab bar is up; `raised`: the fan is open, so the bar rides over its scrim. */
+  endNavigation: (visible: boolean, raised: boolean) => ReactNode;
   JourneyEnd: ComponentType<JourneyEndProps>;
 }) {
   const poemQ = usePoem(id);
@@ -44,14 +63,22 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const goBack = useGoBack();
   const pb = usePlayback();
   const [sheet, setSheet] = useState<'none' | 'aa' | 'insights' | 'fan'>('none');
-  const [hint, setHint] = useState<'pending' | 'visible' | 'hidden'>(() => hasSeenInsightsHint() ? 'hidden' : 'pending');
+  const [insightsHint, setInsightsHint] = useState<'pending' | 'visible' | 'hidden'>(() => hasEngagedWithHint(INSIGHTS_HINT_KEY) ? 'hidden' : 'pending');
+  const [markEngaged, setMarkEngaged] = useState(() => hasEngagedWithHint(MARK_HINT_KEY));
+  const [markHintDismissed, setMarkHintDismissed] = useState(false);
+  const markButton = useRef<HTMLButtonElement>(null);
+  const dismissInsightsHint = useCallback(() => setInsightsHint('hidden'), []);
+  const dismissMarkHint = useCallback(() => setMarkHintDismissed(true), []);
   const [gloss, setGloss] = useState<{ line: number; word: number } | null>(null);
-  const [verseMenu, setVerseMenu] = useState<number | null>(null);
+  const [verseMenu, setVerseMenu] = useState<{ line: number; word?: number } | null>(null);
   const reader = useRef<HTMLDivElement>(null);
   const poemEnd = useRef<HTMLDivElement>(null);
   const [endInView, setEndInView] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [scrollingUp, setScrollingUp] = useState(false);
+  // The dock folds into the mark on the way down and the tab bar goes with it; a deliberate scroll up brings both back.
+  const [folded, setFolded] = useState(false);
+  // The mark is the way out: tapping it brings the tab bar up, and it stays until the next scroll down.
+  const [pinned, setPinned] = useState(false);
   const [progress, setProgress] = useState(0);
   const overlayOpen = useOverlay((s) => s.overlay !== null);
   const open = useOverlay((s) => s.open);
@@ -59,49 +86,108 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const keeps = useKeeps().data;
   const inv = useInvalidate();
 
+  // The dock folds into the mark on the way down and the tab bar goes with it; a deliberate scroll up brings both back.
+  // Scrolls the app makes itself (restoring a position, following the voice) never count.
   useEffect(() => {
-    let previousY = window.scrollY;
+    let fold: FoldState = { folded: false, lastY: window.scrollY, up: 0 };
+    let down = 0;
+    let saver: number | undefined;
     let previousHeight = document.documentElement.scrollHeight;
     const on = () => {
       const height = document.documentElement.scrollHeight;
       const max = Math.max(0, height - window.innerHeight);
       const y = Math.min(max, Math.max(0, window.scrollY));
-      const delta = y - previousY;
-      // Ignore small scroll adjustments from loading Guide cards or fonts.
-      const layoutAdjustment = height !== previousHeight && Math.abs(delta) <= Math.max(48, Math.abs(height - previousHeight));
-      if (y === 0 || (delta !== 0 && !layoutAdjustment)) setScrollingUp(y !== 0 && delta < 0);
-      if (y > 0 && delta !== 0 && !layoutAdjustment) setHint('hidden');
-      previousY = y;
+      const delta = y - fold.lastY;
+      // Content that shrinks (loading cards, fonts) can pull the page up on its own; that is not the reader scrolling.
+      const layoutAdjustment = height < previousHeight && delta < 0 && y >= max - 1 && Math.abs(delta) <= previousHeight - height;
       previousHeight = height;
       setScrolled(y > 80);
       setProgress(max > 0 ? Math.round((y / max) * 100) : 0);
+      if (isProgrammaticScroll() || layoutAdjustment) { fold = { ...fold, lastY: y, up: 0 }; down = 0; return; }
+      if (y > 0 && delta !== 0) setInsightsHint('hidden');
+      down = delta > 0 ? down + delta : 0;
+      fold = nextFold(fold, y);
+      setFolded(fold.folded);
+      if (down >= 16) setPinned(false);
+      window.clearTimeout(saver);
+      saver = window.setTimeout(() => saveReaderScroll(id, window.scrollY), 120);
     };
+    const hand = () => endProgrammaticScroll();
     on();
     window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
+    window.addEventListener('wheel', hand, { passive: true });
+    window.addEventListener('touchmove', hand, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', on);
+      window.removeEventListener('wheel', hand);
+      window.removeEventListener('touchmove', hand);
+      window.clearTimeout(saver);
+    };
+  }, [id, poemQ.data?.id]); // re-armed once the poem has rendered, so its first layout is not mistaken for a scroll adjustment
   useEffect(() => {
     const end = poemEnd.current;
     if (!end) return;
-    // Reveal the tabs as the end of the reading comes into view above the controls.
+    // The tab bar is always in view once the end of the reading is above the controls.
     const observer = new IntersectionObserver(([entry]) => {
       setEndInView(entry.isIntersecting);
     }, { rootMargin: '0px 0px -174px 0px' });
     observer.observe(end);
     return () => observer.disconnect();
   }, [poemQ.data]);
-  useEffect(() => () => pb.send({ type: 'STOP' }), [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Leaving the poem stops the sound; where it stopped is remembered, so coming back shows it paused there.
+  const poemKey = useRef<string>();
+  useEffect(() => () => {
+    const s = usePlayback.getState();
+    if (s.poemId && s.poemId === poemKey.current && s.status !== 'idle') rememberListening({ poemId: s.poemId, line: s.line, voice: s.voice });
+    s.send({ type: 'STOP' });
+  }, [id]);
 
   const poemId = poemQ.data?.id;
+  const lineCount = poemQ.data?.lines.length ?? 0;
+  poemKey.current = poemId;
+  // Coming back to a poem you were listening to: the player is there, paused at that line (Resume plays on).
+  useEffect(() => {
+    if (!poemId) return;
+    forgetUnless(poemId);
+    const m = recallListening(poemId);
+    const s = usePlayback.getState();
+    if (m && s.status === 'idle') s.send({ type: 'RESTORE', poemId, lineCount, voice: m.voice, line: m.line });
+  }, [poemId, lineCount]);
+  // The memory is spent once the listener picks the recitation up again, or it ends.
+  useEffect(() => {
+    if (pb.poemId === poemId && poemId && !pb.restored && (pb.status === 'idle' || pb.status === 'loading' || pb.status === 'playing')) forgetListening();
+  }, [pb.poemId, pb.status, pb.restored, poemId]);
+  // A reload lands where the poem was left.
+  useEffect(() => {
+    if (!poemId || !reloadRestorable) return;
+    reloadRestorable = false;
+    const y = readReaderScroll(id);
+    if (y > 0) restoreScroll(y);
+  }, [poemId, id]);
   useReadAlongScroll(reader, poemId && pb.poemId === poemId && pb.status === 'playing' ? pb.line : null);
   const listening = Boolean(poemId && pb.poemId === poemId && pb.status !== 'idle');
-  const canShowHint = Boolean(poemId && !listening && !scrolled && sheet === 'none' && !gloss && verseMenu === null && !overlayOpen);
+  const foldedFanOpen = sheet === 'fan' && !listening;
+  // The tab bar follows the scroll. The end, the fan, and the mark can also bring it up.
+  const atEnd = progress > 0 && endInView;
+  const showEndNavigation = !folded || pinned || atEnd || foldedFanOpen;
+  const showMark = folded || foldedFanOpen;
+  const controlsClear = Boolean(poemId && sheet === 'none' && !gloss && verseMenu === null && !overlayOpen);
+  const canShowInsightsHint = controlsClear && !listening && !scrolled && !showMark;
+  const markHintEligible = folded && (!listening || !showEndNavigation);
+  const markHint = controlsClear && markHintEligible && !markEngaged && !markHintDismissed
+    ? { text: MARK_HINT_TEXT, onDismiss: dismissMarkHint }
+    : undefined;
+
   useEffect(() => {
-    if (!canShowHint) {
-      if (hint === 'visible') setHint('hidden');
+    if (!markHintEligible) setMarkHintDismissed(false);
+  }, [markHintEligible]);
+
+  useEffect(() => {
+    if (!canShowInsightsHint) {
+      if (insightsHint === 'visible') setInsightsHint('hidden');
       return;
     }
-    if (hint !== 'pending') return;
+    if (insightsHint !== 'pending') return;
 
     let timer: number | undefined;
     const schedule = () => {
@@ -109,12 +195,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
       if (document.hidden) return;
       timer = window.setTimeout(() => {
         if (window.scrollY > 0) return;
-        if (hasSeenInsightsHint()) {
-          setHint('hidden');
-          return;
-        }
-        rememberInsightsHint();
-        setHint('visible');
+        setInsightsHint(hasEngagedWithHint(INSIGHTS_HINT_KEY) ? 'hidden' : 'visible');
       }, 560);
     };
     schedule();
@@ -123,7 +204,7 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', schedule);
     };
-  }, [canShowHint, hint]);
+  }, [canShowInsightsHint, insightsHint]);
   const openedPoem = useRef<string>();
   useEffect(() => {
     if (!poemId || poemId === openedPoem.current) return;
@@ -144,15 +225,21 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
   const poem = poemQ.data;
   const marks = prefs?.vowelMarks ?? true;
   const under = prefs?.under ?? 'english';
-  const showEndNavigation = progress > 0 && endInView && !scrollingUp;
-  const foldedFanOpen = sheet === 'fan' && !listening;
+  const openMarkActions = () => {
+    if (!markEngaged) {
+      rememberHintEngagement(MARK_HINT_KEY);
+      setMarkEngaged(true);
+    }
+    setPinned(true);
+    setSheet('fan');
+  };
 
   const startListening = (fromLine = 0) => {
     pb.send({ type: 'PLAY', poemId: poem.id, lineCount: poem.lines.length, voice: pb.voice !== DEFAULT_VOICE ? pb.voice : defaultVoice, fromLine });
     setSheet('none');
   };
   const onWord = (line: number, word: number) => {
-    if (listening) return setVerseMenu(line);
+    if (listening) return setVerseMenu({ line, word });
     if (prefs?.tapWord !== false) {
       logEvent({ kind: 'user', source: 'app', label: 'Gloss', text: `Tapped word ${word + 1} on line ${line + 1}` });
       setGloss({ line, word });
@@ -165,10 +252,15 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
     showToast({ text: 'Removed from your diwan', undo: async () => { await api.keeps.keep(poem.id); inv(qk.keeps, qk.lists); } });
   };
   const actions = {
-    listen: () => (listening ? pb.send(pb.status === 'playing' ? { type: 'PAUSE' } : { type: 'RESUME' }) : startListening()),
+    listen: () => {
+      if (!listening) return startListening();
+      if (pb.status === 'loading') return pb.send({ type: 'STOP' }); // the spinner cancels
+      if (pb.status === 'error') return startListening(pb.line);
+      pb.send(pb.status === 'playing' ? { type: 'PAUSE' } : { type: 'RESUME' });
+    },
     insights: () => {
-      rememberInsightsHint();
-      setHint('hidden');
+      rememberHintEngagement(INSIGHTS_HINT_KEY);
+      dismissInsightsHint();
       logEvent({ kind: 'user', source: 'app', label: 'Insights', text: `Tapped Insights for poem ${poem.id}` });
       setSheet('insights');
     },
@@ -193,38 +285,39 @@ export function ReaderScreen({ id, Player, defaultVoice, devLongPress, endNaviga
       <main className="reader__verses">
         {poem.lines.map((l, i) => (
           <Verse key={i} line={l} index={i} showMarks={marks} under={under} translit={under === 'sounds' ? transliterate(l.ar) : undefined}
-            active={listening ? pb.line === i : undefined} wordAt={listening ? (i === pb.line ? pb.word : i < pb.line ? 99 : -2) : undefined}
-            dimmed={listening && i !== pb.line} selectedWord={gloss?.line === i ? gloss.word : undefined} onWord={(w) => onWord(i, w)} onLine={listening ? () => setVerseMenu(i) : undefined} />
+            active={listening ? pb.line === i : undefined} wordAt={listening ? (i === pb.line ? pb.word : i < pb.line ? Infinity : -2) : undefined}
+            dimmed={listening && i !== pb.line} selectedWord={gloss?.line === i ? gloss.word : verseMenu?.line === i ? verseMenu.word : undefined} onWord={(w) => onWord(i, w)} onLine={listening ? () => setVerseMenu({ line: i }) : undefined} />
         ))}
         {listening && pb.status === 'error' && <MarginNote message="The recitation won’t load." onRetry={() => startListening(pb.line)} />}
       </main>
       <div ref={poemEnd}>
         <EndOfPoem poem={poem} JourneyEnd={JourneyEnd} />
       </div>
-      {endNavigation(showEndNavigation || foldedFanOpen)}
+      {endNavigation(showEndNavigation, sheet === 'fan')}
 
       {listening ? (
-        <Player poem={poem} onMark={() => setSheet('fan')} devLongPress={devLongPress} />
-      ) : foldedFanOpen || showEndNavigation || (scrolled && !scrollingUp) ? (
+        <Player poem={poem} onMark={openMarkActions} markHint={markHint} onRetry={() => startListening(pb.line)} />
+      ) : showMark ? (
         <div className="reader__fold">
-          <button className="reader__mark" aria-label={foldedFanOpen ? 'Close actions' : 'Actions'} aria-expanded={foldedFanOpen}
-            onClick={() => setSheet(foldedFanOpen ? 'none' : 'fan')} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
+          <button ref={markButton} className="reader__mark" aria-label={foldedFanOpen ? 'Close actions' : 'Actions'} aria-expanded={foldedFanOpen}
+            onClick={foldedFanOpen ? () => setSheet('none') : openMarkActions}><Mark size={34} colour="var(--c-accent)" /></button>
+          {markHint && <WalkthroughHint anchor={markButton} onAction={openMarkActions} onDismiss={markHint.onDismiss}>{markHint.text}</WalkthroughHint>}
           <span className="reader__progress" aria-hidden><span style={{ width: `${progress}%` }} /></span>
         </div>
       ) : (
-        <Dock {...actions} listening={false} kept={kept} devLongPress={devLongPress}
-          hintVisible={canShowHint && hint === 'visible'} onDismissHint={() => setHint('hidden')} />
+        <Dock {...actions} listening={false} kept={kept}
+          hintVisible={canShowInsightsHint && insightsHint === 'visible'} onDismissHint={dismissInsightsHint} />
       )}
 
-      {sheet === 'fan' && <Fan {...actions} folded={foldedFanOpen} kept={kept} listening={listening && pb.status === 'playing'} onClose={() => setSheet('none')} />}
+      {sheet === 'fan' && <Fan {...actions} folded={foldedFanOpen} kept={kept} listening={listening && pb.status === 'playing'} loading={listening && pb.status === 'loading'} onClose={() => setSheet('none')} />}
       {sheet === 'aa' && <AaSheet onClose={() => setSheet('none')} />}
       {sheet === 'insights' && <InsightsSheet poem={poem} onClose={() => setSheet('none')} />}
-      {gloss && <GlossSheet poem={poem} at={gloss} onClose={() => setGloss(null)} />}
+      {gloss && <GlossSheet poem={poem} at={gloss} speakWord={speakWord} onClose={() => setGloss(null)} />}
       {verseMenu !== null && (
         <Sheet label="This verse" onClose={() => setVerseMenu(null)}>
-          <p lang="ar" dir="rtl" className="ar" style={{ margin: 0, fontSize: 22, textAlign: 'right' }}>{poem.lines[verseMenu].ar}</p>
-          <button className="btn btn--primary btn--block" onClick={() => { pb.send({ type: 'SEEK_LINE', line: verseMenu }); setVerseMenu(null); }}>Play from here</button>
-          <button className="btn btn--block" onClick={() => { setGloss({ line: verseMenu, word: 0 }); setVerseMenu(null); }}>Meaning</button>
+          <p lang="ar" dir="rtl" className="ar" style={{ margin: 0, fontSize: 22, textAlign: 'right' }}>{poem.lines[verseMenu.line].ar}</p>
+          <button className="btn btn--primary btn--block" onClick={() => { pb.send({ type: 'SEEK_LINE', line: verseMenu.line }); setVerseMenu(null); }}>Play from here</button>
+          <button className="btn btn--block" onClick={() => { setGloss({ line: verseMenu.line, word: verseMenu.word ?? 0 }); setVerseMenu(null); }}>Meaning</button>
         </Sheet>
       )}
     </div>
@@ -252,24 +345,20 @@ function ReaderBackdrop() {
 
 type Actions = { listen: () => void; insights: () => void; keep: () => void; share: () => void; aa: () => void; listening: boolean; kept: boolean };
 
-function Dock({ listen, insights, keep, share, kept, devLongPress, hintVisible, onDismissHint }: Actions & {
-  devLongPress?: HTMLAttributes<HTMLElement>; hintVisible: boolean; onDismissHint: () => void;
+function Dock({ listen, insights, keep, share, kept, hintVisible, onDismissHint }: Actions & {
+  hintVisible: boolean; onDismissHint: () => void;
 }) {
   const insightsButton = useRef<HTMLButtonElement>(null);
-  const fromHint = (action: () => void) => {
-    insightsButton.current?.focus({ preventScroll: true });
-    action();
-  };
   return (
-    <nav aria-label="Poem actions" className="dock" {...devLongPress}>
+    <nav aria-label="Poem actions" className="dock">
       <button className="dock__btn" onClick={listen}><Play size={14} /> LISTEN</button>
-      <div className="dock__insights" onKeyDown={(event) => {
-        if (event.key === 'Escape' && hintVisible) fromHint(onDismissHint);
-      }}>
+      <div className="dock__insights">
         <button ref={insightsButton} className="dock__btn" onClick={insights} aria-haspopup="dialog"><Lamp size={18} /> INSIGHTS</button>
-        <WalkthroughHint visible={hintVisible} onAction={() => fromHint(insights)} onDismiss={() => fromHint(onDismissHint)}>
-          See what the poem means and learn about who wrote it.
-        </WalkthroughHint>
+        {hintVisible && (
+          <WalkthroughHint anchor={insightsButton} onAction={insights} onDismiss={onDismissHint}>
+            See what the poem means and learn about who wrote it.
+          </WalkthroughHint>
+        )}
       </div>
       <button className={`dock__btn${kept ? ' dock__btn--kept' : ''}`} aria-label={kept ? 'Kept. Tap to remove' : 'Keep'} onClick={keep}><Heart filled={kept} /></button>
       <button className="dock__btn" aria-label="Share" onClick={share}><Share /></button>
@@ -283,10 +372,10 @@ const FAN = [
   { key: 'share', x: 244, b: 135 }, { key: 'aa', x: 284, b: 62 },
 ] as const;
 
-function Fan({ listen, insights, keep, share, aa, listening, kept, folded, onClose }: Actions & { folded: boolean; onClose: () => void }) {
+function Fan({ listen, insights, keep, share, aa, listening, loading, kept, folded, onClose }: Actions & { loading: boolean; folded: boolean; onClose: () => void }) {
   const fns = { listen, insights, keep, share, aa };
-  const label = { listen: listening ? 'PAUSE' : 'LISTEN', insights: 'INSIGHTS', keep: 'KEEP', share: 'SHARE', aa: 'TEXT' };
-  const icon = { listen: listening ? <Pause size={20} /> : <Play size={20} />, insights: <Lamp />, keep: <Heart filled={kept} />, share: <Share />, aa: <span style={{ fontFamily: 'var(--font-serif)', fontSize: 20 }}>Aa</span> };
+  const label = { listen: loading ? 'LOADING' : listening ? 'PAUSE' : 'LISTEN', insights: 'INSIGHTS', keep: 'KEEP', share: 'SHARE', aa: 'Aa' };
+  const icon = { listen: loading ? <Spinner size={20} /> : listening ? <Pause size={20} /> : <Play size={20} />, insights: <Lamp />, keep: <Heart filled={kept} />, share: <Share />, aa: <span style={{ fontFamily: 'var(--font-serif)', fontSize: 20 }}>Aa</span> };
   return (
     <>
       <Dismiss onClose={onClose} scrollLock />
@@ -297,7 +386,7 @@ function Fan({ listen, insights, keep, share, aa, listening, kept, folded, onClo
             '--fan-item-left': `${f.x}px`,
             '--fan-item-bottom': `${f.b}px`,
           } as CSSProperties}>
-            <button role="menuitem" aria-label={label[f.key][0] + label[f.key].slice(1).toLowerCase()} className="fan__btn" onClick={() => { if (f.key !== 'listen') onClose(); fns[f.key](); }}>{icon[f.key]}</button>
+            <button role="menuitem" aria-label={label[f.key][0] + label[f.key].slice(1).toLowerCase()} className="fan__btn" onClick={() => { if (f.key !== 'listen' || loading) onClose(); fns[f.key](); }}>{icon[f.key]}</button>
             <span className="fan__label">{label[f.key]}</span>
           </div>
         ))}
@@ -375,8 +464,8 @@ export function AppearanceControls({ preview }: { preview?: boolean }) {
 
 function AaSheet({ onClose }: { onClose: () => void }) {
   return (
-    <Sheet label="Reading settings" onClose={onClose}>
-      <div className="sheet__head"><span className="t-eyebrow t-eyebrow--accent">READING</span><button className="link-btn" onClick={onClose}>DONE</button></div>
+    <Sheet label="Aa" onClose={onClose}>
+      <div className="sheet__head"><span className="t-eyebrow t-eyebrow--accent" style={{ textTransform: 'none', fontFamily: 'var(--font-serif)', fontSize: 22, letterSpacing: 0 }}>Aa</span><button className="link-btn" onClick={onClose}>DONE</button></div>
       <AppearanceControls />
     </Sheet>
   );
@@ -397,35 +486,136 @@ function InsightsSheet({ poem, onClose }: { poem: Poem; onClose: () => void }) {
   );
 }
 
-/** 2.6 Tap a word: root and meaning in this line. */
-function GlossSheet({ poem, at, onClose }: { poem: Poem; at: { line: number; word: number }; onClose: () => void }) {
+/** 2.6 Tap a word: the translation first, then root and meaning in this line, and the word spoken on its own. */
+function GlossSheet({ poem, at, speakWord, onClose }: { poem: Poem; at: { line: number; word: number }; speakWord: SpeakWord; onClose: () => void }) {
   const g = useGloss(poem.id, at.line, at.word);
+  const pb = usePlayback();
+  const [hear, setHear] = useState<'idle' | 'loading' | 'playing' | 'failed'>('idle');
+  const run = useRef<{ abort: AbortController; ctx: AudioContext | null; stream: WordStream | null } | null>(null);
+  const stop = () => {
+    const r = run.current;
+    run.current = null;
+    r?.stream?.stop();
+    r?.abort.abort();
+    void r?.ctx?.close().catch(() => undefined);
+  };
+  useEffect(() => stop, []);
+  const tapped = words(poem.lines[at.line]?.ar ?? '')[at.word];
+  const hearWord = () => {
+    if (hear === 'loading' || hear === 'playing') { stop(); return setHear('idle'); }
+    if (!tapped) return;
+    // A recitation that is playing pauses (it does not resume by itself); one still loading is cancelled.
+    if (pb.status === 'playing') pb.send({ type: 'PAUSE' });
+    else if (pb.status === 'loading') pb.send({ type: 'STOP' });
+    // The word gets its own audio context: pausing the recitation suspends the shared one.
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    let ctx: AudioContext | null = null;
+    try { ctx = Ctor ? new Ctor() : null; void ctx?.resume().catch(() => undefined); } catch { ctx = null; } // inside the tap, for iOS
+    const mine = { abort: new AbortController(), ctx, stream: null as WordStream | null };
+    run.current = mine;
+    setHear('loading');
+    const failed = () => { if (run.current === mine) { stop(); setHear('failed'); } };
+    if (!ctx) return failed();
+    speakWord(tapped, pb.voice, mine.abort, ctx).then((s) => {
+      if (run.current !== mine) return s.stop();
+      mine.stream = s;
+      s.onEnded(() => { if (run.current === mine) { stop(); setHear('idle'); } });
+      s.onFail(failed);
+      s.play();
+      setHear('playing');
+    }).catch(failed);
+  };
+  const hearLabel = hear === 'loading' ? 'Loading' : hear === 'playing' ? 'Stop' : 'Hear this word';
+  const displayWord = g.data?.word || tapped || '';
+  const translation = g.data ? glossTranslation(g.data) : '';
   return (
     <Sheet label="Word meaning" onClose={onClose}>
-      <div className="sheet__head"><span className="t-eyebrow t-eyebrow--accent">THE WORD</span><button className="icon-btn icon-btn--muted" aria-label="Close" onClick={onClose}>×</button></div>
+      <div className="gloss__top">
+        <span lang="ar" className={`ar gloss__ar${displayWord.length > 9 ? ' gloss__ar--long' : ''}`}>{displayWord}</span>
+        <div className="gloss__actions">
+          {tapped && (
+            <button className="gloss__hear" aria-label={hearLabel} onClick={hearWord}>
+              {hear === 'loading' ? <Spinner size={18} /> : hear === 'playing' ? <Stop size={16} /> : <Play size={16} />}
+            </button>
+          )}
+          <button className="icon-btn icon-btn--muted" aria-label="Close" onClick={onClose}><Close size={18} /></button>
+        </div>
+      </div>
       {g.isLoading && <Skeleton lines={3} />}
-      {g.error && <MarginNote message="The meaning didn’t load." onRetry={() => g.refetch()} />}
+      {g.error && !g.data && <MarginNote message="The meaning didn’t load." onRetry={() => g.refetch()} />}
+      {hear === 'failed' && <p className="t-note" role="status">Couldn’t play that word.</p>}
       {g.data && (
-        <div className="stack gap-10">
-          <div className="row between">
-            <span className="icon-btn" style={{ border: '1px solid var(--c-accent-deep)' }} aria-hidden><Play size={12} /></span>
-            <div className="stack" style={{ alignItems: 'flex-end' }}>
-              <span lang="ar" className="ar" style={{ fontSize: 34, color: 'var(--c-accent)', lineHeight: 1.2 }}>{g.data.word}</span>
-              <span className="t-small" style={{ fontStyle: 'italic' }}>{g.data.translit}</span>
-            </div>
+        <div className="gloss__body">
+          <div className="gloss__title">
+            <h2 className="gloss__translation">{translation}</h2>
+            {g.data.translit && g.data.translit !== translation && <span className="gloss__translit">{g.data.translit}</span>}
           </div>
-          <div className="row gap-8">
-            <span className="chip chip--sm">ROOT <span lang="ar" className="ar" style={{ letterSpacing: 2 }}>{g.data.root}</span></span>
-            <span className="chip chip--sm">{g.data.partOfSpeech.toUpperCase()}</span>
-          </div>
-          <p className="t-eyebrow">IN THIS LINE</p>
-          <p className="t-lede" style={{ fontSize: 20, color: 'var(--c-text)', marginTop: -4 }}>{g.data.meaning}</p>
-          <p className="t-eyebrow">OTHER SENSES</p>
-          <p className="t-small" style={{ marginTop: -4 }}>{g.data.otherSenses}</p>
-          <p className="t-note">Written by the guide for this line.</p>
+          {g.data.meaning && <p className="gloss__meaning">{g.data.meaning}</p>}
+          <GlossBuilt g={g.data} word={displayWord} />
         </div>
       )}
     </Sheet>
+  );
+}
+
+/** The folded "How it's built" area: the root with its family, how this word is put together, and other senses. */
+function GlossBuilt({ g, word }: { g: Gloss; word: string }) {
+  const [open, setOpen] = useState(false);
+  const root = g.root?.trim() ?? '';
+  const letters = root.includes(' ') ? root.split(/\s+/) : [...root];
+  const family = (g.family ?? []).slice(0, 2);
+  const hasBuild = Boolean(root || g.rootMeaning || family.length || g.built || g.partOfSpeech);
+  if (!hasBuild && !g.otherSenses) return null;
+  const sep = g.built?.indexOf(': ') ?? -1;
+  // This word's tile stays short: the sense after ": " in `built`, at most four words, else the translation.
+  const sense = sep > 0 ? g.built!.slice(sep + 2) : '';
+  const hereTile = sense ? sense.trim().replace(/^(the one who|one who|the|an?)\s+/i, '').split(/\s+/).slice(0, 4).join(' ') : glossTranslation(g);
+  const tiles = family.length ? [...family.map((f) => ({ ...f, here: false })), { ar: word, en: hereTile, here: true }] : [];
+  return (
+    <div className="gloss__fold">
+      <button className="gloss__foldbtn" aria-expanded={open} aria-controls="gloss-built" onClick={() => setOpen(!open)}>
+        <span className="gloss__foldlabel">
+          {root && <span lang="ar" className="ar gloss__rootmini">{letters.join(' ')}</span>}
+          <span>How it’s built</span>
+        </span>
+        <Chevron size={16} style={{ transform: open ? 'rotate(-90deg)' : 'rotate(90deg)' }} />
+      </button>
+      {open && (
+        <div id="gloss-built" className="gloss__open">
+          {hasBuild && (
+            <div className="gloss__root">
+              {(root || g.rootMeaning) && <span className="t-eyebrow">THE ROOT{g.rootMeaning ? ` · ${g.rootMeaning.toUpperCase()}` : ''}</span>}
+              {root && <div lang="ar" dir="rtl" className="gloss__letters">{letters.map((l, i) => <span key={i}>{l}</span>)}</div>}
+              {tiles.length > 0 && (
+                <div className="gloss__tiles" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
+                  {tiles.map((t, i) => (
+                    <div key={i} className={`gloss__tile${t.here ? ' gloss__tile--here' : ''}`} data-here={t.here || undefined}>
+                      <span lang="ar" className="ar gloss__tilear">{t.ar}</span>
+                      <span className="gloss__tileen">{t.en}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {(g.built || g.partOfSpeech) && (
+                <p className="gloss__here">
+                  {g.built
+                    ? sep > 0
+                      ? <>Here with {g.built.slice(0, sep)}: <b>{g.built.slice(sep + 2)}</b></>
+                      : <>Here: <b>{g.built}</b></>
+                    : <>Here: <b>{g.partOfSpeech?.charAt(0).toLowerCase()}{g.partOfSpeech?.slice(1)}</b></>}
+                </p>
+              )}
+            </div>
+          )}
+          {g.otherSenses && (
+            <div className="gloss__other">
+              <span className="t-eyebrow">OTHER SENSES</span>
+              <p className="t-small">{g.otherSenses}</p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

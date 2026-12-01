@@ -21,6 +21,10 @@ export const Heart = ({ size = 20, filled, ...p }: P & { filled?: boolean }) => 
 export const Share = ({ size = 20, ...p }: P) => <svg {...base(size)} {...p}><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5" /></svg>;
 export const Play = ({ size = 18, ...p }: P) => <svg {...base(size)} {...p} fill="currentColor" stroke="none"><path d="M8 5v14l11-7z" /></svg>;
 export const Pause = ({ size = 20, ...p }: P) => <svg {...base(size)} {...p} fill="currentColor" stroke="none"><rect x="6.5" y="5" width="4" height="14" rx="1.2" /><rect x="13.5" y="5" width="4" height="14" rx="1.2" /></svg>;
+export const Stop = ({ size = 18, ...p }: P) => <svg {...base(size)} {...p} fill="currentColor" stroke="none"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>;
+export const Retry = ({ size = 20, ...p }: P) => <svg {...base(size)} {...p}><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" /></svg>;
+/** A circular loading ring; spins (or pulses under reduced motion) via the .spinner class. */
+export const Spinner = ({ size = 22, ...p }: P) => <svg {...base(size)} className="spinner" {...p}><circle cx="12" cy="12" r="8.5" opacity="0.25" /><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" /></svg>;
 export const Headphones = ({ size = 20, ...p }: P) => <svg {...base(size)} {...p}><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /></svg>;
 export const Lamp = ({ size = 20, ...p }: P) => <svg {...base(size)} {...p}><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" /></svg>;
 export const Dots = ({ size = 20, ...p }: P) => <svg {...base(size)} {...p} fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>;

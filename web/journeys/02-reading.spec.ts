@@ -14,7 +14,7 @@ test.describe('Area 2 · Reading', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await openAa(page);
-    const aa = page.getByRole('dialog', { name: 'Reading settings' });
+    const aa = page.getByRole('dialog', { name: 'Aa', exact: true });
     await aa.getByRole('radio', { name: /NASKH/ }).click();
     await aa.getByRole('radio', { name: /PARCHMENT/ }).click();
     await aa.getByRole('switch', { name: 'Vowel marks' }).click();
@@ -61,22 +61,25 @@ test.describe('Area 2 · Reading', () => {
     await expect(page.getByRole('button', { name: /^insights$/i })).toBeFocused();
     await page.goto('./p/qifa');
     await expect(page.getByRole('button', { name: /^insights$/i })).toBeVisible();
-    await expect(page.locator('.walkthrough-hint')).toHaveAttribute('aria-hidden', 'true');
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('reader.insightsHint.v1'))).toBe('true');
+    await expect(hint).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('reader.insightsHintEngaged.v1'))).toBe('true');
   });
 
-  test('2.5 closing the first-use hint leaves the dock available', async ({ page }) => {
+  test('2.5 an outside tap clears the Insights hint until the next reader visit', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 570 });
-    await fresh(page);
+    await fresh(page, { 'reader.insightsHint.v1': 'true' });
     await page.goto('./p/amurru');
     const hint = page.getByRole('button', { name: 'See what the poem means and learn about who wrote it.' });
     await expect(hint).toBeInViewport({ ratio: 1 });
-    await page.getByRole('button', { name: 'Dismiss hint' }).tap();
+    await page.getByRole('heading', { name: 'أمرُّ على الديار' }).tap();
     await expect(hint).toHaveCount(0);
-    const insights = page.getByRole('button', { name: /^insights$/i });
-    await expect(insights).toBeFocused();
-    await insights.tap();
+    await expect(page.getByRole('button', { name: /^insights$/i })).toBeVisible();
+
+    await page.goto('./p/qifa');
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await page.getByRole('button', { name: /^insights$/i }).tap();
     await expect(page.getByRole('dialog', { name: 'Insights' })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('reader.insightsHintEngaged.v1'))).toBe('true');
   });
 
   test('2.5 scrolling dismisses the first-use hint and it stays hidden when the dock returns', async ({ page }) => {
@@ -88,16 +91,16 @@ test.describe('Area 2 · Reading', () => {
     await expect(hint).toHaveCount(0);
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.getByRole('button', { name: /^insights$/i })).toBeVisible();
-    await expect(page.locator('.walkthrough-hint')).toHaveAttribute('aria-hidden', 'true');
+    await expect(hint).toHaveCount(0);
   });
 
-  test('2.6 tap a word shows its root and meaning in this line', async ({ page }) => {
+  test('2.6 tap a word shows its translation and its meaning in this line, with the grammar folded', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.locator("[data-line='1'] [data-word='2']").click();
     const s = page.getByRole('dialog', { name: 'Word meaning' });
-    await expect(s.getByText(/^ROOT/)).toBeVisible();
-    await expect(s.getByText('IN THIS LINE')).toBeVisible();
+    await expect(s.getByText(/the walls of Layla/)).toBeVisible();
+    await expect(s.getByRole('button', { name: /How it’s built/ })).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('.word--selected')).toHaveCount(1);
   });
 
@@ -136,7 +139,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(page).toHaveURL(/\/p\/araka$/);
   });
 
-  test('the standard reader tabs appear at the start of the Guide and return to Journey', async ({ page }) => {
+  test('the standard reader tabs are in view at the start of the Guide and return to Journey', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 700 });
     await fresh(page);
     await page.goto('./');
@@ -153,7 +156,7 @@ test.describe('Area 2 · Reading', () => {
     const guide = page.getByRole('region', { name: 'Where the guide would take you next' });
     const scrollTop = () => page.evaluate(() => window.scrollY);
     const toBottom = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect(tabs).toHaveCount(0);
+    await expect(tabs).toBeVisible(); // the tab bar is there when a poem opens
 
     await expect(guide.getByRole('link')).toHaveCount(3);
     await guide.evaluate((section) => {
@@ -175,7 +178,7 @@ test.describe('Area 2 · Reading', () => {
       await next.click();
       await expect(page).toHaveURL(new URL(href!, page.url()).href);
       await expect.poll(scrollTop).toBe(0);
-      await expect(tabs).toHaveCount(0);
+      await expect(tabs).toBeVisible();
     }
 
     await expect(guide.getByRole('link')).toHaveCount(3);
@@ -205,20 +208,50 @@ test.describe('Area 2 · Reading', () => {
     await mark.tap();
     await expect(page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Insights' })).toBeVisible();
     await expect(journey).toBeInViewport();
-    await expect.poll(async () => (await close.boundingBox())?.y).toBe(anchor.y - 76);
+    await expect.poll(async () => (await close.boundingBox())?.y).toBe(anchor.y - 72);
     expect((await close.boundingBox())?.x).toBe(anchor.x);
     const nav = (await tabs.boundingBox())!;
-    expect(anchor.y - 76 + anchor.height).toBeLessThan(nav.y);
+    expect(anchor.y - 72 + anchor.height).toBeLessThan(nav.y);
     await close.tap();
-    await expect(tabs).toHaveCount(0);
-    await expect.poll(() => mark.boundingBox()).toEqual(anchor);
+    // The bar the mark brought up stays, with the mark riding above it, until the next scroll down.
+    await expect(tabs).toHaveCount(1);
+    await expect.poll(async () => (await mark.boundingBox())?.y).toBe(anchor.y - 72);
 
     await mark.tap();
     await journey.tap();
     await expect(page).toHaveURL(/\/new\/journey$/);
   });
 
-  test('2.2 scrolling up restores the action bar and hides the bottom tabs', async ({ page }) => {
+  test('2.3 the mark hint returns on the next fold until Actions opens', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 550 });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    const dock = page.getByRole('navigation', { name: 'Poem actions' });
+    const mark = page.getByRole('button', { name: 'Actions', exact: true });
+    const hint = page.getByRole('button', { name: 'Listen, save, share, and more' });
+    await expect(dock).toBeVisible();
+    await expect(hint).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo(0, 130));
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await page.touchscreen.tap(10, 200);
+    await expect(hint).toHaveCount(0);
+    await expect(mark).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(dock).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 130));
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await hint.tap();
+    await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('reader.markHintEngaged.v1'))).toBe('true');
+
+    await page.goto('./p/qifa');
+    await expect(dock).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 130));
+    await expect(mark).toBeVisible();
+    await expect(hint).toHaveCount(0);
+  });
+
+  test('2.2 scrolling up restores the action bar and brings the bottom tabs back', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 550 });
     await fresh(page);
     await page.goto('./p/amurru');
@@ -235,6 +268,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(actions).toHaveCount(0);
     await page.evaluate(() => window.scrollTo(0, 100));
     await expect(actions.getByRole('button', { name: /Insights/i })).toBeVisible();
+    await expect(tabs).toHaveCount(1);
     await expect(mark).toHaveCount(0);
 
     const toEnd = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -246,7 +280,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(actions.getByRole('button', { name: /Insights/i })).toBeVisible();
     await expect(actions.getByRole('button', { name: 'Keep', exact: true })).toBeVisible();
     await expect(actions.getByRole('button', { name: 'Share', exact: true })).toBeVisible();
-    await expect(tabs).toHaveCount(0);
+    await expect(tabs).toHaveCount(1);
     await expect(mark).toHaveCount(0);
     await toEnd();
     await expect(tabs.getByRole('link', { name: 'Journey' })).toBeInViewport();
@@ -309,6 +343,102 @@ test.describe('Area 2 · Reading', () => {
     await back.tap();
     await expect(page).toHaveURL(/\/p\/amurru$/);
   });
+
+  test('2.2 scrolling down folds the dock; a small scroll up brings it back, jitter does not', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    const dock = page.getByRole('navigation', { name: 'Poem actions' });
+    await expect(dock).toBeVisible();
+    const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    expect(max).toBeGreaterThan(150);
+    const to = (y: number) => page.evaluate((v) => window.scrollTo(0, v), y);
+    await to(max);
+    await expect(dock).toHaveCount(0);
+    await to(max - 5); // a few pixels of jitter
+    await page.waitForTimeout(150);
+    await expect(dock).toHaveCount(0);
+    await to(max - 30); // a deliberate step up
+    await expect(dock).toBeVisible();
+    await to(max);
+    await expect(dock).toHaveCount(0);
+    await to(40); // near the top
+    await expect(dock).toBeVisible();
+  });
+
+  test('2.6 the word sheet leads with its English translation', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.locator("[data-line='1'] [data-word='2']").click();
+    const s = page.getByRole('dialog', { name: 'Word meaning' });
+    await expect(s.getByRole('heading', { name: 'the wall' })).toBeVisible();
+    await expect(s.getByText('THE WORD')).toHaveCount(0);
+    await expect(s.getByRole('button', { name: 'Hear this word' })).toBeVisible();
+  });
+
+  test('2.6 How it’s built unfolds the root, its family, how the word is put together, and other senses', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.locator("[data-line='1'] [data-word='2']").click();
+    const s = page.getByRole('dialog', { name: 'Word meaning' });
+    await expect(s.getByText('THE ROOT')).toHaveCount(0);
+    await expect(s.getByText('OTHER SENSES')).toHaveCount(0);
+    const fold = s.getByRole('button', { name: /How it’s built/ });
+    await fold.click();
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    await expect(s.getByText('THE ROOT · BEING SOLID')).toBeVisible();
+    await expect(s.locator('.gloss__tile')).toHaveCount(3);
+    await expect(s.locator('.gloss__tile[data-here]')).toHaveCount(1);
+    await expect(s.getByText(/^Here with al-/)).toBeVisible();
+    await expect(s.getByText('OTHER SENSES')).toBeVisible();
+    await expect(page.getByText('Written by the guide')).toHaveCount(0);
+    await fold.click();
+    await expect(s.getByText('OTHER SENSES')).toHaveCount(0);
+  });
+
+  test('2.6 the sheet fits a 390px screen with the longest word, folded and unfolded, and Hear this word is a real button', async ({ page }) => {
+    await fresh(page);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('./p/amurru');
+    await page.locator("[data-line='2'] [data-word='0']").click();
+    const s = page.getByRole('dialog', { name: 'Word meaning' });
+    await expect(s.getByRole('heading', { name: 'to the night caller' })).toBeVisible();
+    await expect(s.getByText('lil-mustanbiḥi')).toBeVisible();
+    const box = await s.getByRole('button', { name: 'Hear this word' }).boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(40);
+    expect(box!.height).toBeGreaterThanOrEqual(40);
+    const fits = () => s.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const wide = [...el.querySelectorAll('*')].filter((n) => n.getBoundingClientRect().right > r.right + 1);
+      return { scroll: el.scrollWidth <= el.clientWidth, wide: wide.length };
+    });
+    expect(await fits()).toEqual({ scroll: true, wide: 0 });
+    await s.getByRole('button', { name: /How it’s built/ }).click();
+    await expect(s.getByText('OTHER SENSES')).toBeVisible();
+    expect(await fits()).toEqual({ scroll: true, wide: 0 });
+  });
+
+  test('2.6 Hear this word only plays a take matching the selected word', async ({ page }) => {
+    await fresh(page, { 'mock.wordTranscript': JSON.stringify('الجدار ثم البيت') });
+    await page.addInitScript(() => {
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        document.documentElement.dataset.heardWord = 'true';
+        return start.apply(this, args);
+      };
+    });
+    await page.goto('./p/amurru');
+    await page.locator("[data-line='1'] [data-word='2']").click();
+    const gloss = page.getByRole('dialog', { name: 'Word meaning' });
+    const hear = gloss.getByRole('button', { name: 'Hear this word' });
+    await hear.tap();
+    await expect(gloss.getByText('Couldn’t play that word.')).toBeVisible();
+    await expect(page.locator('html')).not.toHaveAttribute('data-heard-word');
+    await page.evaluate(() => localStorage.removeItem('mock.wordTranscript'));
+    await hear.tap();
+    await expect(page.locator('html')).toHaveAttribute('data-heard-word', 'true');
+    await expect(hear).toBeVisible();
+  });
+
 
   test('2.11 a broken link says so and offers Explore', async ({ page }) => {
     await fresh(page);

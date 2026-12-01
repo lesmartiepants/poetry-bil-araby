@@ -113,20 +113,37 @@ function poetInsight(note, bioEn) {
 const PROMPTS = {
   explanation: ({ arabic, poet }) =>
     `You are a guide to Arabic poetry for English readers. Poem by ${poet}:\n${arabic.join('\n')}\n\nReturn JSON {"meaning": string (one paragraph, plain English, what the poem says and how)}.`,
-  gloss: ({ arabic, line, word }) =>
-    `Arabic verse line: ${arabic[line]}\nWord number ${word + 1} (counting from the right): ${(arabic[line] ?? '').split(/\s+/)[word]}\nReturn JSON {"word": the word with vowel marks, "translit": simple transliteration, "root": the three root letters separated by spaces, "partOfSpeech": short, e.g. "noun · object of kiss", "meaning": its meaning in this line, one sentence, "otherSenses": one sentence}.`,
+  gloss: ({ verse, token }) =>
+    `Arabic verse: ${verse}\nSelected word: ${token}\n` +
+    'Give a short natural English phrase for only the selected word in this verse. Preserve number, ' +
+    'person, and the sense of any attached particles or pronouns. Use the verse to choose the sense. ' +
+    'Return JSON {"translation": string} with no explanation or trailing punctuation.',
 };
+const GLOSS_MODEL = 'gemini-3.5-flash-lite';
+const nonblank = (value) => typeof value === 'string' && value.trim().length > 0;
+
+// Tabs opened before the meaning-only reader shipped still expect these two strings.
+const glossResponse = (payload) => ({
+  ...payload,
+  word: payload.word ?? '',
+  root: payload.root ?? '',
+});
+
 export async function geminiText(kind, input) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
+  const model = kind === 'gloss' ? GLOSS_MODEL : 'gemini-2.5-flash';
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ text: PROMPTS[kind](input) }] }],
-        generationConfig: { responseMimeType: 'application/json' },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          ...(kind === 'gloss' ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}),
+        },
       }),
       signal: AbortSignal.timeout(12_000),
     }
@@ -501,8 +518,9 @@ export function registerRedesign2(
     const kind = String(req.query.kind ?? 'explanation');
     if (!Number.isInteger(id) || !['explanation', 'gloss', 'doors'].includes(kind))
       return res.status(400).json({ error: 'Bad request' });
-    const key =
-      kind === 'gloss' ? `${Number(req.query.line) || 0}:${Number(req.query.word) || 0}` : '';
+    const line = Number(req.query.line) || 0;
+    const word = Number(req.query.word) || 0;
+    const key = kind === 'gloss' ? `${line}:${word}` : '';
     try {
       // Older clients can still request recommendations through this route.
       if (kind === 'doors') return res.json(await doors(id, parseSteer(req.query)));
@@ -514,13 +532,18 @@ export function registerRedesign2(
          WHERE a.poem_id = $1 AND a.kind = $2 AND a.key = $3`,
         [id, kind, key]
       );
-      if (hit.rows.length) {
-        const { payload, bio_en } = hit.rows[0];
-        return res.json({
-          ...payload,
-          ...(kind === 'explanation' ? { poet: poetInsight(payload.poet, bio_en) } : {}),
-          cached: true,
-        });
+      const saved = hit.rows[0];
+      if (
+        saved &&
+        (kind === 'explanation' ||
+          nonblank(saved.payload?.translation) ||
+          nonblank(saved.payload?.meaning))
+      ) {
+        const payload =
+          kind === 'gloss'
+            ? glossResponse(saved.payload)
+            : { ...saved.payload, poet: poetInsight(saved.payload.poet, saved.bio_en) };
+        return res.json({ ...payload, cached: true });
       }
       const { rows } = await pool.query(
         `SELECT p.id, ${contentExpr()} AS arabic, p.cached_explanation, po.bio_en, COALESCE(po.name_en, po.name) AS poet_en FROM poems p JOIN poets po ON po.id = p.poet_id WHERE p.id = $1`,
@@ -528,27 +551,44 @@ export function registerRedesign2(
       );
       if (!rows.length) return res.status(404).json({ error: 'Poem not found' });
       const r = rows[0];
-      let payload = null;
-      if (kind === 'explanation' && r.cached_explanation) {
-        payload = { meaning: r.cached_explanation };
-      } else if (gemini) {
-        payload = await gemini(kind, {
-          arabic: splitLines(r.arabic),
-          poet: r.poet_en,
-          line: Number(req.query.line) || 0,
-          word: Number(req.query.word) || 0,
-        });
+      if (kind === 'gloss') {
+        const verse = splitLines(r.arabic)[line];
+        const token = verse?.split(/\s+/).filter(Boolean)[word];
+        if (!token) return res.status(404).json({ error: 'Word not found' });
+        const answer = await gemini?.(kind, { verse, token });
+        if (!nonblank(answer?.translation)) {
+          return res.status(503).json({ error: 'AI text unavailable' });
+        }
+        const payload = { ...saved?.payload, word: token, translation: answer.translation.trim() };
+        res.json(glossResponse(payload));
+        // Express stays running after sending the response. Only replace the unusable row we read,
+        // so concurrent lookups or editorial updates cannot overwrite a newer answer.
+        try {
+          await pool.query(
+            `INSERT INTO poem_ai_text (poem_id, kind, key, payload, model)
+             VALUES ($1, $2, $3, $4, $5)
+             ON CONFLICT (poem_id, kind, key) DO UPDATE
+             SET payload = EXCLUDED.payload, model = EXCLUDED.model
+             WHERE poem_ai_text.payload = $6 AND poem_ai_text.reviewed_at IS NULL`,
+            [id, kind, key, payload, GLOSS_MODEL, saved?.payload ?? null]
+          );
+        } catch (e) {
+          log.error('V2', `gloss cache: ${e.message}`);
+        }
+        return;
       }
-      if (!payload) return res.status(503).json({ error: 'AI text unavailable' });
+      const answer = r.cached_explanation
+        ? { meaning: r.cached_explanation }
+        : await gemini?.(kind, { arabic: splitLines(r.arabic), poet: r.poet_en });
+      if (!answer) return res.status(503).json({ error: 'AI text unavailable' });
       // The profile fallback belongs in the response so a bio edit reaches old insights.
-      if (kind === 'explanation') payload = { meaning: payload.meaning };
+      const payload = { meaning: answer.meaning };
       await pool.query(
-        'INSERT INTO poem_ai_text (poem_id, kind, key, payload, model) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING',
+        `INSERT INTO poem_ai_text (poem_id, kind, key, payload, model) VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT DO NOTHING`,
         [id, kind, key, payload, gemini ? 'gemini' : 'cached']
       );
-      res.json(
-        kind === 'explanation' ? { ...payload, poet: poetInsight(null, r.bio_en) } : payload
-      );
+      res.json({ ...payload, poet: poetInsight(null, r.bio_en) });
     } catch (e) {
       fail(res, 'ai', e);
     }

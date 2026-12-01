@@ -16,7 +16,7 @@ export function PoetAvatar({ initial, eraKey, size = 36 }: { initial: string; er
     <span aria-hidden style={{
       flex: 'none', width: size, height: size, borderRadius: size / 2, background: '#EFE6D2', border: `${Math.max(2, size * 0.08)}px solid ${ink}`,
       display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-ruqaa)', fontWeight: 700, fontSize: size * 0.56, color: ink, lineHeight: 1,
-    }}>{initial}</span>
+    }}><span lang="ar" className="poet-avatar__initial">{initial}</span></span>
   );
 }
 
@@ -58,9 +58,10 @@ export function Verse({
   const text = showMarks ? line.ar : line.plain ?? stripMarks(line.ar);
   const ws = words(text);
   const stateOf = (w: number): WordState => {
-    if (!active || wordAt === undefined) return 'plain';
-    if (wordAt < 0) return 'plain';
-    return w < wordAt ? 'past' : w === wordAt ? 'now' : 'future';
+    if (wordAt === undefined || wordAt < 0) return 'plain';
+    if (w < wordAt) return 'past';
+    if (!active) return 'plain';
+    return w === wordAt ? 'now' : 'future';
   };
   return (
     <div className={`verse${active ? ' verse--active' : ''}${dimmed ? ' verse--dim' : ''}`} aria-current={active ? 'true' : undefined} data-line={index} onClick={onLine}>

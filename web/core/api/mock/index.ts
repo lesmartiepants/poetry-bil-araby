@@ -80,8 +80,26 @@ export const mockApi: Api = {
     async stored() {
       return null;
     },
-    async live() {
-      throw new Error('no live stream in mock mode');
+    // The player's mock engine never opens a stream, but a single word can be heard (2.6): a short soft tone, in the Live stream's SSE shape.
+    // Fixtures can refuse the request or substitute a transcript to exercise rejected takes.
+    async live(text, _voice, signal) {
+      if (Number(readJSON('mock.wordFail', 0)) === 1) throw new Error('live: refused');
+      const RATE = 24000;
+      const pcm = new Int16Array(Math.round(RATE * 1.2));
+      for (let i = 0; i < pcm.length; i++) pcm[i] = Math.round(Math.sin((2 * Math.PI * 330 * i) / RATE) * 2500 * Math.min(1, (pcm.length - i) / 2400));
+      let bin = '';
+      new Uint8Array(pcm.buffer).forEach((b) => { bin += String.fromCharCode(b); });
+      const enc = new TextEncoder();
+      const body = new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(enc.encode(`data: ${JSON.stringify({ chunk: btoa(bin) })}\n\n`));
+          c.enqueue(enc.encode(`data: ${JSON.stringify({ transcript: readJSON('mock.wordTranscript', text) })}\n\n`));
+          const t = setTimeout(() => { c.enqueue(enc.encode(`data: ${JSON.stringify({ done: true })}\n\n`)); c.close(); }, 250);
+          signal.addEventListener('abort', () => { clearTimeout(t); try { c.close(); } catch { /* already closed */ } });
+        },
+      });
+      await wait(null, 350); // long enough to see the spinner
+      return new Response(body, { headers: { 'Content-Type': 'text/event-stream' } });
     },
   },
   ai: {
@@ -97,8 +115,17 @@ export const mockApi: Api = {
     async gloss(poemId, line, word) {
       const p = findPoem(poemId);
       const w = p?.lines[line]?.ar.split(/\s+/)[word] ?? '';
+      // Line 3, word 1 stands in for the longest case: a long word, transliteration, part of speech and build line.
+      if (line === 2 && word === 0) {
+        return wait({
+          word: 'لِلْمُسْتَنْبِحِ', translation: 'to the night caller', translit: 'lil-mustanbiḥi', root: 'ن ب ح', rootMeaning: 'barking',
+          built: 'li-, “to”: the one who makes dogs bark', family: [{ ar: 'نَبَحَ', en: 'it barked' }, { ar: 'نُباح', en: 'barking' }], partOfSpeech: 'preposition + active participle · indirect object',
+          meaning: 'The lost traveller who barks into the dark so the camp dogs answer and lead him to a fire and a meal.',
+          otherSenses: 'one who seeks hospitality by calling out in the dark.',
+        }, 150);
+      }
       return wait({
-        word: w, translit: 'al-jidāra', root: 'ج د ر', partOfSpeech: 'noun · object of “kiss”',
+        word: w, translation: 'the wall', translit: 'al-jidāra', root: 'ج د ر', rootMeaning: 'being solid', built: 'al-, “the”: a standing wall', family: [{ ar: 'جَدُرَ', en: 'to be fit' }, { ar: 'جَديرٌ', en: 'worthy' }], partOfSpeech: 'noun · object of “kiss”',
         meaning: 'the wall: here, the walls of Layla’s empty home, which he kisses one after another.',
         otherSenses: 'an enclosure; a partition. From the same root, جدير: worthy, fit for.',
       }, 150);

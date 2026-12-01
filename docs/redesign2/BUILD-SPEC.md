@@ -95,6 +95,20 @@ A component moves down to `components/` only when a second feature needs it.
 
 Everything else in today's `src/` is left behind and retired at cut-over, including `uiStore`, `modalStore`, `PoemFeed`, `PoemCarousel`, `PoemSeal`, `TextSettingsPill`, `AccountMenu`, `DiscoverDrawer`, `CategoryExplorer`, `OnboardingFlow` and `SpotlightTour`.
 
+## Navigation rules
+
+These cross every area, so they live here and not in one slice. The frames that show them are 2.1–2.3, 3.1, 3.4–3.6, 9.6–9.8 and 10.2.
+
+- **The lit tab is the flow's owner and never changes mid-flow.** A poem lights the tab that opened it. Explore → collection → poem → end → next → See all stays on Explore; Pathways → journey → step → end → next stays on Journey. A remembered poem lights the tab you tapped, not the one you came from.
+- **The tab bar follows the scroll in the reader.** It shows when a poem opens. It hides on the way down (past 80 px) together with the dock folding into the mark, returns on any deliberate scroll up (12 px of hysteresis), and always shows when the end of the poem is in view. Scrolls the app makes itself (restoring a place, following the voice, a tab press scrolling to the top) never toggle it. The dock, mark, player and fan ride 8 px above the bar while it shows.
+- **The mark is the way out.** Tapping the folded mark, or the mark on the player, opens the fan and brings up the tab bar: the bar rides over the fan's scrim and stays tappable, and the fan opens above it. The bar stays after the fan closes and goes at the next scroll down.
+- **Back leaves the poem; a tab switches.** Back returns to where you came from; a tab opens that tab (its top screen, or its remembered place).
+- **Listening across a tab switch.** Leaving a poem stops the audio. The poem, line and voice are kept for the session; coming back shows the player paused at that line, with Resume, which loads and plays from it. Opening a different poem, or the recitation ending, forgets it.
+- **A collection or journey poem ends inline.** Under END: "NEXT IN THIS COLLECTION" (or "JOURNEY") with the next poem, and See all (9.7, 9.8, 10.2). There is no "poem complete" screen; the old step-done address (`/journey/:slug/done/:step`) redirects to the poem.
+- **The text action is called Aa** in the fan, its label and the sheet title (2.3, 2.4, 3.6).
+
+**Continue reading (#820, designed, not built).** Tapping a tab opens that tab's top screen. If your last place was an unfinished poem, a resume strip docked just above the tab bar offers to pick it up on Journey (Tonight), Explore and the Library hub; on Library → Poems a hero card at the top does the same, with START OVER beside CONTINUE. Continue reopens the poem at that line. The strip hides after Continue, after ×, or when the poem is finished. Frames: App flow page, "#820 · Continue reading". Nothing in `web/` implements it yet, and `qa/frames.json` has no entries for it.
+
 ## V1 · First build: read, listen, browse
 
 **Goal:** a better reader than today's, plus Explore and poet pages, on data the backend mostly serves already. Six slices, in this order.
@@ -104,16 +118,16 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 ### V1.1 · Foundations and developer panel · 1.1–1.7
 
 - **Build:** the `web/` app with its folder layers and lint rules; the `core/` package; the typed API client; tokens from one JSON file; the design-system primitives with stories; the four-tab shell and splash (1.1).
-- **Developer panel (dev builds only):** an edge tab on every screen, quiet grey (1.2), red with a count after an error (1.3). It opens a relative timeline of front-end events and API exchanges (1.4). Requests and replies share a card and one HTTP path, with source and error filters. It also opens a Report a bug form that files a GitHub issue through today's bug-report endpoint (1.5). Long-press the tab bar (1.6), or the dock or mark while reading (1.7), to hide or show the edge tab. Old fonts, effects, the TTS engine and temperature switches live here, not in the app.
+- **Developer panel (dev builds only):** an edge tab on every screen, quiet grey (1.2), red with a count after an error (1.3). It opens a relative timeline of front-end events and API exchanges (1.4). Requests and replies share a card and one HTTP path, with source and error filters. It also opens a Report a bug form that files a GitHub issue through today's bug-report endpoint (1.5). Developer mode starts off. Use the switch in You (1.6) to show the edge tab. The browser remembers the setting and applies it in the reader (1.7). Old fonts, effects, the TTS engine and temperature switches live here, not in the app.
 - **Data:** `settings_defaults` (one row of default prefs); `user_settings.prefs` (jsonb).
 - **API:** The browser logs requests and replies from its own session. The build line checks `GET /api/health`.
 - **Done when:** every primitive passes its stories in Night and Parchment at sizes 1 and 5; forcing a server error turns the edge tab red with a count.
 
 ### V1.2 · Reader and Appearance · 2.1–2.5, 2.7–2.16, 12.1–12.2
 
-- **Reading (2.1–2.3):** The poem has a fixed Back caret and an action dock with Listen, Insights, Keep, and Share (2.1). Scrolling down folds the dock into the mark. Near the Guide, the bottom tabs appear. Scrolling up restores the full dock and hides the tabs (2.2). Tapping the mark opens the action fan, which also includes Aa (2.3).
+- **Reading (2.1–2.3):** the poem with an action dock (Listen, Insights, Keep, Share, Aa), 8 px above the tab bar, which shows when a poem opens and is lit on the tab that opened it (2.1). Scrolling down folds the dock into the mark and the tab bar goes with it (2.2); any small scroll up brings both back, and the bar always shows at the end of the poem. Tapping the mark opens the fan with the same five actions and brings the tab bar up, so the mark is the way out; the fan opens above the bar, which stays tappable over the scrim (2.3). The text action is "Aa" everywhere. See Navigation rules.
 - **Aa sheet (2.4):** show under the Arabic (English, Sounds or Nothing); Arabic font (Amiri, Naskh, Scheherazade); text size 1–5; vowel marks on or off (`diacritized_content` vs `content`); page (Night, Parchment, Indigo). Changes apply live and are saved to prefs.
-- **Insights (2.5):** A sheet over the poem with two tabs, The meaning and The poet. The player stays at the bottom during playback. On the first eligible visit, a walkthrough hint rises above the Insights action after the dock settles. It opens Insights on tap and fades on dismiss or scroll. The browser remembers seeing it. The dock uses equal weight for all four actions.
+- **Insights (2.5):** A sheet over the poem with two tabs, The meaning and The poet. The player stays at the bottom during playback. A gold walkthrough hint appears above Insights after the dock settles on an eligible reader visit. Scrolling down shows the same hint style above the mark when the controls hide. Only one hint appears at a time. Tapping the hint opens the same action as its control. Tapping outside clears the current hint. Insights can return on the next reader visit, and the mark can return the next time the controls hide. Opening the action dismisses its hint for that browser. The dock uses equal weight for all four actions.
 - **End of poem (2.7):** past the last line, END and three ways on: Next poem (swipe up or tap; today's curated draw), More by the poet (5.1), More of the feeling (4.4).
 - **Parchment (2.8, 2.9):** built through tokens; these frames are the spot checks.
 - **Errors and loading (2.10–2.16):** poem didn't open, shared link leads nowhere, translation missing, next poem didn't arrive, insights didn't load; loading for a poem and for insights.
@@ -124,17 +138,17 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 
 ### V1.3 · Tap a word · 2.6, 3.7
 
-- **Behaviour:** tapping a word opens a small sheet with its root and its meaning in this line. While listening, tapping a verse offers Play from here or Meaning (3.7).
-- **Data and API:** gloss rows in `poem_ai_text`, keyed by line and word, through `GET /api/poems/:id/ai?kind=gloss&line=&word=`.
+- **Behaviour:** tapping a word opens the gloss sheet, meaning first with the grammar folded (layout C). Top row: the Arabic word, a round Hear this word button and close. Then the big header, the word's short English translation in this line (for example "to the night caller"), its transliteration, and the meaning in this line as body text. Then a collapsed "How it's built" row showing the root letters (2.6a). Opened (2.6) it shows a card: THE ROOT · BARKING, the large spaced root letters (ن ب ح), up to three family tiles (نَبَحَ "it barked", نُباح "barking", and this word highlighted, "makes dogs bark") and "Here with li-, “to”: the one who makes dogs bark"; then OTHER SENSES. Hear this word recites just that word, pausing the recitation first. While listening, tapping a word highlights the whole word, as in reading mode, and offers Play from here or Meaning; Meaning opens that word, folded (3.7).
+- **Data and API:** gloss rows in `poem_ai_text`, keyed by line and word (a short `translation`, plus `rootMeaning`, `built` and `family` for How it's built; a row missing any of them is regenerated once and upserted, and the old gloss is served if that fails), through `GET /api/poems/:id/ai?kind=gloss&line=&word=`.
 - **Done when:** a gloss comes from Gemini the first time and from the database every time after.
 
 ### V1.4 · Listening · 3.1–3.11
 
-- **Player (3.1, 3.2):** Listen turns the dock into the player in place. Read-along: words still to come stay white, the word being recited glows gold, recited words fade; the English line for the current verse turns gold. LINE n OF N with progress segments, the voice name ▾, pause.
+- **Player (3.1, 3.2):** Listen turns the dock into the player in place. Read-along: words still to come stay white, the word being recited glows gold, recited words fade; the English line for the current verse turns gold. LINE n OF N with progress segments, the voice name ▾, pause. While the recitation loads, the main button shows a circular spinner (tap cancels and the dock returns); on error it reads Try again. The page follows the voice: the verse being recited scrolls into view, and holds still for a few seconds after a manual scroll. The player sits 8 px above the tab bar. Leaving for another tab stops the audio; returning shows the player paused at that line, with Resume.
 - **Voice sheet (3.3):** every voice in today's catalogue (16) under its Gemini name, grouped Female and Male. Tapping one switches and restarts the current line; the last voice picked becomes the default. Curated named reciters come later.
-- **Player and fan (3.4–3.6):** the full player stays visible while scrolling and sits above the bottom tabs when they appear. The action fan offers Pause during playback. Audio continues as the reader scrolls.
+- **Scrolling and fan (3.4–3.6):** there is no collapsed pill. While listening, the full player (mark, LINE n OF N, VOICE ▾, segments, play/pause) stays at every scroll position; the tab bar still follows the scroll (it goes on the way down, so the player drops to the bottom edge, and returns on any scroll up with the player 8 px above it). Tapping the mark opens the fan and brings up the tab bar, which rides over the scrim with the fan above it; the fan shows pause on Listen, its text action is Aa, and audio keeps playing.
 - **Play from a verse (3.7):** see V1.3.
-- **Errors (3.8–3.11):** recitation won't load; stopped mid read-along with resume; audio without word timing falls back to verse-level highlight; a voice that fails keeps the current one and says so.
+- **Errors (3.8–3.11):** recitation won't load (the player stays whole; its main button reads Try again and restarts it, with a margin note above); stopped mid read-along with resume; audio without word timing falls back to verse-level highlight; a voice that fails keeps the current one and says so.
 - **Build:** a new playback engine in `core/`, an explicit state machine (idle, loading, playing, paused, stalled, error) with audio output behind an adapter, reusing today's live-TTS client, word-timing helpers and IndexedDB audio cache.
 - **API:** today's `/api/ai/live-tts` (word timings, REST fallback). No Gemini key in the client.
 - **Done when:** the area 3 specs pass, including stalled audio and missing timings.
@@ -203,7 +217,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 - **First run (9.1–9.3):** Welcome and your name; how you'd like to read (Arabic only, with translation, or with sounds; translation preselected), shown on one verse three ways; your first poem.
 - **Tonight's poem (9.4, 9.10):** the Journey tab opens on one pick per day, the same for everyone, signed in or not. The eyebrow names the journey step when the pick is one (9.4), otherwise "Chosen for tonight" (9.10), with a reason line.
 - **Pathways (9.5):** the guide's three doors and the journeys. A door opens its poem directly. The first journey is suggested, never required.
-- **Journeys (9.6–9.9):** a path of named steps (Heaven 1–7, Home 1–5, …), one at a time. Below the last verse, show the journey or collection title, a preview of the next poem, and a link to the full list. The final poem shows completion in the same place.
+- **Journeys (9.6–9.9):** a path of named steps (Heaven 1–7, Home 1–5, …), one at a time. A step's poem ends inline, under END: "NEXT IN THIS JOURNEY" (or "COLLECTION") with the next poem and See all (9.7); the final poem shows "All [count], complete." with the next journeys in the same place (9.8). There is no separate step-done screen: `/journey/:slug/done/:step` redirects to the poem. The Journey tab stays lit through the whole flow.
 - **Data:** `collections` (slug, kind collection or journey, titles, intro, step labels, pattern); `collection_poems` (position, poem, theme); `progress` (user, collection, position, saved, completed); `featured_poems` (date, poem, reason); `user_settings.display_name`.
 - **API:** `GET /api/tonight` (today's row; if none, picks from a curated pool, writes the reason, saves the row; cacheable); `GET /api/collections?kind=journey`, `GET /api/collections/:slug`.
 - **Done when:** a new user goes from Welcome to Tonight's poem to a completed journey step.
@@ -219,7 +233,7 @@ Everything else in today's `src/` is left behind and retired at cut-over, includ
 
 ### V3.3 · Collections · 10.1–10.3, 8.15
 
-- **Behaviour:** all collections in Explore (10.1); one collection read in order, or any poem, with the shared progress bar and Continue to the next unread (10.2); loading (10.3); saved collections in the Library (8.15). The Collections row appears in Explore, and "Find Al-Khansa in" fills on poet pages: the collections and journeys the poet appears in, and where.
+- **Behaviour:** all collections in Explore (10.1); one collection read in order, or any poem, with the shared progress bar and Continue to the next unread (10.2); each collection poem ends inline with "NEXT IN THIS COLLECTION" and See all, like 9.7, with Explore (or the Library) staying lit; loading (10.3); saved collections in the Library (8.15). The Collections row appears in Explore, and "Find Al-Khansa in" fills on poet pages: the collections and journeys the poet appears in, and where.
 - **Data:** the same three tables as journeys.
 - **Done when:** a saved collection resumes where it left off.
 

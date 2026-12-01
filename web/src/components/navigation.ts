@@ -101,9 +101,16 @@ export function activeTab(path: string, search: string): TabKey | null {
 }
 
 let restoring = false;
+let programmaticUntil = 0;
+/** Scrolls the app makes itself (restoring a position, following the voice) say so, so they never move the bars. */
+export function markProgrammaticScroll(ms = 700) { programmaticUntil = performance.now() + ms; }
+/** A hand on the page ends the app's own scroll at once. */
+export function endProgrammaticScroll() { programmaticUntil = 0; restoring = false; }
+export const isProgrammaticScroll = () => restoring || performance.now() < programmaticUntil;
+
 let cancelRestore: (() => void) | undefined;
 
-function restoreScroll(y: number) {
+export function restoreScroll(y: number) {
   cancelRestore?.();
   if (y <= 0) { restoring = false; return; }
   restoring = true;
@@ -124,8 +131,8 @@ function restoreScroll(y: number) {
   // Wait for the page to be tall enough to hold the saved position (content renders after data arrives).
   const tick = () => {
     const room = document.documentElement.scrollHeight - innerHeight;
-    if (room >= y) { scrollTo(0, y); stop(); return; }
-    if (performance.now() - started > 2500) { scrollTo(0, Math.max(0, room)); stop(); return; }
+    if (room >= y) { markProgrammaticScroll(); scrollTo(0, y); stop(); return; }
+    if (performance.now() - started > 2500) { markProgrammaticScroll(); scrollTo(0, Math.max(0, room)); stop(); return; }
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
@@ -176,6 +183,7 @@ export function useTabPress() {
     const current = activeTab(here.path, here.search);
     if (tab === current) {
       if (atRoot(tab, here.path, here.search)) {
+        markProgrammaticScroll(900);
         scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         write(tab, { loc: TAB_ROOTS[tab], y: 0 });

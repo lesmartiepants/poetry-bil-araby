@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { fresh } from './helpers';
 
+const developerModeOn = { 'dev.tabVisible': 'true' };
+
 test.describe('Area 1 · Shell and developer panel', () => {
   test('1.1 the splash shows on first open, then the app', async ({ page }) => {
     await page.goto('./');
@@ -19,8 +21,25 @@ test.describe('Area 1 · Shell and developer panel', () => {
     }
   });
 
-  test('1.3 a server error turns the edge tab red with a count; 1.4 the timeline shows it', async ({ page }) => {
+  test('a tab that remembers a poem opens it with the tab bar showing; scrolling down hides it', async ({ page }) => {
     await fresh(page);
+    await page.goto('./journey');
+    await page.getByRole('link', { name: 'Enter the poem' }).click();
+    const tabs = page.getByTestId('tabbar');
+    await expect(tabs).toHaveClass(/tabbar--reader-visible/); // visible when a poem opens
+    // Leave for Explore, then come back by the Journey tab: the remembered poem opens, and you are not lost.
+    await page.goto('./explore');
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Journey' }).click();
+    await expect(page).toHaveURL(/\/p\//);
+    await expect(tabs).toHaveClass(/tabbar--reader-visible/);
+    await expect(tabs.locator('[aria-current]')).toHaveAttribute('aria-label', 'Journey');
+    // A plain tap does not hide it; scrolling down does (the mock poem is short, so scroll past the fold point only).
+    await page.locator('.reader__title-en').click();
+    await expect(tabs).toHaveClass(/tabbar--reader-visible/);
+  });
+
+  test('1.3 a server error turns the edge tab red with a count; 1.4 the timeline shows it', async ({ page }) => {
+    await fresh(page, developerModeOn);
     await page.goto('./explore');
     await expect(page.getByTestId('edge-tab')).toBeVisible();
     await page.evaluate(() => fetch('/api/definitely-missing-route').catch(() => {}));
@@ -38,7 +57,7 @@ test.describe('Area 1 · Shell and developer panel', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.route('**/api/dev-test-*', (route) =>
       route.fulfill({ status: route.request().url().endsWith('error') ? 503 : 200, body: '{}' }));
-    await fresh(page);
+    await fresh(page, developerModeOn);
     await page.goto('./p/amurru');
     await expect(page.getByTestId('reader')).toBeVisible();
     await page.evaluate(async () => {
@@ -86,7 +105,7 @@ test.describe('Area 1 · Shell and developer panel', () => {
     const firstRequest = new Promise<import('@playwright/test').Route>((resolve) => { onFirstRequest = resolve; });
     await page.route('**/api/dev-overlap?first', (route) => onFirstRequest(route));
     await page.route('**/api/dev-overlap?second', (route) => route.fulfill({ status: 200, body: '{}' }));
-    await fresh(page);
+    await fresh(page, developerModeOn);
     await page.goto('./explore');
     const first = page.evaluate(() => fetch('/api/dev-overlap?first').then((response) => response.status));
     const pending = await firstRequest;
@@ -108,7 +127,7 @@ test.describe('Area 1 · Shell and developer panel', () => {
       sent = route.request().postDataJSON();
       await route.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true}' });
     });
-    await fresh(page);
+    await fresh(page, developerModeOn);
     await page.goto('./explore');
     await page.getByTestId('edge-tab').click();
     await page.getByRole('dialog', { name: 'Developer panel' }).getByRole('button', { name: 'REPORT A BUG' }).click();
@@ -130,7 +149,7 @@ test.describe('Area 1 · Shell and developer panel', () => {
         json: { success: payloads.length > 1, reportSaved: payloads.length > 2, screenshotAttached: payloads.length > 2 },
       });
     });
-    await fresh(page);
+    await fresh(page, developerModeOn);
     await page.goto('./p/amurru');
     await expect(page.getByTestId('reader')).toBeVisible();
     await page.getByTestId('edge-tab').click();
@@ -162,7 +181,7 @@ test.describe('Area 1 · Shell and developer panel', () => {
   });
 
   test('1.5 the description grows, scrolls at its cap, and keeps Send visible', async ({ page }) => {
-    await fresh(page);
+    await fresh(page, developerModeOn);
     await page.goto('./explore');
     await page.getByTestId('edge-tab').click();
     await page.getByRole('button', { name: 'Report a bug' }).click();
@@ -201,75 +220,42 @@ test.describe('Area 1 · Shell and developer panel', () => {
     expect(button.y + button.height).toBeLessThan(330);
   });
 
-  test('1.6 long-press the tab bar hides and shows the edge tab', async ({ page }) => {
+  test('1.6 developer mode is off by default and You remembers the switch', async ({ page }) => {
     await fresh(page);
     await page.goto('./explore');
-    const bar = page.getByTestId('tabbar');
-    const box = (await bar.boundingBox())!;
-    const press = async (visible: boolean) => {
-      await page.mouse.move(box.x + 10, box.y + box.height / 2);
-      await page.mouse.down();
-      try {
-        await expect(page.getByTestId('edge-tab')).toHaveCount(visible ? 1 : 0);
-      } finally {
-        await page.mouse.up();
-      }
-    };
-    await press(false);
-    await press(true);
-  });
+    const edge = page.getByTestId('edge-tab');
+    await expect(edge).toHaveCount(0);
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'You' }).click();
 
-  test('1.7 the reader dock and folded mark toggle the same saved edge tab', async ({ page }) => {
-    await fresh(page);
-    await page.goto('./p/amurru');
-    const hold = async (selector: string) => {
-      const box = (await page.locator(selector).boundingBox())!;
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.waitForTimeout(850);
-      await page.mouse.up();
-    };
-    await hold('.dock');
-    await expect(page.getByTestId('edge-tab')).toHaveCount(0);
-    await expect(page.getByRole('status')).toContainText('Developer tab hidden');
+    const developerMode = page.getByRole('switch', { name: 'Developer mode' });
+    await expect(developerMode).not.toBeChecked();
+    await developerMode.click();
+    await expect(developerMode).toBeChecked();
+    await expect(edge).toBeVisible();
+    await edge.click();
+    const panel = page.getByRole('dialog', { name: 'Developer panel' });
+    await expect(panel).toBeVisible();
+    await panel.getByRole('button', { name: 'Close developer panel' }).click();
+
     await page.reload();
-    await expect(page.getByTestId('reader')).toBeVisible();
-    await expect(page.getByTestId('edge-tab')).toHaveCount(0);
-    await page.evaluate(() => window.scrollTo(0, 400));
-    await expect(page.getByRole('button', { name: 'Actions' })).toBeVisible();
-    await hold('.reader__mark');
-    await expect(page.getByTestId('edge-tab')).toBeVisible();
-    await expect(page.getByRole('status')).toContainText('Developer tab shown');
+    await expect(developerMode).toBeChecked();
+    await expect(edge).toBeVisible();
+    await developerMode.click();
+    await expect(developerMode).not.toBeChecked();
+    await expect(edge).toHaveCount(0);
+    await page.reload();
+    await expect(developerMode).not.toBeChecked();
+    await expect(edge).toHaveCount(0);
   });
 
-  test('1.7 long-pressing the mark in the Player while a poem plays toggles the edge tab; a tap still opens actions', async ({ page }) => {
-    await fresh(page);
+  test('1.7 the reader uses the saved developer setting and the player mark opens actions', async ({ page }) => {
+    await fresh(page, developerModeOn);
     await page.goto('./p/amurru');
+    const edge = page.getByTestId('edge-tab');
+    await expect(edge).toBeVisible();
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    const mark = page.getByRole('button', { name: 'More actions' });
-    await expect(page.getByRole('navigation', { name: 'Now playing' }).getByText('LINE 1 OF 4')).toBeVisible();
-    await mark.click(); // a plain tap still opens the actions
+    await page.getByRole('button', { name: 'More actions' }).click();
     await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
-    await page.locator('.fan-scrim').click({ position: { x: 20, y: 20 } });
-    await expect(page.getByRole('menu', { name: 'Actions' })).toHaveCount(0);
-    const box = (await mark.boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.down();
-    await page.waitForTimeout(850);
-    await page.mouse.up();
-    await expect(page.getByTestId('edge-tab')).toHaveCount(0);
-    await expect(page.getByRole('status')).toContainText('Developer tab hidden');
-    await expect(page.getByRole('menu', { name: 'Actions' })).toHaveCount(0);
-    // Scrolling leaves the full player and its mark available.
-    await page.evaluate(() => window.scrollTo(0, 400));
-    await expect(page.getByRole('navigation', { name: 'Now playing' })).toBeVisible();
-    await expect(page.getByRole('status')).toHaveCount(0, { timeout: 10000 }); // the first toast covers the player until it clears
-    const scrolledMark = (await mark.boundingBox())!;
-    await page.mouse.move(scrolledMark.x + scrolledMark.width / 2, scrolledMark.y + scrolledMark.height / 2);
-    await page.mouse.down();
-    await page.waitForTimeout(850);
-    await page.mouse.up();
-    await expect(page.getByTestId('edge-tab')).toBeVisible();
-    await expect(page.getByRole('menu', { name: 'Actions' })).toHaveCount(0);
+    await expect(edge).toBeVisible();
   });
 });

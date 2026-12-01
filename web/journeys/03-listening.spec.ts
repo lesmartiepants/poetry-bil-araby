@@ -15,6 +15,8 @@ test.describe('Area 3 · Listening', () => {
     await expect(page.locator('.verse--active .verse__ar')).toHaveCSS('text-shadow', /rgba\(201, 168, 76, 0\.35\)/);
     await expect(page.locator('.verse--active')).toHaveAttribute('data-line', '1');
     await expect(page.locator('.verse:not(.verse--active) .verse__ar').first()).toHaveCSS('text-shadow', 'none');
+    await expect(page.locator('.verse[data-line="0"] .word--past').first()).toHaveCSS('text-shadow', 'none');
+    await expect(page.locator('.verse[data-line="2"] .word--past')).toHaveCount(0);
   });
 
   test('3.3 switching voice restarts the current line and becomes the default', async ({ page }) => {
@@ -82,7 +84,7 @@ test.describe('Area 3 · Listening', () => {
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
 
     await page.evaluate(() => window.scrollBy(0, -24));
-    await expect(tabs).toHaveCount(0);
+    await expect(tabs).toBeVisible(); // a deliberate scroll up keeps the tab bar (it follows the scroll)
     await expect(voice).toBeVisible();
     expect(await player.evaluate((bar) => bar.getBoundingClientRect().width)).toBe(width);
 
@@ -90,6 +92,24 @@ test.describe('Area 3 · Listening', () => {
     await expect(page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Pause' })).toBeVisible();
     await page.getByRole('button', { name: 'Close actions' }).click();
     await expect(player.getByText(/LINE [2-4] OF 4/)).toBeVisible({ timeout: 6000 });
+  });
+
+  test('3.4 the player shows the mark hint when scrolling hides navigation', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 550 });
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /^listen$/i }).tap();
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    const hint = player.getByRole('button', { name: 'Listen, save, share, and more' });
+    await expect(player).toBeVisible();
+    await expect(hint).toHaveCount(0);
+    await page.mouse.move(180, 200);
+    await page.mouse.wheel(0, 130);
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await hint.tap();
+    await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
+    await expect(hint).toHaveCount(0);
   });
 
   test('3.4 read-along follows verses and stops at the poem end', async ({ page }) => {
@@ -118,6 +138,99 @@ test.describe('Area 3 · Listening', () => {
     await expect(lastVerse.locator('.word--now[data-word="4"]')).toBeVisible();
     await expect.poll(scrollY).toBe(endScroll);
   });
+
+  test('3.1 loading shows a spinner, then Pause once playing', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    await expect(player.getByRole('button', { name: 'Loading' })).toBeVisible();
+    await expect(player.locator('.spinner')).toBeVisible();
+    await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await expect(player.locator('.spinner')).toHaveCount(0);
+  });
+
+  test('3.1 tapping the spinner stops the load and brings the dock back', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    await page.getByRole('navigation', { name: 'Now playing' }).getByRole('button', { name: 'Loading' }).click();
+    await expect(page.getByRole('navigation', { name: 'Poem actions' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Now playing' })).toHaveCount(0);
+  });
+
+  test('3.8 the player button reads Try again and restarts the recitation', async ({ page }) => {
+    await fresh(page, { 'mock.ttsFail': '1' });
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    await expect(player.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /The recitation won’t load/ })).toBeVisible();
+    await player.getByRole('button', { name: 'Try again' }).click();
+    await expect(player.getByRole('button', { name: 'Loading' })).toBeVisible();
+  });
+
+  test('3.7 while listening, tapping a word highlights it and Meaning opens that word', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    const word = page.locator("[data-line='1'] [data-word='2']");
+    const text = (await word.innerText()).trim();
+    await word.click();
+    await expect(page.locator('.word--selected')).toHaveCount(1);
+    await expect(page.locator('.word--selected')).toHaveText(text);
+    await page.getByRole('button', { name: 'Meaning' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Word meaning' });
+    await expect(sheet.locator('[lang=ar]').first()).toHaveText(text);
+    await expect(page.locator('.word--selected')).toHaveText(text);
+    await page.keyboard.press('Escape'); // the dev edge tab sits over the ×
+    await expect(page.locator('.word--selected')).toHaveCount(0);
+  });
+
+  test('3.7 closing the verse menu clears the tapped word', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    await page.locator("[data-line='1'] [data-word='1']").click();
+    await expect(page.locator('.word--selected')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.word--selected')).toHaveCount(0);
+  });
+
+  test('2.6 the gloss leads with the translation; Hear this word pauses the recitation and closing stops it', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await page.locator("[data-line='1'] [data-word='2']").click();
+    await page.getByRole('button', { name: 'Meaning' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Word meaning' });
+    await expect(sheet.getByRole('heading', { name: 'the wall' })).toBeVisible();
+    await expect(sheet.getByText('THE WORD')).toHaveCount(0);
+    await sheet.getByRole('button', { name: 'Hear this word' }).click();
+    await expect(sheet.getByRole('button', { name: 'Loading' })).toBeVisible();
+    await expect(player.getByRole('button', { name: 'Play' })).toBeVisible(); // the recitation paused, and does not resume by itself
+    await expect(sheet.getByRole('button', { name: 'Stop' })).toBeVisible();
+    await sheet.getByRole('button', { name: 'Stop' }).click();
+    await expect(sheet.getByRole('button', { name: 'Hear this word' })).toBeVisible();
+    await sheet.getByRole('button', { name: 'Hear this word' }).click();
+    await expect(sheet.getByRole('button', { name: 'Stop' })).toBeVisible();
+    await page.keyboard.press('Escape'); // the dev edge tab sits over the ×
+    await expect(sheet).toHaveCount(0);
+    await expect(player.getByRole('button', { name: 'Play' })).toBeVisible();
+  });
+
+  test('2.6 a word that will not play says so quietly and the button returns to play', async ({ page }) => {
+    await fresh(page, { 'mock.wordFail': '1' });
+    await page.goto('./p/amurru');
+    await page.locator("[data-line='1'] [data-word='2']").click();
+    const sheet = page.getByRole('dialog', { name: 'Word meaning' });
+    await sheet.getByRole('button', { name: 'Hear this word' }).click();
+    await expect(sheet.getByText('Couldn’t play that word.')).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Hear this word' })).toBeVisible();
+  });
+
 
   test('3.4 read-along waits for the scroll key to be released', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 620 });

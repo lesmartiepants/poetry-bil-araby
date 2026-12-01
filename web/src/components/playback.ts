@@ -20,6 +20,7 @@ const playbackMessages = {
   SWITCH_VOICE: ['user', 'Changed reciter'],
   VOICE_FAILED: ['warning', 'Voice unavailable. Kept the previous voice.'],
   ENDED: ['success', 'Recitation ended'],
+  RESTORE: ['event', 'Recitation restored, paused'],
   STOP: ['event', 'Recitation stopped'],
 } as const satisfies Record<
   Exclude<PlaybackEvent['type'], 'TICK'>,

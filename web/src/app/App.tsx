@@ -13,12 +13,11 @@ import { forgetSignIn, readSignIn } from '@components/signInIntent';
 import { useTabMemory } from '@components/navigation';
 import { TabBar } from './TabBar';
 import { DEV_PANEL_ENABLED } from '@components/devlog';
-import { useLongPress } from './useLongPress';
-import { useDevPanel } from '../features/shell/devPanelState';
-import { DevPanel } from '../features/shell/DevPanel';
+import { DeveloperModeSetting, DevPanel } from '../features/shell/DevPanel';
 import { Splash } from '../features/shell/Splash';
 import { AppearanceControls, ReaderScreen } from '../features/reader/ReaderScreen';
 import { Player, useDefaultVoice } from '../features/listening/Player';
+import { openWordStream } from '../features/listening/liveStream';
 import { AllPoets, EraShelves, ExploreHub, FeelingShelves, OneShelf } from '../features/explore/Explore';
 import { FollowAfterSignIn, PoetScreen } from '../features/poet/PoetScreen';
 import { KeepFlow, KeepListsSheet, ListIcon, NewListSheet, SignInSheet } from '../features/keep/Keep';
@@ -79,8 +78,6 @@ function Home() {
 
 function Routes() {
   const voice = useDefaultVoice();
-  const toggleDevTab = useDevPanel((s) => s.toggleTab);
-  const press = useLongPress(toggleDevTab, 800);
   const [, nav] = useLocation();
   const [loc] = useLocation();
   useTabMemory();
@@ -93,7 +90,7 @@ function Routes() {
         <Route path="/journey">{() => <Gate domains={['journey']} title="Tonight’s poem"><TonightScreen /></Gate>}</Route>
         <Route path="/journey/:slug/done/:step">{(p) => <Gate domains={['journey', 'collections']} title="Journeys"><StepDone slug={p.slug} step={Number(p.step)} /></Gate>}</Route>
         <Route path="/journey/:slug">{(p) => <Gate domains={['journey', 'collections']} title="Journeys"><JourneyScreen slug={p.slug} /></Gate>}</Route>
-        <Route path="/p/:id">{(p) => <Gate domains={['poems']} title="The reader"><ReaderScreen key={p.id} id={p.id} Player={Player} JourneyEnd={JourneyReaderEnd} defaultVoice={voice} devLongPress={DEV_PANEL_ENABLED ? press : undefined} endNavigation={(visible) => <TabBar readerVisible={visible} />} /></Gate>}</Route>
+        <Route path="/p/:id">{(p) => <Gate domains={['poems']} title="The reader"><ReaderScreen key={p.id} id={p.id} Player={Player} speakWord={openWordStream} JourneyEnd={JourneyReaderEnd} defaultVoice={voice} endNavigation={(visible, raised) => <TabBar readerVisible={visible} raised={raised} />} /></Gate>}</Route>
         <Route path="/explore">{() => <Gate domains={['explore', 'poets']} title="Explore"><ExploreHub /></Gate>}</Route>
         <Route path="/explore/poets">{() => <Gate domains={['poets']} title="All poets"><AllPoets /></Gate>}</Route>
         <Route path="/explore/feelings">{() => <Gate domains={['explore']} title="Feelings"><FeelingShelves /></Gate>}</Route>
@@ -108,7 +105,7 @@ function Routes() {
         <Route path="/library/list/:id">{(p) => <Gate domains={['lists']} title="Your lists"><ListScreen id={p.id} ListIcon={ListIcon} /></Gate>}</Route>
         <Route path="/library/poets">{() => <Gate domains={['library']} title="Poets you follow"><FollowedPoets /></Gate>}</Route>
         <Route path="/search">{() => <Gate domains={['search']} title="Search"><SearchScreen /></Gate>}</Route>
-        <Route path="/you">{() => <YouHub />}</Route>
+        <Route path="/you">{() => <YouHub developerSettings={DEV_PANEL_ENABLED ? <DeveloperModeSetting /> : undefined} />}</Route>
         <Route path="/you/appearance">{() => <AppearanceScreen Controls={AppearanceControls} />}</Route>
         <Route path="/you/moves">{() => <Gate domains={['journey']} title="What moves you"><MovesScreen /></Gate>}</Route>
         <Route path="/you/guide">{() => <Gate domains={['journey']} title="The guide"><GuideScreen /></Gate>}</Route>

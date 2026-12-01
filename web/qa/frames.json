@@ -11,12 +11,18 @@
         { "wait": 200 }
       ]
     },
-    { "frame": "1.2", "file": "FRDevEdgeQuiet", "route": "/p/amurru" },
+    {
+      "frame": "1.2",
+      "file": "FRDevEdgeQuiet",
+      "route": "/p/amurru",
+      "steps": [{ "storage": { "local": { "dev.tabVisible": "true" } }, "reload": true }]
+    },
     {
       "frame": "1.4",
       "file": "FRDevEvents",
       "route": "/p/amurru",
       "steps": [
+        { "storage": { "local": { "dev.tabVisible": "true" } }, "reload": true },
         { "api": { "path": "/api/v2/poems/87201" } },
         { "click": "button:has-text(\"INSIGHTS\")" },
         { "api": { "path": "/api/ai/live-tts", "method": "POST" } },
@@ -36,6 +42,7 @@
       "file": "FRDevReport",
       "route": "/p/amurru",
       "steps": [
+        { "storage": { "local": { "dev.tabVisible": "true" } }, "reload": true },
         { "click": "[data-testid=edge-tab]" },
         { "click": "text=REPORT A BUG" },
         {
@@ -50,7 +57,7 @@
       "frame": "1.7",
       "file": "FRDevToggleRead",
       "route": "/p/amurru",
-      "steps": [{ "hold": ["[aria-label='Poem actions']", 800] }, { "wait": 100 }]
+      "note": "Developer mode starts off"
     },
     { "frame": "2.1", "file": "NReading", "route": "/p/amurru" },
     { "frame": "2.2", "file": "NImmersed", "route": "/p/amurru", "steps": [{ "scroll": 250 }] },

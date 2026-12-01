@@ -1,5 +1,5 @@
 // The player that takes the dock's place while listening (3.1–3.11).
-import { useState, type HTMLAttributes } from 'react';
+import { useState } from 'react';
 import { Mark, Pause, Play, Retry, Spinner } from '@ds/icons';
 import { Segmented, Sheet, Toast } from '@ds/primitives';
 import { usePlayback } from '@components/playback';
@@ -9,9 +9,9 @@ import type { Poem, RecitationSource, Voice } from '@core/types';
 import { useEngine } from './engine';
 import './listening.css';
 
-export interface PlayerProps { poem: Poem; onMark: () => void; onRetry: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
+export interface PlayerProps { poem: Poem; onMark: () => void; onRetry: () => void }
 
-export function Player({ poem, onMark, onRetry, devLongPress }: PlayerProps) {
+export function Player({ poem, onMark, onRetry }: PlayerProps) {
   useEngine(poem);
   const pb = usePlayback();
   const [voiceOpen, setVoiceOpen] = useState(false);
@@ -28,7 +28,7 @@ export function Player({ poem, onMark, onRetry, devLongPress }: PlayerProps) {
 
   return (
     <>
-      <nav aria-label="Now playing" className="player" {...devLongPress}>
+      <nav aria-label="Now playing" className="player">
         <button className="player__mark" aria-label="More actions" onClick={onMark}><Mark size={31} colour="var(--c-accent)" /></button>
         <div className="player__mid">
           <div className="row between player__labels">

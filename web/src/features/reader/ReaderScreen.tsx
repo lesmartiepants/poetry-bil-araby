@@ -1,5 +1,5 @@
 // Area 2 · Reading (2.1–2.18) and the reader side of listening (3.7).
-import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
@@ -38,7 +38,7 @@ function rememberInsightsHint() {
   writeJSON(INSIGHTS_HINT_KEY, true);
 }
 
-export interface PlayerSlotProps { poem: Poem; onMark: () => void; onRetry: () => void; devLongPress?: HTMLAttributes<HTMLElement> }
+export interface PlayerSlotProps { poem: Poem; onMark: () => void; onRetry: () => void }
 
 type JourneyEndProps = { slug: string; step: number; atEnd: boolean };
 
@@ -47,8 +47,8 @@ let reloadRestorable = typeof window !== 'undefined'
   && (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload'
   && /\/p\/[^/?#]+/.test(location.pathname + location.hash);
 
-export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress, endNavigation, JourneyEnd }: {
-  id: string; Player: ComponentType<PlayerSlotProps>; speakWord: SpeakWord; defaultVoice: string; devLongPress?: HTMLAttributes<HTMLElement>;
+export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigation, JourneyEnd }: {
+  id: string; Player: ComponentType<PlayerSlotProps>; speakWord: SpeakWord; defaultVoice: string;
   /** `visible`: the tab bar is up; `raised`: the fan is open, so the bar rides over its scrim. */
   endNavigation: (visible: boolean, raised: boolean) => ReactNode;
   JourneyEnd: ComponentType<JourneyEndProps>;
@@ -275,15 +275,15 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
       {endNavigation(showEndNavigation, sheet === 'fan')}
 
       {listening ? (
-        <Player poem={poem} onMark={() => { setPinned(true); setSheet('fan'); }} onRetry={() => startListening(pb.line)} devLongPress={devLongPress} />
+        <Player poem={poem} onMark={() => { setPinned(true); setSheet('fan'); }} onRetry={() => startListening(pb.line)} />
       ) : showMark ? (
         <div className="reader__fold">
           <button className="reader__mark" aria-label={foldedFanOpen ? 'Close actions' : 'Actions'} aria-expanded={foldedFanOpen}
-            onClick={() => { if (foldedFanOpen) setSheet('none'); else { setPinned(true); setSheet('fan'); } }} {...devLongPress}><Mark size={34} colour="var(--c-accent)" /></button>
+            onClick={() => { if (foldedFanOpen) setSheet('none'); else { setPinned(true); setSheet('fan'); } }}><Mark size={34} colour="var(--c-accent)" /></button>
           <span className="reader__progress" aria-hidden><span style={{ width: `${progress}%` }} /></span>
         </div>
       ) : (
-        <Dock {...actions} listening={false} kept={kept} devLongPress={devLongPress}
+        <Dock {...actions} listening={false} kept={kept}
           hintVisible={canShowHint && hint === 'visible'} onDismissHint={() => setHint('hidden')} />
       )}
 
@@ -323,8 +323,8 @@ function ReaderBackdrop() {
 
 type Actions = { listen: () => void; insights: () => void; keep: () => void; share: () => void; aa: () => void; listening: boolean; kept: boolean };
 
-function Dock({ listen, insights, keep, share, kept, devLongPress, hintVisible, onDismissHint }: Actions & {
-  devLongPress?: HTMLAttributes<HTMLElement>; hintVisible: boolean; onDismissHint: () => void;
+function Dock({ listen, insights, keep, share, kept, hintVisible, onDismissHint }: Actions & {
+  hintVisible: boolean; onDismissHint: () => void;
 }) {
   const insightsButton = useRef<HTMLButtonElement>(null);
   const fromHint = (action: () => void) => {
@@ -332,7 +332,7 @@ function Dock({ listen, insights, keep, share, kept, devLongPress, hintVisible, 
     action();
   };
   return (
-    <nav aria-label="Poem actions" className="dock" {...devLongPress}>
+    <nav aria-label="Poem actions" className="dock">
       <button className="dock__btn" onClick={listen}><Play size={14} /> LISTEN</button>
       <div className="dock__insights" onKeyDown={(event) => {
         if (event.key === 'Escape' && hintVisible) fromHint(onDismissHint);

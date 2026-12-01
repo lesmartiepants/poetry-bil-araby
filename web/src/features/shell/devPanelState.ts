@@ -2,28 +2,24 @@ import { create } from 'zustand';
 import { readJSON, writeJSON } from '@core/storage';
 
 import { setDevLogOpen } from '@components/devlog';
-import { useOverlay } from '@components/overlays';
 
 interface S {
   tabVisible: boolean;
   open: 'none' | 'events' | 'report';
-  toggleTab: () => void;
+  setTabVisible: (visible: boolean) => void;
   setOpen: (o: S['open']) => void;
 }
-export const useDevPanel = create<S>((set, get) => ({
-  tabVisible: true,
+export const useDevPanel = create<S>((set) => ({
+  tabVisible: false,
   open: 'none',
-  toggleTab: () => {
-    const v = !get().tabVisible;
-    writeJSON('dev.tabVisible', v);
-    set({ tabVisible: v });
-    useOverlay
-      .getState()
-      .showToast({
-        text: v
-          ? 'Developer tab shown · hold again to hide'
-          : 'Developer tab hidden · hold again to show',
-      });
+  setTabVisible: (visible) => {
+    writeJSON('dev.tabVisible', visible);
+    if (!visible) {
+      setDevLogOpen(false);
+      set({ tabVisible: false, open: 'none' });
+    } else {
+      set({ tabVisible: true });
+    }
   },
   setOpen: (open) => {
     setDevLogOpen(open !== 'none');
@@ -32,5 +28,5 @@ export const useDevPanel = create<S>((set, get) => ({
 }));
 
 export function restoreDevTab() {
-  useDevPanel.setState({ tabVisible: readJSON('dev.tabVisible', true) });
+  useDevPanel.setState({ tabVisible: readJSON<unknown>('dev.tabVisible', false) === true });
 }

@@ -56,3 +56,32 @@ The local `.env` (gitignored) was rebuilt on 2026-11-28 from Render, Vercel, the
 - [ ] **`STAGING_DATABASE_URL`** and the Render staging service (`poetry-bil-araby-staging`): keep them only if staging is still used.
 - [ ] **`RENDER_API_KEY`**: this is the Render CLI session token, and it leaked once in an agent transcript on 2026-11-28. The user should revoke it and run `render login`, then refresh `.env`.
 - [ ] **CLAUDE.md**: document the `.env` convention. Production Postgres lives in `.env` as `PROD_DATABASE_URL`, never as `DATABASE_URL`, because `server.js` connects to `DATABASE_URL` and local servers would hit production.
+
+## Continue reading per tab + sync (#820 follow-up, 2026-12-01)
+
+Branch `worktree-redesign2-polish` (worktree `.claude/worktrees/redesign2-polish`), draft PR #856. Poet regions are separate: draft PR #857 (merging it writes 723 regions to production).
+
+**To resume:** read this section and `git log origin/worktree-redesign2-polish`, then continue from "Next:". Tick a box and commit + push this file with each step's code.
+
+**Decisions (Siraj, 2026-12-01)**
+- One unfinished poem **per tab** (Journey, Explore, Library) instead of one for the whole app. A poem belongs to the tab that opened it (`readerOwner()`; deep links and search → Explore). A poem sits in at most one slot; finishing it clears it everywhere. Each strip and the Library → Poems card show their own tab's slot; × clears only that tab.
+- **Signed in, it follows the account**: table `public.reading_place`, primary key `(user_id, tab)`, `poem_id` null = cleared, RLS own rows. Not `user_settings.prefs`, because that blob is rewritten whole on every save.
+- **Merge per slot, newest wins** (a cleared record counts). Refresh on app start, sign-in, and the tab becoming visible; writes are fire-and-forget after the local write. On sign-out the local slots are cleared.
+- **Continue** restores `y` on the device that saved the place, and scrolls to verse `line` on another device.
+- **Unchanged:** Pathways "FROM YOUR LAST POEM" doors (last *finished* poem, `poem_reads`), and per-tab non-poem tab memory (`navigation.ts`).
+- **Rules:** the migration is a production schema change when it merges (deploy.yml runs `db push`), so it needs Siraj's OK. Never push to main, never echo secrets. A Sonnet builder writes the code; Opus reviews and runs QA.
+
+**Progress**
+- [x] 0. Plan + this worklog
+- [ ] 1. Pure logic `web/core/logic/continueReading.ts` (slots, `putPlace`, `clearPoem`, `mergeSlots`, `restoreBy`) + unit tests
+- [ ] 2. Store `web/src/components/continueReading.ts` (per-tab hooks, device id, `syncPlaces`)
+- [ ] 3. Reader writes its owner's slot; the end of the poem → `finishPoem`
+- [ ] 4. Strips and card read their own slot; Continue on another device scrolls to the line
+- [ ] 5. API `places` in contract + supabase + mock; sync wired to auth and visibility
+- [ ] 6. Migration `reading_place`
+- [ ] 7. Design record: note `fl_Continue820`, BUILD-SPEC, C25/C26 "one per tab", viewer rebuilt
+- [ ] 8. Journeys updated (per-tab, other device, sign-out, doors unchanged) + full gate
+- [ ] 9. Sonnet QA pass (mock), Opus review
+- [ ] 10. PR #856 description updated; live two-browser check on the preview after the migration is approved
+
+Next: step 1–5 by the Sonnet builder (one agent), then review.

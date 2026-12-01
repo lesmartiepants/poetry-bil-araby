@@ -37,7 +37,9 @@ import {
   devEventsMiddleware,
   geminiText,
   geminiTts,
+  splitLines,
 } from './server/redesign2.js';
+import { startAlignmentSweeper } from './server/alignment-queue.js';
 
 const { Pool } = pg;
 const app = express();
@@ -3831,7 +3833,7 @@ app.post(
 );
 
 // ReDesign2 (web/ at /new): its own /api/v2 endpoints, see server/redesign2.js.
-registerRedesign2(app, {
+const redesign2 = registerRedesign2(app, {
   pool,
   log,
   contentExpr: poemContentExpr,
@@ -3907,6 +3909,14 @@ if (currentFile === mainFile) {
     );
     log.info('Server', `Logging: enabled=${LOG_ENABLED}, debug=${LOG_DEBUG}`);
     log.info('Server', 'Serving filters', SERVING);
+    // Slow background pass that gives every stored recitation word cues (also the backfill). Off in tests and TTS_FAKE.
+    startAlignmentSweeper({
+      pool,
+      contentExpr: poemContentExpr,
+      splitLines,
+      queue: redesign2.alignQueue,
+      log,
+    });
   });
 
   // Keep-alive mechanism to prevent Render free tier from sleeping (15 min idle timeout)

@@ -75,7 +75,7 @@ export function parseTtsResponse(data) {
 }
 
 /** Where ffmpeg lives: FFMPEG_PATH, else the ffmpeg-static binary (npm downloads it at install, including on Render's Linux build). */
-async function ffmpegPath() {
+export async function ffmpegPath() {
   if (process.env.FFMPEG_PATH) return process.env.FFMPEG_PATH;
   const { default: p } = await import('ffmpeg-static');
   if (!p) throw new Error('ffmpeg-static has no binary for this platform');

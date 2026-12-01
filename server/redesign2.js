@@ -12,6 +12,7 @@ import {
   ttsBody,
 } from './recitation.js';
 import { alignRecitation, matchingAlignment } from './word-alignment.js';
+import { createAlignmentQueue } from './alignment-queue.js';
 import { cardRequest, renderCardPng } from './share-card.js';
 import {
   byFit,
@@ -228,6 +229,13 @@ export function memoryRecitations() {
     async put(id, voice, row) {
       memory.set(`${id}:${voice}`, row);
     },
+    /** Memory rows have no path: the take is the one stored a moment ago. */
+    async setAlignment(id, voice, _path, alignment) {
+      const r = memory.get(`${id}:${voice}`);
+      if (!r) return 0;
+      r.alignment = alignment;
+      return 1;
+    },
     async read(id, voice) {
       return memory.get(`${id}:${voice}`)?.audio ?? null;
     },
@@ -237,6 +245,7 @@ export function memoryRecitations() {
 export function supabaseRecitations(pool, { url, key }) {
   const root = url.replace(/\/$/, '');
   const publicRow = (row) => ({
+    path: row.path,
     url: `${root}/storage/v1/object/public/recitations/${row.path}`,
     lineStarts: row.line_starts,
     duration: Number(row.duration),
@@ -288,6 +297,14 @@ export function supabaseRecitations(pool, { url, key }) {
       );
       // Another batch or API instance can have published a different take while we generated.
       return rows.length ? publicRow(rows[0]) : get(id, voice);
+    },
+    /** The background write: ONLY word_alignment, and only while the stored take is still this one (same path). */
+    async setAlignment(id, voice, path, alignment) {
+      const { rowCount } = await pool.query(
+        'UPDATE poem_audio SET word_alignment = $4 WHERE poem_id = $1 AND voice = $2 AND path = $3',
+        [id, voice, path, JSON.stringify(alignment)]
+      );
+      return rowCount;
     },
     async read() {
       return null; // served from Storage directly
@@ -572,6 +589,14 @@ export function registerRedesign2(
     ttsDay.n++;
     return true;
   };
+  // Gemini word alignment (the fallback) spends the same daily budget as a recitation.
+  const geminiBudget = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    if (ttsDay.day !== today) Object.assign(ttsDay, { day: today, n: 0 });
+    if (ttsDay.n >= TTS_PER_DAY) return false;
+    ttsDay.n++;
+    return true;
+  };
   const pickStore = () => {
     if (recitations) return recitations;
     const url = process.env.SUPABASE_PROJECT_URL;
@@ -580,6 +605,12 @@ export function registerRedesign2(
       ? supabaseRecitations(pool, { url, key })
       : memoryRecitations();
   };
+  // Word alignment runs after the response, one recording at a time (server/alignment-queue.js).
+  const alignQueue = createAlignmentQueue({
+    align: (job) => align({ ...job, canCall: geminiBudget, log }),
+    write: (id, voice, path, cues) => pickStore().setAlignment?.(id, voice, path, cues) ?? 0,
+    log,
+  });
   const ttsInflight = new Map(); // "poem:voice" -> promise, so a double tap generates once
   const ttsParse = (req) => {
     const id = Number(req.params.id);
@@ -668,13 +699,20 @@ export function registerRedesign2(
               duration,
               model: out.model,
             };
-            try {
-              const alignment = await align({ audio: row.audio, lines, duration });
-              row.alignment = matchingAlignment(alignment, lines, duration);
-            } catch (error) {
-              log.error?.('V2', `recitation ${id}:${voice} word alignment: ${error.message}`);
-            }
-            return (await store.put(id, voice, row)) ?? row;
+            const stored = (await store.put(id, voice, row)) ?? row;
+            // Align afterwards, never in the request. Only the take we just stored: if another instance won the
+            // insert, its path is not the hash of our audio and its own alignment is its business.
+            const mine = createHash('sha256').update(row.audio).digest('hex');
+            if (!stored.path || stored.path.endsWith(`/${mine}.m4a`))
+              void alignQueue.enqueue({
+                poemId: id,
+                voice,
+                path: stored.path,
+                audio: row.audio,
+                lines,
+                duration,
+              });
+            return stored;
           })().finally(() => ttsInflight.delete(k))
         );
       }
@@ -1044,4 +1082,6 @@ export function registerRedesign2(
       return res.status(404).json({ error: 'Not found' });
     res.json(recentEvents.slice(0, 100));
   });
+
+  return { alignQueue };
 }

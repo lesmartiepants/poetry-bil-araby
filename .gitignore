@@ -112,3 +112,4 @@ backups/
 # Transient request payloads from scripts/batch-translate.mjs
 .batch-translate-*.jsonl
 scripts/.pregen-state.json
+.cache/

@@ -58,9 +58,10 @@ export function Verse({
   const text = showMarks ? line.ar : line.plain ?? stripMarks(line.ar);
   const ws = words(text);
   const stateOf = (w: number): WordState => {
-    if (!active || wordAt === undefined) return 'plain';
-    if (wordAt < 0) return 'plain';
-    return w < wordAt ? 'past' : w === wordAt ? 'now' : 'future';
+    if (wordAt === undefined || wordAt < 0) return 'plain';
+    if (w < wordAt) return 'past';
+    if (!active) return 'plain';
+    return w === wordAt ? 'now' : 'future';
   };
   return (
     <div className={`verse${active ? ' verse--active' : ''}${dimmed ? ' verse--dim' : ''}`} aria-current={active ? 'true' : undefined} data-line={index} onClick={onLine}>

@@ -9,12 +9,21 @@ import { words } from '@core/logic/arabic';
 import type { Poem, RecitationSource } from '@core/types';
 import { DEFAULT_VOICE } from '@core/voices';
 import { openLiveStream, unlockAudio, type LiveStream } from './liveStream';
+import { liveCuePosition, type LiveCue } from '@core/logic/liveCues';
 
 const WORD_MS = 420;
 const BREATH_MS = 900; // pauseLines: the rest after each bayt
 
 let audio: HTMLAudioElement | null = null;
-let loaded: { poemId: string; voice: string; mode: RecitationSource; starts: number[]; wordStarts?: (number | null)[][]; objectUrl: string } | null = null;
+let loaded: {
+  poemId: string;
+  voice: string;
+  mode: RecitationSource;
+  starts: number[];
+  wordStarts?: (number | null)[][];
+  liveCues?: LiveCue[];
+  objectUrl: string;
+} | null = null;
 
 /** A tenth of a second of silence. Playing it inside the tap that starts listening unlocks the element on iOS Safari. */
 function silence() {
@@ -35,7 +44,7 @@ function wordAt(starts: (number | null)[] | undefined, time: number) {
 }
 
 /** Puts a recording (a URL the browser can fetch, or a ready blob) into the element and waits until it can play. */
-async function loadFile(poem: Poem, voice: string, mode: RecitationSource, starts: number[], source: string | Blob, signal: AbortSignal, cues?: (number | null)[][]) {
+async function loadFile(poem: Poem, voice: string, mode: RecitationSource, starts: number[], source: string | Blob, signal: AbortSignal, cues?: { wordStarts?: (number | null)[][]; liveCues?: LiveCue[] }) {
   let blob: Blob;
   if (typeof source === 'string') {
     const res = await fetch(source, { signal });
@@ -66,9 +75,9 @@ async function loadFile(poem: Poem, voice: string, mode: RecitationSource, start
     throw error;
   }
   if (loaded) URL.revokeObjectURL(loaded.objectUrl);
-  const wordStarts = cues?.map((line, index) =>
+  const wordStarts = cues?.wordStarts?.map((line, index) =>
     line.length === words(poem.lines[index]?.ar ?? '').length ? line : []);
-  loaded = { poemId: poem.id, voice, mode, starts, wordStarts, objectUrl };
+  loaded = { poemId: poem.id, voice, mode, starts, wordStarts, liveCues: cues?.liveCues, objectUrl };
 }
 
 /** What the player drives, whichever way the sound arrives: the stored file or the Live stream. */
@@ -87,6 +96,7 @@ const fileTrack = (): Track => {
     position: () => {
       const time = a.currentTime;
       const line = lineAt(loaded?.starts ?? [0], loaded?.wordStarts ? time : time + 0.05);
+      if (loaded?.liveCues?.length) return liveCuePosition(loaded.liveCues, time, line);
       return { line, word: wordAt(loaded?.wordStarts?.[line], time) };
     },
     ended: () => a.ended,
@@ -96,7 +106,7 @@ const fileTrack = (): Track => {
 const streamTrack = (s: LiveStream): Track => ({
   play: () => s.play(),
   pause: () => s.pause(),
-  position: () => ({ line: s.line(), word: -1 }),
+  position: () => s.position(),
   ended: () => false,
   onEnded(cb) { s.onEnded(cb); return () => s.onEnded(() => undefined); },
 });
@@ -154,7 +164,7 @@ export function useEngine(poem: Poem | undefined) {
       // A stream that finished for this poem and voice becomes a plain file, so replays and seeks cost nothing.
       if (!have() && stream && stream.poemId === poem.id && stream.voice === voice && stream.mode === mode) {
         const w = stream.s.wav();
-        if (w) await loadFile(poem, voice, mode, w.starts, w.blob, abort.signal);
+        if (w) await loadFile(poem, voice, mode, w.starts, w.blob, abort.signal, { liveCues: w.cues });
       }
       if (!have()) {
         dropStream();
@@ -165,9 +175,9 @@ export function useEngine(poem: Poem | undefined) {
         const viaRest = async () => {
           const r = await api.tts.recitation(poem.id, voice); // generates and stores on a miss
           if (!r.url) throw new Error('no audio');
-          await loadFile(poem, voice, mode, r.lineStarts, r.url, abort.signal, r.wordStarts);
+          await loadFile(poem, voice, mode, r.lineStarts, r.url, abort.signal, { wordStarts: r.wordStarts });
         };
-        if (stored) await loadFile(poem, voice, mode, stored.lineStarts, stored.url!, abort.signal, stored.wordStarts);
+        if (stored) await loadFile(poem, voice, mode, stored.lineStarts, stored.url!, abort.signal, { wordStarts: stored.wordStarts });
         else if (rest) await viaRest();
         else {
           try {
@@ -191,8 +201,15 @@ export function useEngine(poem: Poem | undefined) {
       } else dropStream();
       if (dead) return;
       adopted = true;
-      if (loaded && !stream) a.currentTime = loaded.starts[lineRef.current] ?? 0;
-      send({ type: 'LOADED', hasTimings: !stream && !!loaded?.wordStarts?.some((row) => row.some((cue) => cue !== null)) });
+      if (loaded && !stream) {
+        const seekLine = lineRef.current;
+        const cue = seekLine > 0 ? loaded.liveCues?.find(({ line, word }) => line === seekLine && word === 0) : undefined;
+        a.currentTime = cue?.start ?? loaded.starts[seekLine] ?? 0;
+      }
+      send({
+        type: 'LOADED',
+        hasTimings: !!(stream || loaded?.liveCues?.length || loaded?.wordStarts?.some((row) => row.some((cue) => cue !== null))),
+      });
     })().catch(() => { if (!dead) send({ type: 'LOAD_FAILED' }); }).finally(() => URL.revokeObjectURL(silent));
     return () => { dead = true; if (!adopted) abort.abort(); };
   }, [live, status, poem, poemId, voice, mode, send]);
@@ -223,6 +240,8 @@ export function useEngine(poem: Poem | undefined) {
     const update = () => {
       if (breath.current) return;
       const at = track.position();
+      // Updated transcript estimates can move a word boundary behind the playhead.
+      if (activeStream && at.line === lineRef.current && at.word < wordRef.current) return;
       const nextLine = at.line > lineRef.current;
       if (!nextLine && (at.line !== lineRef.current || at.word === wordRef.current)) return;
       send({ type: 'TICK', ...at });

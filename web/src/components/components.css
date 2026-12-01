@@ -45,6 +45,7 @@
 }
 .word--past {
   color: rgba(255, 255, 255, 0.45);
+  text-shadow: none;
 }
 [data-page='parchment'] .word--past {
   color: rgba(42, 34, 22, 0.45);

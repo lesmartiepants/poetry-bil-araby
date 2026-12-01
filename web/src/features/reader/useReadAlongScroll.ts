@@ -184,7 +184,7 @@ export function useReadAlongScroll(reader: RefObject<HTMLElement>, activeLine: n
     }
 
     // Use the same gradual start and stop across browsers, even for a catch-up scroll.
-    const duration = returning || travel < 0 ? SCROLL_BACK_MS : Math.min(1_050, 550 + travel * 0.9);
+    const duration = returning || travel < 0 ? SCROLL_BACK_MS : Math.min(450, 180 + travel * 0.65);
     const started = performance.now();
     const animate = (now: number) => {
       const progress = Math.min(1, Math.max(0, (now - started) / duration));

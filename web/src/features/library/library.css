@@ -161,55 +161,80 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 8.6 / 8.7 The rail sits in the band between the page header and the tab bar, never over either. */
 .letter-rail {
   position: fixed;
-  right: 2px;
-  top: 8px;
-  bottom: 8px;
+  right: 0;
+  top: max(176px, calc(env(safe-area-inset-top) + 160px));
+  bottom: calc(var(--tabbar-height) + var(--tabbar-bottom) + 16px);
   z-index: 20;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.letter-rail__keys {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  min-height: 0;
 }
 .letter-rail__key {
-  flex: 0 1 19px;
-  min-height: 11px;
-  width: 22px;
-  padding: 0;
+  /* A wide, thumb-sized target at the screen edge; the glyph itself stays small. */
+  flex: 0 1 16px;
+  min-height: 10px;
+  width: 32px;
+  padding: 0 4px 0 0;
   border: none;
   background: none;
-  color: #4a463e;
-  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-muted);
+  opacity: 0.35;
+  font-size: 11.5px;
   line-height: 1;
 }
 .letter-rail__key--on {
-  color: var(--c-muted);
+  color: var(--c-text);
+  opacity: 0.9;
+  font-weight: 600;
 }
-.letter-rail__key--held {
+.letter-rail__key--held span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
   color: var(--c-bg);
   background: var(--c-accent);
-  border-radius: 11px;
+}
+.letter-rail__key--held {
+  opacity: 1;
 }
 .letter-rail__bubble {
   position: absolute;
   right: 40px;
-  top: 50%;
   transform: translateY(-50%);
   width: 56px;
   height: 56px;
   border-radius: 28px 28px 4px 28px;
-  background: #efe6d2;
-  color: #4a1620;
+  background: var(--brand-parchment);
+  color: var(--brand-pomegranate);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 28px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
 }
 .lib-poems--rail {
-  padding-right: 18px;
+  padding-right: 22px;
 }
 
 .sort-menu {

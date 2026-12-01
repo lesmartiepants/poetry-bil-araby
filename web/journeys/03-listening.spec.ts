@@ -148,7 +148,7 @@ test.describe('Area 3 · Listening', () => {
     await expect.poll(scrollY).toBe(endScroll);
   });
 
-  test('3.1 loading shows Star Trace, then Pause once playing', async ({ page }) => {
+  test('3.1 loading shows Gold Arc, then Pause once playing', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
@@ -159,7 +159,7 @@ test.describe('Area 3 · Listening', () => {
     await expect(player.locator('.player__loading')).toHaveCount(0);
   });
 
-  test('3.1 tapping Star Trace stops the load and brings the dock back', async ({ page }) => {
+  test('3.1 tapping Gold Arc stops the load and brings the dock back', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();

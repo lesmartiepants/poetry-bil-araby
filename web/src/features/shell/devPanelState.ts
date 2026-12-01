@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { readJSON, writeJSON } from '@core/storage';
 
-import { setDevLogOpen } from '@components/devlog';
+import { setDevLogEnabled, setDevLogOpen } from '@components/devlog';
 
 interface S {
   tabVisible: boolean;
@@ -14,6 +14,7 @@ export const useDevPanel = create<S>((set) => ({
   open: 'none',
   setTabVisible: (visible) => {
     writeJSON('dev.tabVisible', visible);
+    setDevLogEnabled(visible);
     if (!visible) {
       setDevLogOpen(false);
       set({ tabVisible: false, open: 'none' });
@@ -28,5 +29,7 @@ export const useDevPanel = create<S>((set) => ({
 }));
 
 export function restoreDevTab() {
-  useDevPanel.setState({ tabVisible: readJSON<unknown>('dev.tabVisible', false) === true });
+  const tabVisible = readJSON<unknown>('dev.tabVisible', false) === true;
+  setDevLogEnabled(tabVisible);
+  useDevPanel.setState({ tabVisible });
 }

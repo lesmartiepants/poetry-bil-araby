@@ -1,5 +1,4 @@
 // One session timeline for front-end activity and the API calls it makes.
-export const DEV_PANEL_ENABLED = import.meta.env.DEV || import.meta.env.VITE_DEV_PANEL === '1';
 export const EVENT_LIMIT = 200;
 
 export interface DevEvent {
@@ -21,6 +20,7 @@ let startedAt: number | null = null;
 let startTick = 0;
 let unseenErrors = 0;
 let open = false;
+let stopCapture: (() => void) | undefined;
 let snapshot: { events: DevEvent[]; unseenErrors: number; startedAt: number | null } = {
   events: [],
   unseenErrors,
@@ -34,7 +34,7 @@ function publish(events: DevEvent[]) {
 }
 
 export function logEvent(event: Omit<DevEvent, 'id' | 'at' | 'elapsedMs'>) {
-  if (!DEV_PANEL_ENABLED) return;
+  if (!stopCapture) return;
   const at = Date.now();
   const tick = performance.now();
   if (startedAt === null) {
@@ -73,21 +73,34 @@ export function devApiUrl(path: string) {
   return `${(import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')}${path}`;
 }
 
-export function installDevLog() {
-  window.addEventListener('error', (e) =>
-    logEvent({ kind: 'error', source: 'app', label: 'Browser', text: e.message })
-  );
-  window.addEventListener('unhandledrejection', (e) =>
+export function setDevLogEnabled(enabled: boolean) {
+  if (enabled === Boolean(stopCapture)) return;
+  if (enabled) {
+    stopCapture = installDevLog();
+  } else {
+    stopCapture?.();
+    stopCapture = undefined;
+  }
+}
+
+function installDevLog() {
+  const fetchBefore = window.fetch;
+  let active = true;
+  const onError = (e: ErrorEvent) =>
+    logEvent({ kind: 'error', source: 'app', label: 'Browser', text: e.message });
+  const onRejection = (e: PromiseRejectionEvent) =>
     logEvent({
       kind: 'error',
       source: 'app',
       label: 'Browser',
       text: String(e.reason?.message ?? e.reason),
-    })
-  );
-  window.fetch = async (input, init) => {
+    });
+  window.addEventListener('error', onError);
+  window.addEventListener('unhandledrejection', onRejection);
+  const capture: typeof fetch = async (input, init) => {
+    if (!active) return fetchBefore.call(window, input, init);
     const url = new URL(input instanceof Request ? input.url : input, document.baseURI);
-    if (!url.pathname.startsWith('/api/')) return apiFetch(input, init);
+    if (!url.pathname.startsWith('/api/')) return fetchBefore.call(window, input, init);
 
     const method = init?.method ?? (input instanceof Request ? input.method : 'GET');
     const requestId = ++requestSequence;
@@ -96,7 +109,8 @@ export function installDevLog() {
     const start = performance.now();
     logEvent({ kind: 'request', source: 'app', requestId, apiPath, text: '' });
     try {
-      const res = await apiFetch(input, init);
+      const res = await fetchBefore.call(window, input, init);
+      if (!active) return res;
       const elapsed = Math.round(performance.now() - start);
       logEvent({
         kind: res.ok ? 'reply' : 'error',
@@ -107,6 +121,7 @@ export function installDevLog() {
       });
       return res;
     } catch (err) {
+      if (!active) throw err;
       const canceled = err instanceof Error && err.name === 'AbortError';
       logEvent({
         kind: canceled ? 'event' : 'error',
@@ -118,5 +133,12 @@ export function installDevLog() {
       });
       throw err;
     }
+  };
+  window.fetch = capture;
+  return () => {
+    active = false;
+    if (window.fetch === capture) window.fetch = fetchBefore;
+    window.removeEventListener('error', onError);
+    window.removeEventListener('unhandledrejection', onRejection);
   };
 }

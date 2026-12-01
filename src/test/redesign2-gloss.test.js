@@ -37,9 +37,9 @@ describe('word meaning lookup', () => {
     { meaning: 'The poet asks his companions to weep.' },
     { translation: 'let us weep' },
     { ...answer, root: 'ب ك ي', family: [{ ar: 'بُكَاء', en: 'weeping' }] },
-  ])('serves a cached gloss without Gemini: %o', async (saved) => {
+  ])('serves a cached gloss with the strings older clients expect: %o', async (saved) => {
     const { read, pool, gemini } = harness({ saved });
-    await read().expect(200, { ...saved, cached: true });
+    await read().expect(200, { word: '', root: '', ...saved, cached: true });
     expect(pool.query).toHaveBeenCalledOnce();
     expect(gemini).not.toHaveBeenCalled();
   });
@@ -48,7 +48,9 @@ describe('word meaning lookup', () => {
     const { promise, resolve } = Promise.withResolvers();
     const { read, pool, gemini } = harness({ write: promise });
     try {
-      await read().timeout({ deadline: 2_000 }).expect(200, answer);
+      await read()
+        .timeout({ deadline: 2_000 })
+        .expect(200, { ...answer, root: '' });
       expect(gemini).toHaveBeenCalledExactlyOnceWith('gloss', {
         verse: 'قِفَا  نَبْكِ مِنْ ذِكْرَى',
         token: 'نَبْكِ',
@@ -60,14 +62,14 @@ describe('word meaning lookup', () => {
     } finally {
       resolve();
     }
-    await read().expect(200, { ...answer, cached: true });
+    await read().expect(200, { ...answer, root: '', cached: true });
     expect(gemini).toHaveBeenCalledOnce();
   });
 
   it('keeps the answer visible if the cache write fails', async () => {
     const { promise, reject } = Promise.withResolvers();
     const { read, log } = harness({ write: promise });
-    await read().expect(200, answer);
+    await read().expect(200, { ...answer, root: '' });
     reject(new Error('DB unavailable'));
     await vi.waitFor(() =>
       expect(log.error).toHaveBeenCalledWith('V2', 'gloss cache: DB unavailable')

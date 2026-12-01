@@ -17,7 +17,14 @@ afterEach(() => {
 });
 
 describe('alignment budget (no fixed duration cap)', () => {
-  it('runs a 10-minute poem locally', () => {
+  it('by default (512 MB Starter) aligns up to ~5 minutes locally and sends longer takes to Gemini', () => {
+    expect(planAlignment({ seconds: 60, bytes: 5e5, tokens: 400 }).engine).toBe('local');
+    expect(planAlignment({ seconds: 240, bytes: 2e6, tokens: 1560 }).engine).toBe('local');
+    expect(planAlignment({ seconds: 360, bytes: 3e6, tokens: 2340 }).engine).toBe('gemini');
+    expect(planAlignment({ seconds: 597, bytes: 5e6, tokens: 3900 }).engine).toBe('gemini');
+  });
+  it('runs a 10-minute poem locally when the budget is raised (Render Standard)', () => {
+    process.env.ALIGN_MEMORY_BUDGET_MB = '150';
     const plan = planAlignment({ seconds: 597, bytes: 5e6, tokens: 3900 });
     expect(plan.engine).toBe('local');
     expect(estimateLocalMemoryMB({ seconds: 597, tokens: 3900 })).toBeLessThan(60);

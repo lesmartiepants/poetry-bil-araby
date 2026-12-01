@@ -7,6 +7,9 @@
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import { setTimeout as wait } from 'node:timers/promises';
+import { planAlignment } from './word-alignment-budget.js';
+import { GEMINI_VERSION } from './word-alignment-gemini.js';
+import { localModelPresent } from './word-alignment-local.js';
 import { matchingAlignment, sweepTarget } from './word-alignment.js';
 
 const jobKey = (job) => `${job.poemId}:${job.voice}:${job.path ?? ''}`;
@@ -82,6 +85,7 @@ export function createAlignmentQueue({ align, write, log = {} }) {
 
 const CURATED_FIRST = `
   SELECT pa.poem_id, pa.voice, pa.path, pa.duration, CONTENT AS arabic,
+         pa.word_alignment->>'version' AS version,
          (EXISTS (SELECT 1 FROM featured_poems f WHERE f.poem_id = pa.poem_id)
           OR EXISTS (SELECT 1 FROM collection_poems cp JOIN collections c ON c.id = cp.collection_id
                      WHERE cp.poem_id = pa.poem_id AND c.published)) AS curated
@@ -132,6 +136,16 @@ export async function sweepAlignments({
       const lines = splitLines(row.arabic);
       const duration = Number(row.duration);
       if (!lines.length) throw new Error('poem has no lines');
+      // A take that is too long for local alignment would only get Gemini cues again: keep the ones it has.
+      if (
+        row.version === GEMINI_VERSION &&
+        planAlignment({ seconds: duration, lines, localReady: localModelPresent() }).engine !==
+          'local'
+      ) {
+        failed.add(row.path);
+        item.result = 'kept';
+        continue;
+      }
       const audio = await fetchAudio(row.path);
       const result = await queue.enqueue({ ...item, audio, lines, duration }, { low: true });
       item.result = result;

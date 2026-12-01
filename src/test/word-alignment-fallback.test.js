@@ -167,6 +167,27 @@ describe('sweep and queue', () => {
     ]);
   });
 
+  it('keeps Gemini cues on a take too long to align locally, instead of asking Gemini again', async () => {
+    vi.stubEnv('TTS_FAKE', '0');
+    vi.stubEnv('RECITATION_ALIGNER', 'gemini');
+    const long = { ...row(3, true), duration: '900', version: GEMINI_VERSION };
+    const pool = { query: vi.fn(async () => ({ rows: [long] })) };
+    const fetchAudio = vi.fn();
+    const failed = new Set();
+    const done = await sweepAlignments({
+      pool,
+      contentExpr: () => 'p.content',
+      splitLines: (s) => s.split(' * '),
+      queue: null,
+      pauseMs: 0,
+      fetchAudio,
+      failed,
+    });
+    expect(done.map((d) => d.result)).toEqual(['kept']);
+    expect(fetchAudio).not.toHaveBeenCalled();
+    expect(failed.has(long.path)).toBe(true);
+  });
+
   it('dry run lists rows without fetching or aligning, and off sweeps nothing', async () => {
     vi.stubEnv('TTS_FAKE', '0');
     vi.stubEnv('RECITATION_ALIGNER', 'gemini');

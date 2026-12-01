@@ -4,9 +4,12 @@
 // (word_alignment stays null and the reader glows line by line).
 //
 // Env overrides (all optional):
-//   ALIGN_MEMORY_BUDGET_MB         default 150   what the take itself may add on top of the model (PCM + CTC trellis + emissions).
-//                                                The model session and ONNX windows cost ~450-500 MB peak RSS whatever the length
-//                                                (measured), so this guards only the part that grows: a 597 s poem adds ~40 MB.
+//   ALIGN_MEMORY_BUDGET_MB         default 20    what the take itself may add on top of the model (PCM + CTC trellis + emissions).
+//                                                The model session and ONNX windows cost ~420-500 MB peak RSS (measured in Docker at
+//                                                512 MB: 424 MB for 200 s, 432 for 360 s, 536 for 597 s), so on the 512 MB Render
+//                                                Starter API long takes leave no headroom. 20 MB is the estimate for a ~300 s take
+//                                                (18-20 MB at 4.5-8.5 tokens/s), so takes over about 5 minutes go to Gemini.
+//                                                On Render Standard (2 GB) set it to 150 and every take up to ~30 min runs locally.
 //   ALIGN_LOCAL_TIMEOUT_BASE_MS    default 60000 local timeout = base + per-second x audio seconds ...
 //   ALIGN_LOCAL_TIMEOUT_PER_S_MS   default 600   ... (Render 0.5 CPU measured RTF 0.26, so 600 ms/s is ~2x headroom)
 //   RECITATION_ALIGNER_LOCAL_TIMEOUT_MS          a fixed timeout, if set, wins over the scaled one (older knob)
@@ -19,7 +22,7 @@ const num = (name, fallback) => {
   return Number.isFinite(value) && value > 0 ? value : fallback;
 };
 
-export const memoryBudgetMB = () => num('ALIGN_MEMORY_BUDGET_MB', 150);
+export const memoryBudgetMB = () => num('ALIGN_MEMORY_BUDGET_MB', 20);
 export const geminiMaxSeconds = () => num('ALIGN_GEMINI_MAX_SECONDS', 1800);
 export const geminiMaxInlineBytes = () => num('ALIGN_GEMINI_MAX_INLINE_MB', 60) * 1e6;
 

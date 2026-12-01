@@ -216,8 +216,8 @@
       "version": "V1.4",
       "journeys": [
         "03-listening.spec.ts › 3.1 Listen turns the dock into the player and the glow advances",
-        "03-listening.spec.ts › 3.1 loading shows a spinner, then Pause once playing",
-        "03-listening.spec.ts › 3.1 tapping the spinner stops the load and brings the dock back",
+        "03-listening.spec.ts › 3.1 loading shows Star Trace, then Pause once playing",
+        "03-listening.spec.ts › 3.1 tapping Star Trace stops the load and brings the dock back",
         "live.spec.ts › 3.1 a recitation is generated once, stored, and served as audio"
       ]
     },

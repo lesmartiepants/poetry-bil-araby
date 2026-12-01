@@ -1,12 +1,20 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { fresh } from './helpers';
 
 test.describe('Area 3 · Listening', () => {
   test('3.1 Listen turns the dock into the player and the glow advances', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
-    await page.getByRole('button', { name: /LISTEN/ }).click();
+    const tabs = page.getByRole('navigation', { name: 'Main' });
+    const gapAboveTabs = async (bar: Locator) => {
+      const [barBox, tabBox] = await Promise.all([bar.boundingBox(), tabs.boundingBox()]);
+      if (barBox && tabBox) return tabBox.y - (barBox.y + barBox.height);
+    };
+    const dock = page.getByRole('navigation', { name: 'Poem actions' });
+    await expect.poll(() => gapAboveTabs(dock)).toBe(8);
+    await dock.getByRole('button', { name: /LISTEN/ }).click();
     const player = page.getByRole('navigation', { name: 'Now playing' });
+    await expect.poll(() => gapAboveTabs(player)).toBe(8);
     await expect(player.getByText('LINE 1 OF 4')).toBeVisible();
     await expect(page.locator('.word--now')).toHaveCount(1, { timeout: 3000 });
     await expect(player.getByText('LINE 2 OF 4')).toBeVisible({ timeout: 6000 });
@@ -106,6 +114,7 @@ test.describe('Area 3 · Listening', () => {
     await page.mouse.move(180, 200);
     await page.mouse.wheel(0, 130);
     await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    await expect.poll(() => player.evaluate((bar) => window.innerHeight - bar.getBoundingClientRect().bottom)).toBe(30);
     await expect(hint).toBeInViewport({ ratio: 1 });
     await hint.tap();
     await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();

@@ -6,7 +6,7 @@ test.describe('Areas 6–8 · Keep, share and the Library', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: 'Keep' }).click();
-    await page.getByRole('dialog', { name: 'Sign in' }).getByRole('button', { name: 'Continue with Apple' }).click();
+    await page.getByRole('dialog', { name: 'Sign in' }).getByRole('button', { name: 'Continue with Google' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Kept in Favorites' })).toBeVisible();
   });
 

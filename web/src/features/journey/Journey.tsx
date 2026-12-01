@@ -59,7 +59,7 @@ export function TonightScreen() {
     <div className="screen journey tonight">
       <div className="tonight__hero panel">
         <Pattern name="pajarita" />
-        <header className="hub-hdr tonight__hdr"><BrandMark /></header>
+        <header className="hub-hdr"><BrandMark /></header>
         <div className="tonight__tabs journey-tabs">
           <Segmented pill label="Journey" value={tab} onChange={setTab} options={TABS} />
         </div>

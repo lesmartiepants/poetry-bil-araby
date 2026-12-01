@@ -55,6 +55,8 @@ a {
 
 /* The app is phone-shaped; on wide screens it sits centred (Later: desktop). */
 .app-frame {
+  --tabbar-height: 64px;
+  --tabbar-bottom: max(8px, calc(env(safe-area-inset-bottom) - 8px));
   max-width: 430px;
   min-height: 100dvh;
   margin: 0 auto;
@@ -473,9 +475,9 @@ a {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 30px;
+  bottom: var(--tabbar-bottom);
   width: min(390px, calc(100vw - 40px));
-  height: 64px;
+  height: var(--tabbar-height);
   border-radius: 32px;
   background: var(--c-nav);
   border: 1px solid var(--c-border-2);

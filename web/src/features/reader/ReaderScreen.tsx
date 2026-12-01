@@ -264,7 +264,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, devLongPress
       <main className="reader__verses">
         {poem.lines.map((l, i) => (
           <Verse key={i} line={l} index={i} showMarks={marks} under={under} translit={under === 'sounds' ? transliterate(l.ar) : undefined}
-            active={listening ? pb.line === i : undefined} wordAt={listening ? (i === pb.line ? pb.word : i < pb.line ? 99 : -2) : undefined}
+            active={listening ? pb.line === i : undefined} wordAt={listening ? (i === pb.line ? pb.word : i < pb.line ? Infinity : -2) : undefined}
             dimmed={listening && i !== pb.line} selectedWord={gloss?.line === i ? gloss.word : verseMenu?.line === i ? verseMenu.word : undefined} onWord={(w) => onWord(i, w)} onLine={listening ? () => setVerseMenu({ line: i }) : undefined} />
         ))}
         {listening && pb.status === 'error' && <MarginNote message="The recitation won’t load." onRetry={() => startListening(pb.line)} />}

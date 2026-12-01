@@ -15,6 +15,8 @@ test.describe('Area 3 · Listening', () => {
     await expect(page.locator('.verse--active .verse__ar')).toHaveCSS('text-shadow', /rgba\(201, 168, 76, 0\.35\)/);
     await expect(page.locator('.verse--active')).toHaveAttribute('data-line', '1');
     await expect(page.locator('.verse:not(.verse--active) .verse__ar').first()).toHaveCSS('text-shadow', 'none');
+    await expect(page.locator('.verse[data-line="0"] .word--past').first()).toHaveCSS('text-shadow', 'none');
+    await expect(page.locator('.verse[data-line="2"] .word--past')).toHaveCount(0);
   });
 
   test('3.3 switching voice restarts the current line and becomes the default', async ({ page }) => {

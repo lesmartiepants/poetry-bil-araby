@@ -120,7 +120,7 @@ jobs:
       needs.detect-changes.outputs.code-changed == 'true' ||
       needs.detect-changes.outputs.tests-changed == 'true' ||
       needs.detect-changes.outputs.config-changed == 'true'
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
@@ -132,6 +132,16 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # The in-process aligner's model (175 MB, pinned sha256). Cached; the aligner tests skip if it cannot be fetched.
+      - name: Cache aligner model
+        uses: actions/cache@v4
+        with:
+          path: .cache/aligner
+          key: aligner-model-4cac7a1
+
+      - name: Fetch aligner model
+        run: node scripts/fetch-aligner-model.mjs
 
       - name: Run unit tests with coverage
         run: npm run test:coverage

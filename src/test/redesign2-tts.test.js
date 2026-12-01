@@ -43,16 +43,22 @@ function harness({
     },
   };
   const mem = new Map();
+  const written = [];
   const recitations = {
     get: async (id, voice) =>
       mem.get(`${id}:${voice}`) && { url: null, ...mem.get(`${id}:${voice}`) },
     put: async (id, voice, row) => {
-      mem.set(`${id}:${voice}`, row);
+      mem.set(`${id}:${voice}`, { ...row }); // a copy, like a database row
       return putUrl ? { ...row, url: putUrl } : undefined;
+    },
+    setAlignment: async (id, voice, path, alignment) => {
+      written.push({ id, voice, path, alignment });
+      mem.get(`${id}:${voice}`).alignment = alignment;
+      return 1;
     },
     read: async (id, voice) => mem.get(`${id}:${voice}`)?.audio ?? null,
   };
-  registerRedesign2(app, {
+  const { alignQueue } = registerRedesign2(app, {
     recitations,
     pool,
     log,
@@ -74,6 +80,8 @@ function harness({
   };
   return {
     audio: mem,
+    written,
+    aligned: () => alignQueue.idle(),
     recitation: (id, q, ip) => call('/api/v2/poems/:id/recitation', id, q, ip),
     wav: (id, q) => call('/api/v2/poems/:id/recitation.m4a', id, q),
   };
@@ -337,7 +345,9 @@ describe('recitation', () => {
     const h = harness({ tts, poems, align, excerpts: [7] });
     expect((await h.recitation(7, { stored: '1' })).body).toEqual({ cached: false });
     expect(align).not.toHaveBeenCalled();
-    expect((await h.recitation(7)).body).toMatchObject({ lineStarts: [0, 1, 2], wordStarts });
+    // The first play answers at once with verse timing; the cues arrive from the background pass.
+    expect((await h.recitation(7)).body).not.toHaveProperty('wordStarts');
+    await h.aligned();
     expect((await h.recitation(7, { stored: '1' })).body).toMatchObject({
       wordStarts,
       cached: true,
@@ -348,7 +358,8 @@ describe('recitation', () => {
     expect(tts).toHaveBeenCalledTimes(1);
   });
 
-  it('waits for a busy aligner and stores cues with the first REST recording', async () => {
+  it('retries a busy worker in the background and stores its cues after the first REST recording', async () => {
+    vi.stubEnv('RECITATION_ALIGNER', 'worker');
     vi.stubEnv('RECITATION_ALIGNER_URL', 'http://aligner.test');
     vi.stubEnv('RECITATION_ALIGNER_TOKEN', 'token');
     vi.stubEnv('RECITATION_ALIGNER_TIMEOUT_MS', '5000');
@@ -367,7 +378,8 @@ describe('recitation', () => {
     vi.stubGlobal('fetch', worker);
     const tts = stub();
     const h = harness({ tts });
-    expect((await h.recitation(7)).body).toMatchObject({ wordStarts });
+    expect((await h.recitation(7)).body).not.toHaveProperty('wordStarts');
+    await h.aligned();
     expect((await h.recitation(7, { stored: '1' })).body).toMatchObject({
       cached: true,
       wordStarts,
@@ -382,8 +394,59 @@ describe('recitation', () => {
     const h = harness({ tts: stub(), align });
     const result = await h.recitation(7);
     expect(result.status).toBe(200);
+    await h.aligned();
     expect(result.body).not.toHaveProperty('wordStarts');
+    expect(h.written).toEqual([]);
     expect((await h.recitation(7, { stored: '1' })).body.cached).toBe(true);
+  });
+
+  it('answers before alignment finishes, and writes only word_alignment once it does', async () => {
+    let finish;
+    const lines = ['سطر أول', 'سطر ثان', 'سطر ثالث'];
+    const align = vi.fn(
+      ({ lines: l }) =>
+        new Promise((resolve) => {
+          finish = () =>
+            resolve({
+              version: 'fc-quran-int8-v1',
+              textHash: textHash(l),
+              lineStarts: [0, 1, 2],
+              wordStarts: [
+                [0.1, 0.3],
+                [1, 1.2],
+                [2, 2.3],
+              ],
+            });
+        })
+    );
+    const h = harness({ tts: stub(), align, poems: { 7: lines.join(' * ') } });
+    const first = await h.recitation(7); // resolves while align is still pending
+    expect(first.status).toBe(200);
+    expect(first.body).not.toHaveProperty('wordStarts');
+    expect(h.written).toEqual([]);
+    await vi.waitFor(() => expect(align).toHaveBeenCalledTimes(1));
+    finish();
+    await h.aligned();
+    expect(h.written).toHaveLength(1);
+    expect(h.written[0]).toMatchObject({ id: 7, voice: 'Enceladus' });
+  });
+
+  it('writes the background cues only WHERE poem_id, voice and path match, and nothing else', async () => {
+    const queries = [];
+    const pool = {
+      query: async (sql, args) => {
+        queries.push({ sql, args });
+        return { rowCount: 0, rows: [] };
+      },
+    };
+    const store = supabaseRecitations(pool, { url: 'https://x.supabase.co', key: 'k' });
+    const cues = { version: 'fc-quran-int8-v1', wordStarts: [[0]] };
+    expect(await store.setAlignment(7, 'Orus', '7/Orus/abc.m4a', cues)).toBe(0);
+    expect(queries).toHaveLength(1);
+    expect(queries[0].sql).toBe(
+      'UPDATE poem_audio SET word_alignment = $4 WHERE poem_id = $1 AND voice = $2 AND path = $3'
+    );
+    expect(queries[0].args).toEqual([7, 'Orus', '7/Orus/abc.m4a', JSON.stringify(cues)]);
   });
 
   it('shares the length out by letters, and wraps PCM as a WAV', () => {

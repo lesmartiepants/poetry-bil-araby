@@ -1,48 +1,75 @@
-import { createHash } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import { setTimeout as wait } from 'node:timers/promises';
 import { m4aToPcm } from './recitation.js';
+import { textHash, validCues } from './word-alignment-cues.js';
+import { alignLocal, LOCAL_VERSION, localModelPresent } from './word-alignment-local.js';
+import { alignGemini, GEMINI_VERSION } from './word-alignment-gemini.js';
 
-const VERSION = 'arabic-ctc-v1';
+export { textHash, validCues };
+
+const VERSION = 'arabic-ctc-v1'; // the Render worker (wav2vec2)
 const MAX_SECONDS = 180;
 
-export const textHash = (lines) => createHash('sha256').update(JSON.stringify(lines)).digest('hex');
-
-const increasing = (starts, duration) =>
-  starts.every(
-    (time, i) =>
-      Number.isFinite(time) && time >= 0 && time < duration && (!i || time > starts[i - 1])
-  );
-
-function validCues(cues, lines, duration) {
-  if (
-    !Array.isArray(cues?.lineStarts) ||
-    cues.lineStarts.length !== lines.length ||
-    cues.lineStarts[0] !== 0 ||
-    !increasing(cues.lineStarts, duration) ||
-    !Array.isArray(cues.wordStarts) ||
-    cues.wordStarts.length !== lines.length
-  )
-    return false;
-
-  let hasWord = false;
-  for (const [i, line] of lines.entries()) {
-    const starts = cues.wordStarts[i];
-    if (!Array.isArray(starts) || starts.length !== line.trim().split(/\s+/u).length) return false;
-    const known = starts.filter((start) => start !== null);
-    if (
-      !increasing(known, cues.lineStarts[i + 1] ?? duration) ||
-      known.some((start) => start < cues.lineStarts[i])
-    )
-      return false;
-    hasWord ||= known.length > 0;
-  }
-  return hasWord;
+/**
+ * Which engine aligns: RECITATION_ALIGNER=local|gemini|worker|off.
+ *   local  : FastConformer in-process, with the Gemini fallback when it is missing, fails, times out or returns bad cues.
+ *   gemini : Gemini 3.5 Transcribe only.   worker: the Render wav2vec2 worker (rollback).   off: no alignment.
+ * Unset: local when the model files exist, else worker when RECITATION_ALIGNER_URL is set, else off. TTS_FAKE=1 is always off.
+ */
+export function alignerMode() {
+  if (process.env.TTS_FAKE === '1') return 'off';
+  const asked = (process.env.RECITATION_ALIGNER ?? '').toLowerCase();
+  if (['off', 'worker', 'gemini', 'local'].includes(asked)) return asked;
+  if (localModelPresent()) return 'local';
+  return process.env.RECITATION_ALIGNER_URL ? 'worker' : 'off';
 }
 
+/**
+ * What the sweeper aims for: `{ version }` re-aligns rows with no cues or another version; `{ version: null }` only rows
+ * with none (local without its model falls back to Gemini, which must not be swept again and again); null = do not sweep.
+ */
+export function sweepTarget() {
+  const mode = alignerMode();
+  if (mode === 'local') return { version: localModelPresent() ? LOCAL_VERSION : null };
+  if (mode === 'gemini') return { version: GEMINI_VERSION };
+  return null;
+}
+
+// Cues from either engine keep serving, so switching modes (or rolling back) never blanks a stored poem.
+const SERVED_VERSIONS = new Set([VERSION, LOCAL_VERSION, GEMINI_VERSION]);
+
 /** Consume the exact delivery file. Batch, backfill and on-demand share this contract. */
-export async function alignRecitation({ audio, lines, duration }) {
+export async function alignRecitation(job) {
+  const mode = alignerMode();
+  if (mode === 'worker') return alignWithWorker(job);
+  if (mode === 'gemini') return alignGemini(job);
+  if (mode !== 'local') return null;
+  try {
+    const cues = await withTimeout(
+      alignLocal(job),
+      Number(process.env.RECITATION_ALIGNER_LOCAL_TIMEOUT_MS) || 120_000
+    );
+    if (cues && coverage(cues) >= 0.85) return cues;
+  } catch (error) {
+    job.log?.error?.('Align', `local aligner: ${error.message}; trying Gemini`);
+  }
+  return alignGemini(job);
+}
+
+const coverage = (cues) => {
+  const all = cues.wordStarts.flat();
+  return all.filter((t) => t !== null).length / all.length;
+};
+const withTimeout = (promise, ms) =>
+  Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`timed out after ${ms} ms`)), ms).unref()
+    ),
+  ]);
+
+async function alignWithWorker({ audio, lines, duration }) {
   const endpoint = process.env.RECITATION_ALIGNER_URL;
   const token = process.env.RECITATION_ALIGNER_TOKEN;
   if (!endpoint || !token || process.env.TTS_FAKE === '1' || duration > MAX_SECONDS) return null;
@@ -77,7 +104,7 @@ export async function alignRecitation({ audio, lines, duration }) {
 }
 
 export function matchingAlignment(alignment, lines, duration) {
-  return alignment?.version === VERSION &&
+  return SERVED_VERSIONS.has(alignment?.version) &&
     alignment.textHash === textHash(lines) &&
     validCues(alignment, lines, duration + 0.05)
     ? alignment

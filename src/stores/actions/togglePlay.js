@@ -3,7 +3,12 @@ import { toast } from 'sonner';
 import Sentry from '../../sentry.js';
 import { FEATURES } from '../../constants/features';
 import { useAudioStore } from '../audioStore';
-import { startPlayer, recordPause, pauseOffset, getPlaybackElapsed } from '../../hooks/useTTSHighlight.js';
+import {
+  startPlayer,
+  recordPause,
+  pauseOffset,
+  getPlaybackElapsed,
+} from '../../hooks/useTTSHighlight.js';
 import { usePoemStore } from '../poemStore';
 import { useUIStore } from '../uiStore';
 import { getTTSContent, LIVE_SYSTEM_INSTRUCTION, getLiveContent } from '../../prompts';
@@ -428,7 +433,7 @@ export async function togglePlay({ audioRef, isTogglingPlay, current, addLog, tr
 
     const arabicTextChars = current?.arabic?.length || 0;
 
-    const modelLabel = ttsMode === 'live' ? 'Live 3.1' : API_MODELS.tts;
+    const modelLabel = ttsMode === 'live' ? 'Live 3.8' : API_MODELS.tts;
     addLog(
       'Audio API',
       `→ Starting generation | Model: ${modelLabel} | ${arabicTextChars} chars Arabic`,
@@ -472,7 +477,7 @@ export async function togglePlay({ audioRef, isTogglingPlay, current, addLog, tr
           const liveText = getLiveContent(current);
           addLog(
             'Audio API',
-            `[Live 3.1] Streaming → voice: ${liveVoice} | temp: ${liveTemperature} | ${liveText.length} chars`,
+            `[Live 3.8] Streaming → voice: ${liveVoice} | temp: ${liveTemperature} | ${liveText.length} chars`,
             'request'
           );
           const streamPlayer = createStreamingPlayer(getContext().rawContext);
@@ -525,7 +530,7 @@ export async function togglePlay({ audioRef, isTogglingPlay, current, addLog, tr
                 const t = ((performance.now() - apiStart) / 1000).toFixed(2);
                 addLog(
                   'Audio API',
-                  `[Live 3.1] ▶ First sound (${t}s) | voice: ${liveVoice}`,
+                  `[Live 3.8] ▶ First sound (${t}s) | voice: ${liveVoice}`,
                   'success'
                 );
                 progress.dismiss('Recitation ready');
@@ -599,7 +604,7 @@ export async function togglePlay({ audioRef, isTogglingPlay, current, addLog, tr
                       poet: current.poet,
                       title: current.title,
                       size: blob.size,
-                      model: 'Live 3.1',
+                      model: 'Live 3.8',
                       voice: liveVoice,
                     },
                   },
@@ -614,7 +619,7 @@ export async function togglePlay({ audioRef, isTogglingPlay, current, addLog, tr
           // Stream ended before any audio — fall through to REST.
           addLog(
             'Audio API',
-            `[Live 3.1] No audio${streamErr ? `: ${streamErr}` : ''} — falling back to REST`,
+            `[Live 3.8] No audio${streamErr ? `: ${streamErr}` : ''} — falling back to REST`,
             'warning'
           );
           ttsMode = 'rest';
@@ -626,7 +631,7 @@ export async function togglePlay({ audioRef, isTogglingPlay, current, addLog, tr
           }
           addLog(
             'Audio API',
-            `[Live 3.1] Stream failed: ${streamError.message} — falling back to REST`,
+            `[Live 3.8] Stream failed: ${streamError.message} — falling back to REST`,
             'warning'
           );
           ttsMode = 'rest';
@@ -658,7 +663,7 @@ export async function togglePlay({ audioRef, isTogglingPlay, current, addLog, tr
 
       while (modeIdx < MODES.length && !b64) {
         const mode = MODES[modeIdx];
-        ttsModel = mode === 'live' ? 'Live 3.1' : API_MODELS.tts;
+        ttsModel = mode === 'live' ? 'Live 3.8' : API_MODELS.tts;
 
         try {
           if (mode === 'live') {

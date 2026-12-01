@@ -2229,12 +2229,16 @@ app.post('/api/ai/:model/:action', async (req, res) => {
 // GEMINI LIVE API — WebSocket TTS (fallback for rate-limited REST TTS)
 // ═══════════════════════════════════════════════════════════════
 app.post('/api/ai/live-tts', async (req, res) => {
-  const LIVE_MODEL = 'models/gemini-3.1-flash-live-preview';
+  const LIVE_MODEL = 'models/gemini-3.8-live';
   const WS_FIRST_CHUNK_TIMEOUT = 20000; // fail fast if the model never starts responding
   const WS_IDLE_TIMEOUT = 25000; // after audio starts, no chunk for this long = stalled
   // Per-request wall-clock ceiling. Streaming keeps the HTTP connection alive with
   // flowing data, so it can run long (a multi-minute recitation). The buffering path
   // holds one silent request open, so it gets a tighter cap to stay under proxy limits.
+  // gemini-3.8-live: generationComplete = last audio is out. Output transcription (word
+  // timings, refusal guard) can trail it by a moment, so wait this long for it, then close.
+  // turnComplete (about 10s later) still ends the stream sooner if it arrives first.
+  const WS_GENERATION_GRACE = 1500;
   const WS_MAX_STREAM = 180000;
   const WS_MAX_BUFFER = 90000;
 
@@ -2299,7 +2303,7 @@ app.post('/api/ai/live-tts', async (req, res) => {
    *
    * Contract: `onFail` only fires BEFORE any audio chunk (so a caller can safely
    * fall back to REST). Once the first chunk has arrived, every terminal event
-   * (turnComplete, interrupt, ws-close, idle, max) resolves through `onDone` with
+   * (generationComplete, turnComplete, interrupt, ws-close, idle, max) resolves through `onDone` with
    * whatever audio was received — partial audio is still usable.
    *
    * @returns {() => void} canceller that closes the socket (for client disconnects)
@@ -2309,6 +2313,7 @@ app.post('/api/ai/live-tts', async (req, res) => {
     let chunkCount = 0;
     let firstChunkTimer = null;
     let idleTimer = null;
+    let graceTimer = null;
     let totalBytes = 0;
     let bytesAtLastTranscriptEnd = 0; // byte offset where the current fragment's audio started
     const transcriptFragments = [];
@@ -2316,6 +2321,7 @@ app.post('/api/ai/live-tts', async (req, res) => {
     const clearTimers = () => {
       clearTimeout(firstChunkTimer);
       clearTimeout(idleTimer);
+      clearTimeout(graceTimer);
       clearTimeout(maxTimer);
     };
     const done = (reason) => {
@@ -2465,9 +2471,29 @@ app.post('/api/ai/live-tts', async (req, res) => {
           if (onTranscript) onTranscript(transcriptFragments, totalBytes);
         }
 
-        // ── Turn complete — all audio received ───────────────────────────
+        // ── Generation complete — the last audio is out ──────────────────
+        // gemini-3.8-live sends generationComplete right after the final audio, then
+        // turnComplete 9-15s later (real-time pacing). Audio in this same message was
+        // handled above. Give trailing transcription a short grace, then end, instead
+        // of idling until turnComplete.
+        if (msg.serverContent?.generationComplete && !graceTimer) {
+          log.info(
+            'Live TTS',
+            `Generation complete (${ms()}) | ${chunkCount} chunks total | closing in ${WS_GENERATION_GRACE}ms (or on turnComplete)`
+          );
+          clearTimeout(idleTimer);
+          graceTimer = setTimeout(() => {
+            log.info('Live TTS', `Ending: generationComplete (${ms()}) | ${chunkCount} chunks`);
+            done('complete');
+          }, WS_GENERATION_GRACE);
+        }
+
+        // ── Turn complete — fallback end (3.1 and any model without generationComplete) ──
         if (msg.serverContent?.turnComplete) {
-          log.info('Live TTS', `Turn complete (${ms()}) | ${chunkCount} chunks total`);
+          log.info(
+            'Live TTS',
+            `Turn complete (${ms()}) | ${chunkCount} chunks total | ending: turnComplete`
+          );
           done('complete');
         }
 

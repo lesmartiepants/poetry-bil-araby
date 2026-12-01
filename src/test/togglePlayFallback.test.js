@@ -183,8 +183,8 @@ describe('TTS REST<->Live fallback (@wf-tts-fallback)', () => {
     // Playback was reached despite the REST failure
     expect(audioState.setPlaying).toHaveBeenCalledWith(true);
     // The successful model was the Live one
-    const loggedLive = args.addLog.mock.calls.some(([, msg]) => String(msg).includes('Live 3.1'));
-    expect(loggedLive, 'expected a log naming the Live 3.1 model on success').toBe(true);
+    const loggedLive = args.addLog.mock.calls.some(([, msg]) => String(msg).includes('Live 3.8'));
+    expect(loggedLive, 'expected a log naming the Live 3.8 model on success').toBe(true);
   });
 
   it('Live mode: when Live fails, falls back to REST and still reaches playback', async () => {

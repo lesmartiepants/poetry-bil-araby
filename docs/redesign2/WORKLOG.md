@@ -79,9 +79,9 @@ Branch `worktree-redesign2-polish` (worktree `.claude/worktrees/redesign2-polish
 - [x] 4. Strips and card read their own slot; Continue on another device scrolls to the line — Continue on another device passes `{line}` in history state; the reader scrolls verse `line-1` to 72 px from the top (the fixed back button) and spends it.
 - [x] 5. API `places` in contract + supabase + mock; sync wired to auth and visibility — `places` in the contract (routed with the `library` domain, no new domain); mock gives `[]`/no-op when signed out; sign-out clears local slots from `useSyncPlaces`.
 - [x] 6. Migration `reading_place` — `20261201181024_reading_place.sql`, not applied anywhere.
-- [ ] 7. Design record: note `fl_Continue820`, BUILD-SPEC, C25/C26 "one per tab", viewer rebuilt
-- [ ] 8. Journeys updated (per-tab, other device, sign-out, doors unchanged) + full gate
+- [x] 7. Design record: note `fl_Continue820`, BUILD-SPEC, C25/C26 "one per tab", viewer rebuilt — canvas note, BUILD-SPEC, C25/C26, viewer rebuilt.
+- [x] 8. Journeys updated (per-tab, other device, sign-out, doors unchanged) + full gate — gate green: typecheck, lint, vitest 67, playwright 121 passed + the known 2.2–2.3 failure (E2E_PORT=5281).
 - [ ] 9. Sonnet QA pass (mock), Opus review
 - [ ] 10. PR #856 description updated; live two-browser check on the preview after the migration is approved
 
-Next: step 7 (design record), then the full gate.
+Next: step 9 (Sonnet QA pass on the mock, Opus review), then step 10 (PR description; the migration needs Siraj's OK).

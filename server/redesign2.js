@@ -122,6 +122,13 @@ const PROMPTS = {
 const GLOSS_MODEL = 'gemini-3.5-flash-lite';
 const nonblank = (value) => typeof value === 'string' && value.trim().length > 0;
 
+// Tabs opened before the meaning-only reader shipped still expect these two strings.
+const glossResponse = (payload) => ({
+  ...payload,
+  word: payload.word ?? '',
+  root: payload.root ?? '',
+});
+
 export async function geminiText(kind, input) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
@@ -532,13 +539,11 @@ export function registerRedesign2(
           nonblank(saved.payload?.translation) ||
           nonblank(saved.payload?.meaning))
       ) {
-        return res.json({
-          ...saved.payload,
-          ...(kind === 'explanation'
-            ? { poet: poetInsight(saved.payload.poet, saved.bio_en) }
-            : {}),
-          cached: true,
-        });
+        const payload =
+          kind === 'gloss'
+            ? glossResponse(saved.payload)
+            : { ...saved.payload, poet: poetInsight(saved.payload.poet, saved.bio_en) };
+        return res.json({ ...payload, cached: true });
       }
       const { rows } = await pool.query(
         `SELECT p.id, ${contentExpr()} AS arabic, p.cached_explanation, po.bio_en, COALESCE(po.name_en, po.name) AS poet_en FROM poems p JOIN poets po ON po.id = p.poet_id WHERE p.id = $1`,
@@ -555,7 +560,7 @@ export function registerRedesign2(
           return res.status(503).json({ error: 'AI text unavailable' });
         }
         const payload = { ...saved?.payload, word: token, translation: answer.translation.trim() };
-        res.json(payload);
+        res.json(glossResponse(payload));
         // Express stays running after sending the response. Only replace the unusable row we read,
         // so concurrent lookups or editorial updates cannot overwrite a newer answer.
         try {

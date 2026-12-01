@@ -87,6 +87,7 @@
       "version": "V1.2",
       "journeys": [
         "02-reading.spec.ts › 2.2–2.3 the folded mark glides up to open the fan and bottom tabs",
+        "02-reading.spec.ts › 2.3 the mark hint returns on the next fold until Actions opens",
         "13-navigation.spec.ts › 2.3 tapping the mark opens the fan and brings up the tab bar, with no overlap"
       ]
     },
@@ -105,7 +106,7 @@
       "version": "V1.2",
       "journeys": [
         "02-reading.spec.ts › 2.5 Insights opens over the poem with The meaning and The poet",
-        "02-reading.spec.ts › 2.5 closing the first-use hint leaves the dock available",
+        "02-reading.spec.ts › 2.5 an outside tap clears the Insights hint until the next reader visit",
         "02-reading.spec.ts › 2.5 scrolling dismisses the first-use hint and it stays hidden when the dock returns",
         "02-reading.spec.ts › 2.5 the first-use Insights hint opens the sheet and stays dismissed on later poems",
         "live.spec.ts › 2.1 + 2.5 a poem with its translation, and its stored explanation"
@@ -247,6 +248,7 @@
       "version": "V1.4",
       "journeys": [
         "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full listening bar and the recitation keeps going",
+        "03-listening.spec.ts › 3.4 the player shows the mark hint when scrolling hides navigation",
         "03-listening.spec.ts › 3.4 read-along follows verses and stops at the poem end",
         "03-listening.spec.ts › 3.4 read-along waits for the scroll key to be released"
       ]

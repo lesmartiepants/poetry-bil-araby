@@ -16,7 +16,7 @@ export function PoetAvatar({ initial, eraKey, size = 36 }: { initial: string; er
     <span aria-hidden style={{
       flex: 'none', width: size, height: size, borderRadius: size / 2, background: '#EFE6D2', border: `${Math.max(2, size * 0.08)}px solid ${ink}`,
       display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-ruqaa)', fontWeight: 700, fontSize: size * 0.56, color: ink, lineHeight: 1,
-    }}>{initial}</span>
+    }}><span lang="ar" className="poet-avatar__initial">{initial}</span></span>
   );
 }
 

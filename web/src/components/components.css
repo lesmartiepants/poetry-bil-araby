@@ -277,6 +277,10 @@
   background: var(--c-surface-2);
 }
 
+.poet-avatar__initial {
+  /* Aref Ruqaa's ink sits below the center of its line box. */
+  transform: translateY(-0.22em);
+}
 .poet-dot {
   flex: none;
   display: flex;

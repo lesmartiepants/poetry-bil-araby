@@ -55,6 +55,8 @@ a {
 
 /* The app is phone-shaped; on wide screens it sits centred (Later: desktop). */
 .app-frame {
+  --tabbar-height: 56px;
+  --tabbar-bottom: max(8px, calc(env(safe-area-inset-bottom) - 6px));
   max-width: 430px;
   min-height: 100dvh;
   margin: 0 auto;
@@ -473,10 +475,10 @@ a {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 30px;
+  bottom: var(--tabbar-bottom);
   width: min(390px, calc(100vw - 40px));
-  height: 64px;
-  border-radius: 32px;
+  height: var(--tabbar-height);
+  border-radius: 28px;
   background: var(--c-nav);
   border: 1px solid var(--c-border-2);
   display: flex;
@@ -488,7 +490,7 @@ a {
 }
 .tabbar__tab {
   text-decoration: none;
-  height: 48px;
+  height: 44px;
   width: 56px;
   border-radius: 24px;
   color: var(--c-muted);

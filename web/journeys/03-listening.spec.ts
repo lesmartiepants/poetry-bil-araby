@@ -195,7 +195,7 @@ test.describe('Area 3 · Listening', () => {
     await word.click();
     await expect(page.locator('.word--selected')).toHaveCount(1);
     await expect(page.locator('.word--selected')).toHaveText(text);
-    await page.getByRole('button', { name: 'Meaning' }).click();
+    await page.getByRole('dialog', { name: 'This verse' }).getByRole('button', { name: 'Meaning', exact: true }).click();
     const sheet = page.getByRole('dialog', { name: 'Word meaning' });
     await expect(sheet.locator('[lang=ar]').first()).toHaveText(text);
     await expect(page.locator('.word--selected')).toHaveText(text);
@@ -220,7 +220,7 @@ test.describe('Area 3 · Listening', () => {
     const player = page.getByRole('navigation', { name: 'Now playing' });
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
     await page.locator("[data-line='1'] [data-word='2']").click();
-    await page.getByRole('button', { name: 'Meaning' }).click();
+    await page.getByRole('dialog', { name: 'This verse' }).getByRole('button', { name: 'Meaning', exact: true }).click();
     const sheet = page.getByRole('dialog', { name: 'Word meaning' });
     await expect(sheet.getByRole('heading', { name: 'the wall' })).toBeVisible();
     await expect(sheet.getByText('THE WORD')).toHaveCount(0);

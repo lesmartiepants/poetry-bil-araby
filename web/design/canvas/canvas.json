@@ -360,7 +360,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "2.17 · End of poem · the guide's next doors",
+      "title": "2.17 · End of poem · insights and the guide’s next doors",
       "w": 390,
       "x": 0,
       "y": 21904
@@ -396,7 +396,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "2.18 · Tonight’s poem ends in the doors, like any poem",
+      "title": "2.18 · Tonight’s poem ends with insights and doors",
       "w": 390,
       "x": 470,
       "y": 21904
@@ -2345,7 +2345,7 @@
     "fl_NEnd": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: reading past the last line.\nNext: a door → that poem (2.1) · swipe up → 2.18 (You finished) · Journey tab.\nThe tab bar always shows at the end of a poem.",
+      "text": "From: reading past the last line.\nMeaning of the poem and About the poet open Insights (2.5) on the matching tab. Closing returns to the same place. A door opens its poem (2.1).\nThe tab bar always shows at the end of a poem.",
       "w": 390,
       "x": 0,
       "y": 22788
@@ -2377,7 +2377,7 @@
     "fl_NFinished": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: reading Tonight's poem (9.4) to its last verse, when it isn't part of a journey. A journey poem gets 9.7 instead.\nSame end as every poem (2.17): the guide's three doors under the last verse, nothing extra. The tab bar is showing, so it is the way out.",
+      "text": "From: reading Tonight's poem (9.4) to its last verse, when it isn't part of a journey. A journey poem gets 9.7 instead.\nSame end as every poem (2.17): the two bilingual Insights actions, then the guide’s three doors. The tab bar is showing, so it is the way out.",
       "w": 390,
       "x": 470,
       "y": 22788
@@ -2385,7 +2385,7 @@
     "fl_NHeavenDone": {
       "fill": "gray",
       "page": "bottom",
-      "text": "The poem's own end, inline: below the last verse, the path title and a preview of the next poem. Use “NEXT IN THIS JOURNEY” for journeys and “NEXT IN THIS COLLECTION” for collections.\nRead opens the next poem at its first verse. See all opens the full list. There is no separate “poem complete” screen; the old step-done address just redirects to the poem.\nThe tab bar shows at the end, and the lit tab never changes mid-flow: Pathways → journey → step → end → next keeps Journey lit (a collection opened from Explore keeps Explore lit).",
+      "text": "The bilingual actions open the matching Insights tab (2.5) before the journey continuation.\nThe poem's own end, inline: below the last verse, the path title and a preview of the next poem. Use “NEXT IN THIS JOURNEY” for journeys and “NEXT IN THIS COLLECTION” for collections.\nRead opens the next poem at its first verse. See all opens the full list. There is no separate “poem complete” screen; the old step-done address just redirects to the poem.\nThe tab bar shows at the end, and the lit tab never changes mid-flow: Pathways → journey → step → end → next keeps Journey lit (a collection opened from Explore keeps Explore lit).",
       "w": 390,
       "x": 3290,
       "y": 26436
@@ -3537,7 +3537,7 @@
     "band_v3_0": {
       "kind": "title1",
       "page": "bottom",
-      "text": "2 · Reading · the guide's doors at the end of a poem  (2.17–2.18)",
+      "text": "2 · Reading · insights and the guide’s doors at the end of a poem  (2.17–2.18)",
       "x": 0,
       "y": 21644,
       "maxW": 1200

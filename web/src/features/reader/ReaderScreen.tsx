@@ -63,6 +63,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
   const goBack = useGoBack();
   const pb = usePlayback();
   const [sheet, setSheet] = useState<'none' | 'aa' | 'insights' | 'fan'>('none');
+  const [initialInsightsTab, setInitialInsightsTab] = useState<InsightsTab>('meaning');
   const [insightsHint, setInsightsHint] = useState<'pending' | 'visible' | 'hidden'>(() => hasEngagedWithHint(INSIGHTS_HINT_KEY) ? 'hidden' : 'pending');
   const [markEngaged, setMarkEngaged] = useState(() => hasEngagedWithHint(MARK_HINT_KEY));
   const [markHintDismissed, setMarkHintDismissed] = useState(false);
@@ -252,6 +253,13 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
     await inv(qk.keeps, qk.lists);
     showToast({ text: 'Removed from your diwan', undo: async () => { await api.keeps.keep(poem.id); inv(qk.keeps, qk.lists); } });
   };
+  const openInsights = (tab: InsightsTab = 'meaning') => {
+    rememberHintEngagement(INSIGHTS_HINT_KEY);
+    dismissInsightsHint();
+    logEvent({ kind: 'user', source: 'app', label: 'Insights', text: `Tapped Insights for poem ${poem.id}` });
+    setInitialInsightsTab(tab);
+    setSheet('insights');
+  };
   const actions = {
     listen: () => {
       if (!listening) return startListening();
@@ -259,12 +267,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
       if (pb.status === 'error') return startListening(pb.line);
       pb.send(pb.status === 'playing' ? { type: 'PAUSE' } : { type: 'RESUME' });
     },
-    insights: () => {
-      rememberHintEngagement(INSIGHTS_HINT_KEY);
-      dismissInsightsHint();
-      logEvent({ kind: 'user', source: 'app', label: 'Insights', text: `Tapped Insights for poem ${poem.id}` });
-      setSheet('insights');
-    },
+    insights: () => openInsights(),
     keep: () => (kept ? unkeep() : open({ type: 'keep', poemId: poem.id })),
     share: () => open({ type: 'share', poemId: poem.id }),
     aa: () => setSheet('aa'),
@@ -292,7 +295,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
         {listening && pb.status === 'error' && <MarginNote message="The recitation won’t load." onRetry={() => startListening(pb.line)} />}
       </main>
       <div ref={poemEnd}>
-        <EndOfPoem poem={poem} JourneyEnd={JourneyEnd} />
+        <EndOfPoem poem={poem} JourneyEnd={JourneyEnd} onInsights={openInsights} />
       </div>
       {endNavigation(showEndNavigation, sheet === 'fan')}
 
@@ -312,7 +315,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
 
       {sheet === 'fan' && <Fan {...actions} folded={foldedFanOpen} kept={kept} listening={listening && pb.status === 'playing'} loading={listening && pb.status === 'loading'} onClose={() => setSheet('none')} />}
       {sheet === 'aa' && <AaSheet onClose={() => setSheet('none')} />}
-      {sheet === 'insights' && <InsightsSheet poem={poem} onClose={() => setSheet('none')} />}
+      {sheet === 'insights' && <InsightsSheet poem={poem} initialTab={initialInsightsTab} onClose={() => setSheet('none')} />}
       {gloss && <GlossSheet poem={poem} at={gloss} speakWord={speakWord} onClose={() => setGloss(null)} />}
       {verseMenu !== null && (
         <Sheet label="This verse" onClose={() => setVerseMenu(null)}>
@@ -472,9 +475,11 @@ function AaSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+type InsightsTab = 'meaning' | 'poet';
+
 /** 2.5 Insights: a sheet over the poem with The meaning and The poet. */
-function InsightsSheet({ poem, onClose }: { poem: Poem; onClose: () => void }) {
-  const [tab, setTab] = useState<'meaning' | 'poet'>('meaning');
+function InsightsSheet({ poem, initialTab, onClose }: { poem: Poem; initialTab: InsightsTab; onClose: () => void }) {
+  const [tab, setTab] = useState(initialTab);
   const ex = useExplanation(poem.id);
   return (
     <Sheet label="Insights" onClose={onClose} height={520}>
@@ -669,26 +674,48 @@ function useMarkReadAtEnd(poemId: string, onEnd?: () => void) {
   return ref;
 }
 
-function EndOfPoem({ poem, JourneyEnd }: { poem: Poem; JourneyEnd: ComponentType<JourneyEndProps> }) {
+const afterwordActions = [
+  { tab: 'meaning', en: 'Meaning of the poem', ar: 'معنى القصيدة' },
+  { tab: 'poet', en: 'About the poet', ar: 'عن الشاعر' },
+] as const;
+
+function EndOfPoem({ poem, JourneyEnd, onInsights }: {
+  poem: Poem; JourneyEnd: ComponentType<JourneyEndProps>; onInsights: (tab: InsightsTab) => void;
+}) {
   const [atEnd, setAtEnd] = useState(false);
   const readRef = useMarkReadAtEnd(poem.id, () => setAtEnd(true));
   const params = new URLSearchParams(useSearch());
   const slug = params.get('journey');
   const step = Number(params.get('step'));
 
-  if (slug && Number.isInteger(step) && step > 0) {
-    return (
-      <>
+  const journeySlug = slug && Number.isInteger(step) && step > 0 ? slug : null;
+  const sentinel = <div ref={readRef} data-testid="read-sentinel" />;
+
+  return (
+    <>
+      {journeySlug ? (
         <section className="end" aria-label="End of poem">
-          <div ref={readRef} data-testid="read-sentinel" />
+          {sentinel}
           <p className="end__mark">END · <span lang="ar" className="ar" style={{ fontSize: 14, letterSpacing: 0 }}>تمّت</span></p>
         </section>
-        <JourneyEnd key={`${slug}/${step}`} slug={slug} step={step} atEnd={atEnd} />
-        {poem.fullPoemId ? <GuideDoors poem={poem} /> : null}
-      </>
-    );
-  }
-  return <><div ref={readRef} data-testid="read-sentinel" /><GuideDoors poem={poem} /></>;
+      ) : sentinel}
+      <section className="afterword" aria-label="Poem insights">
+        {afterwordActions.map(({ tab, en, ar }) => (
+          <button key={tab} type="button" className="afterword__action" aria-haspopup="dialog" onClick={(event) => {
+            // Safari leaves focus on the page after tapping a button. The sheet uses focus to find its opener.
+            event.currentTarget.focus({ preventScroll: true });
+            onInsights(tab);
+          }}>
+            <span>{en}</span>
+            <span lang="ar" dir="rtl" className="afterword__arabic">{ar}</span>
+            <Chevron />
+          </button>
+        ))}
+      </section>
+      {journeySlug ? <JourneyEnd key={`${journeySlug}/${step}`} slug={journeySlug} step={step} atEnd={atEnd} /> : null}
+      {!journeySlug || poem.fullPoemId ? <GuideDoors poem={poem} /> : null}
+    </>
+  );
 }
 
 /** 2.17 Every other poem, Tonight's included (2.18), ends with the guide's three doors (V3, replacing V1's Next poem). */

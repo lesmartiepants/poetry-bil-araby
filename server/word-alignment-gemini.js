@@ -88,7 +88,7 @@ export function mapWords(known, cues, accept = 0.5) {
 }
 
 /** Cues for the exact delivery file, or null (no key, over budget, API error is thrown, coverage under 85%, invalid). */
-export async function alignGemini({ audio, lines, duration, canCall = () => true }) {
+export async function alignGemini({ audio, lines, duration, canCall = () => true, log }) {
   const key = process.env.GEMINI_API_KEY;
   if (!key || process.env.TTS_FAKE === '1' || duration > geminiMaxSeconds()) return null;
   // Word timestamps are limited to 30 minutes (longer audio is silently truncated); inline requests to 100 MB of base64.
@@ -109,13 +109,50 @@ export async function alignGemini({ audio, lines, duration, canCall = () => true
     signal: AbortSignal.timeout(geminiTimeoutMs(duration)),
   });
   if (!res.ok) throw new Error(`Gemini transcribe HTTP ${res.status}`);
-  return cuesFromResponse(await res.json(), lines, duration);
+  return cuesFromResponse(await res.json(), lines, duration, log);
 }
 
-export function cuesFromResponse(body, lines, duration) {
+const letters = (text) => text.replace(/[^ء-يٱ]/gu, '').length || 1;
+
+/**
+ * A verse Gemini heard none of (it skipped it, or the take did) has no first word, so no start. Place it between the last
+ * known word before it and the next known verse start, splitting that gap by letters (the last known word counts too, so
+ * the verse never starts before that word has been said). Its words stay null: the reader glows the verse.
+ */
+export function fillLineStarts(lineStarts, wordStarts, lines, duration) {
+  const out = [...lineStarts];
+  for (let i = 1; i < out.length; i++) {
+    if (out[i] !== null) continue;
+    let end = i;
+    while (end < out.length && out[end] === null) end++;
+    const before = wordStarts
+      .slice(0, i)
+      .flat()
+      .filter((t) => t !== null);
+    const lo = before.length ? before.at(-1) : out[i - 1];
+    const hi = end < out.length ? out[end] : duration;
+    const lastWord = lines[i - 1].trim().split(/\s+/u).at(-1);
+    const weights = [letters(lastWord), ...lines.slice(i, end).map(letters)];
+    const total = weights.reduce((a, b) => a + b, 0);
+    let acc = weights[0];
+    for (let j = i; j < end; j++, acc += weights[j - i])
+      out[j] = Math.round((lo + ((hi - lo) * acc) / total) * 1000) / 1000;
+    i = end;
+  }
+  return out;
+}
+
+export function cuesFromResponse(body, lines, duration, log) {
   const words = lines.map((line) => line.trim().split(/\s+/u));
   const mapped = mapWords(words.flat(), wordCues(body));
-  if (mapped.filter((t) => t !== null).length / mapped.length < MIN_COVERAGE) return null;
+  const coverage = mapped.filter((t) => t !== null).length / mapped.length;
+  if (coverage < MIN_COVERAGE) {
+    log?.error?.(
+      'Align',
+      `Gemini cues rejected: ${(coverage * 100).toFixed(1)}% of words matched (< ${MIN_COVERAGE * 100}%)`
+    );
+    return null;
+  }
   // +50 ms, then strictly increasing (Gemini rounds to 100 ms, so neighbours tie), and nothing past the end of the take.
   let last = -Infinity;
   const starts = mapped.map((t) => {
@@ -128,9 +165,14 @@ export function cuesFromResponse(body, lines, duration) {
   const wordStarts = [];
   let k = 0;
   for (const line of words) wordStarts.push(starts.slice(k, (k += line.length)));
-  const lineStarts = wordStarts.map((line, i) =>
-    i === 0 ? 0 : (line.find((x) => x !== null) ?? null)
+  const lineStarts = fillLineStarts(
+    wordStarts.map((line, i) => (i === 0 ? 0 : (line.find((x) => x !== null) ?? null))),
+    wordStarts,
+    lines,
+    duration
   );
   const cues = { version: GEMINI_VERSION, textHash: textHash(lines), lineStarts, wordStarts };
-  return validCues(cues, lines, duration + 0.05) ? cues : null;
+  if (validCues(cues, lines, duration + 0.05)) return cues;
+  log?.error?.('Align', 'Gemini cues rejected: they fail validCues');
+  return null;
 }

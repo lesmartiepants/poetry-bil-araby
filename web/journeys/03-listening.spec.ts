@@ -48,6 +48,31 @@ test.describe('Area 3 · Listening', () => {
     await expect(page.getByRole('radio', { name: /Enceladus/ })).toHaveAttribute('aria-checked', 'true');
   });
 
+  test('3.12 the address carries the voice and source; a link with a voice plays it for that visit only', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    // Copying the address shares the recitation as heard.
+    await expect(page).toHaveURL(/\/p\/amurru\?voice=Orus&source=auto$/);
+    // A friend's link: their voice plays here, whatever the case of its name.
+    await page.goto('./p/amurru?voice=sulafat&source=auto');
+    await page.getByRole('button', { name: /LISTEN/ }).click();
+    await expect(page.getByRole('button', { name: 'Voice, Sulafat', exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/voice=Sulafat&source=auto$/);
+    // Picking a voice yourself replaces the link's, and the address follows.
+    await page.getByRole('button', { name: 'Voice, Sulafat', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Choose a voice' }).getByRole('radio', { name: /Iapetus/ }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Voice, Iapetus', exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/voice=Iapetus&source=auto$/);
+    await expect.poll(() => page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null)).toBeNull();
+    // Opening a link never changed your saved voice: only your own pick did.
+    await page.goto('./p/amurru?voice=Zephyr');
+    await page.goto('./you/reciter');
+    await expect(page.getByRole('radio', { name: /Iapetus/ })).toHaveAttribute('aria-checked', 'true');
+    // Leaving the poem drops the parameters.
+    await expect(page).toHaveURL(/\/you\/reciter$/);
+  });
+
   test('3.7 tapping a verse while listening offers Play from here', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');

@@ -1,8 +1,10 @@
 // Query hooks over `api`, shared by features. React, but no DOM.
+import { useCallback, useSyncExternalStore } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type PoemFilter } from './api';
 import type { Prefs, Progress } from './types';
 import { steerQuery } from './logic/guide';
+import { applyVoiceChoice, linkVoice } from './logic/voiceLink';
 
 export const qk = {
   poem: (id: string) => ['poem', id] as const,
@@ -48,8 +50,11 @@ export const useLists = () => useQuery({ queryKey: qk.lists, queryFn: () => api.
 export const useFollows = () => useQuery({ queryKey: qk.follows, queryFn: () => api.library.follows() });
 export const useReads = () => useQuery({ queryKey: qk.reads, queryFn: () => api.library.reads() });
 
+/** Your settings, with the voice and source of the link you opened on top for this visit (core/logic/voiceLink.ts). */
 export function usePrefs() {
-  return useQuery({ queryKey: qk.prefs, queryFn: () => api.profile.get(), staleTime: Infinity });
+  const choice = useSyncExternalStore(linkVoice.subscribe, linkVoice.get, linkVoice.get);
+  const select = useCallback((p: Prefs) => applyVoiceChoice(p, choice), [choice]);
+  return useQuery({ queryKey: qk.prefs, queryFn: () => api.profile.get(), staleTime: Infinity, select });
 }
 export function useSetPrefs() {
   const qc = useQueryClient();
@@ -57,6 +62,7 @@ export function useSetPrefs() {
     mutationFn: (patch: Partial<Prefs>) => api.profile.set(patch),
     scope: { id: 'reading-preferences' },
     onMutate: (patch) => {
+      linkVoice.drop(patch); // picking a voice or source yourself replaces the link's
       const prev = qc.getQueryData<Prefs>(qk.prefs);
       if (prev) qc.setQueryData(qk.prefs, { ...prev, ...patch });
     },

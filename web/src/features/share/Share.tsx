@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@core/api';
 import { usePoem, usePrefs } from '@core/hooks';
+import { withVoiceParams } from '@core/logic/voiceLink';
 import { cardSvg, cardsFor, COLOURWAYS, RECIPIENTS, type CardSpec } from '@core/logic/shareCard';
 import { Dismiss, Segmented, Sheet, Skeleton } from '@ds/primitives';
 import { Back, Check, Copy, Link as LinkIcon, Share as SendIcon } from '@ds/icons';
@@ -69,6 +70,8 @@ export function ShareScreen({ poemId }: { poemId: string }) {
   if (!poem) return <div className="share-screen"><div className="pad" style={{ paddingTop: 120 }}><Skeleton lines={6} /></div></div>;
 
   const link = api.share.link(poem);
+  // The shared link plays in your voice and source (core/logic/voiceLink.ts); the card prints the plain link.
+  const sharedLink = prefs ? withVoiceParams(link, prefs.voice, prefs.recitationSource) : link;
   const spec = (i: number): CardSpec => ({
     titleAr: poem.titleAr, titleEn: poem.titleEn, poetAr: poem.poetAr, poetEn: poem.poetEn,
     lines: pages[i].map((x) => poem.lines[x]), showEn: en, colourway, dedication: dedication.trim() || undefined,
@@ -111,9 +114,9 @@ export function ShareScreen({ poemId }: { poemId: string }) {
     const text = `${poem.titleEn} · ${poem.poetEn}`;
     try {
       const files = await images().catch(() => null);
-      if (files && navigator.canShare?.({ files })) await navigator.share({ files, text, url: link });
-      else if (navigator.share) await navigator.share({ title: text, url: link });
-      else await copy(link, 'Link copied');
+      if (files && navigator.canShare?.({ files })) await navigator.share({ files, text, url: sharedLink });
+      else if (navigator.share) await navigator.share({ title: text, url: sharedLink });
+      else await copy(sharedLink, 'Link copied');
     } catch (e) {
       if ((e as Error).name !== 'AbortError') showToast({ text: 'Sharing didn’t open. The link is copied instead.' });
     } finally {
@@ -126,7 +129,7 @@ export function ShareScreen({ poemId }: { poemId: string }) {
     setChosen(next.length ? next : null);
     setCard(0);
   };
-  const plainText = lines.map((i) => `${poem.lines[i].ar}\n${poem.lines[i].en}`).join('\n\n') + `\n\n${poem.titleEn} · ${poem.poetEn}\n${link}`;
+  const plainText = lines.map((i) => `${poem.lines[i].ar}\n${poem.lines[i].en}`).join('\n\n') + `\n\n${poem.titleEn} · ${poem.poetEn}\n${sharedLink}`;
 
   return (
     <div className="share-screen" role="dialog" aria-modal="true" aria-label="Share">
@@ -181,7 +184,7 @@ export function ShareScreen({ poemId }: { poemId: string }) {
           {menu && (
             <div className="share__menu" role="menu">
               <Dismiss onClose={() => setMenu(false)} />
-              <button role="menuitem" onClick={() => copy(link, 'Link copied')}><LinkIcon size={16} /> Copy link</button>
+              <button role="menuitem" onClick={() => copy(sharedLink, 'Link copied')}><LinkIcon size={16} /> Copy link</button>
               <button role="menuitem" onClick={() => copy(plainText, 'Text copied')}><Copy size={16} /> Copy text</button>
             </div>
           )}

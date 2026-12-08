@@ -46,12 +46,12 @@ Key:
 
 ### 3 Listening (V1.4)
 
-| Criterion                                               | Proof                                                     |
-| ------------------------------------------------------- | --------------------------------------------------------- |
-| 3.1 player and glow, 3.3 voices, 3.7, 3.8, 3.10, 3.11   | M                                                         |
-| 3.4–3.6 pill and fan while listening, audio keeps going | M **NEW**                                                 |
-| Done when: stalled audio (3.9)                          | M **NEW** (`mock.stall` switch in the engine)             |
-| Real recitation (`tts` live)                            | **GAP**: `tts` is still mock. Add an L test when it flips |
+| Criterion                                                                     | Proof                                                     |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 3.1 player and glow, 3.3 voices, 3.7, 3.8, 3.10, 3.11, 3.12 voice in the link | M                                                         |
+| 3.4–3.6 pill and fan while listening, audio keeps going                       | M **NEW**                                                 |
+| Done when: stalled audio (3.9)                                                | M **NEW** (`mock.stall` switch in the engine)             |
+| Real recitation (`tts` live)                                                  | **GAP**: `tts` is still mock. Add an L test when it flips |
 
 ### 4 Explore, 5 Poet pages (V1.5, V1.6)
 

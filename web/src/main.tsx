@@ -11,6 +11,7 @@ import { installNavigation } from './components/navigation';
 import { restoreDevTab } from './features/shell/devPanelState';
 import './design-system/base.css';
 import './components/components.css';
+import { linkVoice, parseVoiceParams } from '@core/logic/voiceLink';
 
 // Browser storage behind core's storage interface.
 setStore({
@@ -41,4 +42,6 @@ if (import.meta.env.VITE_SOURCES === 'mock') {
 }
 
 installNavigation();
+// A poem link may carry the sender's voice and source (?voice=Orus&source=auto): use them for this visit.
+linkVoice.set(parseVoiceParams(window.location.search || window.location.hash.split('?')[1] || ''));
 createRoot(document.getElementById('root')!).render(<StrictMode><App supabase={supabase} /></StrictMode>);

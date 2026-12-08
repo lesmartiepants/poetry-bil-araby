@@ -7,6 +7,7 @@ import {
   MANUAL_MODEL,
   buildPlan,
   chooseTake,
+  chunkPairs,
   inlinedOf,
   loadOverrides,
 } from '../../scripts/pregenerate-recitations.mjs';

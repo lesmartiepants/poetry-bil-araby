@@ -85,4 +85,4 @@ Branch `worktree-redesign2-polish` (worktree `.claude/worktrees/redesign2-polish
 - [x] 9. Sonnet QA pass (mock), Opus review — no blockers or should-fixes across per-tab, finished-stays, peek, move, ×, Continue/Start over, listening (paused at the recited line, resumes), other device (verse 3 at 72 px), sign-out, 2 sizes × 3 themes. Screenshots in web/qa/out/continue2/ (gitignored). Nits: a 2-line poem counts as read on open (its end is in view); A–Z rail letters overlap the Poems card's right edge; sign-in restore not exercised. Opus review: migration RLS + supabase `places` fine; migration comment updated (492cb38).
 - [ ] 10. PR #856 description updated; live two-browser check on the preview after the migration is approved
 
-Next: step 10 (PR description; the migration needs Siraj's OK).
+Next: step 10 — PR #856 description updated 2026-12-07 and the checklist page refreshed; left: Siraj's OK on the `reading_place` migration, then the two-browser check on the preview, then merge (Siraj's call). Small follow-up: A–Z rail letters touch the Poems card's right edge. (PR description; the migration needs Siraj's OK).

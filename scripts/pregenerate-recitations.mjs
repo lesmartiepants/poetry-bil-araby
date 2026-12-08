@@ -127,7 +127,26 @@ export const inlinedOf = (op) =>
 
 // ── Gemini Batch API ────────────────────────────────────────────────────────────────────────────────────
 
+/** Retry a network call through transient failures (fetch failed, terminated, 5xx wrapped by callers). */
+async function withRetry(fn, what, tries = 20) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= tries) throw e;
+      console.log(
+        `${what} failed (${e.message}${e.cause ? `: ${e.cause.code ?? e.cause.message}` : ''}), retry ${i}`
+      );
+      await new Promise((r) => setTimeout(r, Math.min(i * 10_000, 60_000)));
+    }
+  }
+}
+
 async function gemini(method, url, body) {
+  return withRetry(() => geminiOnce(method, url, body), `${method} ${url.split('/').pop()}`);
+}
+
+async function geminiOnce(method, url, body) {
   const res = await fetch(url, {
     method,
     headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY, 'content-type': 'application/json' },
@@ -253,7 +272,7 @@ async function runBatch(requests, { label, pollSec, maxWaitMin, responsesFile, o
       input,
       requests.map((q) => JSON.stringify({ key: q.key, request: ttsBody(q) })).join('\n') + '\n'
     );
-    const fileName = await uploadJsonl(input, `recitations-${label}`);
+    const fileName = await withRetry(() => uploadJsonl(input, `recitations-${label}`), 'upload');
     // The Batch API caps queued work (429 RESOURCE_EXHAUSTED): wait for earlier jobs to drain and try again.
     let r;
     for (let attempt = 0; attempt < 120; attempt++) {
@@ -289,7 +308,7 @@ async function runBatch(requests, { label, pollSec, maxWaitMin, responsesFile, o
       let n = 0;
       if (out) {
         const dest = resolve(dir, `output-${job.label}.jsonl`);
-        await downloadTo(out, dest);
+        await withRetry(() => downloadTo(out, dest), 'download');
         await readJsonl(dest, (k, t) => (n++, onItem(k, t)));
         rmSync(dest, { force: true });
       } else {
@@ -346,6 +365,7 @@ export async function main(argv) {
     ssl: local ? false : { rejectUnauthorized: false },
     max: 2,
   });
+  pool.on('error', (e) => console.log(`pg pool error (ignored): ${e.message}`));
   try {
     // Read-only: the curated set and what is already stored.
     const set = opt('set', 'curated');

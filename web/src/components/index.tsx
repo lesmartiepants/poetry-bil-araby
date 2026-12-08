@@ -236,7 +236,7 @@ function useResume(owner: TabKey) {
   return (place: Slot, fromStart: boolean) => {
     window.scrollTo(0, 0);
     if (fromStart) forgetListening();
-    forgetPlace(slotTab(owner));
+    // The offer stays while the poem is open; leaving it saves the new place over it. Only × removes it.
     // Left on another device, the scroll position means nothing here: the reader goes to the verse instead.
     const byLine = !fromStart && restoreBy(place, deviceOf()) === 'line' && place.line > 1;
     nav(`/p/${place.slug}`, { state: { __nav: { owner }, ...(byLine ? { line: place.line } : {}) } });
@@ -301,7 +301,7 @@ export function ContinueHero({ owner }: { owner: TabKey }) {
         <div className="continue-hero__bar" role="progressbar" aria-label="Poem progress" aria-valuemin={0} aria-valuemax={place.of} aria-valuenow={place.line}>
           <span style={{ width: `${Math.round((place.line / place.of) * 100)}%` }} />
         </div>
-        <p className="continue-hero__at">You stopped at line {place.line} of {place.of}</p>
+        <p className="continue-hero__at">{place.line >= place.of ? `You read to the end · ${place.of} lines` : `You stopped at line ${place.line} of ${place.of}`}</p>
       </div>
       <div className="continue-hero__actions">
         <button type="button" className="continue-hero__go" aria-label={`Continue reading ${poem.titleEn}, line ${place.line} of ${place.of}`} onClick={() => resume(place, false)}>CONTINUE <Chevron size={18} /></button>

@@ -4,7 +4,7 @@ import { fresh, signedIn } from './helpers';
 const COLLECTION = 'women-who-wrote-the-canon';
 const TALL = 'amurru'; // overflows a 550px screen by 500px: room to scroll down, up and to its end
 const shown = /tabbar--reader-visible/;
-// Continue reading (#820): one unfinished place per tab. 'amurru' is poem 87201 (4 lines), 'qifa' is 1001 (2 lines).
+// Continue reading (#820): the place last read in each tab, finished or not; only × removes it. 'amurru' is poem 87201 (4 lines), 'qifa' is 1001 (2 lines).
 // The seeded device is this browser's own, so Continue restores by scroll; a place from another device restores by verse.
 const PLACE = { poemId: '87201', slug: 'amurru', line: 3, of: 4, y: 240, at: 1764547200000, device: 'dev-A' };
 const QIFA = { poemId: '1001', slug: 'qifa', line: 2, of: 2, y: 120, at: 1764547200000, device: 'dev-A' };
@@ -188,7 +188,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(page).toHaveURL(/\/p\/amurru$/);
     await expect(page.getByTestId('tabbar').locator('[aria-current]')).toHaveAttribute('aria-label', 'Journey');
     await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeGreaterThan(80);
-    expect(await slotOf(page, 'journey')).toBeNull(); // spent by Continue; it is recorded again on the way out
+    expect(await slotOf(page, 'journey')).toMatchObject({ poemId: '87201' }); // the offer stays while reading; leaving saves over it
   });
 
   test('9.11 Tonight fits with the strip: Enter clears "Why tonight" and the strip at 390×844 and 375×667', async ({ page }) => {
@@ -226,7 +226,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(strip(page)).toHaveCount(0);
   });
 
-  test('8.16 the Library hub shows the strip; 8.17 Poems shows the hero card instead, and Start over opens the poem at the top', async ({ page }) => {
+  test('8.16 the Library hub shows the strip; 8.17 Poems shows the hero card instead, and Start over opens the poem at the top and keeps the offer', async ({ page }) => {
     await fresh(page, seeded({ library: PLACE }));
     await page.goto('./library');
     await expect(strip(page)).toBeVisible();
@@ -243,7 +243,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(page).toHaveURL(/\/p\/amurru$/);
     await expect(page.getByTestId('tabbar').locator('[aria-current]')).toHaveAttribute('aria-label', 'Library');
     expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(0);
-    expect(await slotOf(page, 'library')).toBeNull();
+    expect(await slotOf(page, 'library')).toMatchObject({ poemId: '87201' }); // only × removes an offer
   });
 
   test('4.8 the gold round › on the strip continues too (a tap, not only the text)', async ({ page }) => {
@@ -278,18 +278,38 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(page.getByTestId('tabbar').locator('[aria-current]')).toHaveAttribute('aria-label', 'Library');
   });
 
-  test('finishing a poem clears it from every tab, so no strip offers it', async ({ page }) => {
-    await fresh(page, seeded({ journey: PLACE }));
-    await page.goto('./p/amurru');
+  test('finishing a poem keeps it on offer, at its last line, in its own tab', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 550 });
+    await fresh(page, seeded({}));
+    await page.goto('./explore');
+    await page.goto('./p/amurru'); // a poem opened directly belongs to Explore
     await page.waitForFunction(() => document.documentElement.scrollHeight - innerHeight > 150);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
-    await expect.poll(() => slotOf(page, 'journey')).toBeNull(); // the end came into view
-    await mainTab(page, 'Journey').click();
-    await expect(page).toHaveURL(/\/new\/journey$/);
-    await expect(strip(page)).toHaveCount(0);
     await mainTab(page, 'Explore').click();
-    await expect(strip(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/new\/explore$/);
+    await expect(strip(page).getByText('CONTINUE · LINE 4 OF 4')).toBeVisible();
+    expect(await slotOf(page, 'explore')).toMatchObject({ poemId: '87201', line: 4, of: 4 });
+    await mainTab(page, 'Journey').click();
+    await expect(strip(page)).toHaveCount(0); // it is Explore's, not every tab's
+  });
+
+  test('8.17 the card for a poem read to the end says so', async ({ page }) => {
+    await fresh(page, seeded({ library: { ...PLACE, line: 4 } }));
+    await page.goto('./library?tab=poems');
+    await expect(page.locator('.continue-hero').getByText('You read to the end · 4 lines')).toBeVisible();
+  });
+
+  test('a short poem read without scrolling is offered back too', async ({ page }) => {
+    await fresh(page, seeded({}));
+    await page.goto('./explore');
+    await page.goto('./p/qifa');
+    await expect(page.getByTestId('reader')).toBeVisible();
+    await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300); // the end observer settles
+    await mainTab(page, 'Journey').click();
+    await mainTab(page, 'Explore').click();
+    await expect(strip(page).getByText('Stop, let us weep')).toBeVisible();
   });
 
   test('opening a poem and leaving at the top keeps the earlier strip', async ({ page }) => {

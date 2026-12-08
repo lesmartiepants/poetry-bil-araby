@@ -17,7 +17,7 @@ import { TAB_ROOTS, endProgrammaticScroll, isProgrammaticScroll, markProgrammati
 import { forgetListening, forgetUnless, readReaderScroll, recallListening, rememberListening, saveReaderScroll } from '@components/listenMemory';
 import { Back, Chevron, Close, Heart, Lamp, Mark, Pause, Play, Share, Spinner, Stop } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
-import { finishPoem, rememberPlace, slotTab } from '@components/continueReading';
+import { rememberPlace, slotTab } from '@components/continueReading';
 import { useOverlay } from '@components/overlays';
 import { usePlayback } from '@components/playback';
 import { logEvent } from '@components/devlog';
@@ -149,11 +149,10 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
     const end = poemEnd.current;
     if (!end) return;
     // The tab bar is always in view once the end of the reading is above the controls.
-    const finished = poemQ.data?.id;
     const observer = new IntersectionObserver(([entry]) => {
       setEndInView(entry.isIntersecting);
-      // The end of the poem came into view: it is finished, so nothing is left to continue (Continue reading, #820).
-      if (entry.isIntersecting && finished) { place.current.endSeen = true; finishPoem(finished); }
+      // Reading to the end counts as reading it, so a short poem that never scrolls is still offered back (Continue reading, #820).
+      if (entry.isIntersecting) place.current.endSeen = true;
     }, { rootMargin: '0px 0px -174px 0px' });
     observer.observe(end);
     return () => observer.disconnect();
@@ -161,7 +160,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
   // Leaving the poem stops the sound; where it stopped is remembered, so coming back shows it paused there.
   const poemKey = useRef<string>();
   useEffect(() => {
-    // Leaving unfinished keeps the place so Journey, Explore and the Library can offer it back (Continue reading, #820).
+    // Leaving a poem keeps the place so Journey, Explore and the Library can offer it back, finished or not (Continue reading, #820).
     // Writing is idempotent, so the page closing and the unmount never fight; values come from refs, not the DOM.
     const save = () => {
       const s = usePlayback.getState();
@@ -170,7 +169,9 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
       const listened = p.listened || live;
       const listenLine = live ? s.line : p.listenLine;
       if (p.poemId && p.of > 0 && shouldRecord({ y: p.y, listened, endSeen: p.endSeen })) {
-        rememberPlace(tab.current, { poemId: p.poemId, slug: p.slug, line: (listened ? listenLine : p.line) + 1, of: p.of, y: Math.round(p.y), at: Date.now() });
+        // Reading to the end reaches the last line, even when its verse never rises above the 60 % mark.
+        const reached = p.endSeen ? p.of - 1 : p.line;
+        rememberPlace(tab.current, { poemId: p.poemId, slug: p.slug, line: (live ? listenLine : Math.max(reached, listened ? listenLine : 0)) + 1, of: p.of, y: Math.round(p.y), at: Date.now() });
       }
     };
     const onHide = () => { if (document.visibilityState === 'hidden') save(); };

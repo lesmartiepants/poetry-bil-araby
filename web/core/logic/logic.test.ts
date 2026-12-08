@@ -6,7 +6,7 @@ import { cardSvg, splitForCards } from './shareCard';
 import { arabicInitial, arabicSortKey, matchRange, normalizeArabic, stripMarks } from './arabic';
 import { chooseDoors, doorPools, parseSteer, uniqueHooks, wordDoors } from './guide';
 import { initialPlayback, playbackReducer } from './playback';
-import { clearPoem, clearTab, lineReached, mergeSlots, parsePlace, parseSlots, putPlace, restoreBy, shouldRecord, type Slot } from './continueReading';
+import { clearTab, lineReached, mergeSlots, parsePlace, parseSlots, putPlace, restoreBy, shouldRecord, type Slot } from './continueReading';
 
 describe('continue reading', () => {
   const tops = [-300, -120, 90, 420, 520, 900];
@@ -15,13 +15,14 @@ describe('continue reading', () => {
   });
   it('is the first verse when nothing is above the line yet', () => expect(lineReached([700, 900], 800)).toBe(0));
   it('is the first verse with no verses', () => expect(lineReached([], 800)).toBe(0));
-  it('records an unfinished poem that was scrolled past 80 px or listened to', () => {
+  it('records a poem that was scrolled past 80 px, listened to, or read to its end (finished poems stay on offer)', () => {
     expect(shouldRecord({ y: 81, listened: false, endSeen: false })).toBe(true);
     expect(shouldRecord({ y: 0, listened: true, endSeen: false })).toBe(true);
+    expect(shouldRecord({ y: 900, listened: true, endSeen: true })).toBe(true);
+    expect(shouldRecord({ y: 0, listened: false, endSeen: true })).toBe(true); // a short poem read without scrolling
   });
-  it('does not record a poem left at the top, or one whose end was in view', () => {
+  it('does not record a peek: opened and left at the title', () => {
     expect(shouldRecord({ y: 80, listened: false, endSeen: false })).toBe(false);
-    expect(shouldRecord({ y: 900, listened: true, endSeen: true })).toBe(false);
   });
   it('parses only a usable place', () => {
     expect(parsePlace({ poemId: '1', slug: 'a', line: 3, of: 4, y: 240, at: 1 })).toEqual({ poemId: '1', slug: 'a', line: 3, of: 4, y: 240, at: 1 });
@@ -50,12 +51,10 @@ describe('continue reading, one place per tab', () => {
     expect(s.journey).toMatchObject({ cleared: true, at: 7 });
     expect(s.explore).toEqual(slot('2', 1));
   });
-  it('clears one tab, or a finished poem from every tab', () => {
-    expect(clearTab({ journey: slot('1', 1), explore: slot('2', 1) }, 'journey', 5).journey).toMatchObject({ cleared: true, at: 5 });
-    const s = clearPoem({ journey: slot('1', 1), explore: slot('1', 2), library: slot('3', 1) }, '1', 9);
-    expect(s.journey).toMatchObject({ cleared: true, at: 9 });
-    expect(s.explore).toMatchObject({ cleared: true, at: 9 });
-    expect(s.library).toEqual(slot('3', 1));
+  it('clears only the dismissed tab', () => {
+    const s = clearTab({ journey: slot('1', 1), explore: slot('2', 1) }, 'journey', 5);
+    expect(s.journey).toMatchObject({ cleared: true, at: 5 });
+    expect(s.explore).toEqual(slot('2', 1));
   });
   it('merges per slot: the newer wins, a newer cleared record beats an older place, equal keeps local', () => {
     const local = { journey: slot('1', 10), explore: slot('2', 5), library: slot('3', 4, 'local') };

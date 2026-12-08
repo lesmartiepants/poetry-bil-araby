@@ -1,7 +1,7 @@
 // Continue reading (#820): the pure rules. The record lives in the browser (src/components/continueReading.ts);
 // nothing here touches the DOM, so the rules can be tested and reused.
 
-/** An unfinished place. `line` is 1-based for display. */
+/** The place a poem was left at. `line` is 1-based for display. */
 export interface ContinuePlace {
   poemId: string;
   slug: string;
@@ -23,9 +23,11 @@ export function lineReached(verseTops: number[], viewportH: number): number {
   return reached;
 }
 
-/** Leaving a poem leaves a place only when it was started (scrolled past 80 px, or listened to) and its end never came into view. */
+/** Leaving a poem leaves a place when it was read at all: scrolled past 80 px, listened to, or read to its end.
+ *  A finished poem stays on offer too, so a tab always leads back to what was last read there; only × removes it.
+ *  A peek (opened and left at the title) changes nothing, so it never pushes out a poem read halfway. */
 export function shouldRecord({ y, listened, endSeen }: { y: number; listened: boolean; endSeen: boolean }): boolean {
-  return !endSeen && (y > STARTED_AFTER || listened);
+  return y > STARTED_AFTER || listened || endSeen;
 }
 
 /** A stored value that is a usable place, or null. */
@@ -107,16 +109,6 @@ export function putPlace(slots: Slots, tab: Tab, place: Slot): Slots {
 /** Dismisses a tab's place. */
 export function clearTab(slots: Slots, tab: Tab, at: number): Slots {
   return { ...slots, [tab]: clearedAt(at) };
-}
-
-/** Finishing a poem clears it from every tab that holds it. */
-export function clearPoem(slots: Slots, poemId: string, at: number): Slots {
-  const out: Slots = { ...slots };
-  for (const tab of TABS) {
-    const s = out[tab];
-    if (s && !s.cleared && s.poemId === poemId) out[tab] = clearedAt(at);
-  }
-  return out;
 }
 
 /** Newest time wins per slot (a cleared record counts); equal keeps local. `push` lists the tabs where this device is ahead. */

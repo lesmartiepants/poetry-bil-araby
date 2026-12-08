@@ -1,10 +1,10 @@
-// Continue reading (#820): the unfinished place kept for each tab (Journey, Explore, Library). A tiny external store so the
+// Continue reading (#820): the place last read in each tab (Journey, Explore, Library). A tiny external store so the
 // strips and the hero follow it live, in this tab and in others (storage events). Signed in, the places follow the account.
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { api } from '@core/api';
 import { useAccount } from '@core/hooks';
 import {
-  TABS, clearPoem, clearTab, mergeSlots, parseSlot, parseSlots, putPlace,
+  TABS, clearTab, mergeSlots, parseSlot, parseSlots, putPlace,
   type ContinuePlace, type Slot, type Slots, type Tab,
 } from '@core/logic/continueReading';
 import type { TabKey } from './navigation';
@@ -71,7 +71,7 @@ function push(tab: Tab, slot: Slot) {
   try { void api.places.set(tab, slot).catch(() => { /* the next sync tries again */ }); } catch { /* nothing to sync with */ }
 }
 
-/** Leaving a poem unfinished: it becomes this tab's place, and leaves any other tab it was in. */
+/** Leaving a poem: it becomes this tab's place (finished or not), and leaves any other tab it was in. */
 export function rememberPlace(tab: Tab, place: ContinuePlace) {
   commit(putPlace(read(), tab, { ...place, device: deviceOf() }));
 }
@@ -79,13 +79,6 @@ export function rememberPlace(tab: Tab, place: ContinuePlace) {
 /** Dismisses one tab's place. */
 export function forgetPlace(tab: Tab) {
   commit(clearTab(read(), tab, Date.now()));
-}
-
-/** The end of a poem came into view: it is finished, so no tab keeps it. */
-export function finishPoem(poemId: string) {
-  const before = read();
-  const next = clearPoem(before, poemId, Date.now());
-  if (TABS.some((t) => next[t] !== before[t])) commit(next);
 }
 
 /** Signing out takes the account's places off this device. */

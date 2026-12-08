@@ -53,7 +53,13 @@ import {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const API = 'https://generativelanguage.googleapis.com/v1beta';
-const STATE_FILE = resolve(HERE, '.pregen-state.json');
+// --shard K/N runs a disjoint slice of the poems (poem index % N === K) with its own state file, so N copies can run in parallel.
+const SHARD = (() => {
+  const i = process.argv.indexOf('--shard');
+  const [k, n] = i > 0 ? process.argv[i + 1].split('/').map(Number) : [0, 1];
+  return { k, n };
+})();
+const STATE_FILE = resolve(HERE, SHARD.k ? `.pregen-state-${SHARD.k}.json` : '.pregen-state.json');
 export const RECIPE = { Orus: 2, Sulafat: 1 }; // takes per voice
 export const MANUAL_MODEL = 'manual-override';
 
@@ -402,6 +408,20 @@ export async function main(argv) {
     }
 
     let todo = plan.filter((x) => x.action === 'generate');
+    if (SHARD.n > 1) {
+      // Shard 0 also owns the pairs of a job still in flight from before sharding (its state file).
+      const inFlight = new Set(
+        existsSync(STATE_FILE)
+          ? (JSON.parse(readFileSync(STATE_FILE, 'utf8')).keys ?? []).map((k) =>
+              k.split(':').slice(0, 2).join(':')
+            )
+          : []
+      );
+      todo = todo.filter(
+        (p) => p.poem.id % SHARD.n === SHARD.k || inFlight.has(`${p.poem.id}:${p.voice}`)
+      );
+      console.log(`shard ${SHARD.k}/${SHARD.n}: ${todo.length} pair(s)`);
+    }
     const byPair = (p) => `${p.poem.id}:${p.voice}`;
     for (let round = 1; todo.length && round <= retries; round++) {
       console.log(`round ${round}: ${todo.length} pair(s)`);
@@ -416,7 +436,7 @@ export async function main(argv) {
       }
       const failed = [];
       for (const [ci, chunk] of chunks.entries()) {
-        const label = `r${round}-c${ci + 1}of${chunks.length}-${Date.now()}`;
+        const label = `s${SHARD.k}-r${round}-c${ci + 1}of${chunks.length}-${Date.now()}`;
         const wanted = new Map(chunk.map((p) => [byPair(p), p]));
         const got = new Map();
         const requests = chunk.flatMap((p) =>

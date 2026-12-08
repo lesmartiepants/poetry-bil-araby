@@ -113,3 +113,4 @@ backups/
 .batch-translate-*.jsonl
 scripts/.pregen-state.json
 .cache/
+scripts/.pregen-work/

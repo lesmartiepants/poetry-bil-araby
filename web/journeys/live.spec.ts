@@ -137,7 +137,7 @@ test.describe('@live V1 against the real API', () => {
     await expect(doors.locator('.door-card__connection')).toHaveCount(3);
     await expect(doors.locator('.door-card__poet')).toHaveCount(3);
     await doors.first().click();
-    await expect(page).not.toHaveURL(/\/p\/24$/);
+    await expect(page).not.toHaveURL(/\/p\/24(\?|$)/);
   });
 
   test('@live 2.11 an unknown poem id says the link leads nowhere', async ({ page }) => {

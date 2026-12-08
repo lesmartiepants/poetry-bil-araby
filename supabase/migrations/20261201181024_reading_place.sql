@@ -1,4 +1,4 @@
--- Continue reading (#820): the unfinished poem each tab offers, kept per account so it follows the reader across devices.
+-- Continue reading (#820): the poem last read in each tab (finished or not), kept per account so it follows the reader across devices.
 -- One row per (user, tab). A null poem_id is a cleared slot: it keeps updated_at so the newest record wins on merge.
 -- Not in user_settings.prefs: that blob is rewritten whole on every save, and this changes on every poem left.
 

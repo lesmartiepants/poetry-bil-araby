@@ -236,6 +236,10 @@
 .lib-poems--rail {
   padding-right: 22px;
 }
+/* The Continue card above a list with the A–Z rail keeps the same gutter, so the rail's letters never sit on its edge (8.17). */
+.continue-hero:has(~ .lib-poems--rail) {
+  margin-right: 22px;
+}
 
 .sort-menu {
   position: relative;

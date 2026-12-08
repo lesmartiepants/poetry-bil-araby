@@ -400,13 +400,23 @@ export async function main(argv) {
       key: process.env.SUPABASE_SECRET_KEY,
     });
     const save = async (poem, voice, audio, duration, model) => {
-      await store.put(poem.id, voice, {
-        audio,
-        lineStarts: lineStartsFor(poem.lines, duration),
-        duration,
-        model,
-        replace: true,
-      });
+      // Storage and the pooler fail transiently now and then (a Cloudflare 520): retry before giving up on the pair.
+      for (let attempt = 1; ; attempt++) {
+        try {
+          await store.put(poem.id, voice, {
+            audio,
+            lineStarts: lineStartsFor(poem.lines, duration),
+            duration,
+            model,
+            replace: true,
+          });
+          break;
+        } catch (e) {
+          if (attempt >= 5) throw e;
+          console.log(`  store ${poem.id}:${voice} failed (${e.message}), retry ${attempt}`);
+          await new Promise((r) => setTimeout(r, attempt * 5000));
+        }
+      }
       console.log(`  stored ${poem.id}:${voice} ${duration}s (${model})`);
     };
 

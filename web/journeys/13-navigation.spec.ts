@@ -362,7 +362,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(strip(page).getByText('I pass by the dwellings')).toBeVisible();
   });
 
-  test('a place left on another device appears at start, and Continue puts its verse in view', async ({ page }) => {
+  test('a place left on another device appears at start, and Continue puts its verse back where it was read', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 550 });
     const other = { tab: 'explore', poemId: '87201', slug: 'amurru', line: 3, of: 4, y: 99999, at: 1764547200000, device: 'dev-B' };
     await fresh(page, { ...signedIn, 'device.id': 'dev-A', 'mock.readingPlace': JSON.stringify([other]) });
@@ -373,10 +373,14 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(page).toHaveURL(/\/p\/amurru$/);
     const verse = page.locator('.verse').nth(2);
     await expect(verse).toBeVisible();
-    await expect.poll(async () => {
-      const box = await verse.boundingBox();
-      return !!box && box.y >= 0 && box.y + box.height <= 550;
-    }).toBe(true);
+    // Back where it was read, about halfway down (not at the top, which would skip the verses read above it).
+    await expect.poll(async () => Math.round((await verse.boundingBox())?.y ?? -1)).toBeGreaterThan(550 * 0.5 - 30);
+    expect((await verse.boundingBox())!.y).toBeLessThan(550 * 0.5 + 30);
+    // Leaving again without scrolling keeps the same line.
+    await page.mouse.wheel(0, -30);
+    await mainTab(page, 'Explore').click();
+    await expect(page).toHaveURL(/\/new\/explore$/);
+    await expect(strip(page).getByText('CONTINUE · LINE 3 OF 4')).toBeVisible();
   });
 
   test('a place saved on this device is also kept for the account', async ({ page }) => {

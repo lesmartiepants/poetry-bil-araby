@@ -15,6 +15,9 @@ export interface ContinuePlace {
 export const STARTED_AFTER = 80;
 /** A verse counts as reached once its top is above this share of the viewport. */
 export const REACHED_AT = 0.6;
+/** On another device the saved verse goes back to about where it was read, a little above the 60 % mark, not to the top
+ *  of the screen (that would put the reader several verses past where they were). */
+export const RESTORE_AT = 0.5;
 
 /** The last verse whose top is above 60% of the viewport height (0-based; the first verse when none is). */
 export function lineReached(verseTops: number[], viewportH: number): number {

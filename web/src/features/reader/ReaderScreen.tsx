@@ -8,7 +8,7 @@ import { transliterate } from '@core/logic/transliterate';
 import { glossTranslation } from '@core/logic/gloss';
 import { words } from '@core/logic/arabic';
 import { nextFold, type FoldState } from '@core/logic/scroll';
-import { lineReached, shouldRecord } from '@core/logic/continueReading';
+import { RESTORE_AT, lineReached, shouldRecord } from '@core/logic/continueReading';
 import type { Gloss, Poem } from '@core/types';
 import { readJSON, writeJSON } from '@core/storage';
 import { DEFAULT_VOICE } from '@core/voices';
@@ -219,14 +219,15 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
     const y = readReaderScroll(id);
     if (y > 0) restoreScroll(y);
   }, [poemId, id]);
-  // Continue from another device: its scroll position means nothing here, so the verse it stopped at goes just below the back button.
+  // Continue from another device: its scroll position means nothing here, so the verse reached goes back to where it was read,
+  // halfway down the screen; leaving again without scrolling saves the same line.
   useEffect(() => {
     const line = (history.state as { line?: number } | null)?.line;
     if (!poemId || !line || line < 2) return;
     const verse = reader.current?.querySelectorAll<HTMLElement>('.verse')[line - 1];
     if (!verse) return;
     markProgrammaticScroll();
-    window.scrollTo(0, Math.max(0, window.scrollY + verse.getBoundingClientRect().top - 72));
+    window.scrollTo(0, Math.max(0, window.scrollY + verse.getBoundingClientRect().top - window.innerHeight * RESTORE_AT));
     history.replaceState({ ...history.state, line: undefined }, ''); // spent: a reload restores by scroll
   }, [poemId, id]);
   useReadAlongScroll(reader, poemId && pb.poemId === poemId && pb.status === 'playing' ? pb.line : null);

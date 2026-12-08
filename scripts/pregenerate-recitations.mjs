@@ -254,9 +254,17 @@ async function runBatch(requests, { label, pollSec, maxWaitMin, responsesFile, o
       requests.map((q) => JSON.stringify({ key: q.key, request: ttsBody(q) })).join('\n') + '\n'
     );
     const fileName = await uploadJsonl(input, `recitations-${label}`);
-    const r = await gemini('POST', `${API}/models/${TTS_MODEL}:batchGenerateContent`, {
-      batch: { display_name: `recitations-${label}`, input_config: { file_name: fileName } },
-    });
+    // The Batch API caps queued work (429 RESOURCE_EXHAUSTED): wait for earlier jobs to drain and try again.
+    let r;
+    for (let attempt = 0; attempt < 120; attempt++) {
+      r = await gemini('POST', `${API}/models/${TTS_MODEL}:batchGenerateContent`, {
+        batch: { display_name: `recitations-${label}`, input_config: { file_name: fileName } },
+      });
+      if (r.status !== 429) break;
+      if (attempt % 5 === 0)
+        console.log(`batch queue full (429), waiting (attempt ${attempt + 1})`);
+      await new Promise((r2) => setTimeout(r2, 60_000));
+    }
     if (r.status !== 200 || !r.json.name)
       throw new Error(`batch submit failed: ${r.status} ${JSON.stringify(r.json).slice(0, 300)}`);
     job = { name: r.json.name, label, keys: requests.map((q) => q.key) };

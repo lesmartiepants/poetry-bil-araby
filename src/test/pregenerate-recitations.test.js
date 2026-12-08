@@ -111,3 +111,12 @@ describe('pregenerate-recitations', () => {
     expect(preferredVoice(1, 'Orus')).toBe('Orus');
   });
 });
+
+describe('chunkPairs', () => {
+  it('splits pairs into jobs of about the batch size and keeps a pair together', () => {
+    const pairs = [2, 1, 2, 1, 2].map((takes, id) => ({ poem: { id }, takes }));
+    const chunks = chunkPairs(pairs, 3);
+    expect(chunks.map((c) => c.reduce((n, p) => n + p.takes, 0))).toEqual([3, 3, 2]);
+    expect(chunks.flat()).toHaveLength(5);
+  });
+});

@@ -81,7 +81,8 @@ Branch `worktree-redesign2-polish` (worktree `.claude/worktrees/redesign2-polish
 - [x] 6. Migration `reading_place` — `20261201181024_reading_place.sql`, not applied anywhere.
 - [x] 7. Design record: note `fl_Continue820`, BUILD-SPEC, C25/C26 "one per tab", viewer rebuilt — canvas note, BUILD-SPEC, C25/C26, viewer rebuilt.
 - [x] 8. Journeys updated (per-tab, other device, sign-out, doors unchanged) + full gate — gate green: typecheck, lint, vitest 67, playwright 121 passed + the known 2.2–2.3 failure (E2E_PORT=5281).
+- [ ] 9a. **Change (Siraj, 2026-12-07): the offer stays after finishing.** Each tab offers the poem you were last reading there, finished or not; only × removes it. Remove `finishPoem`/end-clears and the `!endSeen` condition (record when scrolled past 80px, listened, or reached the end); Continue and Start over no longer clear the slot (leaving re-saves it). Peeking at a poem and leaving at its title still changes nothing. One poem per tab, sync and × tombstones unchanged. Update design record (note, BUILD-SPEC, C25/C26) and journeys.
 - [ ] 9. Sonnet QA pass (mock), Opus review
 - [ ] 10. PR #856 description updated; live two-browser check on the preview after the migration is approved
 
-Next: step 9 (Sonnet QA pass on the mock, Opus review), then step 10 (PR description; the migration needs Siraj's OK).
+Next: step 9a (offer stays after finishing), then step 9 (QA incl. continue-listening), then step 10 (PR description; the migration needs Siraj's OK).

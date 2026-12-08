@@ -6,7 +6,7 @@
 //   set -a; . /path/to/.env; set +a
 //   node scripts/backfill-word-alignment.mjs --dry-run            # list what would be aligned
 //   node scripts/backfill-word-alignment.mjs --limit 20           # align up to 20 rows
-//   options: --db-env NAME (default DATABASE_URL)  --pause-ms N (default 2000)
+//   options: --db-env NAME (default DATABASE_URL)  --pause-ms N (default 2000)  --shard K/N
 // Needs SUPABASE_PROJECT_URL (public Storage reads), the aligner model (scripts/fetch-aligner-model.mjs) or GEMINI_API_KEY,
 // and RECITATION_ALIGNER unset or local|gemini. Do not point it at production without the owner's say-so.
 import process from 'node:process';
@@ -57,6 +57,7 @@ export async function main(argv) {
       log,
       limit,
       dryRun,
+      shard: opt('shard', '0/1').split('/').map(Number),
       pauseMs: Number(opt('pause-ms', 2000)),
     });
     for (const r of done)

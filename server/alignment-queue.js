@@ -93,6 +93,7 @@ const CURATED_FIRST = `
   WHERE pa.path LIKE '%.m4a'
     AND (pa.word_alignment IS NULL
          OR ($1::text IS NOT NULL AND pa.word_alignment->>'version' IS DISTINCT FROM $1))
+    AND pa.poem_id % $3 = $4
   ORDER BY curated DESC, pa.poem_id, pa.voice
   LIMIT $2`;
 
@@ -113,6 +114,7 @@ export async function sweepAlignments({
   limit = 5,
   pauseMs = 5_000,
   dryRun = false,
+  shard = [0, 1], // [k, n]: only poems with id % n === k, so several backfills can run side by side
   failed = new Set(),
   fetchAudio = async (path) => {
     const res = await fetch(audioUrl(path), { signal: AbortSignal.timeout(30_000) });
@@ -125,6 +127,8 @@ export async function sweepAlignments({
   const { rows } = await pool.query(CURATED_FIRST.replace('CONTENT', contentExpr()), [
     target.version,
     limit + failed.size,
+    shard[1],
+    shard[0],
   ]);
   const todo = rows.filter((row) => !failed.has(row.path)).slice(0, limit);
   const out = [];

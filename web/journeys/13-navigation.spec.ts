@@ -124,7 +124,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(lit).toHaveAttribute('aria-label', 'Journey');
   });
 
-  test('3.6 listening, switching tabs and coming back (by Continue) shows the player paused at that line; Resume plays', async ({ page }) => {
+  test('3.6 / 3.13 listening, switching tabs and coming back (by Continue) shows the player paused at that line; Resume plays', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 550 }); // short enough that the end of the poem is never in view
     await fresh(page);
     await page.goto('./p/amurru');

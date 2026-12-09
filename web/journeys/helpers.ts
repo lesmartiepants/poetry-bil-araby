@@ -21,7 +21,7 @@ export async function openYourPoems(page: Page) {
   await page.getByRole('radio', { name: 'POEMS' }).click();
 }
 
-/** Aa lives in the fan (2.3): scroll so the dock folds, open the mark, choose Aa. */
+/** Open the Unfolding Dock from the mark, then choose Text to open Aa. */
 export async function openAa(page: Page) {
   await page.getByRole('navigation', { name: 'Poem actions' }).waitFor();
   await page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2));

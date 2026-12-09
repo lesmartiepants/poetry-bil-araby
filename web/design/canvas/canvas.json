@@ -2024,6 +2024,42 @@
       "w": 393,
       "x": 2350,
       "y": 7696
+    },
+    "EopReadingLinks.dc.html": {
+      "x": 0,
+      "y": 23177,
+      "w": 390,
+      "h": 844,
+      "title": "Not chosen · 2.17 · End of poem · Reading links",
+      "radius": 44,
+      "page": "archive"
+    },
+    "EopPairedChoices.dc.html": {
+      "x": 470,
+      "y": 23177,
+      "w": 390,
+      "h": 844,
+      "title": "Not chosen · 2.17 · End of poem · Paired choices",
+      "radius": 44,
+      "page": "archive"
+    },
+    "EopSplitPanel.dc.html": {
+      "x": 940,
+      "y": 23177,
+      "w": 390,
+      "h": 844,
+      "title": "Not chosen · 2.17 · End of poem · Split panel",
+      "radius": 44,
+      "page": "archive"
+    },
+    "EopInlineNotes.dc.html": {
+      "x": 1410,
+      "y": 23177,
+      "w": 390,
+      "h": 844,
+      "title": "Not chosen · 2.17 · End of poem · Inline notes",
+      "radius": 44,
+      "page": "archive"
     }
   },
   "createdOnFiles": {
@@ -2186,7 +2222,12 @@
     "readerControlsContinue",
     "readerControlsVoice",
     "readerControlsReadingEnd",
-    "readerControlsReplay"
+    "readerControlsReplay",
+    "archiveEndOfPoem849",
+    "fl_EopReadingLinks",
+    "fl_EopPairedChoices",
+    "fl_EopSplitPanel",
+    "fl_EopInlineNotes"
   ],
   "notes": {
     "frN14": {
@@ -3819,6 +3860,46 @@
       "x": 0,
       "y": 20390,
       "maxW": 1900
+    },
+    "archiveEndOfPoem849": {
+      "page": "archive",
+      "kind": "title1",
+      "text": "End-of-poem actions · options not chosen · #849",
+      "x": 0,
+      "y": 23067,
+      "maxW": 1900
+    },
+    "fl_EopReadingLinks": {
+      "fill": "gray",
+      "page": "archive",
+      "w": 390,
+      "x": 0,
+      "y": 24044,
+      "text": "Approved instead: Afterword index, now in App flow at 2.17.\nTwo quiet rows with icons open the matching Insights tab. A small footprint leaves room for the last verse and the next read.\nShown at the last lines of Lament for a Brother (al-Khansa), Night page."
+    },
+    "fl_EopPairedChoices": {
+      "fill": "gray",
+      "page": "archive",
+      "w": 390,
+      "x": 470,
+      "y": 24044,
+      "text": "Approved instead: Afterword index, now in App flow at 2.17.\nTwo equal tiles put both questions in one glance. The larger targets give the actions more presence on the page.\nShown at the last lines of Lament for a Brother (al-Khansa), Night page."
+    },
+    "fl_EopSplitPanel": {
+      "fill": "gray",
+      "page": "archive",
+      "w": 390,
+      "x": 940,
+      "y": 24044,
+      "text": "Approved instead: Afterword index, now in App flow at 2.17.\nOne frame holds two equal choices. A shared edge groups them and gives the next-read cards a clearer start. Runner-up: easiest to spot on a quick scan.\nShown at the last lines of Lament for a Brother (al-Khansa), Night page."
+    },
+    "fl_EopInlineNotes": {
+      "fill": "gray",
+      "page": "archive",
+      "w": 390,
+      "x": 1410,
+      "y": 24044,
+      "text": "Approved instead: Afterword index, now in App flow at 2.17.\nEach note opens below its label (+), keeping the final verse nearby. An open note pushes the next reads farther down.\nShown at the last lines of Lament for a Brother (al-Khansa), Night page."
     }
   },
   "order": [
@@ -4050,7 +4131,11 @@
     "ReaderControlsContinue.dc.html",
     "ReaderControlsVoice.dc.html",
     "ReaderControlsReadingEnd.dc.html",
-    "ReaderControlsReplay.dc.html"
+    "ReaderControlsReplay.dc.html",
+    "EopReadingLinks.dc.html",
+    "EopPairedChoices.dc.html",
+    "EopSplitPanel.dc.html",
+    "EopInlineNotes.dc.html"
   ],
   "pages": [
     {

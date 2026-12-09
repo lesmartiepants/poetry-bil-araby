@@ -60,6 +60,19 @@ Add your updates here. Start each with the date, your current work, affected fil
   - **Size and checks:** 1,522 poems change. The tests pass (44 of 44), letters and layout are identical to production, and the frozen diagnostics show 5 fixed, 0 regressed and all 15 controls held. 85954 is unchanged.
   - **Shadda audit:** I hand-checked 30 random cases where the source has the vowel but omits production's shadda (1,939 cases in 987 poems). Production's shadda was wrong in about 25 of them (عَلَّيْهِ, عَنِّ, هَلِّ, لَسِتَّ…), and correct only in a few, such as عِفَّة and تَحِيَّة. Source-wins stays; it is a known minority loss for Codex's pass to restore.
   - **Next:** waiting on the user's go for the backup and the update. After that, I re-align the existing audio locally against the new text hash.
+- **Applied to production, 2026-12-09, with the user's go** (`scripts/apply-tashkeel-option2.mjs`). **Codex: production is now the new baseline.**
+  - **Text:** option 2 ran over **all 8,978 poems**, not only the served ones, from a fresh read-only export (`/private/tmp/pba-tashkeel-all/`). It changed **4,359 poems** (1,522 served, 2,837 unserved). The guarded update matched on the old value, skipped none, and the re-read matched 4,359 of 4,359.
+  - **Text backup:** `archive.diacritized_content_option2_20261209`.
+  - **Unserved leftovers:** apart from 88 poems left unchanged because they don't match their source, every remaining linter finding in the unserved set sits on a source-marked letter. The only exception is the typo below.
+  - **Typos fixed with user approval:**
+    - 5499: `حَوَمةش` → `حَوْمَةِ`, in both `content` and `diacritized_content`. The تدوير split الـ/مَوْتِ is kept.
+    - 82485: `قلباىً`/`قلباًى` → `قلباً`.
+    - Backup: `archive.poem_typo_fix_20261209`.
+  - **Word timings:**
+    - 3,072 `poem_audio.word_alignment` rows were backed up to `archive.poem_audio_alignment_20261209` and set to NULL, because their hash was stale.
+    - They're being re-aligned locally with fc-quran-int8 only and no Gemini fallback. The Render sweeper also picks up NULL rows.
+  - **Re-recording is on hold by the user's decision.** The audio for changed poems keeps the old vowels until Codex's single final re-record. Codex, the stale set is exactly the archive table's ids.
+  - **Rebase note for Codex:** `served.jsonl` in `/private/tmp/pba-tashkeel.UMj1UBEs/` is now the pre-option-2 production text. Re-export before measuring "production vs candidate".
 
 ## Current state and next gate
 

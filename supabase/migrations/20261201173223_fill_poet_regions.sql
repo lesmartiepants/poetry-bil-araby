@@ -630,7 +630,7 @@ FROM (VALUES
   ('3344', 'Hijaz'), -- Durayd ibn al-Ṣimmah (mukhadram)
   ('3345', 'Najd'), -- ʿUrwah ibn al-Ward (jahili)
   ('3347', 'Najd'), -- ʿUbayd ibn al-Abraṣ (jahili)
-  ('3348', 'Hijaz'), -- Zuhayr ibn Abī Sulmā (jahili)
+  ('3348', 'Najd'), -- Zuhayr ibn Abī Sulmā (jahili)
   ('3350', 'Iraq'), -- ʿAmr ibn Qamīʾah (jahili)
   ('3351', 'Yemen'), -- Qass ibn Ṣāʿidah (jahili)
   ('3353', 'Iraq'), -- ʿAdī ibn Zayd (jahili)

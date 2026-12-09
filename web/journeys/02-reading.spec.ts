@@ -229,7 +229,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(page.getByRole('link', { name: 'Enter the poem' })).toBeVisible();
   });
 
-  test('2.2–2.3 the folded mark glides up to open the fan and bottom tabs', async ({ page }) => {
+  test('2.2–2.3 the folded mark glides up to open the unfolding dock and bottom tabs', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 550 });
     await fresh(page);
     await page.goto('./p/amurru');
@@ -246,16 +246,16 @@ test.describe('Area 2 · Reading', () => {
     expect(anchor.y + anchor.height).toBe(550 - 46);
 
     await mark.tap();
-    await expect(page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Insights' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Poem actions' }).getByRole('button', { name: 'Insights' })).toBeVisible();
     await expect(journey).toBeInViewport();
-    await expect.poll(async () => (await close.boundingBox())?.y).toBe(anchor.y - 72);
+    await expect.poll(async () => (await close.boundingBox())?.y).toBe(anchor.y - 50);
     expect((await close.boundingBox())?.x).toBe(anchor.x);
     const nav = (await tabs.boundingBox())!;
-    expect(anchor.y - 72 + anchor.height).toBeLessThan(nav.y);
+    expect(anchor.y - 50 + anchor.height).toBeLessThan(nav.y);
     await close.tap();
     // The bar the mark brought up stays, with the mark riding above it, until the next scroll down.
     await expect(tabs).toHaveCount(1);
-    await expect.poll(async () => (await mark.boundingBox())?.y).toBe(anchor.y - 72);
+    await expect.poll(async () => (await mark.boundingBox())?.y).toBe(anchor.y - 50);
 
     await mark.tap();
     await journey.tap();
@@ -268,7 +268,7 @@ test.describe('Area 2 · Reading', () => {
     await page.goto('./p/amurru');
     const dock = page.getByRole('navigation', { name: 'Poem actions' });
     const mark = page.getByRole('button', { name: 'Actions', exact: true });
-    const hint = page.getByRole('button', { name: 'Listen, save, share, and more' });
+    const hint = page.getByRole('button', { name: 'Save, share, and more' });
     await expect(dock).toBeVisible();
     await expect(hint).toHaveCount(0);
     await page.evaluate(() => window.scrollTo(0, 130));
@@ -281,7 +281,7 @@ test.describe('Area 2 · Reading', () => {
     await page.evaluate(() => window.scrollTo(0, 130));
     await expect(hint).toBeInViewport({ ratio: 1 });
     await hint.tap();
-    await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Poem actions' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => localStorage.getItem('reader.markHintEngaged.v1'))).toBe('true');
 
     await page.goto('./p/qifa');

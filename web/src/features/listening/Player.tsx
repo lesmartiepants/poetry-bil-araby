@@ -1,101 +1,108 @@
-// The player that takes the dock's place while listening (3.1–3.11).
-import { useRef, useState } from 'react';
-import { Mark, Pause, Play, Retry } from '@ds/icons';
-import { Segmented, Sheet, Toast, WalkthroughHint } from '@ds/primitives';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Chevron, Pause, Play, Retry } from '@ds/icons';
+import { Segmented, Toast } from '@ds/primitives';
+import { useDismissable } from '@ds/dismissable';
 import { usePlayback } from '@components/playback';
 import { usePrefs, useSetPrefs } from '@core/hooks';
+import { words } from '@core/logic/arabic';
 import { DEFAULT_VOICE, FEMALE_VOICES, MALE_VOICES } from '@core/voices';
 import type { Poem, RecitationSource, Voice } from '@core/types';
 import { useEngine } from './engine';
 import './listening.css';
 
-export interface PlayerProps { poem: Poem; onMark: () => void; onRetry: () => void; markHint?: { text: string; onDismiss: () => void } }
+export interface PlayerProps {
+  poem: Poem;
+  visible: boolean;
+  voiceOpen: boolean;
+  onToggleVoice: () => void;
+  onCloseVoice: () => void;
+  onPlayback: () => void;
+}
 
-export function Player({ poem, onMark, onRetry, markHint }: PlayerProps) {
+export function Player({ poem, visible, voiceOpen, onToggleVoice, onCloseVoice, onPlayback }: PlayerProps) {
   useEngine(poem);
   const pb = usePlayback();
-  const markButton = useRef<HTMLButtonElement>(null);
-  const [voiceOpen, setVoiceOpen] = useState(false);
-  // One button: cancel while loading, pause while playing, retry on error, play otherwise.
-  const main = pb.status === 'loading'
-    ? { label: 'Loading', icon: <span className="player__loading" aria-hidden="true" />, act: () => pb.send({ type: 'STOP' }) }
-    : pb.status === 'error'
-      ? { label: 'Try again', icon: <Retry />, act: onRetry }
-      : pb.status === 'playing'
-        ? { label: 'Pause', icon: <Pause />, act: () => pb.send({ type: 'PAUSE' }) }
-        : { label: 'Play', icon: <Play />, act: () => pb.send({ type: 'RESUME' }) };
-  const loading = pb.status === 'loading';
-  const segs = poem.lines.length;
+  const prefs = usePrefs().data;
+  const ownsPlayback = pb.poemId === poem.id;
+  const status = ownsPlayback ? pb.status : 'idle';
+  const voice = status === 'idle' ? (prefs?.voice ?? DEFAULT_VOICE) : pb.voice;
+  const loading = status === 'loading';
+  const label = loading ? 'Loading' : status === 'error' ? 'Try again' : status === 'playing' ? 'Pause' :
+    status === 'finished' ? 'Replay' : status === 'idle' ? 'Play' : 'Resume';
+  const wordCount = words(poem.lines[pb.line]?.ar ?? '').length;
+  const progress = status === 'finished' ? 100 : Math.min(100,
+    (pb.line + (pb.word < 0 ? 0 : Math.min(1, (pb.word + 1) / Math.max(1, wordCount)))) / Math.max(1, poem.lines.length) * 100);
+  const icon = loading ? <span className="player__loading" aria-hidden /> :
+    status === 'error' || status === 'finished' ? <Retry /> : status === 'playing' ? <Pause /> : <Play />;
 
   return (
     <>
-      <nav aria-label="Now playing" className="player">
-        <div className="player__mark-anchor">
-          <button ref={markButton} className="player__mark" aria-label="More actions" onClick={onMark}><Mark size={31} colour="var(--c-accent)" /></button>
-          {markHint && !voiceOpen && (
-            <WalkthroughHint anchor={markButton} align="start" onAction={onMark} onDismiss={markHint.onDismiss}>{markHint.text}</WalkthroughHint>
-          )}
-        </div>
-        <div className="player__mid">
-          <div className="row between player__labels">
-            <span style={{ color: 'var(--c-accent)' }}>
-              {loading ? <span role="status">PREPARING AUDIO…</span> : `LINE ${pb.line + 1} OF ${segs}`}
-            </span>
-            <button className="player__voice" aria-label={`Voice, ${pb.voice}`} aria-haspopup="dialog" onClick={() => setVoiceOpen(true)}>
-              VOICE <span aria-hidden="true">▾</span>
-            </button>
-          </div>
-          <div className="player__segs" aria-hidden>
-            {poem.lines.map((_, i) => <span key={i} className={i < pb.line ? 'seg-done' : i === pb.line ? 'seg-now' : ''} />)}
-          </div>
-        </div>
-        <button className="player__pp" aria-label={main.label} onClick={main.act}>{main.icon}</button>
+      {voiceOpen && visible && <div className="reciter-scrim" onClick={onCloseVoice} aria-hidden />}
+      <nav aria-label="Now playing" className="player" hidden={!visible}>
+        <button type="button" className="player__voice" aria-label={`Voice, ${voice}`} aria-haspopup="dialog" aria-expanded={voiceOpen} onClick={onToggleVoice}>
+          <span className="player__caret" aria-hidden />
+        </button>
+        <button type="button" className="player__pp" aria-label={label} onClick={onPlayback}>
+          {!loading && status !== 'idle' && <span className="player__ring" role="progressbar" aria-label="Recitation progress"
+            aria-valuenow={Math.round(progress)} style={{ '--recitation-progress': `${progress}%` } as CSSProperties} />}
+          {icon}
+        </button>
+        {status !== 'idle' && <span className="player__status" role="status">
+          {loading ? 'Preparing audio…' : status === 'finished' ? 'Recitation finished' : `LINE ${pb.line + 1} OF ${poem.lines.length}`}
+        </span>}
+        {voiceOpen && visible && <VoicePicker voice={voice} onClose={onCloseVoice} />}
       </nav>
-      {voiceOpen && <VoiceSheet onClose={() => setVoiceOpen(false)} />}
-      <PlaybackNotices />
+      {visible && ownsPlayback && <PlaybackNotices />}
     </>
   );
 }
 
-/** 3.3 Voice sheet: every voice, grouped Female and Male, under Gemini names. */
-export function VoiceSheet({ onClose }: { onClose: () => void }) {
+function VoicePicker({ voice, onClose }: { voice: string; onClose: () => void }) {
+  const [all, setAll] = useState(false);
+  const popover = useRef<HTMLElement>(null);
+  useDismissable(onClose, { scrollLock: false });
+  useEffect(() => { popover.current?.focus({ preventScroll: true }); }, []);
   const pb = usePlayback();
   const setPrefs = useSetPrefs();
-  const pick = (v: Voice) => {
-    try { localStorage.setItem('mock.prevVoice', pb.voice); } catch { /* ignore */ }
-    pb.send({ type: 'SWITCH_VOICE', voice: v.name });
-    setPrefs.mutate({ voice: v.name }); // the last voice picked becomes the default
-  };
   const source = usePrefs().data?.recitationSource ?? 'auto';
-  const pickSource = (s: RecitationSource) => {
-    setPrefs.mutate({ recitationSource: s }); // remembered like the voice
+  const pick = (v: Voice) => {
+    if (v.name !== voice) {
+      try { localStorage.setItem('mock.prevVoice', voice); } catch { /* storage unavailable */ }
+      pb.send({ type: 'SWITCH_VOICE', voice: v.name });
+      setPrefs.mutate({ voice: v.name });
+    }
+    onClose();
   };
   const group = (title: string, ar: string, list: Voice[]) => (
-    <>
-      <div className="row between voice-group"><span>{title} · <span lang="ar" className="ar" style={{ fontSize: 13 }}>{ar}</span></span><span>{list.length}</span></div>
-      <div role="radiogroup" aria-label={`${title[0]}${title.slice(1).toLowerCase()} voices`}>
-        {list.map((v) => (
-          <button key={v.name} role="radio" aria-checked={pb.voice === v.name} className="voice-row" onClick={() => pick(v)}>
-            <span className={`radio${pb.voice === v.name ? ' radio--on' : ''}`} />
-            <span className="voice-row__name">{v.name}</span><span className="voice-row__desc">{v.descriptor}</span>
-            {pb.voice === v.name && <span className="voice-row__tag">{pb.status === 'playing' ? 'PLAYING' : 'SELECTED'}</span>}
-            {pb.failedVoice === v.name && <span className="voice-row__tag voice-row__tag--bad">NOT AVAILABLE</span>}
-          </button>
-        ))}
-      </div>
-    </>
+    <div role="radiogroup" aria-label={`${title} voices`}>
+      <p className={`reciter-popover__group reciter-popover__group--${title.toLowerCase()}`}>{title} · <span lang="ar" className="ar">{ar}</span></p>
+      {(all ? list : [list.find((v) => v.name === voice) ?? list[0]]).map((v) => (
+        <button key={v.name} type="button" role="radio" aria-checked={voice === v.name} className="reciter-choice" onClick={() => pick(v)}>
+          <span className="reciter-choice__name">{v.name}</span>
+          <span className="reciter-radio" aria-hidden />
+          <span className="reciter-choice__desc">{v.descriptor}</span>
+          {pb.failedVoice === v.name && <span className="reciter-choice__desc">Not available</span>}
+        </button>
+      ))}
+    </div>
   );
   return (
-    <Sheet label="Choose a voice" onClose={onClose}>
-      <div className="sheet__head"><span className="t-eyebrow t-eyebrow--accent">VOICE · {FEMALE_VOICES.length + MALE_VOICES.length}</span><span lang="ar" className="t-title-ar" style={{ fontSize: 20 }}>القارئ</span></div>
-      <p className="t-note">Tap a voice to switch; the line restarts in it. The last one you pick stays your default.</p>
-      <div className="source-pick">
-        <span className="t-eyebrow">SOURCE</span>
-        <Segmented label="Recitation source" value={source} onChange={pickSource} options={[{ value: 'auto', label: 'AUTO' }, { value: 'live', label: 'LIVE' }, { value: 'rest', label: 'REST' }]} />
+    <section ref={popover} tabIndex={-1} className="reciter-popover" role="dialog" aria-label="Choose a voice">
+      <div className="reciter-popover__body">
+        <header className="reciter-popover__header"><h2>Reciter</h2><span lang="ar" className="t-title-ar">القارئ</span></header>
+        <p className="t-note">{pb.status === 'playing' ? 'Changing reciter or source restarts this line.' :
+          pb.status === 'paused' ? 'Changes apply when you resume.' : pb.status === 'finished' ? 'Changes apply when you replay.' : 'Choose who reads the poem.'}</p>
+        <div className="reciter-pair">{group('Female', 'نسائي', FEMALE_VOICES)}{group('Male', 'رجالي', MALE_VOICES)}</div>
+        <button type="button" className="reciter-all" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? 'Show two voices' : 'All voices'}<Chevron size={14} />
+        </button>
+        <div className="reciter-source">
+          <span className="t-eyebrow">SOURCE</span>
+          <Segmented label="Recitation source" value={source} onChange={(s: RecitationSource) => setPrefs.mutate({ recitationSource: s })}
+            options={[{ value: 'auto', label: 'AUTO' }, { value: 'live', label: 'LIVE' }, { value: 'rest', label: 'REST' }]} />
+        </div>
       </div>
-      {group('MALE', 'رجال', MALE_VOICES)}
-      {group('FEMALE', 'نساء', FEMALE_VOICES)}
-    </Sheet>
+    </section>
   );
 }
 
@@ -106,7 +113,6 @@ function PlaybackNotices() {
   return null;
 }
 
-/** The default voice from prefs, for starting playback. */
 export function useDefaultVoice() {
   return usePrefs().data?.voice ?? DEFAULT_VOICE;
 }

@@ -59,11 +59,16 @@
       "route": "/p/amurru",
       "note": "Developer mode starts off"
     },
-    { "frame": "2.1", "file": "NReading", "route": "/p/amurru" },
-    { "frame": "2.2", "file": "NImmersed", "route": "/p/amurru", "steps": [{ "scroll": 250 }] },
+    { "frame": "2.1", "file": "ReaderControlsLanding", "route": "/p/amurru" },
+    {
+      "frame": "2.2",
+      "file": "ReaderControlsScrolled",
+      "route": "/p/amurru",
+      "steps": [{ "scroll": 250 }]
+    },
     {
       "frame": "2.3",
-      "file": "NFan",
+      "file": "ReaderControlsDockNight",
       "route": "/p/amurru",
       "steps": [{ "scroll": 250 }, { "click": "[aria-label=Actions]" }]
     },
@@ -74,7 +79,7 @@
       "steps": [
         { "scroll": 250 },
         { "click": "[aria-label=Actions]" },
-        { "click": "[aria-label=Aa]" }
+        { "click": ".reader-actions button[aria-label=Text]" }
       ]
     },
     {
@@ -105,7 +110,7 @@
     },
     {
       "frame": "2.17",
-      "file": "NEnd",
+      "file": "ReaderControlsReadingEnd",
       "route": "/p/amurru",
       "steps": [{ "scroll": 2000 }, { "wait": 400 }]
     },
@@ -135,21 +140,27 @@
     { "frame": "2.15", "file": "LoadPoem", "route": "/p/amurru", "steps": [{ "noWait": true }] },
     {
       "frame": "3.1",
-      "file": "RaMix",
+      "file": "ReaderControlsPlaying",
       "route": "/p/amurru",
       "steps": [{ "click": "text=LISTEN" }, { "wait": 1400 }]
     },
     {
       "frame": "3.3",
-      "file": "FRVoices",
+      "file": "ReaderControlsVoice",
       "route": "/p/amurru",
-      "steps": [{ "click": "text=LISTEN" }, { "wait": 500 }, { "click": "[aria-haspopup=dialog]" }]
+      "steps": [{ "click": "text=LISTEN" }, { "wait": 500 }, { "click": ".player__voice" }]
     },
     {
-      "frame": "3.4",
-      "file": "NListenPill",
+      "frame": "3.5",
+      "file": "ReaderControlsDockIndigo",
       "route": "/p/amurru",
-      "steps": [{ "click": "text=LISTEN" }, { "wait": 1400 }, { "scroll": 250 }, { "wait": 300 }]
+      "steps": [
+        { "storage": { "local": { "mock.prefs": "{\"page\":\"indigo\"}" } } },
+        { "reload": true },
+        { "scroll": 250 },
+        { "click": "[aria-label=Actions]" },
+        { "wait": 400 }
+      ]
     },
     {
       "frame": "3.7",
@@ -192,7 +203,7 @@
         { "reload": true },
         { "click": "text=LISTEN" },
         { "wait": 500 },
-        { "click": "[aria-haspopup=dialog]" },
+        { "click": ".player__voice" },
         { "click": "[role=radio]:has-text('Autonoe')" },
         { "wait": 600 }
       ]

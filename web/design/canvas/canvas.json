@@ -76,12 +76,12 @@
     },
     "FRVoices.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
-      "title": "3.3 · Voice · every reciter, grouped, by Gemini name",
+      "title": "Superseded · 3.3 · Voice · every reciter, grouped, by Gemini name",
       "w": 390,
-      "x": 940,
-      "y": 7696
+      "x": 470,
+      "y": 21600
     },
     "FRSeek.dc.html": {
       "h": 844,
@@ -358,12 +358,12 @@
     },
     "NEnd.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
-      "title": "2.17 · End of poem · insights and the guide’s next doors",
+      "title": "Superseded · 2.17 · End of poem · the guide's next doors",
       "w": 390,
-      "x": 0,
-      "y": 21904
+      "x": 470,
+      "y": 20500
     },
     "NExplore.dc.html": {
       "h": 844,
@@ -385,12 +385,12 @@
     },
     "NFan.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
-      "title": "2.3 · Tap the mark · Listen, Insights, Keep, Share, Aa",
+      "title": "Superseded · 2.3 · Tap the mark · Listen, Insights, Keep, Share, Aa",
       "w": 390,
-      "x": 940,
-      "y": 4048
+      "x": 1410,
+      "y": 20500
     },
     "NFinished.dc.html": {
       "h": 844,
@@ -412,12 +412,12 @@
     },
     "NImmersed.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
-      "title": "2.2 · Scrolling · dock folds into the mark, tab bar goes too",
+      "title": "Superseded · 2.2 · Scrolling · dock folds into the mark, tab bar goes too",
       "w": 390,
-      "x": 470,
-      "y": 4048
+      "x": 940,
+      "y": 20500
     },
     "NInsights.dc.html": {
       "h": 844,
@@ -574,12 +574,12 @@
     },
     "NListenAnim.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
-      "title": "3.5 · Player to fan · animated",
+      "title": "Superseded · 3.5 · Player to fan · animated",
       "w": 390,
-      "x": 1880,
-      "y": 7696
+      "x": 1410,
+      "y": 21600
     },
     "NListenError.dc.html": {
       "h": 844,
@@ -592,21 +592,21 @@
     },
     "NListenFan.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
-      "title": "3.6 · The fan while listening · Listen shows pause",
+      "title": "Superseded · 3.6 · The fan while listening · Listen shows pause",
       "w": 390,
-      "x": 2350,
-      "y": 7696
+      "x": 1880,
+      "y": 21600
     },
     "NListenPill.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
-      "title": "3.4 · Scrolling while listening · the player stays whole",
+      "title": "Superseded · 3.4 · Scrolling while listening · the player stays whole",
       "w": 390,
-      "x": 1410,
-      "y": 7696
+      "x": 940,
+      "y": 21600
     },
     "NPoet.dc.html": {
       "h": 844,
@@ -655,12 +655,12 @@
     },
     "NReading.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
-      "title": "2.1 · Reading · action dock",
+      "title": "Superseded · 2.1 · Reading · action dock",
       "w": 390,
       "x": 0,
-      "y": 4048
+      "y": 20500
     },
     "NSearchEmpty.dc.html": {
       "h": 844,
@@ -1104,12 +1104,12 @@
     },
     "RaAnim.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
-      "title": "3.2 · Listen tapped · read along, animated",
+      "title": "Superseded · 3.2 · Listen tapped · read along, animated",
       "w": 390,
-      "x": 470,
-      "y": 7696
+      "x": 0,
+      "y": 21600
     },
     "RaBlur.dc.html": {
       "h": 844,
@@ -1140,12 +1140,12 @@
     },
     "RaMix.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
-      "title": "3.1 · Listening · read along: the word being recited glows",
+      "title": "Superseded · 3.1 · Listening · read along: the word being recited glows",
       "w": 390,
-      "x": 0,
-      "y": 7696
+      "x": 1880,
+      "y": 20500
     },
     "RaOff.dc.html": {
       "h": 844,
@@ -1943,6 +1943,87 @@
       "w": 390,
       "x": 3000,
       "y": 110
+    },
+    "ReaderControlsLanding.dc.html": {
+      "h": 852,
+      "page": "bottom",
+      "radius": 44,
+      "title": "2.1 · Reading · Landing dock and tabs",
+      "w": 393,
+      "x": 0,
+      "y": 4048
+    },
+    "ReaderControlsScrolled.dc.html": {
+      "h": 852,
+      "page": "bottom",
+      "radius": 44,
+      "title": "2.2 · Reading · Folded Mark and persistent Play",
+      "w": 393,
+      "x": 470,
+      "y": 4048
+    },
+    "ReaderControlsDockNight.dc.html": {
+      "h": 852,
+      "page": "bottom",
+      "radius": 44,
+      "title": "2.3 · Reading · Unfolding Dock · Night",
+      "w": 393,
+      "x": 940,
+      "y": 4048
+    },
+    "ReaderControlsDockIndigo.dc.html": {
+      "h": 852,
+      "page": "bottom",
+      "radius": 44,
+      "title": "3.5 · Listening · Unfolding Dock · Indigo",
+      "w": 393,
+      "x": 1880,
+      "y": 7696
+    },
+    "ReaderControlsPlaying.dc.html": {
+      "h": 852,
+      "page": "bottom",
+      "radius": 44,
+      "title": "3.1 · Listening · Read-along and progress ring",
+      "w": 393,
+      "x": 0,
+      "y": 7696
+    },
+    "ReaderControlsContinue.dc.html": {
+      "h": 852,
+      "page": "bottom",
+      "radius": 44,
+      "title": "3.13 · Listening · Continue restores a paused verse",
+      "w": 393,
+      "x": 1410,
+      "y": 7696
+    },
+    "ReaderControlsVoice.dc.html": {
+      "h": 852,
+      "page": "bottom",
+      "radius": 44,
+      "title": "3.3 · Listening · Reciter Pair · Parchment",
+      "w": 393,
+      "x": 940,
+      "y": 7696
+    },
+    "ReaderControlsReadingEnd.dc.html": {
+      "h": 852,
+      "page": "bottom",
+      "radius": 44,
+      "title": "2.17 · End of poem · Insights, Guide doors and Play",
+      "w": 393,
+      "x": 0,
+      "y": 21904
+    },
+    "ReaderControlsReplay.dc.html": {
+      "h": 852,
+      "page": "bottom",
+      "radius": 44,
+      "title": "3.14 · Listening · Finished recitation and Replay",
+      "w": 393,
+      "x": 2350,
+      "y": 7696
     }
   },
   "createdOnFiles": {
@@ -2095,7 +2176,17 @@
     "numbering",
     "frN0a",
     "fl_Continue820",
-    "archWordGlossRoot"
+    "archWordGlossRoot",
+    "archiveReaderControls843",
+    "readerControlsLanding",
+    "readerControlsScrolled",
+    "readerControlsDockNight",
+    "readerControlsDockIndigo",
+    "readerControlsPlaying",
+    "readerControlsContinue",
+    "readerControlsVoice",
+    "readerControlsReadingEnd",
+    "readerControlsReplay"
   ],
   "notes": {
     "frN14": {
@@ -2145,7 +2236,7 @@
       "w": 390,
       "x": 1410,
       "y": 4932,
-      "text": "From: Aa in the mark's fan (2.3 or 3.6).\nShow under the Arabic: English, Sounds or Nothing (matches 12.7). ARABIC FONT: Amiri (default), Naskh, Scheherazade, each shown in its own face. Changes apply live behind the sheet · swipe down or × closes. The same rows are in You · Appearance (12.2)."
+      "text": "From: Text in the Unfolding Dock (2.3 or 3.5).\nShow under the Arabic: English, Sounds or Nothing (matches 12.7). ARABIC FONT: Amiri (default), Naskh, Scheherazade, each shown in its own face. Changes apply live behind the sheet · swipe down or × closes. The same rows are in You · Appearance (12.2)."
     },
     "frN2": {
       "page": "bottom",
@@ -2344,11 +2435,11 @@
     },
     "fl_NEnd": {
       "fill": "gray",
-      "page": "bottom",
-      "text": "From: reading past the last line.\nMeaning of the poem and About the poet open Insights (2.5) on the matching tab. Closing returns to the same place. A door opens its poem (2.1).\nThe tab bar always shows at the end of a poem.",
+      "page": "archive",
+      "text": "Replaced by the approved #843 reader controls in App flow.\nFrom: reading past the last line.\nNext: a door → that poem (2.1) · swipe up → 2.18 (You finished) · Journey tab.\nThe tab bar always shows at the end of a poem.",
       "w": 390,
-      "x": 0,
-      "y": 22788
+      "x": 470,
+      "y": 21367
     },
     "fl_NExplore": {
       "fill": "gray",
@@ -2368,11 +2459,11 @@
     },
     "fl_NFan": {
       "fill": "gray",
-      "page": "bottom",
-      "text": "From: tap the mark (2.2), or the mark on the player (3.4).\nThe tap opens the fan and brings up the tab bar, so the mark is also the way out: the bar rides over the scrim and stays tappable. The fan opens above the bar.\nThe five actions: Listen, Insights, Keep, Share, Aa (text and page settings → 2.4). The text action is called Aa everywhere.\nNext: an action · tap the mark again or outside → 2.2 (the bar stays until the next scroll down) · a tab → that tab.",
+      "page": "archive",
+      "text": "Replaced by the approved #843 reader controls in App flow.\nFrom: tap the mark (2.2), or the mark on the player (3.4).\nThe tap opens the fan and brings up the tab bar, so the mark is also the way out: the bar rides over the scrim and stays tappable. The fan opens above the bar.\nThe five actions: Listen, Insights, Keep, Share, Aa (text and page settings → 2.4). The text action is called Aa everywhere.\nNext: an action · tap the mark again or outside → 2.2 (the bar stays until the next scroll down) · a tab → that tab.",
       "w": 390,
-      "x": 940,
-      "y": 4932
+      "x": 1410,
+      "y": 21367
     },
     "fl_NFinished": {
       "fill": "gray",
@@ -2392,11 +2483,11 @@
     },
     "fl_NImmersed": {
       "fill": "gray",
-      "page": "bottom",
-      "text": "From: scrolling down in 2.1.\nPast 80 px the dock folds into the mark and the tab bar goes with it, so the poem has the whole screen. Any small scroll up brings both back (2.1), and at the end of the poem the bar always shows (2.17). Scrolls the app makes itself (restoring a place, following the voice) never toggle it.\nNext: tap the mark → 2.3 (the fan opens and the tab bar comes up with it).\nWhile listening the dock is the player, which never folds (3.4); the tab bar still follows the scroll.",
+      "page": "archive",
+      "text": "Replaced by the approved #843 reader controls in App flow.\nFrom: scrolling down in 2.1.\nPast 80 px the dock folds into the mark and the tab bar goes with it, so the poem has the whole screen. Any small scroll up brings both back (2.1), and at the end of the poem the bar always shows (2.17). Scrolls the app makes itself (restoring a place, following the voice) never toggle it.\nNext: tap the mark → 2.3 (the fan opens and the tab bar comes up with it).\nWhile listening the dock is the player, which never folds (3.4); the tab bar still follows the scroll.",
       "w": 390,
-      "x": 470,
-      "y": 4932
+      "x": 940,
+      "y": 21367
     },
     "fl_NInsights": {
       "fill": "gray",
@@ -2528,11 +2619,11 @@
     },
     "fl_NListenAnim": {
       "fill": "gray",
-      "page": "bottom",
-      "text": "8 s loop. From the full player (3.4), tap the mark → a gold ripple, the player fades away, the night sky fades in, the mark grows into the fan's centre and the five actions (Listen, Insights, Keep, Share, Aa) spring out with a 60 ms stagger, above the tab bar, which stays in view. Tap the centre to close: the same motion in reverse, back to the player.\nAudio never stops. Reduced motion: the fan simply appears.",
+      "page": "archive",
+      "text": "Replaced by the approved #843 reader controls in App flow.\n8 s loop. From the full player (3.4), tap the mark → a gold ripple, the player fades away, the night sky fades in, the mark grows into the fan's centre and the five actions (Listen, Insights, Keep, Share, Aa) spring out with a 60 ms stagger, above the tab bar, which stays in view. Tap the centre to close: the same motion in reverse, back to the player.\nAudio never stops. Reduced motion: the fan simply appears.",
       "w": 390,
-      "x": 1880,
-      "y": 8580
+      "x": 1410,
+      "y": 22467
     },
     "fl_NListenError": {
       "fill": "gray",
@@ -2544,19 +2635,19 @@
     },
     "fl_NListenFan": {
       "fill": "gray",
-      "page": "bottom",
-      "text": "Same five as 2.3: Listen, Insights, Keep, Share, Aa. The mark also brings up the tab bar, which rides over the scrim; the fan opens above it. While playing, Listen shows a pause ring; tapping it pauses. Audio keeps playing while the fan is open. The read-along stays visible, dimmed, behind the fan. Closing the fan returns to the full player (3.4).",
+      "page": "archive",
+      "text": "Replaced by the approved #843 reader controls in App flow.\nSame five as 2.3: Listen, Insights, Keep, Share, Aa. The mark also brings up the tab bar, which rides over the scrim; the fan opens above it. While playing, Listen shows a pause ring; tapping it pauses. Audio keeps playing while the fan is open. The read-along stays visible, dimmed, behind the fan. Closing the fan returns to the full player (3.4).",
       "w": 390,
-      "x": 2350,
-      "y": 8580
+      "x": 1880,
+      "y": 22467
     },
     "fl_NListenPill": {
       "fill": "gray",
-      "page": "bottom",
-      "text": "While listening, the full player stays at every scroll position: the mark, LINE n OF m, VOICE ▾, the segments and the play/pause button. Nothing collapses.\nThe tab bar still follows the scroll: it goes on the way down, so the player drops to the bottom edge as here, and it returns on any scroll up with the player riding 8 px above it (3.1).\nThe page follows the voice: the verse being recited scrolls into view, and holds still for a few seconds after you scroll by hand. Reduced motion jumps instead. Read along continues mid-poem: the word being recited keeps glowing as the page follows it.\nNext: the mark → 3.6 · VOICE → 3.3. Switching tabs stops the audio; the poem comes back paused with Resume (3.1).",
+      "page": "archive",
+      "text": "Replaced by the approved #843 reader controls in App flow.\nWhile listening, the full player stays at every scroll position: the mark, LINE n OF m, VOICE ▾, the segments and the play/pause button. Nothing collapses.\nThe tab bar still follows the scroll: it goes on the way down, so the player drops to the bottom edge as here, and it returns on any scroll up with the player riding 8 px above it (3.1).\nThe page follows the voice: the verse being recited scrolls into view, and holds still for a few seconds after you scroll by hand. Reduced motion jumps instead. Read along continues mid-poem: the word being recited keeps glowing as the page follows it.\nNext: the mark → 3.6 · VOICE → 3.3. Switching tabs stops the audio; the poem comes back paused with Resume (3.1).",
       "w": 390,
-      "x": 1410,
-      "y": 8580
+      "x": 940,
+      "y": 22467
     },
     "fl_NPoet": {
       "fill": "gray",
@@ -2600,11 +2691,11 @@
     },
     "fl_NReading": {
       "fill": "gray",
-      "page": "bottom",
-      "text": "From: Begin on Journey (9.4), a pathway (9.5), Explore, or Library.\nThe tab bar shows when a poem opens, lit on the tab that opened the poem (here Journey), and the dock rides 8 px above it.\nNext: scroll → 2.2 · Listen → 3.1 (the dock becomes the player, in place) · Insights → 2.5 · Save → 6.1 · Share → 7.1 · last line → 2.17 · a tab → that tab · ← back to where you came from.\nHeader: back and the mark only. Aa lives in the mark's fan (2.3). Other reader frames (errors, keep, loading) draw the dock without the tab bar to keep the state in focus; in the app the bar is there whenever 2.1 shows it.",
+      "page": "archive",
+      "text": "Replaced by the approved #843 reader controls in App flow.\nFrom: Begin on Journey (9.4), a pathway (9.5), Explore, or Library.\nThe tab bar shows when a poem opens, lit on the tab that opened the poem (here Journey), and the dock rides 8 px above it.\nNext: scroll → 2.2 · Listen → 3.1 (the dock becomes the player, in place) · Insights → 2.5 · Save → 6.1 · Share → 7.1 · last line → 2.17 · a tab → that tab · ← back to where you came from.\nHeader: back and the mark only. Aa lives in the mark's fan (2.3). Other reader frames (errors, keep, loading) draw the dock without the tab bar to keep the state in focus; in the app the bar is there whenever 2.1 shows it.",
       "w": 390,
       "x": 0,
-      "y": 4932
+      "y": 21367
     },
     "fl_NSearchEmpty": {
       "fill": "gray",
@@ -2768,19 +2859,19 @@
     },
     "fl_RaAnim": {
       "fill": "gray",
-      "page": "bottom",
-      "text": "R6 in motion, from the start, looping (about 18s). The poem sits with the reading dock; Listen is tapped (press and ripple); the dock turns into the player and the pause button appears. (In the app the button shows a circular spinner while the recitation loads, before pause; tap cancels. Not drawn here.) Each Arabic word glows gold as it is recited and then fades; the English line turns gold for its verse; LINE n OF 4 updates and each progress segment fills with its verse. At the end the button turns back to play and the label reads FINISHED; then the player hands back to the dock and it starts over. Still under reduced motion.",
+      "page": "archive",
+      "text": "Replaced by the approved #843 reader controls in App flow.\nR6 in motion, from the start, looping (about 18s). The poem sits with the reading dock; Listen is tapped (press and ripple); the dock turns into the player and the pause button appears. (In the app the button shows a circular spinner while the recitation loads, before pause; tap cancels. Not drawn here.) Each Arabic word glows gold as it is recited and then fades; the English line turns gold for its verse; LINE n OF 4 updates and each progress segment fills with its verse. At the end the button turns back to play and the label reads FINISHED; then the player hands back to the dock and it starts over. Still under reduced motion.",
       "w": 390,
-      "x": 470,
-      "y": 8580
+      "x": 0,
+      "y": 22467
     },
     "fl_RaMix": {
       "fill": "gray",
-      "page": "bottom",
-      "text": "From: Listen in the reading dock (2.1) or the fan (2.3).\nThe dock becomes the player in place, 8 px above the tab bar. Read along: words still to come stay white, the word being recited glows gold, words already recited fade to 45%. The English line for the verse being recited turns gold; the others sit at 40%. LINE n OF 4, four progress segments, VOICE ▾ (3.3), pause.\nWhile the recitation loads, the main button shows a circular spinner instead of pause; tap it to cancel and the dock returns. If it fails, the button reads Try again (3.8).\nThe page follows the voice; the player stays whole as you scroll (3.4). Leaving for another tab stops the audio; coming back to the poem shows the player paused at that line, with Resume. Opening a different poem, or the recitation ending, forgets the place.\nNext: the mark → 3.6 · voice → 3.3.",
+      "page": "archive",
+      "text": "Replaced by the approved #843 reader controls in App flow.\nFrom: Listen in the reading dock (2.1) or the fan (2.3).\nThe dock becomes the player in place, 8 px above the tab bar. Read along: words still to come stay white, the word being recited glows gold, words already recited fade to 45%. The English line for the verse being recited turns gold; the others sit at 40%. LINE n OF 4, four progress segments, VOICE ▾ (3.3), pause.\nWhile the recitation loads, the main button shows a circular spinner instead of pause; tap it to cancel and the dock returns. If it fails, the button reads Try again (3.8).\nThe page follows the voice; the player stays whole as you scroll (3.4). Leaving for another tab stops the audio; coming back to the poem shows the player paused at that line, with Resume. Opening a different poem, or the recitation ending, forgets the place.\nNext: the mark → 3.6 · voice → 3.3.",
       "w": 390,
-      "x": 0,
-      "y": 8580
+      "x": 1880,
+      "y": 21367
     },
     "fl_ShA": {
       "fill": "gray",
@@ -2937,7 +3028,7 @@
     "fl_ShR4FA": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: Share in the fan (2.3). Back → the poem.\nSend this poem to… types its recipient; tap it to add a dedication (7.7). WHOLE POEM / CHOOSE LINES; colour arches; dock: En (on if the reader reads with translation), Save image, Send, Copy link.\nCard: Ruq'ah title, English title, poet in both languages, the mark between hairlines, diamonds between verses. Up to 6 Arabic–English pairs a card; more becomes a carousel.",
+      "text": "From: Share in the Unfolding Dock (2.3). Back → the poem.\nSend this poem to… types its recipient; tap it to add a dedication (7.7). WHOLE POEM / CHOOSE LINES; colour arches; dock: En (on if the reader reads with translation), Save image, Send, Copy link.\nCard: Ruq'ah title, English title, poet in both languages, the mark between hairlines, diamonds between verses. Up to 6 Arabic–English pairs a card; more becomes a carousel.",
       "w": 390,
       "x": 0,
       "y": 18420
@@ -3657,6 +3748,77 @@
       "kind": "title1",
       "maxW": 900,
       "page": "archive"
+    },
+    "readerControlsLanding": {
+      "page": "bottom",
+      "text": "The landing dock keeps Listen, Insights, Keep and Share above the tab bar.",
+      "x": 0,
+      "y": 4918,
+      "w": 393
+    },
+    "readerControlsScrolled": {
+      "page": "bottom",
+      "text": "The tab bar folds away. The separate player is immediately available.",
+      "x": 470,
+      "y": 4918,
+      "w": 393
+    },
+    "readerControlsDockNight": {
+      "page": "bottom",
+      "text": "The tabs return, the Mark and player rise together, and the four-action dock opens above the Mark. Audio remains accessible. The poem holds its place while the dock is open. Tapping outside the controls closes it.",
+      "x": 940,
+      "y": 4918,
+      "w": 393
+    },
+    "readerControlsDockIndigo": {
+      "page": "bottom",
+      "text": "Same interaction using the reader’s Indigo tokens.",
+      "x": 1880,
+      "y": 8566,
+      "w": 393
+    },
+    "readerControlsPlaying": {
+      "page": "bottom",
+      "text": "The active verse and audio progress remain visible with the player at bottom right.",
+      "x": 0,
+      "y": 8566,
+      "w": 393
+    },
+    "readerControlsContinue": {
+      "page": "bottom",
+      "text": "The saved line and voice restore paused. Resume starts audio from that verse.",
+      "x": 1410,
+      "y": 8566,
+      "w": 393
+    },
+    "readerControlsVoice": {
+      "page": "bottom",
+      "text": "The caret opens the two suggestions, All voices, and Auto, Live and REST.",
+      "x": 940,
+      "y": 8566,
+      "w": 393
+    },
+    "readerControlsReadingEnd": {
+      "page": "bottom",
+      "text": "Reaching the last verse by scrolling leaves Play available and brings back navigation.\nMeaning of the poem and About the poet open the matching Insights tabs. Closing returns to the same reading position.",
+      "x": 0,
+      "y": 22774,
+      "w": 393
+    },
+    "readerControlsReplay": {
+      "page": "bottom",
+      "text": "The ring fills and Replay stays at the player position. Replay starts at line one.",
+      "x": 2350,
+      "y": 8566,
+      "w": 393
+    },
+    "archiveReaderControls843": {
+      "page": "archive",
+      "kind": "title1",
+      "text": "Superseded reader controls · #843",
+      "x": 0,
+      "y": 20390,
+      "maxW": 1900
     }
   },
   "order": [
@@ -3879,7 +4041,16 @@
     "ContinueStripExplore.dc.html",
     "ContinueStripHub.dc.html",
     "ContinueHeroPoems.dc.html",
-    "ArchivedWordGlossRoot.dc.html"
+    "ArchivedWordGlossRoot.dc.html",
+    "ReaderControlsLanding.dc.html",
+    "ReaderControlsScrolled.dc.html",
+    "ReaderControlsDockNight.dc.html",
+    "ReaderControlsDockIndigo.dc.html",
+    "ReaderControlsPlaying.dc.html",
+    "ReaderControlsContinue.dc.html",
+    "ReaderControlsVoice.dc.html",
+    "ReaderControlsReadingEnd.dc.html",
+    "ReaderControlsReplay.dc.html"
   ],
   "pages": [
     {

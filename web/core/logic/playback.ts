@@ -1,7 +1,7 @@
 import { DEFAULT_VOICE } from '../voices';
 // The playback engine's state machine: events in, state out. No audio here;
 // an adapter in the app turns state into sound.
-export type PlaybackStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'stalled' | 'error';
+export type PlaybackStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'stalled' | 'error' | 'finished';
 
 export interface PlaybackState {
   status: PlaybackStatus;
@@ -13,7 +13,7 @@ export interface PlaybackState {
   hasTimings: boolean;
   error?: 'load' | 'stopped' | 'voice';
   failedVoice?: string;
-  /** Paused at a remembered line with nothing loaded (coming back to a poem you left); Resume has to load it. */
+  /** The paused take needs to be loaded again before Resume can play it. */
   restored?: boolean;
 }
 
@@ -39,7 +39,7 @@ export const initialPlayback = (voice = DEFAULT_VOICE): PlaybackState => ({
 export function playbackReducer(s: PlaybackState, e: PlaybackEvent): PlaybackState {
   switch (e.type) {
     case 'PLAY':
-      return { ...s, status: 'loading', poemId: e.poemId, lineCount: e.lineCount, voice: e.voice, line: e.fromLine ?? 0, word: -1, error: undefined, restored: false };
+      return { ...s, status: 'loading', poemId: e.poemId, lineCount: e.lineCount, voice: e.voice, line: e.fromLine ?? 0, word: -1, error: undefined, failedVoice: undefined, restored: false };
     case 'LOADED':
       return s.status === 'loading' ? { ...s, status: 'playing', hasTimings: e.hasTimings } : s;
     case 'TICK':
@@ -59,12 +59,14 @@ export function playbackReducer(s: PlaybackState, e: PlaybackEvent): PlaybackSta
       if (!s.poemId) return s;
       return { ...s, status: 'loading', line: Math.max(0, Math.min(e.line, s.lineCount - 1)), word: -1, restored: false };
     case 'SWITCH_VOICE':
-      // Switching restarts the current line in the new voice.
-      return s.poemId ? { ...s, status: 'loading', voice: e.voice, word: -1, failedVoice: undefined, restored: false } : { ...s, voice: e.voice };
+      if (e.voice === s.voice) return s;
+      if (s.status === 'idle' || s.status === 'finished') return { ...s, voice: e.voice, failedVoice: undefined };
+      if (s.status === 'paused') return { ...s, voice: e.voice, restored: true, failedVoice: undefined };
+      return { ...s, status: 'loading', voice: e.voice, word: -1, failedVoice: undefined, restored: false };
     case 'VOICE_FAILED':
       return { ...s, status: 'playing', voice: e.previous, failedVoice: e.voice };
     case 'ENDED':
-      return { ...s, status: 'idle', line: Math.max(0, s.lineCount - 1), word: -1 };
+      return s.status === 'playing' ? { ...s, status: 'finished', line: Math.max(0, s.lineCount - 1), word: -1, error: undefined, failedVoice: undefined, restored: false } : s;
     case 'STOP':
       return { ...initialPlayback(s.voice) };
     default:

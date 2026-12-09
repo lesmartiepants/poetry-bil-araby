@@ -268,8 +268,8 @@ test.describe('Area 1 · Shell and developer panel', () => {
     const edge = page.getByTestId('edge-tab');
     await expect(edge).toBeVisible();
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: 'More actions' }).click();
-    await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await expect(page.getByRole('group', { name: 'Poem actions' })).toBeVisible();
     await expect(edge).toBeVisible();
   });
 });

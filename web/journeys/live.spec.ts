@@ -240,8 +240,8 @@ test.describe('@live V3 against the real API', () => {
     await expect(player.getByText('LINE 1 OF 3')).toBeVisible();
     await expect(player.getByText('LINE 2 OF 3')).toBeVisible({ timeout: 8000 });
     await player.getByRole('button', { name: 'Pause' }).click();
-    await expect(player.getByRole('button', { name: 'Play' })).toBeVisible();
-    await player.getByRole('button', { name: 'Play' }).click();
+    await expect(player.getByRole('button', { name: 'Resume' })).toBeVisible();
+    await player.getByRole('button', { name: 'Resume' }).click();
     await expect(player).toHaveCount(0, { timeout: 10_000 }); // the recitation ended
     expect(streamed).toBe(false);
   });
@@ -352,10 +352,10 @@ test.describe('@live V3 against the real API', () => {
 
     await player.getByRole('button', { name: 'Pause', exact: true }).click();
     await choose('REST');
-    await expect(player.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+    await expect(player.getByRole('button', { name: 'Resume', exact: true })).toBeVisible();
     expect(hits.file).toBe(1);
 
-    await player.getByRole('button', { name: 'Play', exact: true }).click();
+    await player.getByRole('button', { name: 'Resume', exact: true }).click();
     await expect.poll(() => hits.file).toBe(2);
     await expect(player.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
     await expect.poll(sounding).toMatchObject({ path: 'file', audioPaused: false });

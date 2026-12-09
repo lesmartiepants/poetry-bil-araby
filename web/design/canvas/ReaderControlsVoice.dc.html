@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3.3 · Listening · Reciter Pair · Parchment</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Josefin+Sans:wght@400;600&family=Reem+Kufi:wght@500&display=swap">
+<style>
+  #qafiyah-controls-review { display: grid; gap: 12px; }
+  #qafiyah-controls-review h2 { margin-block: 0; }
+  #qafiyah-controls-review h2:not(:first-child) { margin-top: 16px; }
+  #qafiyah-controls-review [hidden] { display: none !important; }
+  #qafiyah-controls-review .review-caption {
+    display: grid; gap: 3px; color: var(--foreground); text-align: center;
+    font-size: var(--font-size-base); margin: 0 auto 12px; padding-inline: 8px;
+  }
+  #qafiyah-controls-review .review-caption span,
+  #qafiyah-controls-review .scenario-status { color: var(--muted-foreground); }
+  #qafiyah-controls-review .viz-carousel { padding-block-start: 14px; }
+  #qafiyah-controls-review .palette-controls { display: none; margin: 0; }
+  #qafiyah-controls-review:has([data-variant][data-layout="pair"]:not([hidden])) .palette-controls { display: flex; }
+  #qafiyah-controls-review :is(.scenario-controls, .mark-design-controls) { margin: 0; }
+  #qafiyah-controls-review .behavior-comparison {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 393px));
+    justify-content: center; gap: 20px; padding: 12px 8px;
+  }
+  #qafiyah-controls-review .behavior-stage { display: grid; gap: 6px; justify-items: center; align-content: start; min-width: 0; }
+  #qafiyah-controls-review .behavior-stage h3 { margin: 0; }
+  @media (max-width: 655px) {
+    #qafiyah-controls-review .behavior-comparison { grid-template-columns: minmax(0, 393px); }
+  }
+  #qafiyah-controls-review .scenario-status { text-align: center; min-height: 1.5em; padding-inline: 8px; }
+  #qafiyah-controls-review .poetry-reader {
+    --tabbar-height: 64px;
+    --tabbar-bottom: 8px;
+    --control-lift: 0px;
+    --ink: #0a0a0d;
+    --nav: #16151b;
+    --sheet: #141318;
+    --line: #2a2722;
+    --paper: #f2eee6;
+    --ash: #a8a296;
+    --gold: #d4b36a;
+    --gold-ink: #17140d;
+    --edge: #2e2a22;
+    --emblem: #8a7442;
+    --lattice: #3b4466;
+    --highlight: #1e1a12;
+    --verse-muted: #b2a99a;
+    --translation: #bdb6a8;
+    --word-active: #e8cc8a;
+    --lower-fade: #0a0a0de8;
+    --control-border: #3a3328;
+    --play-border: #5c4c2a;
+    --floating-shadow: #0008;
+    --focus: #e8cc8a;
+    --verdigris-text: #7fb8a4;
+    --cobalt-text: #8fa7d6;
+    --indigo-text: #8f9ad0;
+    --female-text: #c98a8a;
+    --dock-scrim: #080c1c9e;
+    --motion: cubic-bezier(.2,.7,.2,1);
+    --mark-bottom: 46px;
+    --player-right: 12px;
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 393px);
+    height: 852px;
+    box-sizing: border-box;
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: 44px;
+    outline: 1px solid var(--edge);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: "Josefin Sans", system-ui, sans-serif;
+    color-scheme: dark;
+    container-type: inline-size;
+  }
+  #qafiyah-controls-review [data-theme="parchment"] .poetry-reader {
+    --ink: #efe6d2;
+    --nav: #e6dbc3;
+    --sheet: #e9dfc8;
+    --line: #cdbf9f;
+    --paper: #2a2216;
+    --ash: #5e5444;
+    --gold: #6e4f14;
+    --gold-ink: #efe6d2;
+    --edge: #c9b994;
+    --emblem: #a88a52;
+    --lattice: #d9cbaa;
+    --highlight: #e2d4b4;
+    --verse-muted: #6e6252;
+    --translation: #5e5444;
+    --word-active: #6e4f14;
+    --lower-fade: #efe6d2e8;
+    --control-border: #c9b994;
+    --play-border: #6e4f14;
+    --floating-shadow: #44321630;
+    --focus: #6e4f14;
+    --verdigris-text: #2f6b5a;
+    --cobalt-text: #22406e;
+    --indigo-text: #141a33;
+    --female-text: #4a1620;
+    color-scheme: light;
+  }
+  #qafiyah-controls-review [data-theme="indigo"] .poetry-reader {
+    --ink: #141a33;
+    --nav: #1a2140;
+    --sheet: #1c2446;
+    --line: #2c355c;
+    --paper: #ede3cf;
+    --ash: #a9a7b8;
+    --gold: #e8cc8a;
+    --gold-ink: #141a33;
+    --edge: #323c66;
+    --lattice: #323c66;
+    --highlight: #232a4a;
+    --verse-muted: #c9c2b4;
+    --translation: #a9a7b8;
+    --word-active: #f2dca6;
+    --lower-fade: #141a33e8;
+    --control-border: #3a4470;
+    --focus: #f2dca6;
+    --dock-scrim: #0008;
+  }
+  #qafiyah-controls-review .poetry-reader * { box-sizing: border-box; }
+  #qafiyah-controls-review .poetry-reader button { font: inherit; color: inherit; }
+  #qafiyah-controls-review .poetry-reader button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #qafiyah-controls-review .poetry-reader[data-tabs] { --control-lift: 50px; }
+  #qafiyah-controls-review .preview-tabbar {
+    position: absolute; z-index: 2; bottom: var(--tabbar-bottom); left: 50%;
+    display: flex; align-items: center; justify-content: space-between;
+    width: min(390px, calc(100% - 40px)); height: var(--tabbar-height); padding: 0 8px;
+    border-radius: 32px; border: 1px solid var(--edge); background: var(--nav);
+    box-shadow: 0 12px 32px var(--floating-shadow); opacity: 0; visibility: hidden;
+    transform: translate(-50%, 6px) scaleX(.19);
+    transition: transform 290ms var(--motion), opacity 145ms var(--motion), visibility 0s linear 290ms;
+  }
+  #qafiyah-controls-review .poetry-reader[data-tabs] .preview-tabbar {
+    opacity: 1; visibility: visible; transform: translateX(-50%) scaleX(1);
+    transition: transform 380ms cubic-bezier(.21,.76,.34,1.19), opacity 150ms var(--motion);
+  }
+  #qafiyah-controls-review .preview-tab {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 56px; height: 48px; border-radius: 24px; color: var(--ash);
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+  }
+  #qafiyah-controls-review .preview-tab svg { width: 22px; height: 22px; flex: none; }
+  #qafiyah-controls-review .preview-tab[aria-current] {
+    width: auto; padding-inline: 16px; color: var(--gold-ink); background: var(--gold); font-weight: 600;
+  }
+  #qafiyah-controls-review .poetry-reader:has(.reader-overlay:is([data-panel="fan"], [data-panel="proposed-fan"]).open) .preview-tabbar { z-index: 7; }
+  #qafiyah-controls-review :is(.mark-anchor, .transport, .reader-dock, .baseline-player, .actions-sheet, .voice-sheet) {
+    translate: 0 calc(-1 * var(--control-lift));
+    transition: translate 310ms var(--motion);
+  }
+  #qafiyah-controls-review .reader-page, #qafiyah-controls-review .reader-scroll { position: absolute; inset: 0; }
+  #qafiyah-controls-review .reader-scroll {
+    overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain;
+    padding-bottom: 116px;
+  }
+  #qafiyah-controls-review [data-behavior] .reader-scroll { padding-bottom: 242px; }
+  #qafiyah-controls-review .reader-heading { position: relative; padding: 20px 28px 0; text-align: right; }
+  #qafiyah-controls-review .preview-backdrop { position: absolute; inset: 0 0 auto; color: var(--lattice); opacity: .4; mask-image: linear-gradient(#000, transparent); pointer-events: none; }
+  #qafiyah-controls-review .reader-emblem { position: relative; display: grid; place-items: center; color: var(--emblem); margin-top: 14px; height: 44px; }
+  #qafiyah-controls-review .khatam { display: block; width: 28px; height: 28px; flex: none; }
+  #qafiyah-controls-review .preview-reader-back {
+    position: absolute; top: 14px; left: 12px; display: grid; place-items: center;
+    width: 44px; height: 44px; color: var(--gold); background: var(--nav); border: 1px solid var(--edge); border-radius: 50%; pointer-events: none;
+  }
+  #qafiyah-controls-review .reader-heading h3 {
+    margin: 0; color: var(--gold); font: 700 42px/1.3 "Aref Ruqaa", "Amiri", serif;
+  }
+  #qafiyah-controls-review .poem-title {
+    margin: 6px 0 0; color: var(--paper); font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+  }
+  #qafiyah-controls-review .poet { margin: 10px 0 0; color: var(--gold); font-size: 15px; }
+  #qafiyah-controls-review .poet span { font: 17px Amiri, serif; }
+  #qafiyah-controls-review .verse-list { display: grid; gap: 14px; padding: 28px 28px 0; }
+  #qafiyah-controls-review .reader-end { display: grid; gap: 14px; margin: 40px 22px 0; }
+  #qafiyah-controls-review .reader-end p { margin: 0; text-align: center; color: var(--gold); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+  #qafiyah-controls-review .guide-rule { display: flex; gap: 10px; align-items: center; color: var(--emblem); }
+  #qafiyah-controls-review .guide-rule > span { flex: 1; height: 1px; background: var(--edge); }
+  #qafiyah-controls-review .guide-rule .khatam { width: 22px; height: 22px; }
+  #qafiyah-controls-review .preview-door { display: flex; align-items:center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--sheet); color: var(--gold); }
+  #qafiyah-controls-review .preview-door-art { flex: none; width: 44px; height: 44px; border-radius: 10px; background: repeating-linear-gradient(45deg,#4a1620 0 5px,#7a2a36 6px 7px,#4a1620 8px 13px); }
+  #qafiyah-controls-review .preview-door-art--modern { background: repeating-linear-gradient(45deg,#22406e 0 5px,#5477a3 6px 7px,#22406e 8px 13px); }
+  #qafiyah-controls-review .preview-door-art--abbasid { background: repeating-linear-gradient(45deg,#141a33 0 5px,#465180 6px 7px,#141a33 8px 13px); }
+  #qafiyah-controls-review .preview-door > span:nth-child(2) { display: grid; flex: 1; gap: 2px; }
+  #qafiyah-controls-review .preview-door strong { color: var(--paper); font-size: 14px; font-weight: 600; }
+  #qafiyah-controls-review .preview-door small { font-size: 12px; line-height: 1.4; }
+  #qafiyah-controls-review .verse {
+    position: relative; display: flex; flex-direction: column; gap: 2px;
+    text-align: right; color: var(--paper);
+  }
+  #qafiyah-controls-review .verse.active .verse-ar { text-shadow: 0 0 12px #c9a84c59; }
+  #qafiyah-controls-review .verse.active .verse-en { color: var(--gold); opacity: .9; }
+  #qafiyah-controls-review .verse.dimmed .verse-en { opacity: .4; }
+  #qafiyah-controls-review .verse-ar { margin: 0; font: 27px/1.6 Amiri, "Times New Roman", serif; }
+  #qafiyah-controls-review .verse-en { margin: 0; font: italic 18px/1.4 "Cormorant Garamond", Georgia, serif; color: var(--translation); }
+  #qafiyah-controls-review .word { transition: color 140ms var(--motion); }
+  #qafiyah-controls-review .word.current { color: var(--gold); text-shadow: 0 0 8px var(--gold); }
+  #qafiyah-controls-review .reader-fade {
+    position: absolute; bottom: 0; width: 100%; height: 127px; pointer-events: none;
+    background: linear-gradient(transparent,var(--lower-fade) 43%,var(--ink) 92%);
+  }
+
+  #qafiyah-controls-review .mark-anchor {
+    position: absolute; z-index: 2; bottom: 34px; left: 50%; transform: translateX(-50%);
+    display: grid; justify-items: center; gap: 10px;
+  }
+  #qafiyah-controls-review .actions-button,
+  #qafiyah-controls-review .action-close {
+    display: grid; place-items: center; width: 56px; height: 56px; padding: 0;
+    border: 1px solid var(--edge); border-radius: 50%; background: var(--nav); color: var(--gold) !important;
+    box-shadow: 0 12px 32px var(--floating-shadow);
+  }
+  #qafiyah-controls-review .actions-button .khatam,
+  #qafiyah-controls-review .action-close .khatam { width: 29px; height: 29px; }
+  #qafiyah-controls-review .reading-track { display: block; width: 96px; height: 2px; background: var(--edge); border-radius: 2px; }
+  #qafiyah-controls-review .reading-track span { display: block; height: 100%; width: 24%; background: var(--emblem); border-radius: inherit; }
+  #qafiyah-controls-review .transport {
+    position: absolute; z-index: 3; bottom: calc(var(--mark-bottom) + 4px); right: var(--player-right);
+    display: flex; align-items: center; gap: 0; height: 48px; --progress: 0%;
+    border-radius: 28px; background: var(--nav);
+    box-shadow: 0 0 0 1px var(--control-border), 0 12px 24px var(--floating-shadow);
+  }
+  #qafiyah-controls-review .poetry-reader :is(.play-button, .voice-button) {
+    flex: none; display: grid; place-items: center; position: relative; padding: 0; border: 0;
+    color: var(--gold); background: var(--nav);
+  }
+  #qafiyah-controls-review .poetry-reader .play-button {
+    width: 48px; height: 48px; border: 1px solid var(--play-border); border-radius: 50%; color: var(--gold-ink);
+    background: var(--gold); box-shadow: 0 5px 16px var(--floating-shadow);
+  }
+  #qafiyah-controls-review .play-button:active, #qafiyah-controls-review .voice-button:active { filter: brightness(.85); }
+  #qafiyah-controls-review .poetry-reader .voice-button {
+    display: flex; justify-content: center; gap: 6px; height: 44px; width: 44px;
+    border-radius: 24px 7px 7px 24px; padding: 0 2px 0 4px;
+    background: transparent;
+  }
+  #qafiyah-controls-review .voice-caret {
+    flex: none; width: 9px; height: 9px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  #qafiyah-controls-review .voice-button[aria-expanded="true"] .voice-caret {
+    transform: translateY(2px) rotate(225deg);
+  }
+  #qafiyah-controls-review .transport-icon {
+    position: absolute; display: grid; place-items: center; width: 24px; height: 24px;
+    opacity: 0; transform: scale(.78);
+    transition: opacity 150ms var(--motion), transform 150ms var(--motion);
+  }
+  #qafiyah-controls-review .play-icon::before {
+    content: ""; width: 12px; height: 14px; margin-left: 2px; background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  #qafiyah-controls-review .pause-icon::before {
+    content: ""; width: 4px; height: 13px; background: currentColor;
+    border-radius: 1px; margin-left: -7px; box-shadow: 7px 0 currentColor;
+  }
+  #qafiyah-controls-review .replay-icon svg { width: 19px; height: 19px; stroke-width: 2; }
+  #qafiyah-controls-review .replay-icon i::before { content: "↻"; font-size: 24px; }
+  #qafiyah-controls-review [data-state="ready"] .play-icon,
+  #qafiyah-controls-review [data-state="paused"] .play-icon,
+  #qafiyah-controls-review [data-state="playing"] .pause-icon,
+  #qafiyah-controls-review [data-state="finished"] .replay-icon { opacity: 1; transform: none; }
+  #qafiyah-controls-review .transport-progress {
+    position: absolute; width: 54px; height: 54px; right: -3px; top: -3px;
+    border-radius: 50%; pointer-events: none;
+    background: conic-gradient(var(--gold) var(--progress), var(--control-border) var(--progress));
+    mask-image: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  }
+  #qafiyah-controls-review [data-state="ready"] .transport-progress { visibility: hidden; }
+  #qafiyah-controls-review :is(.reader-dock, .baseline-player) {
+    position: absolute; z-index: 3; bottom: 30px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    width: min(358px, calc(100% - 32px)); height: 64px; padding: 0 8px;
+    border: 1px solid var(--edge); border-radius: 999px; background: var(--nav);
+    box-shadow: 0 12px 32px var(--floating-shadow);
+  }
+  #qafiyah-controls-review .reader-dock button,
+  #qafiyah-controls-review .baseline-player button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 48px; min-width: 44px; padding: 0 8px; border: 0; border-radius: 999px;
+    color: var(--gold); background: transparent; text-transform: uppercase; letter-spacing: .1em;
+    font-size: 11px; font-weight: 600;
+  }
+  #qafiyah-controls-review .reader-dock button svg { width: 18px; height: 18px; }
+  #qafiyah-controls-review .reader-dock .dock-listen svg { width: 14px; height: 14px; fill: currentColor; }
+  #qafiyah-controls-review .reader-dock button { font-size: 13px; letter-spacing: .14em; font-weight: 400; gap: 8px; padding-inline: 10px; }
+  @container (max-width: 325px) {
+    #qafiyah-controls-review .reader-dock button { font-size: 10px; padding-inline: 4px; gap: 4px; }
+  }
+  #qafiyah-controls-review .dock-keep[aria-pressed="true"] svg { fill: #c4566b; stroke: #c4566b; }
+  #qafiyah-controls-review .baseline-player { height: 68px; gap: 10px; }
+  #qafiyah-controls-review .baseline-player .baseline-play { flex: none; width: 48px; border: 1px solid var(--play-border); }
+  #qafiyah-controls-review .baseline-player .baseline-voice { color: var(--ash); height: 44px; justify-content: end; padding: 0; }
+  #qafiyah-controls-review .baseline-detail {
+    flex: 1; min-width: 0; height: 52px; display: grid; grid-template-columns: 1fr auto;
+    grid-template-rows: 39px 3px; align-items: center; gap: 1px 4px;
+  }
+  #qafiyah-controls-review .baseline-line { color: var(--gold); text-transform: uppercase; letter-spacing: .11em; font-size: 10px; }
+  #qafiyah-controls-review .baseline-segments { display: flex; grid-column: 1 / -1; gap: 4px; }
+  #qafiyah-controls-review .baseline-segments span { flex: 1; height: 3px; border-radius: 2px; background: var(--edge); }
+  #qafiyah-controls-review .baseline-segments span.done { background: var(--gold); }
+  #qafiyah-controls-review .reader-overlay[data-panel="baseline-voice"] .voice-sheet {
+    right: 0; bottom: 0; width: 100%; border-radius: 28px 28px 0 0;
+    transform: translateY(100%); transition: transform 220ms var(--motion);
+  }
+  #qafiyah-controls-review .reader-overlay[data-panel="baseline-voice"].open .voice-sheet { transform: none; }
+  #qafiyah-controls-review .reader-overlay[data-panel="baseline-voice"] .voice-sheet::after { display: none; }
+
+  #qafiyah-controls-review .reader-overlay { position: absolute; z-index: 5; inset: 0; display: flex; align-items: flex-end; }
+  #qafiyah-controls-review .sheet-scrim { position: absolute; inset: 0; background: #0009; opacity: 0; transition: opacity 220ms var(--motion); }
+  #qafiyah-controls-review .reader-overlay.open .sheet-scrim { opacity: 1; }
+  #qafiyah-controls-review .reader-overlay[data-panel="popover"] .sheet-scrim { background: transparent; }
+  #qafiyah-controls-review .reader-overlay[data-panel="pair"] { pointer-events: none; }
+  #qafiyah-controls-review .reader-overlay[data-panel="pair"] .sheet-scrim { display: none; }
+  #qafiyah-controls-review .reader-overlay[data-panel="pair"] .voice-sheet { pointer-events: auto; }
+  #qafiyah-controls-review .voice-sheet {
+    --panel-width: 246px;
+    --panel: var(--sheet);
+    --panel-text: var(--paper);
+    --panel-muted: var(--ash);
+    --panel-rule: var(--control-border);
+    --panel-active: var(--gold);
+    --panel-tint: var(--highlight);
+    position: absolute; right: var(--player-right); bottom: 110px;
+    width: min(var(--panel-width), calc(100% - 24px)); padding: 10px 15px 14px;
+    border: 1px solid var(--panel-rule); border-radius: 16px;
+    background: var(--panel); color: var(--panel-text); box-shadow: 0 12px 32px var(--floating-shadow);
+    transform-origin: calc(100% - 70px) 100%;
+    opacity: 0; transform: translateY(7px) scale(.97);
+    transition: opacity 160ms var(--motion), transform 200ms var(--motion);
+  }
+  #qafiyah-controls-review .reader-overlay.open .voice-sheet { opacity: 1; transform: none; }
+  #qafiyah-controls-review .voice-sheet::after {
+    content: ""; position: absolute; right: 64px; bottom: -6px; width: 11px; height: 11px;
+    background: var(--panel); border: 1px solid var(--panel-rule); border-width: 0 1px 1px 0;
+    transform: rotate(45deg); pointer-events: none;
+  }
+  #qafiyah-controls-review .sheet-head {
+    display: grid; grid-template-columns: 1fr auto 44px; align-items: center; gap: 10px;
+  }
+  #qafiyah-controls-review .sheet-head h4 { margin: 0; font: 500 27px/1 "Cormorant Garamond", Georgia, serif; }
+  #qafiyah-controls-review .sheet-label { color: var(--panel-active); font: 500 17px/1.2 "Reem Kufi", sans-serif; }
+  #qafiyah-controls-review .poetry-reader .sheet-close {
+    display: grid; place-items: center; color: var(--panel-muted); background: transparent;
+    border: 1px solid transparent; width: 44px; height: 44px; border-radius: 50%; padding: 0;
+  }
+  #qafiyah-controls-review .sheet-close svg { width: 16px; height: 16px; stroke-width: 1.6; }
+  #qafiyah-controls-review .voice-context {
+    margin: 0 0 10px; color: var(--panel-muted); font-size: 13px; line-height: 1.25;
+  }
+  #qafiyah-controls-review .voice-group {
+    margin: 7px 0 0; font-size: 10px; letter-spacing: .15em; color: var(--panel-muted); text-transform: uppercase;
+  }
+  #qafiyah-controls-review .voice-group span { font: 13px/1 Amiri, serif; letter-spacing: 0; }
+  #qafiyah-controls-review .voice-row {
+    width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 1px 3px;
+    background: transparent; border: 0; border-bottom: 1px solid var(--panel-rule); text-align: left;
+  }
+  #qafiyah-controls-review .voice-name { font-size: 15px; }
+  #qafiyah-controls-review .voice-descriptor { margin-left: auto; font-size: 12px; color: var(--panel-muted); }
+  #qafiyah-controls-review .voice-row[aria-pressed="true"] { color: var(--panel-active); }
+  #qafiyah-controls-review .voice-radio {
+    flex: none; width: 15px; height: 15px; border: 1px solid var(--panel-muted); border-radius: 50%;
+  }
+  #qafiyah-controls-review .voice-row[aria-pressed="true"] .voice-radio {
+    border-color: var(--panel-active); background: radial-gradient(circle,var(--panel-active) 0 3px,transparent 3.5px);
+  }
+  #qafiyah-controls-review .voice-list { display: grid; gap: 4px; }
+  #qafiyah-controls-review .poetry-reader .all-voices {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; min-height: 44px; border: 0; padding: 0 3px;
+    text-align: left; background: transparent; color: var(--panel-active); font-size: 13px;
+  }
+  #qafiyah-controls-review .all-voices svg { width: 14px; height: 14px; }
+  #qafiyah-controls-review .all-voices[aria-expanded="true"] svg { transform: rotate(180deg); }
+  #qafiyah-controls-review .engine-settings {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 7px; border-top: 1px solid var(--panel-rule); padding-top: 10px;
+  }
+  #qafiyah-controls-review .engine-label {
+    display: grid; gap: 4px; font-size: 10px; letter-spacing: .15em; text-transform: uppercase;
+  }
+  #qafiyah-controls-review .engine-options {
+    display: flex; border: 1px solid var(--panel-rule); border-radius: 999px;
+  }
+  #qafiyah-controls-review .engine-options button {
+    min-width: 44px; min-height: 44px; padding: 0 8px; border: 1px solid transparent; border-radius: 999px;
+    background: transparent; color: var(--panel-muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  }
+  #qafiyah-controls-review .engine-options button[aria-pressed="true"] {
+    background: var(--panel-tint); border-color: var(--panel-active); color: var(--panel-active);
+  }
+
+  #qafiyah-controls-review [data-layout="pair"] .voice-sheet { --panel-width: 294px; padding-top: 16px; }
+  #qafiyah-controls-review [data-layout="pair"] .sheet-head {
+    grid-template-columns: 1fr auto; margin-bottom: 7px;
+  }
+  #qafiyah-controls-review [data-layout="pair"] .voice-list {
+    grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px;
+  }
+  #qafiyah-controls-review [data-layout="pair"] .voice-group {
+    margin: 0 0 7px; text-align: center;
+  }
+  #qafiyah-controls-review [data-layout="pair"] .voice-group[data-category="Female"] { color: var(--female-text); }
+  #qafiyah-controls-review [data-layout="pair"] .voice-group[data-category="Male"] { color: var(--verdigris-text); }
+  #qafiyah-controls-review[data-label-color="cobalt"] [data-layout="pair"] .voice-group[data-category="Male"] { color: var(--cobalt-text); }
+  #qafiyah-controls-review[data-label-color="indigo"] [data-layout="pair"] .voice-group[data-category="Male"] { color: var(--indigo-text); }
+  #qafiyah-controls-review [data-layout="pair"] .voice-row {
+    display: grid; grid-template-columns: 1fr 14px; grid-template-rows: auto auto;
+    min-height: 60px; align-content: center; row-gap: 5px; column-gap: 3px;
+    margin-bottom: 4px; padding: 6px 9px; border: 1px solid var(--panel-rule); border-radius: 12px;
+  }
+  #qafiyah-controls-review [data-layout="pair"] .voice-row[aria-pressed="true"] {
+    border-color: var(--panel-active); background: var(--panel-tint);
+  }
+  #qafiyah-controls-review [data-layout="pair"] .voice-radio { grid-column: 2; grid-row: 1; width: 13px; height: 13px; }
+  #qafiyah-controls-review [data-layout="pair"] .voice-name { grid-column: 1; grid-row: 1; font-size: 14px; }
+  #qafiyah-controls-review [data-layout="pair"] .voice-descriptor { grid-column: 1 / -1; margin-left: 0; }
+
+  #qafiyah-controls-review [data-layout="original"] .voice-sheet {
+    --panel-width: 260px;
+    --panel: #111015;
+    padding: 8px 13px 13px;
+    border-radius: 17px;
+  }
+  #qafiyah-controls-review [data-layout="original"] .sheet-head {
+    grid-template-columns: auto 1fr 44px; gap: 8px;
+  }
+  #qafiyah-controls-review [data-layout="original"] .sheet-head h4 {
+    color: var(--gold); font: 400 12px/1 "Josefin Sans", sans-serif;
+    letter-spacing: .14em; text-transform: uppercase;
+  }
+  #qafiyah-controls-review [data-layout="original"] .sheet-label {
+    justify-self: start; color: var(--paper); font: 20px Amiri, serif;
+  }
+  #qafiyah-controls-review [data-layout="original"] .sheet-close {
+    border-color: var(--panel-rule); background: var(--nav); color: var(--paper);
+  }
+  #qafiyah-controls-review [data-layout="original"] .voice-context {
+    margin: 4px 0 10px; min-height: 32px; font: 13px/1.25 system-ui, sans-serif;
+  }
+  #qafiyah-controls-review [data-layout="original"] .voice-group[data-category="Male"] { color: #8bc6bc; }
+  #qafiyah-controls-review [data-layout="original"] .voice-group[data-category="Female"] { color: #c8b9e8; }
+  #qafiyah-controls-review [data-layout="original"] .engine-label {
+    font-size: 12px; color: var(--ash); letter-spacing: 0; text-transform: none;
+  }
+  #qafiyah-controls-review [data-layout="original"] :is(.engine-options, .engine-options button) {
+    border-radius: 11px;
+  }
+  #qafiyah-controls-review [data-layout="original"] .all-voices svg { display: none; }
+  #qafiyah-controls-review [data-layout="original"][data-theme="parchment"] .voice-sheet { --panel: var(--sheet); }
+  #qafiyah-controls-review [data-layout="original"][data-theme="parchment"] .voice-group[data-category="Male"] { color: var(--verdigris-text); }
+  #qafiyah-controls-review [data-layout="original"][data-theme="parchment"] .voice-group[data-category="Female"] { color: var(--female-text); }
+  #qafiyah-controls-review .reader-overlay[data-panel="fan"] .sheet-scrim { background: #080c1c9e; }
+  #qafiyah-controls-review .reader-overlay[data-panel="proposed-fan"] { pointer-events: none; }
+  #qafiyah-controls-review .reader-overlay[data-panel="proposed-fan"] .sheet-scrim { display: none; }
+  #qafiyah-controls-review .poetry-reader:has(.reader-overlay[data-panel="proposed-fan"].open) .transport { z-index: 6; }
+  #qafiyah-controls-review .fan-options { display: contents; }
+  #qafiyah-controls-review .actions-sheet {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 260px; pointer-events: none;
+  }
+  #qafiyah-controls-review .fan-item {
+    position: absolute; left: var(--fan-x); bottom: var(--fan-y); width: 56px; margin-left: -28px;
+    display: grid; justify-items: center; gap: 6px; pointer-events: auto;
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 200ms var(--motion), transform 200ms var(--motion);
+  }
+  #qafiyah-controls-review .reader-overlay.open .fan-item {
+    opacity: 1; transform: none; transition-delay: var(--fan-delay);
+  }
+  #qafiyah-controls-review .poetry-reader .fan-button {
+    display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border-radius: 50%;
+    background: #1b2550; border: 1px solid #3b4a85; color: #e8cc8a;
+  }
+  #qafiyah-controls-review .poetry-reader .fan-aa { font: 500 23px/1 "Cormorant Garamond", Georgia, serif; }
+  #qafiyah-controls-review .fan-button svg { width: 21px; height: 21px; stroke-width: 1.6; }
+  #qafiyah-controls-review .fan-label {
+    color: #e8cc8a; font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+  }
+  #qafiyah-controls-review .fan-play, #qafiyah-controls-review .fan-pause { display: grid; place-items: center; }
+  #qafiyah-controls-review .fan-pause,
+  #qafiyah-controls-review [data-state="playing"] .fan-play { display: none; }
+  #qafiyah-controls-review [data-state="playing"] .fan-pause { display: grid; }
+  #qafiyah-controls-review .action-keep[aria-pressed="true"] svg { fill: #c4566b; stroke: #c4566b; }
+  #qafiyah-controls-review .action-close {
+    position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); pointer-events: auto;
+  }
+  #qafiyah-controls-review .reader-overlay[data-panel="proposed-fan"] .action-close { border-color: var(--emblem); }
+  #qafiyah-controls-review .reader-overlay[data-panel="proposed-fan"] .fan-options {
+    --menu-width: 320px;
+    position: absolute; bottom: 112px; left: 50%; width: min(var(--menu-width), calc(100% - 24px));
+    display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 2px; padding: 6px;
+    border: 1px solid var(--control-border); border-radius: 16px;
+    background: var(--sheet); box-shadow: 0 12px 32px var(--floating-shadow);
+    pointer-events: auto; opacity: 0; translate: -50% 0; transform: translateY(7px);
+    transition: transform 200ms var(--motion), opacity 150ms var(--motion);
+  }
+  #qafiyah-controls-review .reader-overlay[data-panel="proposed-fan"].open .fan-options {
+    opacity: 1; transform: none;
+  }
+  #qafiyah-controls-review :is(.reader-overlay[data-panel="proposed-fan"], .inline-mark-actions) .fan-item {
+    position: relative; inset: auto; width: 100%; min-height: 55px; margin: 0; gap: 1px;
+    border-radius: 10px; opacity: 1; transform: none; transition: none;
+  }
+  #qafiyah-controls-review :is(.reader-overlay[data-panel="proposed-fan"], .inline-mark-actions) .fan-label {
+    align-self: start; color: var(--paper); font-size: 10px; letter-spacing: .08em;
+  }
+  #qafiyah-controls-review :is(.reader-overlay[data-panel="proposed-fan"], .inline-mark-actions) .fan-button {
+    width: 44px; height: 36px; border: 0; border-radius: 10px; color: var(--gold); background: transparent;
+  }
+  #qafiyah-controls-review :is(.reader-overlay[data-panel="proposed-fan"], .inline-mark-actions) .fan-button::after {
+    position: absolute; inset: 0; content: "";
+  }
+  #qafiyah-controls-review :is(.reader-overlay[data-panel="proposed-fan"], .inline-mark-actions) .fan-item:has(.fan-button:hover) {
+    background: var(--nav);
+  }
+  #qafiyah-controls-review[data-mark-menu="list"] .reader-overlay[data-panel="proposed-fan"] .fan-options {
+    --menu-width: 178px;
+    left: max(12px, calc(50% - 154px)); grid-template-columns: 1fr;
+    translate: none;
+  }
+  #qafiyah-controls-review[data-mark-menu="list"] .reader-overlay[data-panel="proposed-fan"] .fan-item {
+    display: flex; align-items: center; min-height: 44px; gap: 4px;
+  }
+  #qafiyah-controls-review[data-mark-menu="list"] .reader-overlay[data-panel="proposed-fan"] .fan-label {
+    align-self: center; font-size: 14px; letter-spacing: 0; text-transform: none;
+  }
+  #qafiyah-controls-review[data-mark-menu="grid"] .reader-overlay[data-panel="proposed-fan"] .fan-options {
+    --menu-width: 218px;
+    grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; padding: 8px;
+  }
+  #qafiyah-controls-review[data-mark-menu="grid"] .reader-overlay[data-panel="proposed-fan"] .fan-item {
+    min-height: 61px; padding-block: 1px 6px; background: var(--nav);
+    border: 1px solid var(--edge);
+  }
+  #qafiyah-controls-review[data-mark-menu="index"] .reader-overlay[data-panel="proposed-fan"] .fan-options {
+    --menu-width: 276px;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 4px 11px;
+    border-radius: 10px; border-top-color: var(--emblem);
+  }
+  #qafiyah-controls-review[data-mark-menu="index"] .reader-overlay[data-panel="proposed-fan"] .fan-options::after {
+    content: ""; position: absolute; left: calc(50% - 4px); bottom: -5px;
+    width: 8px; height: 8px; transform: rotate(45deg); pointer-events: none;
+    background: var(--sheet); border: solid var(--control-border); border-width: 0 1px 1px 0;
+  }
+  #qafiyah-controls-review[data-mark-menu="index"] .reader-overlay[data-panel="proposed-fan"] .fan-item {
+    display: flex; min-height: 48px; align-items: center; gap: 1px;
+    border-radius: 0;
+  }
+  #qafiyah-controls-review[data-mark-menu="index"] .reader-overlay[data-panel="proposed-fan"] :is([data-fan-key="insights"], [data-fan-key="keep"]) {
+    border-bottom: 1px solid var(--line);
+  }
+  #qafiyah-controls-review[data-mark-menu="index"] .reader-overlay[data-panel="proposed-fan"] :is([data-fan-key="insights"], [data-fan-key="share"]) {
+    border-right: 1px solid var(--line);
+  }
+  #qafiyah-controls-review[data-mark-menu="index"] .reader-overlay[data-panel="proposed-fan"] .fan-button {
+    flex: none; width: 35px; height: 44px;
+  }
+  #qafiyah-controls-review[data-mark-menu="index"] .reader-overlay[data-panel="proposed-fan"] .fan-label {
+    align-self: center; padding-inline-end: 4px; text-transform: none; letter-spacing: 0;
+    font: 500 18px/1 "Cormorant Garamond", Georgia, serif;
+  }
+  #qafiyah-controls-review[data-mark-menu="reading-shelf"] :not([data-layout="before"]) > .poetry-reader .reader-scroll {
+    bottom: 112px; transition: bottom 220ms var(--motion);
+  }
+  #qafiyah-controls-review[data-mark-menu="reading-shelf"] .poetry-reader:has(.reader-overlay[data-panel="proposed-fan"].open) .reader-scroll {
+    bottom: 184px;
+  }
+  #qafiyah-controls-review[data-mark-menu="reading-shelf"] .reader-overlay[data-panel="proposed-fan"] .fan-options {
+    --menu-width: 360px;
+    bottom: 111px; padding: 6px 10px; border-radius: 12px;
+    border-top-color: var(--emblem); box-shadow: none;
+    transform: translateY(16px);
+  }
+  #qafiyah-controls-review[data-mark-menu="reading-shelf"] .reader-overlay[data-panel="proposed-fan"].open .fan-options { transform: none; }
+
+  #qafiyah-controls-review[data-mark-menu="unfolding-dock"] .reader-overlay[data-panel="proposed-fan"] .fan-options {
+    --menu-width: 276px;
+    bottom: 112px; padding: 5px 8px; border-radius: 22px;
+    transform: translateY(8px) scaleX(.18); transform-origin: 50% 100%;
+  }
+  #qafiyah-controls-review[data-mark-menu="unfolding-dock"] .reader-overlay[data-panel="proposed-fan"] .sheet-scrim {
+    display: block; background: var(--dock-scrim); pointer-events: none;
+  }
+  #qafiyah-controls-review[data-mark-menu="unfolding-dock"] .poetry-reader:has(.reader-overlay[data-panel="proposed-fan"]:not([hidden])) :is(.mark-anchor, .transport) {
+    z-index: 6;
+  }
+  #qafiyah-controls-review[data-mark-menu="unfolding-dock"] .reader-overlay[data-panel="proposed-fan"].open .fan-options { transform: none; }
+  #qafiyah-controls-review[data-mark-menu="unfolding-dock"] .reader-overlay[data-panel="proposed-fan"] .action-close {
+    display: none;
+  }
+  #qafiyah-controls-review[data-mark-menu="unfolding-dock"] .actions-button[aria-expanded="true"] {
+    border-color: var(--emblem);
+  }
+  @container (max-width: 270px) {
+    #qafiyah-controls-review[data-mark-menu="unfolding-dock"] .reader-overlay[data-panel="proposed-fan"] .fan-options {
+      grid-template-columns: repeat(2, minmax(0,1fr)); border-radius: 16px;
+    }
+  }
+
+  #qafiyah-controls-review[data-mark-menu="margin-card"] .reader-overlay[data-panel="proposed-fan"] .fan-options {
+    --menu-width: 228px;
+    grid-template-columns: repeat(2, minmax(0,1fr)); padding: 9px; gap: 5px;
+    transform: translateY(10px) scale(.93); transform-origin: 50% 100%;
+    border-color: var(--emblem);
+  }
+  #qafiyah-controls-review[data-mark-menu="margin-card"] .reader-overlay[data-panel="proposed-fan"] .fan-options::after {
+    content: ""; position: absolute; left: calc(50% - 5px); bottom: -6px;
+    width: 10px; height: 10px; transform: rotate(45deg); pointer-events: none;
+    background: var(--sheet); border: solid var(--emblem); border-width: 0 1px 1px 0;
+  }
+  #qafiyah-controls-review[data-mark-menu="margin-card"] .reader-overlay[data-panel="proposed-fan"] .fan-item {
+    min-height: 55px; align-content: center; border: 1px solid var(--edge);
+  }
+
+  #qafiyah-controls-review .inline-mark-actions {
+    display: grid; grid-template-rows: 0fr; margin-block: -8px;
+    opacity: 0; transform: translateY(-4px); overflow-anchor: none;
+    transition: grid-template-rows 220ms var(--motion), opacity 170ms var(--motion), transform 200ms var(--motion);
+  }
+  #qafiyah-controls-review .inline-mark-actions.open { grid-template-rows: 1fr; opacity: 1; transform: none; }
+  #qafiyah-controls-review .inline-mark-inner { min-height: 0; overflow: hidden; }
+  #qafiyah-controls-review .inline-mark-actions .fan-options {
+    display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 2px;
+    margin-block: 3px; padding-block: 4px; border-block: 1px solid var(--control-border);
+    background: var(--sheet);
+  }
+  #qafiyah-controls-review .inline-mark-actions .fan-item { min-height: 56px; }
+  #qafiyah-controls-review .action-detail {
+    position: absolute; inset: auto 0 0; padding: 14px 22px 32px;
+    border: 1px solid var(--line); border-radius: 28px 28px 0 0; background: var(--sheet);
+  }
+  #qafiyah-controls-review .detail-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  #qafiyah-controls-review .detail-title { margin: 0; font: 500 27px/1 "Cormorant Garamond", Georgia, serif; }
+  #qafiyah-controls-review .detail-header button, #qafiyah-controls-review .select-excerpt {
+    min-height: 44px; padding: 0 12px; color: var(--gold); background: transparent;
+    border: 1px solid var(--control-border); border-radius: 999px;
+  }
+  #qafiyah-controls-review .detail-insights { font: italic 20px/1.3 "Cormorant Garamond", Georgia, serif; }
+  #qafiyah-controls-review .detail-share textarea {
+    display: block; width: 100%; margin: 8px 0; padding: 8px; resize: none; color: var(--paper);
+    border: 1px solid var(--line); border-radius: 10px; background: var(--ink); font: inherit;
+  }
+  #qafiyah-controls-review .detail-text { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+  #qafiyah-controls-review .poetry-reader[data-translation="off"] .verse-en { display: none; }
+  @container (max-width: 325px) {
+    #qafiyah-controls-review :is(.transport, .voice-sheet) { --player-right: 8px; }
+  }
+  @container (max-width: 300px) {
+    #qafiyah-controls-review :is(.transport, .voice-sheet) { --player-right: 5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #qafiyah-controls-review .poetry-reader * {
+      transition-duration: 0s !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+    }
+  }
+
+body{margin:0;background:transparent}#qafiyah-controls-review .poetry-reader{outline:0;max-width:none}#qafiyah-controls-review[data-mark-menu] .poetry-reader :is(.preview-tabbar,.actions-sheet,.fan-options,.transport,.mark-anchor){transition:none!important}</style>
+<body><main id="qafiyah-controls-review" data-mark-menu="unfolding-dock"><div data-theme="parchment" data-layout="pair" data-behavior><article class="poetry-reader" aria-label="Qafiyah parchment reader" data-state="ready" data-scrolled="">
+    <div class="reader-page">
+      <div class="reader-scroll" aria-label="Poem" style="overflow: hidden;"><div style="display: flow-root; transform: translateY(-145px);">
+        <svg class="preview-backdrop" width="100%" height="420" aria-hidden="true">
+          <defs><pattern width="64" height="64" patternUnits="userSpaceOnUse" id="preview-lattice-2"><g fill="none" stroke="currentColor"><rect x="16" y="16" width="32" height="32"></rect><rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"></rect></g></pattern></defs>
+          <rect width="100%" height="420" fill="url(#preview-lattice-2)"></rect>
+        </svg>
+        <div class="reader-emblem" aria-hidden="true"><svg class="khatam" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor">
+        <path d="M21.82 21.82 L98.18 21.82 L98.18 98.18 L21.82 98.18 Z" stroke-width="2"></path>
+        <path d="M60 6 L114 60 L60 114 L6 60 Z" stroke-width="2"></path>
+        <path d="M43.93 21.2 L98.8 43.93 L76.07 98.8 L21.2 76.07 Z" stroke-width="2.6"></path>
+        <path d="M76.07 21.2 L98.8 76.07 L43.93 98.8 L21.2 43.93 Z" stroke-width="2.6"></path>
+        <path d="M38.79 38.79 L81.21 38.79 L81.21 81.21 L38.79 81.21 Z" stroke-width="3.2"></path>
+        <path d="M60 30 L90 60 L60 90 L30 60 Z" stroke-width="3.2"></path>
+        <path d="M53.11 43.37 L76.63 53.11 L66.89 76.63 L43.37 66.89 Z" stroke-width="3.8"></path>
+        <path d="M66.89 43.37 L76.63 66.89 L53.11 76.63 L43.37 53.11 Z" stroke-width="3.8"></path>
+      </g>
+      <circle cx="60" cy="60" r="5" fill="currentColor"></circle></svg></div>
+        <div class="reader-heading">
+          <h3 dir="rtl" lang="ar">أمرُّ على الديار</h3>
+          <p class="poem-title">I pass by the dwellings</p>
+          <p class="poet"><span lang="ar">قيس بن الملوّح</span> · Majnun Layla</p>
+        </div>
+        <div class="verse-list"><div class="verse"><p class="verse-ar" lang="ar" dir="rtl"><span class="word">أَمُرُّ</span> <span class="word">عَلى</span> <span class="word">الدِيارِ</span> <span class="word">دِيارِ</span> <span class="word">لَيلى</span></p><p class="verse-en">I pass by the dwellings, Layla's dwellings,</p></div><div class="verse"><p class="verse-ar" lang="ar" dir="rtl"><span class="word">أُقَبِّلُ</span> <span class="word">ذا</span> <span class="word">الجِدارَ</span> <span class="word">وَذا</span> <span class="word">الجِدارا</span></p><p class="verse-en">and kiss this wall, and then that wall.</p></div><div class="verse"><p class="verse-ar" lang="ar" dir="rtl"><span class="word">وَما</span> <span class="word">حُبُّ</span> <span class="word">الدِيارِ</span> <span class="word">شَغَفنَ</span> <span class="word">قَلبي</span></p><p class="verse-en">It is not love of the dwellings that took my heart,</p></div><div class="verse"><p class="verse-ar" lang="ar" dir="rtl"><span class="word">وَلَكِن</span> <span class="word">حُبُّ</span> <span class="word">مَن</span> <span class="word">سَكَنَ</span> <span class="word">الدِيارا</span></p><p class="verse-en">but love of the one who lived in them.</p></div></div>
+        <section class="reader-end" aria-label="Where the guide would take you next">
+          <div class="guide-rule" aria-hidden="true"><span></span><svg class="khatam" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor">
+        <path d="M21.82 21.82 L98.18 21.82 L98.18 98.18 L21.82 98.18 Z" stroke-width="2"></path>
+        <path d="M60 6 L114 60 L60 114 L6 60 Z" stroke-width="2"></path>
+        <path d="M43.93 21.2 L98.8 43.93 L76.07 98.8 L21.2 76.07 Z" stroke-width="2.6"></path>
+        <path d="M76.07 21.2 L98.8 76.07 L43.93 98.8 L21.2 43.93 Z" stroke-width="2.6"></path>
+        <path d="M38.79 38.79 L81.21 38.79 L81.21 81.21 L38.79 81.21 Z" stroke-width="3.2"></path>
+        <path d="M60 30 L90 60 L60 90 L30 60 Z" stroke-width="3.2"></path>
+        <path d="M53.11 43.37 L76.63 53.11 L66.89 76.63 L43.37 66.89 Z" stroke-width="3.8"></path>
+        <path d="M66.89 43.37 L76.63 66.89 L53.11 76.63 L43.37 53.11 Z" stroke-width="3.8"></path>
+      </g>
+      <circle cx="60" cy="60" r="5" fill="currentColor"></circle></svg><span></span></div>
+          <p>Where the guide would take you next</p>
+          <div class="preview-door"><span class="preview-door-art" aria-hidden="true"></span><span><small>Also longing, from the Pre-Islamic age</small><strong>Stop, let us weep</strong><small>Imru’ al-Qais</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div>
+          <div class="preview-door"><span class="preview-door-art preview-door-art--modern" aria-hidden="true"></span><span><small>Same longing, 1,300 years on</small><strong>Rain Song</strong><small>Badr Shakir al-Sayyab</small></span><span aria-hidden="true">›</span></div>
+          <div class="preview-door"><span class="preview-door-art preview-door-art--abbasid" aria-hidden="true"></span><span><small>Somewhere new: the Abbasid age</small><strong>Dry-eyed, I see</strong><small>Abu Firas al-Hamdani</small></span><span aria-hidden="true">›</span></div>
+        </section>
+      </div></div>
+      <div class="reader-fade"></div>
+      <span class="preview-reader-back" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></span>
+      <nav class="preview-tabbar" aria-label="Main navigation">
+        <span class="preview-tab" data-tab="journey" aria-label="Journey"><svg class="khatam" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor">
+        <path d="M21.82 21.82 L98.18 21.82 L98.18 98.18 L21.82 98.18 Z" stroke-width="2"></path>
+        <path d="M60 6 L114 60 L60 114 L6 60 Z" stroke-width="2"></path>
+        <path d="M43.93 21.2 L98.8 43.93 L76.07 98.8 L21.2 76.07 Z" stroke-width="2.6"></path>
+        <path d="M76.07 21.2 L98.8 76.07 L43.93 98.8 L21.2 43.93 Z" stroke-width="2.6"></path>
+        <path d="M38.79 38.79 L81.21 38.79 L81.21 81.21 L38.79 81.21 Z" stroke-width="3.2"></path>
+        <path d="M60 30 L90 60 L60 90 L30 60 Z" stroke-width="3.2"></path>
+        <path d="M53.11 43.37 L76.63 53.11 L66.89 76.63 L43.37 66.89 Z" stroke-width="3.8"></path>
+        <path d="M66.89 43.37 L76.63 66.89 L53.11 76.63 L43.37 53.11 Z" stroke-width="3.8"></path>
+      </g>
+      <circle cx="60" cy="60" r="5" fill="currentColor"></circle></svg></span>
+        <span class="preview-tab" data-tab="explore" aria-label="Explore" aria-current="location"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg> Explore</span>
+        <span class="preview-tab" data-tab="library" aria-label="Library"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></span>
+        <span class="preview-tab" data-tab="you" aria-label="You"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span>
+      </nav>
+
+      <nav class="reader-dock" aria-label="Poem dock" hidden="">
+        <button class="cursor-interaction dock-listen" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg> Listen</button>
+        <button class="cursor-interaction dock-insights" type="button" data-action="insights"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"></path></svg> Insights</button>
+        <button class="cursor-interaction dock-keep" aria-label="Keep" aria-pressed="false" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+        <button class="cursor-interaction dock-share" aria-label="Share" type="button" data-action="share"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"></path></svg></button>
+      </nav>
+      <nav class="baseline-player" aria-label="Current recitation player" hidden="">
+        <button class="cursor-interaction baseline-mark" aria-label="Poem actions" aria-haspopup="dialog" aria-expanded="false" type="button"><svg class="khatam" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor">
+        <path d="M21.82 21.82 L98.18 21.82 L98.18 98.18 L21.82 98.18 Z" stroke-width="2"></path>
+        <path d="M60 6 L114 60 L60 114 L6 60 Z" stroke-width="2"></path>
+        <path d="M43.93 21.2 L98.8 43.93 L76.07 98.8 L21.2 76.07 Z" stroke-width="2.6"></path>
+        <path d="M76.07 21.2 L98.8 76.07 L43.93 98.8 L21.2 43.93 Z" stroke-width="2.6"></path>
+        <path d="M38.79 38.79 L81.21 38.79 L81.21 81.21 L38.79 81.21 Z" stroke-width="3.2"></path>
+        <path d="M60 30 L90 60 L60 90 L30 60 Z" stroke-width="3.2"></path>
+        <path d="M53.11 43.37 L76.63 53.11 L66.89 76.63 L43.37 66.89 Z" stroke-width="3.8"></path>
+        <path d="M66.89 43.37 L76.63 66.89 L53.11 76.63 L43.37 53.11 Z" stroke-width="3.8"></path>
+      </g>
+      <circle cx="60" cy="60" r="5" fill="currentColor"></circle></svg></button>
+        <div class="baseline-detail">
+          <span class="baseline-line"></span>
+          <button class="cursor-interaction baseline-voice" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Voice, Orus">VOICE ▾</button>
+          <span class="baseline-segments" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        </div>
+        <button class="cursor-interaction baseline-play" type="button" aria-label="Pause recitation">
+          <span class="transport-icon play-icon" aria-hidden="true"></span><span class="transport-icon pause-icon" aria-hidden="true"></span>
+        </button>
+      </nav>
+      <div class="mark-anchor">
+        <button class="cursor-interaction actions-button" type="button" aria-label="Poem actions" aria-expanded="false" aria-haspopup="dialog">
+          <svg class="khatam" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor">
+        <path d="M21.82 21.82 L98.18 21.82 L98.18 98.18 L21.82 98.18 Z" stroke-width="2"></path>
+        <path d="M60 6 L114 60 L60 114 L6 60 Z" stroke-width="2"></path>
+        <path d="M43.93 21.2 L98.8 43.93 L76.07 98.8 L21.2 76.07 Z" stroke-width="2.6"></path>
+        <path d="M76.07 21.2 L98.8 76.07 L43.93 98.8 L21.2 43.93 Z" stroke-width="2.6"></path>
+        <path d="M38.79 38.79 L81.21 38.79 L81.21 81.21 L38.79 81.21 Z" stroke-width="3.2"></path>
+        <path d="M60 30 L90 60 L60 90 L30 60 Z" stroke-width="3.2"></path>
+        <path d="M53.11 43.37 L76.63 53.11 L66.89 76.63 L43.37 66.89 Z" stroke-width="3.8"></path>
+        <path d="M66.89 43.37 L76.63 66.89 L53.11 76.63 L43.37 53.11 Z" stroke-width="3.8"></path>
+      </g>
+      <circle cx="60" cy="60" r="5" fill="currentColor"></circle></svg>
+        </button>
+        <span class="reading-track" aria-hidden="true"><span style="width: 40.39%;"></span></span>
+      </div>
+
+      <div class="transport" role="group" aria-label="Recitation player" style="--progress: 0.00%;" data-voice="Orus" data-category="Male" data-engine="Auto">
+        <button class="cursor-interaction voice-button" type="button" aria-label="Change voice. Current voice Orus, Male" aria-haspopup="dialog" aria-expanded="true" data-tooltip="Change voice · Orus">
+          <span class="voice-caret" aria-hidden="true"></span>
+        </button>
+        <button class="cursor-interaction play-button" type="button" aria-label="Play recitation" data-tooltip="Play">
+          <span class="transport-icon play-icon" aria-hidden="true"></span>
+          <span class="transport-icon pause-icon" aria-hidden="true"></span>
+          <span class="transport-icon replay-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"></path></svg></span>
+        </button>
+        <span class="transport-progress" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="reader-overlay open" data-panel="pair">
+      <div class="sheet-scrim" aria-hidden="true"></div>
+      <div class="voice-sheet" role="dialog" aria-label="Recitation settings">
+        <header class="sheet-head">
+          <h4>Reciter</h4>
+          <span class="sheet-label" lang="ar" dir="rtl">القارئ</span>
+          <button class="cursor-interaction sheet-close" type="button" aria-label="Close reciter popover" hidden=""><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+        </header>
+        <p class="voice-context">Choose who reads the poem.</p>
+        <div class="voice-list" data-expanded="false"><div role="group" aria-label="Female · نسائي"><p class="voice-group" data-category="Female">Female · <span lang="ar" dir="rtl">نسائي</span></p><button class="cursor-interaction voice-row" type="button" data-voice="Zephyr" hidden="" aria-pressed="false"><span class="voice-radio" aria-hidden="true"></span><span class="voice-name">Zephyr</span><span class="voice-descriptor">Bright</span></button><button class="cursor-interaction voice-row" type="button" data-voice="Autonoe" hidden="" aria-pressed="false"><span class="voice-radio" aria-hidden="true"></span><span class="voice-name">Autonoe</span><span class="voice-descriptor">Bright</span></button><button class="cursor-interaction voice-row" type="button" data-voice="Sulafat" aria-pressed="false"><span class="voice-radio" aria-hidden="true"></span><span class="voice-name">Sulafat</span><span class="voice-descriptor">Warm</span></button></div><div role="group" aria-label="Male · رجالي"><p class="voice-group" data-category="Male">Male · <span lang="ar" dir="rtl">رجالي</span></p><button class="cursor-interaction voice-row" type="button" data-voice="Orus" aria-pressed="true"><span class="voice-radio" aria-hidden="true"></span><span class="voice-name">Orus</span><span class="voice-descriptor">Firm</span></button><button class="cursor-interaction voice-row" type="button" data-voice="Enceladus" hidden="" aria-pressed="false"><span class="voice-radio" aria-hidden="true"></span><span class="voice-name">Enceladus</span><span class="voice-descriptor">Breathy</span></button><button class="cursor-interaction voice-row" type="button" data-voice="Iapetus" hidden="" aria-pressed="false"><span class="voice-radio" aria-hidden="true"></span><span class="voice-name">Iapetus</span><span class="voice-descriptor">Clear</span></button></div></div>
+        <button class="cursor-interaction all-voices" type="button" aria-expanded="false"><span>All voices</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-down" aria-hidden="true" class="lucide lucide-chevron-down"><path d="m6 9 6 6 6-6"></path></svg></button>
+        <div class="engine-settings" role="group" aria-label="Playback source">
+          <span class="engine-label">Source</span>
+          <div class="engine-options">
+            <button class="cursor-interaction" type="button" data-engine="Auto" aria-pressed="true">Auto</button>
+            <button class="cursor-interaction" type="button" data-engine="Live" aria-pressed="false">Live</button>
+            <button class="cursor-interaction" type="button" data-engine="REST" aria-pressed="false">REST</button>
+          </div>
+        </div>
+      </div>
+      <div class="actions-sheet" role="dialog" aria-label="Poem actions" hidden="">
+        <div class="fan-options">
+        <div class="fan-item fan-listen" style="--fan-x:20%;--fan-y:62px;--fan-delay:0ms" hidden="">
+          <button class="cursor-interaction fan-button action-listen" type="button" aria-label="Listen"><span class="fan-play play-icon" aria-hidden="true"></span><span class="fan-pause pause-icon" aria-hidden="true"></span></button>
+          <span class="fan-label action-listen-label">Listen</span>
+        </div>
+        <div class="fan-item" data-fan-key="insights" style="--fan-x:30.26%;--fan-y:135px;--fan-delay:45ms">
+          <button class="cursor-interaction fan-button" type="button" data-action="insights" aria-label="Insights"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"></path></svg></button>
+          <span class="fan-label">Insights</span>
+        </div>
+        <div class="fan-item" data-fan-key="keep" style="--fan-x:50%;--fan-y:164px;--fan-delay:90ms">
+          <button class="cursor-interaction fan-button action-keep" type="button" aria-label="Keep" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+          <span class="fan-label">Keep</span>
+        </div>
+        <div class="fan-item" data-fan-key="share" style="--fan-x:69.74%;--fan-y:135px;--fan-delay:135ms">
+          <button class="cursor-interaction fan-button" type="button" data-action="share" aria-label="Share"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"></path></svg></button>
+          <span class="fan-label">Share</span>
+        </div>
+        <div class="fan-item" data-fan-key="text" style="--fan-x:80%;--fan-y:62px;--fan-delay:180ms">
+          <button class="cursor-interaction fan-button fan-aa" type="button" data-action="text" aria-label="Text">Aa</button>
+          <span class="fan-label">Text</span>
+        </div>
+        </div>
+        <button class="cursor-interaction action-close" type="button" aria-label="Close poem actions"><svg class="khatam" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor">
+        <path d="M21.82 21.82 L98.18 21.82 L98.18 98.18 L21.82 98.18 Z" stroke-width="2"></path>
+        <path d="M60 6 L114 60 L60 114 L6 60 Z" stroke-width="2"></path>
+        <path d="M43.93 21.2 L98.8 43.93 L76.07 98.8 L21.2 76.07 Z" stroke-width="2.6"></path>
+        <path d="M76.07 21.2 L98.8 76.07 L43.93 98.8 L21.2 43.93 Z" stroke-width="2.6"></path>
+        <path d="M38.79 38.79 L81.21 38.79 L81.21 81.21 L38.79 81.21 Z" stroke-width="3.2"></path>
+        <path d="M60 30 L90 60 L60 90 L30 60 Z" stroke-width="3.2"></path>
+        <path d="M53.11 43.37 L76.63 53.11 L66.89 76.63 L43.37 66.89 Z" stroke-width="3.8"></path>
+        <path d="M66.89 43.37 L76.63 66.89 L53.11 76.63 L43.37 53.11 Z" stroke-width="3.8"></path>
+      </g>
+      <circle cx="60" cy="60" r="5" fill="currentColor"></circle></svg></button>
+      </div>
+      <div class="action-detail" role="dialog" aria-modal="true" aria-label="Poem action" hidden="">
+        <div class="detail-header">
+          <h4 class="detail-title"></h4>
+          <button class="cursor-interaction detail-close" type="button" aria-label="Close poem action">Done</button>
+        </div>
+        <p class="detail-insights" hidden="">Majnun kisses the walls because they hold the memory of Layla. His affection belongs to the person who lived there.</p>
+        <div class="detail-share" hidden=""><label>Poem excerpt<textarea rows="3" readonly=""></textarea></label><button class="cursor-interaction select-excerpt" type="button">Select excerpt</button></div>
+        <label class="detail-text" hidden=""><input type="checkbox" checked=""> English translation</label>
+      </div>
+    </div>
+  </article></div></main></body></html>

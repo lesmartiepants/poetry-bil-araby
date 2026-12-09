@@ -2140,6 +2140,24 @@
       "w": 390,
       "x": 1880,
       "y": 1300
+    },
+    "OBReciterShape.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.3d · Your reciter · the ring's shape says who",
+      "w": 390,
+      "x": 2350,
+      "y": 1300
+    },
+    "OBReciterPortrait.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.3e · Your reciter · a portrait you hear",
+      "w": 390,
+      "x": 2820,
+      "y": 1300
     }
   },
   "createdOnFiles": {
@@ -2318,7 +2336,9 @@
     "fl_OBPrototype",
     "fr_title3",
     "fl_OBReciterPair",
-    "fl_OBReciterMany"
+    "fl_OBReciterMany",
+    "fl_OBReciterShape",
+    "fl_OBReciterPortrait"
   ],
   "notes": {
     "frN14": {
@@ -4060,9 +4080,9 @@
     },
     "fr_title3": {
       "kind": "title1",
-      "maxW": 1000,
+      "maxW": 2000,
       "page": "first-run",
-      "text": "O.3 variants · reciters by gender",
+      "text": "O.3 variants · showing who reads",
       "w": 240,
       "x": 1410,
       "y": 1200
@@ -4081,6 +4101,22 @@
       "text": "The same screen once more voices are recorded. The voices are grouped as Women · نساء and Men · رجال in their colours, with a voice count per group. RECORDED marks the voices with stored audio; the others would play live. Each group holds three; past that, a group scrolls sideways. The same rule as O.3b: the name and the group's dot carry the colour; selection is gold.",
       "w": 390,
       "x": 1880,
+      "y": 2184
+    },
+    "fl_OBReciterShape": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "No colour and no labels: the shape of the ring carries the difference. A man's voice reads inside the sharp eight-point star; a woman's inside the same star with its corners softened (rx 34 / 24 on the two squares). Switching voices morphs one into the other in 700 ms while it keeps breathing. Each card carries its shape as a small glyph, gold when selected. Everything else stays gold. Gender is implied rather than stated; pair it with O.3e's line or a plain caption if it reads too subtle.",
+      "w": 390,
+      "x": 2350,
+      "y": 2184
+    },
+    "fl_OBReciterPortrait": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "Each voice introduces itself in one line, as a narrator would: Widad “I read slowly, like a letter opened at night.” Azzam “I read it the way it was first said: aloud, across a fire.” Gender comes through when you hear the voice, not from a label or a colour. While a voice plays, four gold bars move on its card. Cards are full width so the line can breathe. Copy is a draft; each line could be recorded in its own voice as the sample.",
+      "w": 390,
+      "x": 2820,
       "y": 2184
     }
   },
@@ -4326,7 +4362,9 @@
     "OBPrototype.dc.html",
     "OBPatterns.dc.html",
     "OBReciterPair.dc.html",
-    "OBReciterMany.dc.html"
+    "OBReciterMany.dc.html",
+    "OBReciterShape.dc.html",
+    "OBReciterPortrait.dc.html"
   ],
   "pages": [
     {

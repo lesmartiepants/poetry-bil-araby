@@ -56,6 +56,10 @@ FRAMES = [
      "Recommended: what the audio supports today. Every served poem is pre-generated in two voices, Sulafat and Orus, shown by their Arabic names Widad (وداد, “affection”) and Azzam (عزّام, “resolve”). Azzam is preselected because Orus is the app's default. Rule: gold means selected, colour means who. Only the voice's name (in the ring and on its card) and the dot before WOMAN · نسائي / MAN · رجالي take the reciter picker's colours (rose --voice-female, verdigris --voice-male). The selected card has the usual gold border and fill. The star, the ring and the verse highlight stay gold whoever reads: they belong to the poem, not the voice. Used in the prototype (O.9).", "two", 1410, 1300),
     ("OBReciterMany", 3, 1, "O.3c · Your reciter · later, with more voices",
      "The same screen once more voices are recorded. The voices are grouped as Women · نساء and Men · رجال in their colours, with a voice count per group. RECORDED marks the voices with stored audio; the others would play live. Each group holds three; past that, a group scrolls sideways. The same rule as O.3b: the name and the group's dot carry the colour; selection is gold.", "many", 1880, 1300),
+    ("OBReciterShape", 3, 1, "O.3d · Your reciter · the ring's shape says who",
+     "No colour and no labels: the shape of the ring carries the difference. A man's voice reads inside the sharp eight-point star; a woman's inside the same star with its corners softened (rx 34 / 24 on the two squares). Switching voices morphs one into the other in 700 ms while it keeps breathing. Each card carries its shape as a small glyph, gold when selected. Everything else stays gold. Gender is implied rather than stated; pair it with O.3e's line or a plain caption if it reads too subtle.", "shape", 2350, 1300),
+    ("OBReciterPortrait", 3, 1, "O.3e · Your reciter · a portrait you hear",
+     "Each voice introduces itself in one line, as a narrator would: Widad “I read slowly, like a letter opened at night.” Azzam “I read it the way it was first said: aloud, across a fire.” Gender comes through when you hear the voice, not from a label or a colour. While a voice plays, four gold bars move on its card. Cards are full width so the line can breathe. Copy is a draft; each line could be recorded in its own voice as the sample.", "portrait", 2820, 1300),
     ("OBPage", 4, 1, "O.4 · Your page · page reveal",
      "From: O.3. Three tall page swatches carry a real title and verse. Choosing one floods the whole screen with the new page as a circle from the swatch (View Transition, 420 ms; cut with reduced motion). Match my device: Night after dark, Parchment by day. The page carries through the rest of the flow. Continue → O.5."),
     ("OBTourPoem", 5, 1, "O.5 · Tour 1 of 3 · In every poem",
@@ -94,7 +98,7 @@ def build():
         "fr_title": {"kind": "title1", "maxW": 4600, "page": PAGE, "text": "First run at /new · proposal", "w": 240, "x": 0, "y": -300},
         "fr_brief": {"fill": "blue", "page": PAGE, "w": 860, "x": 0, "y": -200,
                      "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.9 is clickable. Proposes replacing 9.1–9.3."},
-        "fr_title3": {"kind": "title1", "maxW": 1000, "page": PAGE, "text": "O.3 variants · reciters by gender", "w": 240, "x": 1410, "y": 1200},
+        "fr_title3": {"kind": "title1", "maxW": 2000, "page": PAGE, "text": "O.3 variants · showing who reads", "w": 240, "x": 1410, "y": 1200},
         "fr_title2": {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "New patterns", "w": 240, "x": 0, "y": 2620},
     }
     col = 0

@@ -432,3 +432,241 @@ button.see-all {
 .door-card--path .door-card__poet {
   font-size: 11px;
 }
+
+/* Continue reading (#820) · the strip docked above the tab bar (9.11, 4.8, 8.16) */
+.continue-strip {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--tabbar-bottom) + var(--tabbar-height) + 10px);
+  width: min(390px, calc(100vw - 40px));
+  height: 60px;
+  box-sizing: border-box;
+  border-radius: 30px;
+  background: var(--c-nav);
+  border: 1px solid var(--c-accent-line);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 10px;
+  z-index: 19;
+}
+/* The page keeps room for the strip, so its last content scrolls clear. */
+.continue-strip__room {
+  height: 76px;
+  flex: none;
+}
+.continue-strip__disc {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  border: 1px solid var(--c-accent-line);
+  box-sizing: border-box;
+}
+.continue-strip__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--c-text);
+  text-align: left;
+  cursor: pointer;
+}
+.continue-strip__eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--c-accent);
+}
+.continue-strip__titles {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.continue-strip__ar {
+  flex: none;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-amiri);
+  font-size: 17px;
+  color: var(--c-text);
+}
+.continue-strip__en {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--c-muted);
+}
+.continue-strip__x {
+  flex: none;
+  /* A 44px target that looks and sits like the 32px one in the frame. */
+  width: 44px;
+  height: 44px;
+  margin: 0 -8px 0 -10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.continue-strip__go {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.continue-strip__main:focus-visible,
+.continue-strip__x:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+/* 8.17 · the hero card at the top of Library · Poems */
+.continue-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 22px;
+  background: var(--brand-pomegranate);
+  border: 1px solid var(--c-accent-line);
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--brand-ivory);
+}
+.continue-hero > :not(.continue-hero__corner) {
+  position: relative;
+}
+.continue-hero__corner {
+  position: absolute;
+  left: -34px;
+  top: -34px;
+  width: 140px;
+  height: 140px;
+  opacity: 0.3;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 72%);
+}
+.continue-hero__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.continue-hero__eyebrow,
+.continue-hero__poet,
+.continue-hero__en,
+.continue-hero__at,
+.continue-hero__ar {
+  margin: 0;
+}
+.continue-hero__eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--brand-gold);
+}
+.continue-hero__poet {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--brand-ivory);
+  text-align: right;
+}
+.continue-hero__ar {
+  font-family: var(--font-amiri);
+  font-size: 25px;
+  line-height: 1.7;
+  text-align: right;
+}
+.continue-hero__en {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.35;
+  opacity: 0.9;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.continue-hero__progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.continue-hero__bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--brand-ivory) 20%, transparent);
+}
+.continue-hero__bar > span {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--brand-gold);
+}
+.continue-hero__at {
+  font-size: 12px;
+}
+.continue-hero__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.continue-hero__go,
+.continue-hero__again {
+  height: 48px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.continue-hero__go {
+  flex: 1;
+  gap: 4px;
+  border: 0;
+  background: var(--brand-gold);
+  color: var(--brand-ink);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.continue-hero__again {
+  flex: none;
+  padding: 0 20px;
+  border: 1px solid var(--brand-old-gold);
+  background: transparent;
+  color: var(--brand-ivory);
+  letter-spacing: 0.14em;
+}

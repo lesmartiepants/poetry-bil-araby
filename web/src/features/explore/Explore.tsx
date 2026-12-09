@@ -6,7 +6,7 @@ import { isAvailable } from '@core/sources';
 import { Header, LoadNote, FullAreaError, Pending, SectionLabel, TitleRow } from '@ds/primitives';
 import { useGoBack } from '@components/navigation';
 import { Bookmark, Chevron, Search } from '@ds/icons';
-import { BrandLogo, CollectionCard, eraArt, PoemRow, PoemTile, PoetAvatar } from '@components/index';
+import { BrandLogo, CollectionCard, ContinueStrip, eraArt, PoemRow, PoemTile, PoetAvatar } from '@components/index';
 import { Pattern } from '@ds/Pattern';
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { PoemFilter } from '@core/api/contract';
@@ -116,6 +116,7 @@ export function ExploreHub() {
           ))}
         </div>
       </main>
+      <ContinueStrip owner="explore" />
     </div>
   );
 }

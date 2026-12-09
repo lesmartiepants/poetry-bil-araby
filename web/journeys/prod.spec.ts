@@ -90,7 +90,7 @@ test.describe('@prod the deployed app, read-only', () => {
     await expect(doors.locator('.door-card__connection')).toHaveCount(3);
     const here = page.url();
     await doors.first().click();
-    await expect(page).not.toHaveURL(here);
+    await expect.poll(() => new URL(page.url()).pathname).not.toBe(new URL(here).pathname);
     await expect(page.getByRole('navigation', { name: 'Poem actions' })).toBeVisible();
   });
 

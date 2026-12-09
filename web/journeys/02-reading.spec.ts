@@ -165,7 +165,7 @@ test.describe('Area 2 · Reading', () => {
     ]);
     await image.focus();
     await image.press('Enter');
-    await expect(page).toHaveURL(/\/p\/araka$/);
+    await expect(page).toHaveURL(/\/p\/araka\?voice=Orus&source=auto$/);
   });
 
   test('the standard reader tabs are in view at the start of the Guide and return to Journey', async ({ page }) => {
@@ -181,7 +181,7 @@ test.describe('Area 2 · Reading', () => {
     await page.getByRole('link', { name: 'Explore', exact: true }).click();
     await page.getByRole('link', { name: /Longing/ }).first().click();
     await page.locator('a[href$="/p/amurru"]').first().click();
-    await expect(page).toHaveURL(/\/new\/p\/amurru$/);
+    await expect(page).toHaveURL(/\/new\/p\/amurru\?voice=Orus&source=auto$/);
     const guide = page.getByRole('region', { name: 'Where the guide would take you next' });
     const scrollTop = () => page.evaluate(() => window.scrollY);
     const toBottom = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -205,7 +205,8 @@ test.describe('Area 2 · Reading', () => {
       const next = doors.nth(step);
       const href = await next.getAttribute('href');
       await next.click();
-      await expect(page).toHaveURL(new URL(href!, page.url()).href);
+      // The door opens its poem; the address then gains the voice and source (3.12).
+      await expect(page).toHaveURL(`${new URL(href!, page.url()).href}?voice=Orus&source=auto`);
       await expect.poll(scrollTop).toBe(0);
       await expect(tabs).toBeVisible();
     }
@@ -316,7 +317,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(actions).toHaveCount(0);
   });
 
-  test('2.2 returning to a poem from another tab restores its original tab and can exit the reader', async ({ page }) => {
+  test('2.2 a poem lights the tab that opened it; a tab tap leaves the reader and never lands back mid-poem', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 700 });
     await fresh(page);
     await page.goto('./journey');
@@ -330,12 +331,12 @@ test.describe('Area 2 · Reading', () => {
       await expect(journey).toBeInViewport();
     };
     await revealTabs();
-    const tonight = page.url();
     await expect(journey).toHaveAttribute('aria-current', 'location');
     await explore.tap();
     await expect(page).toHaveURL(/\/new\/explore$/);
     await journey.tap();
-    await expect(page).toHaveURL(tonight);
+    await expect(page).toHaveURL(/\/new\/journey$/); // the Journey tab's top screen, not the poem it remembered
+    await page.getByRole('link', { name: 'Enter the poem' }).tap();
     await revealTabs();
     await expect(journey).toHaveAttribute('aria-current', 'location');
     await journey.tap();
@@ -363,14 +364,14 @@ test.describe('Area 2 · Reading', () => {
     await page.goto('./p/amurru');
     const guide = page.getByRole('region', { name: 'Where the guide would take you next' });
     await guide.getByRole('link').first().click();
-    await expect(page).toHaveURL(/\/p\/qifa$/);
+    await expect(page).toHaveURL(/\/p\/qifa\?voice=Orus&source=auto$/);
     await expect(guide.getByRole('link')).toHaveCount(3);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeInViewport();
     const back = page.getByRole('button', { name: 'Back', exact: true });
     await expect(back).toBeInViewport({ ratio: 1 });
     await back.tap();
-    await expect(page).toHaveURL(/\/p\/amurru$/);
+    await expect(page).toHaveURL(/\/p\/amurru\?voice=Orus&source=auto$/);
   });
 
   test('2.2 scrolling down folds the dock; a small scroll up brings it back, jitter does not', async ({ page }) => {

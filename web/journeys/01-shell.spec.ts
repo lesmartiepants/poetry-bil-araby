@@ -21,21 +21,30 @@ test.describe('Area 1 · Shell and developer panel', () => {
     }
   });
 
-  test('a tab that remembers a poem opens it with the tab bar showing; scrolling down hides it', async ({ page }) => {
+  test('a tab never reopens a poem mid-way: Journey goes to Tonight, which offers the unfinished poem; a poem shows the tab bar', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 550 });
     await fresh(page);
     await page.goto('./journey');
     await page.getByRole('link', { name: 'Enter the poem' }).click();
     const tabs = page.getByTestId('tabbar');
     await expect(tabs).toHaveClass(/tabbar--reader-visible/); // visible when a poem opens
-    // Leave for Explore, then come back by the Journey tab: the remembered poem opens, and you are not lost.
-    await page.goto('./explore');
+    await page.waitForFunction(() => document.documentElement.scrollHeight - innerHeight > 300);
+    await page.evaluate(() => window.scrollTo(0, 130));
+    await expect(tabs).not.toHaveClass(/tabbar--reader-visible/); // scrolling down hides it
+    await page.evaluate(() => window.scrollTo(0, 100)); // a small step up brings it back, still past 80 px
+    await expect(tabs).toHaveClass(/tabbar--reader-visible/);
+    await page.waitForTimeout(500); // the bar settles
+    // Leave for Explore, then come back by the Journey tab: Tonight, with the strip offering the poem.
+    await tabs.getByRole('link', { name: 'Explore' }).click();
+    await expect(page).toHaveURL(/\/new\/explore$/);
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Journey' }).click();
+    await expect(page).toHaveURL(/\/new\/journey$/);
+    await expect(page.getByRole('region', { name: 'Continue reading' })).toBeVisible();
+    // Continue opens the poem with the tab bar showing and Journey lit.
+    await page.getByRole('region', { name: 'Continue reading' }).getByRole('button', { name: /^Continue reading/ }).click();
     await expect(page).toHaveURL(/\/p\//);
     await expect(tabs).toHaveClass(/tabbar--reader-visible/);
     await expect(tabs.locator('[aria-current]')).toHaveAttribute('aria-label', 'Journey');
-    // A plain tap does not hide it; scrolling down does (the mock poem is short, so scroll past the fold point only).
-    await page.locator('.reader__title-en').click();
-    await expect(tabs).toHaveClass(/tabbar--reader-visible/);
   });
 
   test('1.3 a server error turns the edge tab red with a count; 1.4 the timeline shows it', async ({ page }) => {

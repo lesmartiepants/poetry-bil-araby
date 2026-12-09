@@ -7,7 +7,7 @@ import type { UserList } from '@core/types';
 import { Sheet } from '@ds/primitives';
 import { Check, Heart, Mark } from '@ds/icons';
 import { useOverlay, type SignInAction } from '@components/overlays';
-import { forgetSignIn, rememberSignIn } from '@components/signInIntent';
+import { APPLE_SIGN_IN, SIGN_IN_PROVIDERS, forgetSignIn, rememberSignIn } from '@components/signInIntent';
 import { sourceOf } from '@core/sources';
 import './keep.css';
 
@@ -82,10 +82,10 @@ export function SignInSheet({ then, error: initialError }: { then?: SignInAction
       <div className="signin__head">
         <Mark size={48} colour="var(--c-accent)" />
         <h2 className="signin__title">{title}</h2>
-        <p className="signin__body">Your diwan follows you to every device. Sign in once, with Apple or Google.</p>
+        <p className="signin__body">Your diwan follows you to every device. Sign in once, with {SIGN_IN_PROVIDERS}.</p>
       </div>
       {error && <p className="signin__body" role="alert">{error}</p>}
-      <button className="signin__btn signin__btn--apple" disabled={pending} onClick={() => go('apple')}>Continue with Apple</button>
+      {APPLE_SIGN_IN && <button className="signin__btn signin__btn--apple" disabled={pending} onClick={() => go('apple')}>Continue with Apple</button>}
       <button className="signin__btn" disabled={pending} onClick={() => go('google')}>Continue with Google</button>
       <button className="signin__later" onClick={close}>NOT NOW</button>
     </Sheet>

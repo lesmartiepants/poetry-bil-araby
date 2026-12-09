@@ -23,6 +23,7 @@ export const api: Api = {
   keeps: route('keeps', 'keeps'),
   lists: route('lists', 'lists'),
   library: route('library', 'library'),
+  places: route('places', 'library'),
   journey: route('journey', 'journey'),
   collections: route('collections', 'collections'),
   search: route('search', 'search'),

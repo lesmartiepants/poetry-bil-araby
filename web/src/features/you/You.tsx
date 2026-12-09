@@ -12,6 +12,7 @@ import { BrandLogo, RowLink } from '@components/index';
 import './you.css';
 import { stopPreview, togglePreview, usePreviewing } from './voicePreview';
 import { useOverlay } from '@components/overlays';
+import { SIGN_IN_PROVIDERS } from '@components/signInIntent';
 
 function AccountCard() {
   const account = useAccount();
@@ -35,7 +36,7 @@ function AccountCard() {
     <button className="group-row" onClick={() => void account.refetch()}>Try again</button>
   </GroupCard>;
   if (!acc) return <Skeleton lines={2} />;
-  if (!acc.signedIn) return <GroupCard><button className="group-row" onClick={() => open({ type: 'signin' })}><div className="group-row__main"><p className="group-row__title">Sign in</p><p className="group-row__sub">Apple or Google · keeps your diwan on every device</p></div></button></GroupCard>;
+  if (!acc.signedIn) return <GroupCard><button className="group-row" onClick={() => open({ type: 'signin' })}><div className="group-row__main"><p className="group-row__title">Sign in</p><p className="group-row__sub">{SIGN_IN_PROVIDERS} · keeps your diwan on every device</p></div></button></GroupCard>;
   return (
     <GroupCard>
       <div className="group-row"><div className="group-row__main"><p className="group-row__title">Signed in with {acc.provider === 'google' ? 'Google' : 'Apple'}</p><p className="group-row__sub">Your diwan is kept on every device</p></div></div>

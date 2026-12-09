@@ -31,8 +31,14 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
+    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).press('Enter');
     const sheet = page.getByRole('dialog', { name: 'Choose a voice' });
+    await expect(sheet).toBeFocused();
+    await expect(sheet).toHaveCSS('outline-style', 'none');
+    await page.keyboard.press('Tab');
+    const source = sheet.getByRole('radio', { name: 'AUTO', exact: true });
+    await expect(source).toBeFocused();
+    await expect(source).toHaveCSS('outline-style', 'solid');
     await expect(sheet.getByRole('radiogroup', { name: 'Male voices', exact: true }).getByRole('radio')).toHaveText([/Orus/, /Enceladus/, /Iapetus/]);
     await expect(sheet.getByRole('radiogroup', { name: 'Female voices', exact: true }).getByRole('radio')).toHaveText([/Sulafat/, /Zephyr/, /Autonoe/]);
     // Male voices are listed before female ones.
@@ -220,7 +226,7 @@ test.describe('Area 3 · Listening', () => {
     await word.click();
     await expect(page.locator('.word--selected')).toHaveCount(1);
     await expect(page.locator('.word--selected')).toHaveText(text);
-    await page.getByRole('button', { name: 'Meaning' }).click();
+    await page.getByRole('dialog', { name: 'This verse' }).getByRole('button', { name: 'Meaning', exact: true }).click();
     const sheet = page.getByRole('dialog', { name: 'Word meaning' });
     await expect(sheet.locator('[lang=ar]').first()).toHaveText(text);
     await expect(page.locator('.word--selected')).toHaveText(text);
@@ -245,7 +251,7 @@ test.describe('Area 3 · Listening', () => {
     const player = page.getByRole('navigation', { name: 'Now playing' });
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
     await page.locator("[data-line='1'] [data-word='2']").click();
-    await page.getByRole('button', { name: 'Meaning' }).click();
+    await page.getByRole('dialog', { name: 'This verse' }).getByRole('button', { name: 'Meaning', exact: true }).click();
     const sheet = page.getByRole('dialog', { name: 'Word meaning' });
     await expect(sheet.getByRole('heading', { name: 'the wall' })).toBeVisible();
     await expect(sheet.getByText('THE WORD')).toHaveCount(0);

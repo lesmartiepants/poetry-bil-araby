@@ -605,6 +605,10 @@ a {
   gap: 14px;
   animation: rise var(--motion-base) var(--motion-ease);
 }
+/* A sheet can receive initial focus. Its controls show their own keyboard focus. */
+.sheet:focus-visible {
+  outline: none;
+}
 .sheet__grip {
   align-self: stretch;
   flex: none;

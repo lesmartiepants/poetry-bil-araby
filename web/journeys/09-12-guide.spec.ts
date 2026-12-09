@@ -42,6 +42,8 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await expect(page.getByText('JOURNEY · 2 OF 7 READ')).toBeVisible();
     await page.getByRole('link', { name: /HEAVEN 3/ }).last().click();
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
+    const index = page.getByRole('region', { name: 'Poem insights' });
+    await expect(index.getByRole('button', { name: /Meaning of the poem/ })).toHaveCount(1);
     const footer = page.getByRole('region', { name: 'Your first seven progress' });
     await expect(footer.getByRole('img', { name: /of 7 read/ })).toHaveCount(0);
     await expect(footer.getByRole('heading', { name: 'NEXT IN THIS JOURNEY' })).toBeVisible();
@@ -115,7 +117,8 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await fresh(page);
     await page.goto('./p/qadhan?from=tonight');
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
-    // No detour through a separate screen: the doors are right under the last verse.
+    await expect(page.getByRole('region', { name: 'Poem insights' }).getByRole('button', { name: /About the poet/ })).toHaveCount(1);
+    // The next-read doors follow the Insights actions on the same screen.
     await expect(page.getByRole('link', { name: 'Tonight’s poem, finished' })).toHaveCount(0);
     const doors = page.getByRole('region', { name: 'Where the guide would take you next' }).locator('.door-card');
     await expect(doors).toHaveCount(3);

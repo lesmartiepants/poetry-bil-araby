@@ -3,7 +3,7 @@
 //
 //   GEMINI_API_KEY=... node web/scripts/make-voice-previews.mjs [Voice ...]   (needs ffmpeg on PATH)
 //
-// The key comes from the environment only and is never written anywhere. Each clip is mono AAC at 28 kbps (PREVIEW_BITRATE overrides): about 16 s of speech, so roughly 50-60 KB.
+// The key comes from the environment only and is never written anywhere. Each clip is mono AAC at 64 kbps (PREVIEW_BITRATE overrides): about 16-21 s of speech, so roughly 120-170 KB. 28 kbps sounded thin and smeared; 64 kbps was picked by ear on 2026-12-09 from the same take at 16-96 kbps and lossless.
 import { spawn } from 'node:child_process';
 import { mkdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -12,7 +12,7 @@ import { geminiTts } from '../../server/redesign2.js';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'voices');
 const VOICES = ['Orus', 'Enceladus', 'Iapetus', 'Zephyr', 'Autonoe', 'Sulafat'];
-const BITRATE = process.env.PREVIEW_BITRATE ?? '28k';
+const BITRATE = process.env.PREVIEW_BITRATE ?? '64k';
 const LINES = [
   'قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ',
   'بِسِقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ',

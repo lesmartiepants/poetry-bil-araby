@@ -196,10 +196,8 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .ph[data-theme=parchment]{--vm:#2F6B5A;--vf:#8A3A48}
 .ph.gendered[data-g=m]{--vc:var(--vm)}
 .ph.gendered[data-g=f]{--vc:var(--vf)}
-.gendered .vring .st,.gendered .vring .st2,.gendered .vring .halo2{stroke:var(--vc);transition:stroke .4s var(--e)}
-.gendered .vname .kufi,.gendered .kv .w.now{color:var(--vc);transition:color .4s var(--e)}
-.gendered .kv .w.now{text-shadow:0 0 14px color-mix(in srgb,var(--vc) 45%,transparent)}
-.gendered .vname small{color:var(--vc)}
+/* colour means who: only the voice's name and its label dot; gold still means selected */
+.gendered .vname .kufi{color:var(--vc);transition:color .4s var(--e)}
 .pair{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .vc{--g:var(--vm);position:relative;min-height:118px;border-radius:16px;border:1px solid var(--bord);background:var(--surf);padding:12px 14px;text-align:left;display:flex;flex-direction:column;transition:border-color .25s,background .25s,transform .2s var(--e)}
 .vc[data-g=f]{--g:var(--vf)}
@@ -210,8 +208,8 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .vc b{margin-top:2px;font-weight:400;font-size:13px;color:var(--text)}
 .vc small{font-size:11px;color:var(--muted)}
 .vc .tag{position:absolute;left:14px;bottom:11px;font-size:8.5px;letter-spacing:.2em;color:var(--muted)}
-.vc[aria-checked=true]{border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--surf))}
-.vc .pl{position:absolute;right:12px;bottom:10px;width:24px;height:24px;border-radius:12px;border:1px solid var(--g);display:flex;align-items:center;justify-content:center;color:var(--g);opacity:0;transition:opacity .2s}
+.vc[aria-checked=true]{border-color:var(--acc);background:var(--accbg)}
+.vc .pl{position:absolute;right:12px;bottom:10px;width:24px;height:24px;border-radius:12px;border:1px solid var(--acc);display:flex;align-items:center;justify-content:center;color:var(--acc);opacity:0;transition:opacity .2s}
 .vc[aria-checked=true] .pl{opacity:1}
 .pairnote{margin:10px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 .vgroups{margin-top:12px;display:flex;flex-direction:column;gap:8px}
@@ -222,12 +220,12 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .vg{--g:var(--vm)}.vg[data-g=f]{--g:var(--vf)}
 .vg .row3{margin-top:6px;display:flex;gap:10px}
 .vg .vm{width:auto;flex:1;flex-direction:row;gap:9px;align-items:center;border-radius:14px;border:1px solid var(--bord);background:var(--surf);padding:7px 8px;scroll-snap-align:none}
-.vg .vm .disc{width:40px;height:40px;border-radius:20px;font-size:13px;color:var(--g);border-color:color-mix(in srgb,var(--g) 50%,transparent);background:none;box-shadow:none!important}
+.vg .vm .disc{width:40px;height:40px;border-radius:20px;font-size:13px;color:var(--g);border-color:var(--bord);background:none;box-shadow:none!important}
 .vg .vm span.t{display:flex;flex-direction:column;align-items:flex-start}
 .vg .vm small{margin-top:1px}
-.vg .vm[aria-checked=true]{border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--surf))}
-.vg .vm[aria-checked=true] .disc{background:none;color:var(--g);border-color:var(--g)}
-.vg .vm .rec{margin-top:2px;font-size:8px;letter-spacing:.16em;white-space:nowrap;color:var(--g)}
+.vg .vm[aria-checked=true]{border-color:var(--acc);background:var(--accbg)}
+.vg .vm[aria-checked=true] .disc{background:none;color:var(--g);border-color:var(--accline)}
+.vg .vm .rec{margin-top:2px;font-size:8px;letter-spacing:.16em;white-space:nowrap;color:var(--muted)}
 
 /* ---------- O.4 page ---------- */
 .swatches{margin-top:24px;display:flex;gap:12px}

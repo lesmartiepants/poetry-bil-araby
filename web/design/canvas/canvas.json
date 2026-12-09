@@ -4070,7 +4070,7 @@
     "fl_OBReciterPair": {
       "fill": "gray",
       "page": "first-run",
-      "text": "Recommended: what the audio supports today. Every served poem is pre-generated in two voices, Sulafat and Orus, shown by their Arabic names Widad (وداد, “affection”) and Azzam (عزّام, “resolve”). Azzam is preselected because Orus is the app's default. Colour follows the reciter picker in the player: rose for a woman's voice, verdigris for a man's (--voice-female / --voice-male). The ring, the name and the word being read all take the voice's colour, and the CONTINUE button stays gold. Used in the prototype (O.9).",
+      "text": "Recommended: what the audio supports today. Every served poem is pre-generated in two voices, Sulafat and Orus, shown by their Arabic names Widad (وداد, “affection”) and Azzam (عزّام, “resolve”). Azzam is preselected because Orus is the app's default. Rule: gold means selected, colour means who. Only the voice's name (in the ring and on its card) and the dot before WOMAN · نسائي / MAN · رجالي take the reciter picker's colours (rose --voice-female, verdigris --voice-male). The selected card has the usual gold border and fill. The star, the ring and the verse highlight stay gold whoever reads: they belong to the poem, not the voice. Used in the prototype (O.9).",
       "w": 390,
       "x": 1410,
       "y": 2184
@@ -4078,7 +4078,7 @@
     "fl_OBReciterMany": {
       "fill": "gray",
       "page": "first-run",
-      "text": "The same screen once more voices are recorded. The voices are grouped as Women · نساء and Men · رجال in their colours, with a voice count per group. RECORDED marks the voices with stored audio; the others would play live. Each group holds three; past that, a group scrolls sideways. The ring and the reading colour work as in O.3b.",
+      "text": "The same screen once more voices are recorded. The voices are grouped as Women · نساء and Men · رجال in their colours, with a voice count per group. RECORDED marks the voices with stored audio; the others would play live. Each group holds three; past that, a group scrolls sideways. The same rule as O.3b: the name and the group's dot carry the colour; selection is gold.",
       "w": 390,
       "x": 1880,
       "y": 2184

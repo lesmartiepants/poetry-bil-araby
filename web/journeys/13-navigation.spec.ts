@@ -72,13 +72,17 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     const dockBox = (await menu.boundingBox())!;
     await page.touchscreen.tap(dockBox.x + dockBox.width / 2, dockBox.y + 3);
     await expect(menu).toHaveCount(0);
+    const activeOverlay = () => page.evaluate(() => history.state?.sheet ?? null);
+    await expect.poll(activeOverlay).toBe(null);
     await page.getByRole('button', { name: 'Actions', exact: true }).tap();
     await expect(menu).toBeVisible();
     await page.touchscreen.tap(100, 140);
     await expect(menu).toHaveCount(0);
+    await expect.poll(activeOverlay).toBe(null);
     await expect(tabs).toHaveClass(shown);
     expect(await scrollY()).toBe(heldAt);
-    await page.mouse.wheel(0, 30);
+    await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+    await page.mouse.wheel(0, 20);
     await expect.poll(scrollY).toBeGreaterThan(heldAt);
     await expect(tabs).not.toHaveClass(shown);
   });

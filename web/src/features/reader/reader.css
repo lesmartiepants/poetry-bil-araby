@@ -242,10 +242,6 @@
     opacity: 1;
   }
 }
-/* The drawer receives focus on open. Its controls still show keyboard focus. */
-.reader .sheet[aria-label='Insights']:focus-visible {
-  outline: none;
-}
 .afterword {
   margin: 29px 28px 0;
   border-top: 1px solid var(--c-border-2);

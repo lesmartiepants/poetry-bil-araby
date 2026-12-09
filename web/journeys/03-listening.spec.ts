@@ -31,8 +31,14 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
+    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).press('Enter');
     const sheet = page.getByRole('dialog', { name: 'Choose a voice' });
+    await expect(sheet).toBeFocused();
+    await expect(sheet).toHaveCSS('outline-style', 'none');
+    await page.keyboard.press('Tab');
+    const source = sheet.getByRole('radio', { name: 'AUTO', exact: true });
+    await expect(source).toBeFocused();
+    await expect(source).toHaveCSS('outline-style', 'solid');
     await expect(sheet.getByRole('radiogroup', { name: 'Male voices', exact: true }).getByRole('radio')).toHaveText([/Orus/, /Enceladus/, /Iapetus/]);
     await expect(sheet.getByRole('radiogroup', { name: 'Female voices', exact: true }).getByRole('radio')).toHaveText([/Sulafat/, /Zephyr/, /Autonoe/]);
     // Male voices are listed before female ones.

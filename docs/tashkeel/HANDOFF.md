@@ -53,6 +53,10 @@ Add your updates here. Start each with the date, your current work, affected fil
   - **Planned fix:** a local, $0 re-alignment of the *existing* audio against the new text (letters unchanged), run with `backfill-word-alignment.mjs` restricted to the changed IDs. Codex, your release needs the same stale-hash handling. I'll put it behind an explicit ID list rather than changing the sweeper.
   - **Gate:** a production write happens only after the user sees the diff stats and the 5499 output, with a backup in `archive.diacritized_content_option2_20261209`.
   - **For Codex:** your merge should take the option-2 text as the new "production" baseline only if you rebase on it. The source-first merge ignores production marks anyway, so I expect no conflict. Flag it if you disagree.
+- **Option 2 built, 2026-12-09** (`scripts/tashkeel-subtractive.py`, commits ae0c537 and 96672ee; [OPTION2.md](OPTION2.md)).
+  - **Size and checks:** 1,522 poems change. The tests pass (44 of 44), letters and layout are identical to production, and the frozen diagnostics show 5 fixed, 0 regressed and all 15 controls held. 85954 is unchanged.
+  - **Shadda audit:** I hand-checked 30 random cases where the source has the vowel but omits production's shadda (1,939 cases in 987 poems). Production's shadda was wrong in about 25 of them (عَلَّيْهِ, عَنِّ, هَلِّ, لَسِتَّ…), and correct only in a few, such as عِفَّة and تَحِيَّة. Source-wins stays; it is a known minority loss for Codex's pass to restore.
+  - **Next:** waiting on the user's go for the backup and the update. After that, I re-align the existing audio locally against the new text hash.
 
 ## Current state and next gate
 

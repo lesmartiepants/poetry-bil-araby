@@ -38,6 +38,8 @@ test.describe('Area 2 · Reading', () => {
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: 'Insights' }).click();
     const s = page.getByRole('dialog', { name: 'Insights' });
+    await expect(s).toBeFocused();
+    await expect(s).toHaveCSS('outline-style', 'none');
     await expect(s.getByText(/kisses the walls/)).toBeVisible();
     await s.getByRole('radio', { name: 'THE POET' }).click();
     await expect(s.getByText(/Qays ibn al-Mulawwah/)).toBeVisible();
@@ -58,15 +60,23 @@ test.describe('Area 2 · Reading', () => {
     const scrollY = await page.evaluate(() => window.scrollY);
 
     await poet.getByText('عن الشاعر').tap();
+    await expect(sheet).toBeFocused();
+    await expect(sheet).toHaveCSS('outline-style', 'none');
     await expect(sheet.getByRole('radio', { name: 'THE POET' })).toHaveAttribute('aria-checked', 'true');
     await expect(sheet.getByText(/Qays ibn al-Mulawwah/)).toBeVisible();
     await sheet.getByRole('button', { name: 'Done' }).tap();
     await expect(poet).toBeFocused();
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
 
-    await meaning.tap();
+    await meaning.press('Enter');
+    await expect(sheet).toBeFocused();
+    await expect(sheet).toHaveCSS('outline-style', 'none');
     await expect(sheet.getByRole('radio', { name: 'THE MEANING' })).toHaveAttribute('aria-checked', 'true');
     await expect(sheet.getByText(/kisses the walls/)).toBeVisible();
+    await page.keyboard.press('Tab');
+    const done = sheet.getByRole('button', { name: 'Done' });
+    await expect(done).toBeFocused();
+    await expect(done).toHaveCSS('outline-style', 'solid');
     await page.goBack();
     await expect(sheet).toBeHidden();
     await expect(meaning).toBeFocused();

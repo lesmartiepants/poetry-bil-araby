@@ -135,7 +135,8 @@ class TashkeelBenchmarkTests(unittest.TestCase):
                     "fixed": 1,
                     "regressed": 1,
                     "retained": 0,
-                    "unresolved": 1,
+                    "unresolved": 0,
+                "unverified_change": 1,
                     "accepted_unverified_before": 0,
                 },
             )
@@ -152,10 +153,7 @@ class TashkeelBenchmarkTests(unittest.TestCase):
         self.assertEqual(diff["change_size_histogram"], {1: 3})
 
     def test_whole_poem_gate_requires_completeness_95_percent_and_no_regressions(self):
-        candidates = {
-            poem_id: ["أَشْرَقَ القَمَرُ", "وطَابَ الوَصْلُ"]
-            for poem_id in range(1, 61)
-        }
+        candidates = {poem_id: ["أَشْرَقَ القَمَرُ", "وطَابَ الوَصْلُ"] for poem_id in range(1, 61)}
         sample = [{"id": poem_id} for poem_id in candidates]
         reviews = {
             poem_id: {
@@ -206,6 +204,11 @@ class TashkeelBenchmarkTests(unittest.TestCase):
         )
         self.assertEqual(regression["verified_control_regressions"], 1)
         self.assertFalse(regression["gate_passed"])
+
+        controls[0]["baseline_to_new"] = "unverified_change"
+        unknown = benchmark.evaluate_whole_poems(reviews, sample, candidates, controls)
+        self.assertEqual(unknown["unverified_control_changes"], 1)
+        self.assertFalse(unknown["gate_passed"])
 
         reviews[4]["lines"][0].update(status="issue", evidence="Meter mismatch")
         self.assertFalse(

@@ -364,6 +364,7 @@ def outcome(before, after):
     return {
         ("accepted", "accepted"): "retained",
         ("accepted", "rejected"): "regressed",
+        ("accepted", "unresolved"): "unverified_change",
         ("rejected", "accepted"): "fixed",
         ("unresolved", "accepted"): "accepted_unverified_before",
     }.get((before, after), "unresolved")
@@ -376,6 +377,7 @@ def summarize_outcomes(results):
         "retained",
         "unresolved",
         "accepted_unverified_before",
+        "unverified_change",
     )
     summary = {
         "annotated_poems": len({row["id"] for row in results}),
@@ -514,13 +516,20 @@ def evaluate_whole_poems(reviews, sample, candidates, annotations):
         statuses[poem_id] = (
             "issue"
             if "issue" in line_outcomes
-            else "uncertain" if "uncertain" in line_outcomes else "clean"
+            else "uncertain"
+            if "uncertain" in line_outcomes
+            else "clean"
         )
 
     counts = Counter(statuses.values())
     controls = [row for row in annotations if row["case"] == "control"]
     regression_count = sum(
         row["served_to_new"] == "regressed" or row["baseline_to_new"] == "regressed"
+        for row in controls
+    )
+    unverified_controls = sum(
+        row["served_to_new"] == "unverified_change"
+        or row["baseline_to_new"] == "unverified_change"
         for row in controls
     )
     missing_reviews = sorted(sample_ids - reviews.keys())
@@ -536,10 +545,12 @@ def evaluate_whole_poems(reviews, sample, candidates, annotations):
         "missing_candidate_ids": sorted(sample_ids - candidates.keys()),
         "control_annotations": len(controls),
         "verified_control_regressions": regression_count,
+        "unverified_control_changes": unverified_controls,
         "complete": not missing_reviews,
         "gate_passed": not missing_reviews
         and counts["clean"] >= minimum_clean
-        and regression_count == 0,
+        and regression_count == 0
+        and unverified_controls == 0,
     }
 
 

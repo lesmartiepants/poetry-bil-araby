@@ -1,5 +1,12 @@
 import type { SignInAction } from './overlays';
 
+// TODO(apple-sign-in, #842): Sign in with Apple isn't ready for production (provider not finished in Supabase).
+// It shows in dev builds, or anywhere VITE_APPLE_SIGNIN=1 is set; production offers Google only.
+// Turn it back on before an App Store release, which requires it alongside Google.
+export const APPLE_SIGN_IN = import.meta.env.DEV || import.meta.env.VITE_APPLE_SIGNIN === '1';
+/** How the sign-in copy names the providers on offer. */
+export const SIGN_IN_PROVIDERS = APPLE_SIGN_IN ? 'Apple or Google' : 'Google';
+
 const key = 'pba.sign-in-intent';
 const maxAge = 15 * 60 * 1000;
 

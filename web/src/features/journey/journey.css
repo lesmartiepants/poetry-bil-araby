@@ -687,3 +687,45 @@
 .t-eyebrow.journey-done__next {
   margin: 6px 0 -6px;
 }
+
+/* Continue reading (#820): with the strip docked, the Enter arch is smaller (9.11) and, on short phones, Tonight tightens so
+   Enter clears both "WHY TONIGHT" and the strip. */
+.tonight:has(.continue-strip__room) .enter {
+  width: 92px;
+  padding-bottom: 16px;
+}
+@media (max-height: 740px) {
+  .tonight:has(.continue-strip__room) .tonight__hero {
+    min-height: 0;
+  }
+  .tonight:has(.continue-strip__room) .tonight__title {
+    padding: 8px 26px 12px;
+  }
+  .tonight:has(.continue-strip__room) .tonight__ar {
+    font-size: 36px;
+  }
+  .tonight:has(.continue-strip__room) .tonight__body {
+    padding-top: 10px;
+    gap: 8px;
+  }
+  .tonight:has(.continue-strip__room) .tonight__reason {
+    font-size: 17px;
+  }
+  .tonight:has(.continue-strip__room) .tonight__enter {
+    padding: 6px 0;
+  }
+  .tonight:has(.continue-strip__room) .tonight__swipe {
+    display: none;
+  }
+  .tonight:has(.continue-strip__room) .enter {
+    width: 60px;
+    padding-bottom: 9px;
+  }
+  .tonight:has(.continue-strip__room) .enter__ar {
+    font-size: 15px;
+  }
+  .tonight:has(.continue-strip__room) .enter__en {
+    font-size: 9px;
+    letter-spacing: 0.16em;
+  }
+}

@@ -193,14 +193,12 @@ export function useTabPress() {
       return;
     }
     if (current) write(current, { ...read(current), y: Math.round(scrollY) });
-    const m = read(tab);
-    // If the other stack points to this poem, switch to its tab root so the tap leaves the reader.
-    const samePoem = isReader(here.path) && m.loc?.split('?')[0] === here.path;
-    const destination = samePoem ? TAB_ROOTS[tab] : m.loc ?? TAB_ROOTS[tab];
-    // A resumed reader belongs to the selected stack, even when switching from a different tab.
-    const state = isReader(destination) ? { __nav: { owner: tab } } : undefined;
-    nav(destination, { state });
-    if (!samePoem && m.y) restoreScroll(m.y);
+    // A tab never lands mid-poem (Continue reading offers the poem instead): a remembered reader goes to the tab root.
+    // Other places (a collection, a poet page, a list) are restored as they were.
+    const stored = read(tab);
+    const m: Memory = stored.loc && !isReader(stored.loc.split('?')[0]) ? stored : {};
+    nav(m.loc ?? TAB_ROOTS[tab]);
+    if (m.y) restoreScroll(m.y);
     else requestAnimationFrame(() => scrollTo(0, 0));
   }, [nav]);
 }

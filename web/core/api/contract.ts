@@ -3,6 +3,7 @@ import type {
   Band, Collection, Door, Era, Explanation, FeaturedPoet, Feeling, Gloss, Poem, PoemSummary, Poet, Prefs,
   Progress, SearchResults, Tonight, UserList,
 } from '../types';
+import type { Slot, SyncedPlace, Tab } from '../logic/continueReading';
 
 export interface PoemFilter {
   feeling?: string;
@@ -97,6 +98,12 @@ export interface ShareApi {
   link(poem: { slug: string }): string;
 }
 
+export interface PlacesApi {
+  /** The signed-in reader's unfinished place per tab (cleared records included); nothing when signed out. */
+  get(): Promise<SyncedPlace[]>;
+  set(tab: Tab, place: Slot): Promise<void>;
+}
+
 export interface Api {
   poems: PoemsApi;
   ai: AiApi;
@@ -107,6 +114,7 @@ export interface Api {
   keeps: KeepsApi;
   lists: ListsApi;
   library: LibraryApi;
+  places: PlacesApi;
   journey: JourneyApi;
   collections: CollectionsApi;
   search: SearchApi;

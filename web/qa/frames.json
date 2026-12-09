@@ -297,7 +297,7 @@
     {
       "frame": "8.6",
       "file": "NLibraryPoems",
-      "route": "/library",
+      "route": "/library?tab=poems",
       "steps": [
         {
           "storage": {
@@ -307,14 +307,13 @@
             }
           }
         },
-        { "reload": true },
-        { "click": "role=radio[name='POEMS']" }
+        { "reload": true }
       ]
     },
     {
       "frame": "8.7",
       "file": "NLibraryPoemsEn",
-      "route": "/library",
+      "route": "/library?tab=poems",
       "steps": [
         {
           "storage": {
@@ -325,7 +324,6 @@
           }
         },
         { "reload": true },
-        { "click": "role=radio[name='POEMS']" },
         { "click": "text=ARABIC A–Z" }
       ]
     },
@@ -336,6 +334,74 @@
       "steps": [
         {
           "storage": { "local": { "mock.account": "{\"signedIn\":true,\"provider\":\"apple\"}" } }
+        },
+        { "reload": true }
+      ]
+    },
+    {
+      "frame": "9.11",
+      "file": "ContinueStripJourney",
+      "route": "/journey",
+      "steps": [
+        {
+          "storage": {
+            "local": {
+              "mock.account": "{\"signedIn\":true,\"provider\":\"apple\"}",
+              "mock.keeps": "[\"87201\",\"1001\",\"1002\",\"1003\",\"1004\",\"1006\"]",
+              "continue.reading": "{\"poemId\":\"87201\",\"slug\":\"amurru\",\"line\":3,\"of\":4,\"y\":240,\"at\":1764547200000}"
+            }
+          }
+        },
+        { "reload": true }
+      ]
+    },
+    {
+      "frame": "4.8",
+      "file": "ContinueStripExplore",
+      "route": "/explore",
+      "steps": [
+        {
+          "storage": {
+            "local": {
+              "mock.account": "{\"signedIn\":true,\"provider\":\"apple\"}",
+              "mock.keeps": "[\"87201\",\"1001\",\"1002\",\"1003\",\"1004\",\"1006\"]",
+              "continue.reading": "{\"poemId\":\"87201\",\"slug\":\"amurru\",\"line\":3,\"of\":4,\"y\":240,\"at\":1764547200000}"
+            }
+          }
+        },
+        { "reload": true }
+      ]
+    },
+    {
+      "frame": "8.16",
+      "file": "ContinueStripHub",
+      "route": "/library",
+      "steps": [
+        {
+          "storage": {
+            "local": {
+              "mock.account": "{\"signedIn\":true,\"provider\":\"apple\"}",
+              "mock.keeps": "[\"87201\",\"1001\",\"1002\",\"1003\",\"1004\",\"1006\"]",
+              "continue.reading": "{\"poemId\":\"87201\",\"slug\":\"amurru\",\"line\":3,\"of\":4,\"y\":240,\"at\":1764547200000}"
+            }
+          }
+        },
+        { "reload": true }
+      ]
+    },
+    {
+      "frame": "8.17",
+      "file": "ContinueHeroPoems",
+      "route": "/library?tab=poems",
+      "steps": [
+        {
+          "storage": {
+            "local": {
+              "mock.account": "{\"signedIn\":true,\"provider\":\"apple\"}",
+              "mock.keeps": "[\"87201\",\"1001\",\"1002\",\"1003\",\"1004\",\"1006\"]",
+              "continue.reading": "{\"poemId\":\"87201\",\"slug\":\"amurru\",\"line\":3,\"of\":4,\"y\":240,\"at\":1764547200000}"
+            }
+          }
         },
         { "reload": true }
       ]

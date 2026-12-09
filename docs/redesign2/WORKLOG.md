@@ -56,3 +56,37 @@ The local `.env` (gitignored) was rebuilt on 2026-11-28 from Render, Vercel, the
 - [ ] **`STAGING_DATABASE_URL`** and the Render staging service (`poetry-bil-araby-staging`): keep them only if staging is still used.
 - [ ] **`RENDER_API_KEY`**: this is the Render CLI session token, and it leaked once in an agent transcript on 2026-11-28. The user should revoke it and run `render login`, then refresh `.env`.
 - [ ] **CLAUDE.md**: document the `.env` convention. Production Postgres lives in `.env` as `PROD_DATABASE_URL`, never as `DATABASE_URL`, because `server.js` connects to `DATABASE_URL` and local servers would hit production.
+
+## Continue reading per tab + sync (#820 follow-up, 2026-12-01)
+
+Branch `worktree-redesign2-polish` (worktree `.claude/worktrees/redesign2-polish`), draft PR #856. Poet regions are separate: draft PR #857 (merging it writes 723 regions to production).
+
+**To resume:** read this section and `git log origin/worktree-redesign2-polish`, then continue from "Next:". Tick a box and commit + push this file with each step's code.
+
+**Decisions (Siraj, 2026-12-01)**
+- One unfinished poem **per tab** (Journey, Explore, Library) instead of one for the whole app. A poem belongs to the tab that opened it (`readerOwner()`; deep links and search → Explore). A poem sits in at most one slot; finishing it clears it everywhere. Each strip and the Library → Poems card show their own tab's slot; × clears only that tab.
+- **Signed in, it follows the account**: table `public.reading_place`, primary key `(user_id, tab)`, `poem_id` null = cleared, RLS own rows. Not `user_settings.prefs`, because that blob is rewritten whole on every save.
+- **Merge per slot, newest wins** (a cleared record counts). Refresh on app start, sign-in, and the tab becoming visible; writes are fire-and-forget after the local write. On sign-out the local slots are cleared.
+- **Continue** restores `y` on the device that saved the place, and scrolls to verse `line` on another device.
+- **Unchanged:** Pathways "FROM YOUR LAST POEM" doors (last *finished* poem, `poem_reads`), and per-tab non-poem tab memory (`navigation.ts`).
+- **Rules:** the migration is a production schema change when it merges (deploy.yml runs `db push`), so it needs Siraj's OK. Never push to main, never echo secrets. A Sonnet builder writes the code; Opus reviews and runs QA.
+
+**Progress**
+- [x] 0. Plan + this worklog
+- [x] 1. Pure logic `web/core/logic/continueReading.ts` (slots, `putPlace`, `clearPoem`, `mergeSlots`, `restoreBy`) + unit tests — 8 new unit tests, 67 pass in core/logic. A cleared slot is a blank record with `at` (no device).
+- [x] 2. Store `web/src/components/continueReading.ts` (per-tab hooks, device id, `syncPlaces`) — store keyed by tab; `slotTab()` maps You to Explore; `deviceOf()`; `syncPlaces`/`useSyncPlaces` (mounted in `Routes`).
+- [x] 3. Reader writes its owner's slot; the end of the poem → `finishPoem` — owner is read when the poem opens (history has moved on by the time it is left); end in view → `finishPoem`.
+- [x] 4. Strips and card read their own slot; Continue on another device scrolls to the line — Continue on another device passes `{line}` in history state; the reader scrolls verse `line-1` to 72 px from the top (the fixed back button) and spends it.
+- [x] 5. API `places` in contract + supabase + mock; sync wired to auth and visibility — `places` in the contract (routed with the `library` domain, no new domain); mock gives `[]`/no-op when signed out; sign-out clears local slots from `useSyncPlaces`.
+- [x] 6. Migration `reading_place` — `20261201181024_reading_place.sql`, not applied anywhere.
+- [x] 7. Design record: note `fl_Continue820`, BUILD-SPEC, C25/C26 "one per tab", viewer rebuilt — canvas note, BUILD-SPEC, C25/C26, viewer rebuilt.
+- [x] 8. Journeys updated (per-tab, other device, sign-out, doors unchanged) + full gate — gate green: typecheck, lint, vitest 67, playwright 121 passed + the known 2.2–2.3 failure (E2E_PORT=5281).
+- [x] 9a. **Change (Siraj, 2026-12-07): the offer stays after finishing.** Each tab offers the poem you were last reading there, finished or not; only × removes it. Remove `finishPoem`/end-clears and the `!endSeen` condition (record when scrolled past 80px, listened, or reached the end); Continue and Start over no longer clear the slot (leaving re-saves it). Peeking at a poem and leaving at its title still changes nothing. One poem per tab, sync and × tombstones unchanged. Update design record (note, BUILD-SPEC, C25/C26) and journeys. — Done: reaching the end saves the last line (the 60 % rule never reaches it on a short poem); the card says "You read to the end · N lines"; journeys for finished-stays, short poem, card copy. Gate: vitest 67; playwright all green except the known 2.2–2.3 and a 6.3–6.6 lists flake (`page.goto` ERR_ABORTED) that also fails on 97f598a, before per-tab.
+- [x] 9. Sonnet QA pass (mock), Opus review — no blockers or should-fixes across per-tab, finished-stays, peek, move, ×, Continue/Start over, listening (paused at the recited line, resumes), other device (verse 3 at 72 px), sign-out, 2 sizes × 3 themes. Screenshots in web/qa/out/continue2/ (gitignored). Nits: a 2-line poem counts as read on open (its end is in view); A–Z rail letters overlap the Poems card's right edge; sign-in restore not exercised. Opus review: migration RLS + supabase `places` fine; migration comment updated (492cb38).
+- [x] 10a. Migration `20261201181024_reading_place` applied to production 2026-12-07 with Siraj's OK, in one transaction with its `supabase_migrations.schema_migrations` row (so deploy's `db push` skips it). Data API check: anon gets `200 []` (RLS). A–Z rail no longer touches the Poems card (`:has()` gutter). Google sign-in already allowed on `*-huggingpants-projects.vercel.app`.
+- [x] 10b. Siraj's two-device test (2026-12-08): the poem synced but the position looked lost. Cause: another device put the saved verse (the furthest read, measured at 60 % of the screen) at the top, ~5 verses past where the reader was; Tonight's 4-line poem also fits one screen (saved line 4/4, y 0). Fix efcb27e: the verse goes back halfway down. Replayed on the preview with a 14-line poem: device A y 571, device B y 648, same verses in view.
+- [ ] 10. PR #856 description updated; live two-browser check on the preview (Siraj signs in on two devices)
+
+- [x] 10c. Merged main into the branch (2026-12-09). Both design versions kept: main's approved word-gloss layout (FRWordGloss frames, frN0/frN0a/frN4 notes, archive board) and this branch's Continue frames, C25 and fl_Continue820; the canvas was merged key by key (no key changed on both sides) and the viewer rebuilt. App.tsx runs both useSyncPlaces and main's useVoiceInUrl. Journeys now expect `?voice=Orus&source=auto` on poem addresses; the finishing test waits for the end doors to load before scrolling to the bottom. Manifest gains 4.8, 8.16, 8.17, 9.11; the spec says the verse returns to mid-screen. Gate: typecheck, lint, 95 unit, check:features, 124/125 journeys (2.2-2.3 also fails on main).
+
+Next: Siraj re-tests on two devices with a longer poem; then Siraj merges #856 (this session does not merge).

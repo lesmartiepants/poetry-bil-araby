@@ -10,7 +10,7 @@ import type { Poem, Poet, UserList } from '@core/types';
 import { Dismiss, FullAreaError, Header, Pending, SectionLabel, Segmented, Sheet, Skeleton, TitleRow } from '@ds/primitives';
 import { useGoBack } from '@components/navigation';
 import { Compass, Dots, Lock, Mark, Search } from '@ds/icons';
-import { BrandLogo, CollectionCard, PoemRow, PoemTile, PoetAvatar, PoetRow } from '@components/index';
+import { BrandLogo, CollectionCard, ContinueHero, ContinueStrip, PoemRow, PoemTile, PoetAvatar, PoetRow } from '@components/index';
 import { useOverlay } from '@components/overlays';
 import './library.css';
 
@@ -81,7 +81,12 @@ export function LibraryHub({ ListIcon }: { ListIcon: ListIconT }) {
               <Link href="/explore/collections" className="btn btn--block lib-empty__btn"><Compass size={16} /> Browse collections</Link>
             </div>
           </div>
-        ) : tab === 'poems' ? (ids.length ? <YourPoems /> : <p className="t-note">Nothing kept yet</p>) : (
+        ) : tab === 'poems' ? (
+          <>
+            <ContinueHero owner="library" />
+            {ids.length ? <YourPoems /> : <p className="t-note">Nothing kept yet</p>}
+          </>
+        ) : (
           <>
             <SectionLabel action={<Link href="/library/lists" className="see-all">SEE ALL</Link>}>YOUR LISTS · {lists?.length ?? 0}</SectionLabel>
             <div className="chips" style={{ gap: 10 }}>
@@ -117,6 +122,7 @@ export function LibraryHub({ ListIcon }: { ListIcon: ListIconT }) {
           </>
         )}
       </main>
+      {tab === 'hub' && <ContinueStrip owner="library" />}
     </div>
   );
 }
@@ -216,11 +222,14 @@ function LetterRail({ letters, have, onJump, lang }: { letters: string[]; have: 
     <nav aria-label={lang === 'ar' ? 'Jump to an Arabic letter' : 'Jump to a letter'} className="letter-rail"
       onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); move(e); }} onPointerMove={(e) => held && move(e)}
       onPointerUp={() => setHeld(null)} onPointerCancel={() => setHeld(null)}>
-      {held && <span className="letter-rail__bubble" aria-hidden lang={lang} >{held}</span>}
-      {letters.map((l) => (
-        <button key={l} data-rail={l} lang={lang} className={`letter-rail__key${have.has(l) ? ' letter-rail__key--on' : ''}${held === l ? ' letter-rail__key--held' : ''}`}
-          aria-label={`Jump to ${l}`} onKeyDown={(e) => e.key === 'Enter' && onJump(l)} onClick={(e) => { if (e.detail === 0) onJump(l); }}>{l}</button>
-      ))}
+      <div className="letter-rail__keys">
+        {/* The bubble sits beside the letter under the thumb, not at the middle of the rail. */}
+        {held && <span className="letter-rail__bubble" aria-hidden lang={lang} style={{ top: `${((letters.indexOf(held) + 0.5) / letters.length) * 100}%` }}>{held}</span>}
+        {letters.map((l) => (
+          <button key={l} data-rail={l} lang={lang} className={`letter-rail__key${have.has(l) ? ' letter-rail__key--on' : ''}${held === l ? ' letter-rail__key--held' : ''}`}
+            aria-label={`Jump to ${l}`} onKeyDown={(e) => e.key === 'Enter' && onJump(l)} onClick={(e) => { if (e.detail === 0) onJump(l); }}><span data-rail={l}>{l}</span></button>
+        ))}
+      </div>
     </nav>
   );
 }

@@ -15,7 +15,7 @@ let perUser: PerUser | null = null;
 /** Per-user domains (profile, keeps, lists, library, progress) come from Supabase when it is configured. */
 export function setPerUser(api: PerUser) {
   perUser = api;
-  Object.assign(liveApi, { profile: api.profile, keeps: api.keeps, lists: api.lists, library: api.library });
+  Object.assign(liveApi, { profile: api.profile, keeps: api.keeps, lists: api.lists, library: api.library, places: api.places });
 }
 export function setApiBase(url: string) {
   base = url.replace(/\/$/, '');

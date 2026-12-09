@@ -8,8 +8,9 @@ import { NotFoundError } from './contract';
 import type { Prefs, Progress, UserList } from '../types';
 import { DEFAULT_PREFS, mergePrefs } from '../logic/prefs';
 import { readJSON, writeJSON } from '../storage';
+import { clearedAt, type SyncedPlace, type Tab } from '../logic/continueReading';
 
-type Per = Pick<Api, 'profile' | 'keeps' | 'lists' | 'library'> & { progress: Pick<Api['collections'], 'progress' | 'setProgress'> };
+type Per = Pick<Api, 'profile' | 'keeps' | 'lists' | 'library' | 'places'> & { progress: Pick<Api['collections'], 'progress' | 'setProgress'> };
 
 const LOCAL_PREFS = 'prefs.local';
 const LOCAL_PROGRESS = 'progress.local';
@@ -165,6 +166,28 @@ export function makeSupabaseApi(sb: SupabaseClient, opts: { redirectTo?: () => s
         if (!id) return readJSON<string | null>(LOCAL_LAST_READ, null);
         const r = check(await sb.from('poem_reads').select('poem_id').eq('user_id', id).order('last_read_at', { ascending: false }).limit(1), 'last read');
         return r[0] ? String(r[0].poem_id) : null;
+      },
+    },
+    places: {
+      async get() {
+        const id = await uid();
+        if (!id) return [];
+        const r = check(await sb.from('reading_place').select('tab, poem_id, slug, line, line_count, y, device, updated_at').eq('user_id', id), 'reading place');
+        return r.map((x): SyncedPlace => {
+          const at = Date.parse(x.updated_at as string);
+          if (x.poem_id === null) return { tab: x.tab as Tab, ...clearedAt(at) };
+          return { tab: x.tab as Tab, poemId: String(x.poem_id), slug: (x.slug as string) ?? '', line: x.line as number, of: x.line_count as number, y: x.y as number, at, device: (x.device as string) ?? '' };
+        });
+      },
+      async set(tab, place) {
+        const id = await uid();
+        if (!id) return;
+        const cleared = place.cleared || !place.poemId;
+        check(await sb.from('reading_place').upsert({
+          user_id: id, tab, poem_id: cleared ? null : Number(place.poemId), slug: cleared ? null : place.slug,
+          line: cleared ? null : place.line, line_count: cleared ? null : place.of, y: cleared ? null : Math.round(place.y),
+          device: place.device || null, updated_at: new Date(place.at).toISOString(),
+        }, { onConflict: 'user_id,tab' }), 'reading place');
       },
     },
     progress: {

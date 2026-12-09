@@ -288,7 +288,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(actions).toHaveCount(0);
   });
 
-  test('2.2 returning to a poem from another tab restores its original tab and can exit the reader', async ({ page }) => {
+  test('2.2 a poem lights the tab that opened it; a tab tap leaves the reader and never lands back mid-poem', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 700 });
     await fresh(page);
     await page.goto('./journey');
@@ -302,12 +302,12 @@ test.describe('Area 2 · Reading', () => {
       await expect(journey).toBeInViewport();
     };
     await revealTabs();
-    const tonight = page.url();
     await expect(journey).toHaveAttribute('aria-current', 'location');
     await explore.tap();
     await expect(page).toHaveURL(/\/new\/explore$/);
     await journey.tap();
-    await expect(page).toHaveURL(tonight);
+    await expect(page).toHaveURL(/\/new\/journey$/); // the Journey tab's top screen, not the poem it remembered
+    await page.getByRole('link', { name: 'Enter the poem' }).tap();
     await revealTabs();
     await expect(journey).toHaveAttribute('aria-current', 'location');
     await journey.tap();

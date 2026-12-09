@@ -75,7 +75,7 @@ function VoicePicker({ voice, onClose }: { voice: string; onClose: () => void })
   };
   const group = (title: string, ar: string, list: Voice[]) => (
     <div role="radiogroup" aria-label={`${title} voices`}>
-      <p className={`reciter-group reciter-group--${title.toLowerCase()}`}>{title} · <span lang="ar" className="ar">{ar}</span></p>
+      <p className={`reciter-popover__group reciter-popover__group--${title.toLowerCase()}`}>{title} · <span lang="ar" className="ar">{ar}</span></p>
       {(all ? list : [list.find((v) => v.name === voice) ?? list[0]]).map((v) => (
         <button key={v.name} type="button" role="radio" aria-checked={voice === v.name} className="reciter-choice" onClick={() => pick(v)}>
           <span className="reciter-choice__name">{v.name}</span>

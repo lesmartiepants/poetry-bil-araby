@@ -40,6 +40,7 @@ test.describe('Area 3 · Listening', () => {
     await expect(firstVoice).toBeFocused();
     await expect(firstVoice).toHaveCSS('outline-style', 'solid');
     await expect(sheet.getByRole('radiogroup', { name: / voices$/ }).getByRole('radio')).toHaveCount(2);
+    await expect(sheet.locator('.reciter-popover__group').first()).toHaveCSS('border-top-width', '0px');
     await sheet.getByRole('button', { name: 'All voices' }).click();
     await expect(sheet.getByRole('radiogroup', { name: 'Male voices', exact: true }).getByRole('radio')).toHaveText([/Orus/, /Enceladus/, /Iapetus/]);
     await expect(sheet.getByRole('radiogroup', { name: 'Female voices', exact: true }).getByRole('radio')).toHaveText([/Sulafat/, /Zephyr/, /Autonoe/]);

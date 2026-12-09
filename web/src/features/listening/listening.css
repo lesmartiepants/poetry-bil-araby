@@ -172,21 +172,21 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.reciter-group {
+.reciter-popover__group {
   margin: 0 0 7px;
   text-align: center;
   text-transform: uppercase;
   font-size: 10px;
   letter-spacing: 0.15em;
 }
-.reciter-group .ar {
+.reciter-popover__group .ar {
   font-size: 13px;
   letter-spacing: 0;
 }
-.reciter-group--male {
+.reciter-popover__group--male {
   color: var(--voice-male);
 }
-.reciter-group--female {
+.reciter-popover__group--female {
   color: var(--voice-female);
 }
 .reciter-choice {

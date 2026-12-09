@@ -1,16 +1,15 @@
 .screen.reader {
   --reader-controls-bottom: 30px;
   --reader-mark-bottom: 46px;
-  --reader-lift-distance: calc(var(--reader-controls-bottom) - var(--tabbar-bottom) - var(--tabbar-height) - 8px);
+  --reader-lift-distance: calc(
+    var(--reader-controls-bottom) - var(--tabbar-bottom) - var(--tabbar-height) - 8px
+  );
   padding-bottom: 186px;
   min-height: calc(100dvh + 160px);
 }
-/* Leave 8px between the dock or player and the visible tab bar. */
+/* Raise the controls together when the tabs return. The arrival dock sits 8px above them. */
 .reader--end-navigation {
   --reader-tab-lift: var(--reader-lift-distance);
-}
-.reader--end-navigation,
-.reader--folded-fan {
   --reader-mark-lift: var(--reader-lift-distance);
 }
 .reader__top {
@@ -71,8 +70,8 @@
   justify-content: center;
   z-index: 25;
 }
-.reader--folded-fan .reader__fold,
-.reader--folded-fan .tabbar--reader {
+.reader--actions-open .reader__fold,
+.reader--voice-open .reader__fold {
   z-index: 42;
 }
 .reader__progress {
@@ -149,97 +148,76 @@
   font-size: 20px;
   letter-spacing: 0;
 }
-.fan-scrim {
+.reader__fold,
+.dock {
+  transition: transform 310ms var(--motion-ease);
+}
+.reader-actions-scrim {
   position: fixed;
   inset: 0;
   background: rgba(8, 12, 28, 0.62);
   z-index: 41;
   animation: fade var(--motion-base);
 }
-.fan {
-  --fan-close-bottom: 34px;
-  --fan-mark-left: 167px;
+[data-page='indigo'] .reader-actions-scrim,
+[data-page='parchment'] .reader-actions-scrim {
+  background: var(--c-scrim);
+}
+.reader-actions {
   position: fixed;
+  bottom: calc(var(--reader-mark-bottom) + 66px);
   left: 50%;
-  transform: translate(-50%, var(--reader-tab-lift, 0px));
-  bottom: 0;
-  width: 390px;
-  height: 260px;
+  translate: -50% var(--reader-mark-lift, 0px);
+  width: min(276px, calc(100vw - 24px));
+  padding: 5px 8px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  border: 1px solid var(--c-border-sheet);
+  border-radius: 22px;
+  background: var(--c-surface-2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   z-index: 42;
-  pointer-events: none;
+  transform-origin: 50% 100%;
+  transition: translate 310ms var(--motion-ease);
+  animation: reader-dock-unfold 220ms var(--motion-ease) both;
 }
-.fan--folded {
-  bottom: calc(var(--reader-mark-bottom) - var(--fan-close-bottom));
-  transform: translate(-50%, var(--reader-mark-lift, 0px));
+.reader-actions button {
+  min-width: 44px;
+  min-height: 55px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  padding: 4px 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--c-accent);
 }
-.reader--folded-fan:not(.reader--end-navigation) .fan--folded {
-  animation: fan-lift 310ms var(--motion-ease);
+.reader-actions button > span:last-child {
+  color: var(--c-text);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-@keyframes fan-lift {
-  from {
-    transform: translateX(-50%);
+.reader-actions__aa {
+  font: 500 23px/1 var(--font-serif);
+}
+@media (max-width: 270px) {
+  .reader-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 16px;
   }
 }
-.reader__fold,
-.dock,
-.fan {
-  transition: transform 310ms var(--motion-ease);
-}
-.fan__item {
-  position: absolute;
-  left: var(--fan-item-left);
-  bottom: var(--fan-item-bottom);
-  width: 56px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  pointer-events: auto;
-  animation: fan-unfold 400ms cubic-bezier(0.22, 0.28, 0.23, 1) both;
-}
-.fan__btn {
-  width: 56px;
-  height: 56px;
-  border-radius: 28px;
-  background: #1b2550;
-  border: 1px solid #3b4a85;
-  color: #e8cc8a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-.fan__label {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: #e8cc8a;
-}
-.fan__close {
-  position: absolute;
-  left: var(--fan-mark-left);
-  bottom: var(--fan-close-bottom);
-  width: 56px;
-  height: 56px;
-  border-radius: 28px;
-  background: #16151b;
-  border: 1px solid var(--c-accent-deep);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: auto;
-}
-@keyframes fan-unfold {
+@keyframes reader-dock-unfold {
   from {
-    transform: translate(
-        calc((var(--fan-mark-left) - var(--fan-item-left)) * 0.666),
-        calc((var(--fan-item-bottom) - var(--fan-close-bottom)) * 0.666)
-      )
-      scale(0.78);
     opacity: 0;
+    transform: translateY(8px) scaleX(0.18);
   }
   to {
-    transform: none;
     opacity: 1;
+    transform: none;
   }
 }
 .afterword {

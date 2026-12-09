@@ -14,7 +14,7 @@ test.describe('Area 3 · Listening', () => {
     await expect.poll(() => gapAboveTabs(dock)).toBe(8);
     await dock.getByRole('button', { name: /LISTEN/ }).click();
     const player = page.getByRole('navigation', { name: 'Now playing' });
-    await expect.poll(() => gapAboveTabs(player)).toBe(8);
+    await expect.poll(() => gapAboveTabs(player)).toBeGreaterThan(8);
     await expect(player.getByText('LINE 1 OF 4')).toBeVisible();
     await expect(page.locator('.word--now')).toHaveCount(1, { timeout: 3000 });
     await expect(player.getByText('LINE 2 OF 4')).toBeVisible({ timeout: 6000 });
@@ -36,16 +36,17 @@ test.describe('Area 3 · Listening', () => {
     await expect(sheet).toBeFocused();
     await expect(sheet).toHaveCSS('outline-style', 'none');
     await page.keyboard.press('Tab');
-    const source = sheet.getByRole('radio', { name: 'AUTO', exact: true });
-    await expect(source).toBeFocused();
-    await expect(source).toHaveCSS('outline-style', 'solid');
+    const firstVoice = sheet.getByRole('radio', { name: /Sulafat/ });
+    await expect(firstVoice).toBeFocused();
+    await expect(firstVoice).toHaveCSS('outline-style', 'solid');
+    await expect(sheet.getByRole('radiogroup', { name: / voices$/ }).getByRole('radio')).toHaveCount(2);
+    await sheet.getByRole('button', { name: 'All voices' }).click();
     await expect(sheet.getByRole('radiogroup', { name: 'Male voices', exact: true }).getByRole('radio')).toHaveText([/Orus/, /Enceladus/, /Iapetus/]);
     await expect(sheet.getByRole('radiogroup', { name: 'Female voices', exact: true }).getByRole('radio')).toHaveText([/Sulafat/, /Zephyr/, /Autonoe/]);
-    // Male voices are listed before female ones.
+    // The pair keeps its column order when the catalogue expands.
     const groups = await sheet.getByRole('radiogroup').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')).filter((n) => n?.endsWith(' voices')));
-    expect(groups).toEqual(['Male voices', 'Female voices']);
+    expect(groups).toEqual(['Female voices', 'Male voices']);
     await sheet.getByRole('radio', { name: /Enceladus/ }).click();
-    await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Voice, Enceladus', exact: true })).toBeVisible();
     // Closing the sheet pops its own history entry; let that settle before leaving the page.
     await expect.poll(() => page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null)).toBeNull();
@@ -66,8 +67,8 @@ test.describe('Area 3 · Listening', () => {
     await expect(page).toHaveURL(/voice=Sulafat&source=auto$/);
     // Picking a voice yourself replaces the link's, and the address follows.
     await page.getByRole('button', { name: 'Voice, Sulafat', exact: true }).click();
+    await page.getByRole('button', { name: 'All voices' }).click();
     await page.getByRole('dialog', { name: 'Choose a voice' }).getByRole('radio', { name: /Iapetus/ }).click();
-    await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Voice, Iapetus', exact: true })).toBeVisible();
     await expect(page).toHaveURL(/voice=Iapetus&source=auto$/);
     await expect.poll(() => page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null)).toBeNull();
@@ -109,11 +110,12 @@ test.describe('Area 3 · Listening', () => {
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
     await page.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
+    await page.getByRole('button', { name: 'All voices' }).click();
     await page.getByRole('dialog', { name: 'Choose a voice' }).getByRole('radio', { name: /Autonoe/ }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Autonoe isn’t available now. Still reciting in Orus.' })).toBeVisible();
   });
 
-  test('3.4–3.6 scrolling keeps the full listening bar and the recitation keeps going', async ({ page }) => {
+  test('3.4–3.6 scrolling keeps the compact player and the recitation keeps going', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
@@ -134,8 +136,9 @@ test.describe('Area 3 · Listening', () => {
     await expect(voice).toBeVisible();
     expect(await player.evaluate((bar) => bar.getBoundingClientRect().width)).toBe(width);
 
-    await player.getByRole('button', { name: 'More actions' }).click();
-    await expect(page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Pause' })).toBeVisible();
+    await page.getByRole('button', { name: 'Actions', exact: true }).click();
+    await expect(page.getByRole('group', { name: 'Poem actions' })).toBeVisible();
+    await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
     await page.getByRole('button', { name: 'Close actions' }).click();
     await expect(player.getByText(/LINE [2-4] OF 4/)).toBeVisible({ timeout: 6000 });
   });
@@ -146,16 +149,16 @@ test.describe('Area 3 · Listening', () => {
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /^listen$/i }).tap();
     const player = page.getByRole('navigation', { name: 'Now playing' });
-    const hint = player.getByRole('button', { name: 'Listen, save, share, and more' });
+    const hint = page.getByRole('button', { name: 'Save, share, and more' });
     await expect(player).toBeVisible();
     await expect(hint).toHaveCount(0);
     await page.mouse.move(180, 200);
     await page.mouse.wheel(0, 130);
     await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
-    await expect.poll(() => player.evaluate((bar) => window.innerHeight - bar.getBoundingClientRect().bottom)).toBe(30);
+    await expect.poll(() => player.evaluate((bar) => window.innerHeight - bar.getBoundingClientRect().bottom)).toBe(50);
     await expect(hint).toBeInViewport({ ratio: 1 });
     await hint.tap();
-    await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Poem actions' })).toBeVisible();
     await expect(hint).toHaveCount(0);
   });
 
@@ -204,6 +207,20 @@ test.describe('Area 3 · Listening', () => {
     await page.getByRole('navigation', { name: 'Now playing' }).getByRole('button', { name: 'Loading' }).click();
     await expect(page.getByRole('navigation', { name: 'Poem actions' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Now playing' })).toHaveCount(0);
+  });
+
+  test('3.14 finishing fills the ring and Replay starts at the first verse', async ({ page }) => {
+    await fresh(page);
+    await page.goto('./p/amurru');
+    await page.getByRole('button', { name: /^listen$/i }).click();
+    const player = page.getByRole('navigation', { name: 'Now playing' });
+    const replay = player.getByRole('button', { name: 'Replay' });
+    await expect(replay).toBeVisible({ timeout: 20_000 });
+    await expect(player.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+    await expect(page.locator('.verse--active')).toHaveCount(0);
+    await replay.click();
+    await expect(player.getByText('LINE 1 OF 4')).toBeVisible();
+    await expect(page.locator('.verse--active')).toHaveAttribute('data-line', '0');
   });
 
   test('3.8 the player button reads Try again and restarts the recitation', async ({ page }) => {
@@ -257,7 +274,7 @@ test.describe('Area 3 · Listening', () => {
     await expect(sheet.getByText('THE WORD')).toHaveCount(0);
     await sheet.getByRole('button', { name: 'Hear this word' }).click();
     await expect(sheet.getByRole('button', { name: 'Loading' })).toBeVisible();
-    await expect(player.getByRole('button', { name: 'Play' })).toBeVisible(); // the recitation paused, and does not resume by itself
+    await expect(player.getByRole('button', { name: 'Resume' })).toBeVisible(); // the recitation paused, and does not resume by itself
     await expect(sheet.getByRole('button', { name: 'Stop' })).toBeVisible();
     await sheet.getByRole('button', { name: 'Stop' }).click();
     await expect(sheet.getByRole('button', { name: 'Hear this word' })).toBeVisible();
@@ -265,7 +282,7 @@ test.describe('Area 3 · Listening', () => {
     await expect(sheet.getByRole('button', { name: 'Stop' })).toBeVisible();
     await page.keyboard.press('Escape'); // the dev edge tab sits over the ×
     await expect(sheet).toHaveCount(0);
-    await expect(player.getByRole('button', { name: 'Play' })).toBeVisible();
+    await expect(player.getByRole('button', { name: 'Resume' })).toBeVisible();
   });
 
   test('2.6 a word that will not play says so quietly and the button returns to play', async ({ page }) => {

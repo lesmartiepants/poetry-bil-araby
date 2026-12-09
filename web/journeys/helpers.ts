@@ -26,5 +26,5 @@ export async function openAa(page: Page) {
   await page.getByRole('navigation', { name: 'Poem actions' }).waitFor();
   await page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2));
   await page.getByRole('button', { name: 'Actions' }).click();
-  await page.getByRole('menuitem', { name: 'Aa', exact: true }).click();
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
 }

@@ -38,7 +38,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(tabs).toHaveClass(shown); // the end of the poem always shows it
   });
 
-  test('2.3 tapping the mark opens the fan and brings up the tab bar, with no overlap', async ({ page }) => {
+  test('2.3 tapping the mark opens the unfolding dock and brings up the tab bar, with no overlap', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 550 });
     await fresh(page);
     await page.goto(`./p/${TALL}?journey=${COLLECTION}&step=1`);
@@ -48,19 +48,19 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(tabs).not.toHaveClass(shown);
     await page.getByRole('button', { name: 'Actions' }).click();
     await expect(tabs).toHaveClass(shown);
-    const menu = page.getByRole('menu', { name: 'Actions' });
-    await expect(menu.getByRole('menuitem', { name: 'Aa', exact: true })).toBeVisible();
-    await expect(menu.getByRole('menuitem', { name: 'Text' })).toHaveCount(0);
-    await page.waitForTimeout(500); // the fan and the bar settle
+    const menu = page.getByRole('group', { name: 'Poem actions' });
+    await expect(menu.getByRole('button', { name: 'Text', exact: true })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Listen' })).toHaveCount(0);
+    await page.waitForTimeout(500); // the dock and the bar settle
     const bar = (await tabs.boundingBox())!;
-    const items = menu.locator('.fan__item, .fan__close');
+    const items = menu.getByRole('button');
     const n = await items.count();
-    expect(n).toBe(5); // the folded mark is itself the fan's centre
+    expect(n).toBe(4);
     for (let i = 0; i < n; i++) {
       const b = (await items.nth(i).boundingBox())!;
-      expect(b.y + b.height, `fan item ${i} sits above the tab bar`).toBeLessThanOrEqual(bar.y);
+      expect(b.y + b.height, `dock action ${i} sits above the tab bar`).toBeLessThanOrEqual(bar.y);
     }
-    // The bar stays the way out while the fan is open, and after it closes, until the next scroll down.
+    // The bar stays the way out while the dock is open, and after it closes, until the next scroll down.
     await expect(tabs.getByRole('link', { name: 'Library' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
@@ -142,8 +142,8 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     const line = await player.getByText(/LINE \d OF 4/).textContent();
     await page.waitForTimeout(1200);
     await expect(player.getByText(line!)).toBeVisible(); // paused: it does not advance
-    await expect(player.getByRole('button', { name: 'Play' })).toBeVisible();
-    await player.getByRole('button', { name: 'Play' }).click();
+    await expect(player.getByRole('button', { name: 'Resume' })).toBeVisible();
+    await player.getByRole('button', { name: 'Resume' }).click();
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible({ timeout: 5000 });
     // Opening a different poem forgets it.
     await page.goto('./p/araka');

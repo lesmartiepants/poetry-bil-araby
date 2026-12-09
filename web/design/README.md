@@ -6,7 +6,7 @@ The full design refresh made in Claude Design: brand, pattern library, the app f
 
 Open `index.html` in any browser. It is a single self-contained file with no build step and no server.
 
-- The tabs at the top switch between the four pages: **Brand · final**, **Pattern library · by region**, **App flow** and **Archive**.
+- The tabs at the top switch between **Brand · final**, **Pattern library · by region**, **App flow** and **Archive**.
 - Drag to pan, use the **+ / −** buttons (or ctrl/⌘ + scroll) to zoom, and **FIT** to reset.
 - Click any frame to open it full size; use the arrows or ← → keys to step through frames, and Esc to close.
 - Link to a page directly with a hash, for example `index.html#bottom` for the App flow.
@@ -31,6 +31,7 @@ Fonts load from Google Fonts, so text renders in the brand typefaces when you ar
 - **Pattern library · by region:** a read-me card, then every pattern grouped by where its craft comes from (Andalusia and the Maghreb, Persia, Anatolia, Iraq, Syria, Egypt, Yemen). Frames are coded by region (AN, PE, AT, IQ, SY, EG, YE).
 - **App flow (ReDesign2):** every screen, laid out in version bands: **V1** (shell and developer panel, reading, listening, Explore, poet pages, You first build), **V2** (keep and lists, share, Library), **V3** (the guide's doors, saved collections, journey and first run, collections, search, You) and **Later** (delete account and the deferred list). Each screen is numbered N.x, where N is a feature area that never changes (1 Shell · 2 Reading · 3 Listening · 4 Explore · 5 Poet pages · 6 Keep and lists · 7 Share · 8 Library · 9 Journey and first run · 10 Collections · 11 Search · 12 You); a later version continues its area's numbers (Reading is 2.1–2.16 in V1, 2.17–2.18 in V3). Errors and loading states sit in the band of the area they belong to. Gray notes under each screen say where it comes from and where each tap goes. What gets built from these frames is in `docs/redesign2/BUILD-SPEC.md`.
 - **Archive:** earlier rounds and options kept for reference.
+- The reader controls for #843 are in **App flow**, under Reading and Listening. The previous controls are grouped under **Superseded reader controls · #843** in **Archive**.
 
 ## Bringing it back into Claude for more iteration
 

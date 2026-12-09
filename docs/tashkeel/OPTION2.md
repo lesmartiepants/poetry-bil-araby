@@ -121,7 +121,7 @@ Poem 55018 is now unchanged (النِّسَاءِ is kept). The others:
 | 77780 | وَأَثْلَاثُهَا السُّفْلَى بُرَادِي سَاحِلٍ | وَأَثْلَاثُهَا السُّفْلَى بُرَادِيُّ سَاحِلٍ |
 | 57085 | أَزَمَّتْ عَلَّيْهِ وَلا الدُّموعُ غِزَارُ | أَزمَتْ عَلَيْهِ وَلا الدُّموعُ غِزَارُ |
 
-In every line the sun-letter shadda (النَّهَارِ, الطَّعْنَةُ aside, الدُّمُوعُ, السِّرِّ) is untouched by the exemption. The changes around it come from the source.
+In every line the sun-letter shadda (النَّهَارِ, السِّرِّ) is untouched by the exemption. The changes around it come from the source.
 
 ## Judgment calls
 

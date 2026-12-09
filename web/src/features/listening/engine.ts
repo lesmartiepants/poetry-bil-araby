@@ -10,6 +10,7 @@ import type { Poem, RecitationSource } from '@core/types';
 import { DEFAULT_VOICE } from '@core/voices';
 import { openLiveStream, unlockAudio, type LiveStream } from './liveStream';
 import { liveCuePosition, type LiveCue } from '@core/logic/liveCues';
+import { fillWordStarts } from '@core/logic/cueFill';
 
 const WORD_MS = 420;
 const BREATH_MS = 900; // pauseLines: the rest after each bayt
@@ -75,8 +76,11 @@ async function loadFile(poem: Poem, voice: string, mode: RecitationSource, start
     throw error;
   }
   if (loaded) URL.revokeObjectURL(loaded.objectUrl);
-  const wordStarts = cues?.wordStarts?.map((line, index) =>
+  const matched = cues?.wordStarts?.map((line, index) =>
     line.length === words(poem.lines[index]?.ar ?? '').length ? line : []);
+  // A word the aligner could not place would never glow, with the line holding the previous word around it: infer its
+  // start from its neighbours instead (known cues are never moved).
+  const wordStarts = matched && fillWordStarts(matched, poem.lines.map((l) => l.ar), starts, a.duration);
   loaded = { poemId: poem.id, voice, mode, starts, wordStarts, liveCues: cues?.liveCues, objectUrl };
 }
 

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word gloss · The Root</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Cormorant+Garamond:ital,wght@0,500;1,500&amp;family=Josefin+Sans:ital,wght@0,400;0,600;1,600&amp;display=swap">
+  <style>
+    :root {
+      color-scheme: dark;
+      --surface: #16151b;
+      --card: #1d1b22;
+      --border: #2e2a25;
+      --ink: #f2eee6;
+      --muted: #a8a296;
+      --gold: #d4b36a;
+      --teal: #7fc4ac;
+      --lavender: #a9b2e6;
+      --arabic: Amiri, serif;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0a0a0d; color: var(--ink); font: 400 15px 'Josefin Sans', sans-serif; }
+    .sheet { width: min(100%, 390px); margin: 22px auto 0; padding: 10px 16px 24px; background: var(--surface); border: 1px solid var(--border); border-bottom: 0; border-radius: 24px 24px 0 0; }
+    .grip { display: block; margin: 0 auto; width: 40px; height: 4px; background: #3a3630; border-radius: 2px; }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+    .word { font: 700 29px/1.7 var(--arabic); color: var(--gold); }
+    .actions { display: flex; align-items: center; gap: 4px; }
+    .action { display: grid; width: 44px; height: 44px; place-items: center; color: var(--muted); }
+    .play { border: 1px solid #8c7440; border-radius: 50%; color: var(--gold); }
+    .translation { margin: 8px 0 0; font: italic 500 36px/1.05 var(--serif); }
+    .transliteration { margin: 0; color: var(--muted); font: italic 600 14px/1.4 'Josefin Sans', sans-serif; }
+    .context { margin: 20px 0 12px; }
+    .label { margin: 0; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.35; letter-spacing: .15em; text-transform: uppercase; }
+    .context p { margin: 6px 0 0; font: 500 21px/1.4 var(--serif); }
+    .root { border-top: 1px solid var(--border); }
+    summary { display: flex; align-items: center; gap: 12px; min-height: 48px; list-style: none; font-weight: 600; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    summary:focus-visible { outline: 1px solid var(--gold); }
+    .root-preview { color: var(--gold); font: 400 20px/1.5 var(--arabic); letter-spacing: 3px; }
+    .chevron { margin-left: auto; color: var(--muted); }
+    details[open] .chevron { transform: rotate(180deg); }
+    .ladder { margin: 4px 0 0; padding: 5px 14px 12px; list-style: none; background: var(--card); border-radius: 17px; }
+    .step { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+    .step-label { color: var(--muted); font-size: 11px; line-height: 1.3; letter-spacing: .12em; }
+    .step-meaning { grid-column: 1; font-size: 14px; font-weight: 600; line-height: 1.35; }
+    .step-ar { grid-row: 1 / 3; grid-column: 2; color: var(--gold); font: 400 26px/1.5 var(--arabic); white-space: nowrap; }
+    .root-letters { letter-spacing: 6px; }
+    .pattern { font: 700 14px/1.1 var(--arabic); }
+    .pattern, .addition { color: var(--teal); }
+    .affix { color: var(--lavender); }
+    .selected { margin: 8px -6px 0; padding: 8px 10px; border: 0; border-radius: 12px; background: rgb(226 190 110 / 10%); }
+    .senses { margin-top: 16px; }
+    .senses p { margin: 5px 0 0; color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main class="sheet" aria-label="Word gloss mock">
+    <span class="grip" aria-hidden="true"></span>
+    <header>
+      <div class="header">
+        <div>
+          <span class="word" lang="ar" dir="rtl">لِلْمُسْتَنْبِحِ</span>
+          <p class="transliteration">lil-mustanbiḥi</p>
+        </div>
+        <div class="actions" aria-hidden="true">
+          <span class="action play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="action"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></span>
+        </div>
+      </div>
+      <h1 class="translation">to the night caller</h1>
+    </header>
+
+    <section class="context" aria-labelledby="context-label">
+      <h2 class="label" id="context-label">In this line</h2>
+      <p>The lost traveller who barks into the dark so the camp dogs answer and lead him to a fire and a meal.</p>
+    </section>
+
+    <details class="root" open>
+      <summary>
+        <span class="root-preview" lang="ar" dir="rtl">ن ب ح</span>
+        <span>The Root</span>
+        <svg class="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <ol class="ladder">
+        <li class="step">
+          <span class="step-label">ROOT</span>
+          <span class="step-ar root-letters" lang="ar" dir="rtl">ن ب ح</span>
+          <span class="step-meaning">barking</span>
+        </li>
+        <li class="step">
+          <span class="step-label">BASE VERB <bdi class="pattern" lang="ar" dir="rtl">فَعَلَ</bdi></span>
+          <span class="step-ar" lang="ar" dir="rtl">نَبَحَ</span>
+          <span class="step-meaning">it barked</span>
+        </li>
+        <li class="step">
+          <span class="step-label">FORM X <bdi class="pattern" lang="ar" dir="rtl">اِسْتَفْعَلَ</bdi> · BRING ABOUT</span>
+          <span class="step-ar" lang="ar" dir="rtl"><span class="addition">اِسْتَـ</span><span>ـنْبَحَ</span></span>
+          <span class="step-meaning">made the dogs bark</span>
+        </li>
+        <li class="step">
+          <span class="step-label">THE ONE WHO DOES IT <bdi class="pattern" lang="ar" dir="rtl">مُسْتَفْعِل</bdi></span>
+          <span class="step-ar" lang="ar" dir="rtl"><span class="addition">مُسْتَـ</span><span>ـنْبِح</span></span>
+          <span class="step-meaning">one who makes dogs bark</span>
+        </li>
+        <li class="step selected">
+          <span class="step-label">+ <span class="affix">LI-</span> TO · <span class="affix">AL-</span> THE</span>
+          <span class="step-ar" lang="ar" dir="rtl"><span class="affix">لِلْـ</span><span class="addition">ـمُسْتَـ</span><span>ـنْبِحِ</span></span>
+          <span class="step-meaning">to the night caller</span>
+        </li>
+      </ol>
+    </details>
+
+    <section class="senses" aria-labelledby="senses-label">
+      <h2 class="label" id="senses-label">Also means</h2>
+      <p>Anyone who calls out for help or hospitality at night.</p>
+    </section>
+  </main>
+</body>
+</html>

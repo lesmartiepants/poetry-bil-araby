@@ -87,7 +87,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
   test('9.7 an old /journey/:slug/done/:n link redirects to that step’s poem', async ({ page }) => {
     await fresh(page);
     await page.goto('./journey/your-first-seven/done/2');
-    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=2$/);
+    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=2&voice=Orus&source=auto$/);
     await expect(page.getByTestId('reader')).toBeVisible();
   });
 
@@ -185,7 +185,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     const box = (await offer.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
     await offer.getByRole('button', { name: /^Continue reading I pass by the dwellings, line \d of 4$/ }).click();
-    await expect(page).toHaveURL(/\/p\/amurru$/);
+    await expect(page).toHaveURL(/\/p\/amurru\?voice=Orus&source=auto$/);
     await expect(page.getByTestId('tabbar').locator('[aria-current]')).toHaveAttribute('aria-label', 'Journey');
     await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeGreaterThan(80);
     expect(await slotOf(page, 'journey')).toMatchObject({ poemId: '87201' }); // the offer stays while reading; leaving saves over it
@@ -240,7 +240,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(hero.getByText('You stopped at line 3 of 4')).toBeVisible();
     await expect(hero.getByRole('progressbar', { name: 'Poem progress' })).toHaveAttribute('aria-valuenow', '3');
     await hero.getByRole('button', { name: 'START OVER' }).click();
-    await expect(page).toHaveURL(/\/p\/amurru$/);
+    await expect(page).toHaveURL(/\/p\/amurru\?voice=Orus&source=auto$/);
     await expect(page.getByTestId('tabbar').locator('[aria-current]')).toHaveAttribute('aria-label', 'Library');
     expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(0);
     expect(await slotOf(page, 'library')).toMatchObject({ poemId: '87201' }); // only × removes an offer
@@ -250,7 +250,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await fresh(page, seeded());
     await page.goto('./explore');
     await strip(page).locator('.continue-strip__go').click(); // by position: the disc is aria-hidden, so a role click would miss a dead target
-    await expect(page).toHaveURL(/\/p\/amurru$/);
+    await expect(page).toHaveURL(/\/p\/amurru\?voice=Orus&source=auto$/);
     await expect(page.getByTestId('tabbar').locator('[aria-current]')).toHaveAttribute('aria-label', 'Explore');
   });
 
@@ -274,7 +274,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await fresh(page, seeded({ library: PLACE }));
     await page.goto('./library?tab=poems');
     await page.locator('.continue-hero').getByRole('button', { name: /^Continue reading/ }).click();
-    await expect(page).toHaveURL(/\/p\/amurru$/);
+    await expect(page).toHaveURL(/\/p\/amurru\?voice=Orus&source=auto$/);
     await expect(page.getByTestId('tabbar').locator('[aria-current]')).toHaveAttribute('aria-label', 'Library');
   });
 
@@ -284,7 +284,13 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await page.goto('./explore');
     await page.goto('./p/amurru'); // a poem opened directly belongs to Explore
     await page.waitForFunction(() => document.documentElement.scrollHeight - innerHeight > 150);
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    // Scroll to the true bottom: the end of the poem grows once its doors load, so wait until the page stops growing.
+    let height = 0;
+    await expect.poll(async () => {
+      const before = height;
+      height = await page.evaluate(() => { window.scrollTo(0, document.documentElement.scrollHeight); return document.documentElement.scrollHeight; });
+      return height === before;
+    }, { intervals: [400] }).toBe(true);
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
     await mainTab(page, 'Explore').click();
     await expect(page).toHaveURL(/\/new\/explore$/);
@@ -370,7 +376,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     const offer = strip(page);
     await expect(offer.getByText('CONTINUE · LINE 3 OF 4')).toBeVisible();
     await offer.getByRole('button', { name: /^Continue reading/ }).click();
-    await expect(page).toHaveURL(/\/p\/amurru$/);
+    await expect(page).toHaveURL(/\/p\/amurru\?voice=Orus&source=auto$/);
     const verse = page.locator('.verse').nth(2);
     await expect(verse).toBeVisible();
     // Back where it was read, about halfway down (not at the top, which would skip the verses read above it).

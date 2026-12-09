@@ -65,67 +65,67 @@ test.describe('@live V1 against the real API', () => {
     await expect(insights.getByText('The eighth fixture poet appears in the test reader.')).toBeVisible();
   });
 
-  test('@live 2.6 the word sheet accepts partial glosses and only retries on request', async ({ page }) => {
+  test('@live 2.6 details load without expanding the root and only retry on request', async ({ page }) => {
     await fresh(page);
-    let showMeaning = () => {};
-    const pendingMeaning = new Promise<void>((resolve) => { showMeaning = resolve; });
-    let showDetails = () => {};
-    const pendingDetails = new Promise<void>((resolve) => { showDetails = resolve; });
-    let lookups = 0;
+    let releaseDetails = () => {};
+    const pendingDetails = new Promise<void>((resolve) => { releaseDetails = resolve; });
     let detailLookups = 0;
     await page.route((url) => url.pathname.endsWith('/poems/24/ai') && url.searchParams.get('kind') === 'gloss', async (route) => {
       const params = new URL(route.request().url()).searchParams;
       const word = params.get('word');
       if (params.get('details') === '1') {
         detailLookups++;
-        await pendingDetails;
-        await route.fulfill({ json: { meaning: 'The poet invites his companions to weep.' } });
-        return;
-      }
-      if (word === '0') {
-        await route.fulfill({ json: { meaning: 'A saved meaning without grammar.', cached: true } });
-      } else {
-        lookups++;
-        if (lookups === 1) {
-          await pendingMeaning;
-          await route.fulfill({ status: 503, json: { error: 'AI text unavailable' } });
-        } else {
-          await route.fulfill({ json: { translation: 'a contextual phrase' } });
+        if (detailLookups === 1) {
+          await pendingDetails;
+          return route.fulfill({ status: 503, json: { error: 'AI text unavailable' } });
         }
+        return route.fulfill({ json: {
+          meaning: 'The poet invites his companions to weep.', root: 'ب ك ي', family: [{ ar: 'بُكَاء', en: 'weeping' }],
+          otherSenses: 'It can also mean to lament.',
+        } });
       }
+      if (word === '0') return route.fulfill({ json: { translation: 'a saved gloss', translit: 'saved sounds', meaning: 'Saved contextual meaning.', root: 'ق و ل', cached: true } });
+      if (word === '2') return route.fulfill({ json: { translation: 'then', meaning: 'A particle linking the two parts.', otherSenses: 'It can also mark a consequence.' } });
+      return route.fulfill({ json: { translation: 'a contextual phrase' } });
     });
     await page.goto('./p/24');
     const words = page.locator("[data-line='0'] [data-word]");
     const sheet = page.getByRole('dialog', { name: 'Word meaning' });
     await words.nth(0).click();
-    await expect(sheet.getByText('A saved meaning without grammar.')).toBeVisible();
-    await expect(sheet.getByRole('button', { name: /How it’s built/ })).toHaveAttribute('aria-expanded', 'false');
+    await expect(sheet.getByText('Saved contextual meaning.')).toBeVisible();
+    await expect(sheet.locator('.gloss__word .gloss__translit')).toHaveText('saved sounds');
+    expect(detailLookups).toBe(0);
     await sheet.getByRole('button', { name: 'Close' }).click();
 
+    await words.nth(1).click();
+    const translation = sheet.getByRole('heading', { name: 'a contextual phrase' });
     try {
-      const tapped = await words.nth(1).textContent();
-      await words.nth(1).click();
-      await expect(sheet.locator('.gloss__ar')).toHaveText(tapped ?? '');
-      await expect(sheet.getByRole('button', { name: 'Hear this word' })).toBeVisible();
-      await expect(sheet.getByRole('heading')).toHaveCount(0);
-    } finally {
-      showMeaning();
-    }
-    await expect(sheet.getByText('The meaning didn’t load.')).toBeVisible();
-    expect(lookups).toBe(1);
-    await sheet.getByRole('button', { name: /try again/i }).click();
-    await expect(sheet.getByRole('heading', { name: 'a contextual phrase' })).toBeVisible();
-    expect(lookups).toBe(2);
-    expect(detailLookups).toBe(0);
-    try {
-      await sheet.getByRole('button', { name: /How it’s built/ }).click();
+      await expect(translation).toBeVisible();
       await expect(sheet.getByRole('status', { name: 'Loading word details' })).toBeVisible();
-      await expect(sheet.getByRole('heading', { name: 'a contextual phrase' })).toBeVisible();
+      await expect(sheet.getByRole('button', { name: 'Hear this word' })).toBeVisible();
     } finally {
-      showDetails();
+      releaseDetails();
     }
-    await expect(sheet.getByText('The poet invites his companions to weep.')).toBeVisible();
+    await expect(sheet.getByText('The word details didn’t load.')).toBeVisible();
+    await expect(translation).toBeVisible();
     expect(detailLookups).toBe(1);
+    await sheet.getByRole('button', { name: /try again/i }).click();
+    await expect(sheet.getByText('The poet invites his companions to weep.')).toBeVisible();
+    const fold = sheet.getByRole('button', { name: /Explore the Root/ });
+    await expect(fold).toHaveAttribute('aria-expanded', 'false');
+    await expect(sheet.getByText('It can also mean to lament.')).toBeVisible();
+    await fold.click();
+    await expect(sheet.locator('.gloss__tile')).toHaveCount(2);
+    await fold.click();
+    await expect(sheet.getByText('The poet invites his companions to weep.')).toBeVisible();
+    await expect(sheet.getByText('It can also mean to lament.')).toBeVisible();
+    expect(detailLookups).toBe(2);
+    await sheet.getByRole('button', { name: 'Close' }).click();
+    await words.nth(2).click();
+    await expect(sheet.getByText('A particle linking the two parts.')).toBeVisible();
+    await expect(sheet.getByText('It can also mark a consequence.')).toBeVisible();
+    await expect(fold).toHaveCount(0);
+    expect(detailLookups).toBe(2);
   });
 
   test('@live 2.17 with the guide live, every poem ends with three doors that have reasons', async ({ page }) => {
@@ -137,7 +137,7 @@ test.describe('@live V1 against the real API', () => {
     await expect(doors.locator('.door-card__connection')).toHaveCount(3);
     await expect(doors.locator('.door-card__poet')).toHaveCount(3);
     await doors.first().click();
-    await expect(page).not.toHaveURL(/\/p\/24$/);
+    await expect(page).not.toHaveURL(/\/p\/24(\?|$)/);
   });
 
   test('@live 2.11 an unknown poem id says the link leads nowhere', async ({ page }) => {

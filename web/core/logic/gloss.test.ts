@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { glossTranslation } from './gloss';
+import { glossTranslation, glossTransliteration } from './gloss';
 
 describe('glossTranslation', () => {
   it('uses the translation when the gloss has one', () => {
@@ -11,5 +11,12 @@ describe('glossTranslation', () => {
   });
   it('is never empty', () => {
     expect(glossTranslation({ translit: '' })).toBe('Meaning');
+  });
+});
+
+describe('glossTransliteration', () => {
+  it('prefers saved transliteration and separates a clearly marked article in the fallback', () => {
+    expect(glossTransliteration('الْمَوْتِ', ' al-mawti ')).toBe('al-mawti');
+    expect(glossTransliteration('الْمَوْتِ')).toBe('al-mawti');
   });
 });

@@ -18,15 +18,20 @@
 //   - THIS: FastConformer-Quran int8: median 53 ms (p90 167), 95.8% within 200 ms, 100% coverage, 80 ms frames, 175 MB
 //     model, RTF 0.011 on one thread (Mac), 411 MB peak with 5 s chunks in Python.
 //
-// FALLBACK. Local comes first. If the model is missing, the run throws or exceeds RECITATION_ALIGNER_LOCAL_TIMEOUT_MS
-// (120 s), or the cues fail validCues or cover under 85% of the words, server/word-alignment.js calls Gemini 3.5
+// FALLBACK. Local comes first. If the model is missing, the run throws or exceeds its timeout
+// (60 s + 0.6 s per audio second, or RECITATION_ALIGNER_LOCAL_TIMEOUT_MS), or the cues fail validCues or cover under 85% of the words, or the take's estimated memory is over ALIGN_MEMORY_BUDGET_MB, server/word-alignment.js calls Gemini 3.5
 // Transcribe (server/word-alignment-gemini.js, stored as `gemini-transcribe-v1`; sweeps later upgrade those rows to
 // FastConformer). That call spends the daily TTS budget. RECITATION_ALIGNER=local|gemini|worker|off picks the engine.
+//
+// LENGTH. No fixed cap. Memory is kept flat: 16-bit PCM, ~5 s windows whose features are dropped after use, only the
+// log-prob columns the transcript can use are kept (emissions), and the Viterbi backpointers are packed to 2 bits.
+// server/word-alignment-budget.js estimates the rest from (frames x CTC states) and alignLocal refuses a take that does
+// not fit ALIGN_MEMORY_BUDGET_MB, so server/word-alignment.js can hand it to Gemini instead.
 //
 // PIPELINE. m4a -> ffmpeg-static -> 16 kHz mono -> NeMo log-mel front end (numpy port, below) -> ONNX in ~5 s windows with
 // 2 s of context each side, one lazily created session (intraOpNumThreads 1), released after RECITATION_ALIGNER_IDLE_MS
 // of silence -> CTC Viterbi forced alignment of the words' BPE pieces -> `{ version, textHash, lineStarts, wordStarts }`.
-import { execFile } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -34,16 +39,12 @@ import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
 import { setImmediate as yieldLoop } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 import { ffmpegPath } from './recitation.js';
 import { textHash, validCues } from './word-alignment-cues.js';
-
-const run = promisify(execFile);
+import { estimateLocalMemoryMB, FRAME_SEC, memoryBudgetMB } from './word-alignment-budget.js';
 
 export const LOCAL_VERSION = 'fc-quran-int8-v1';
-const MAX_SECONDS = 180;
 const SR = 16_000;
-const FRAME_SEC = 0.08; // the encoder subsamples 8x: one output frame per 80 ms
 const FRAME_SAMPLES = 1280;
 const BLANK = 1024;
 const N_FFT = 512;
@@ -135,14 +136,23 @@ function fft(re, im, { cos, sin, rev }) {
 }
 
 /** NeMo preprocessor: pre-emphasis 0.97, 512-point STFT (25 ms Hann, 10 ms hop), 80 slaney mels, log, per-feature normalisation. Returns (80, T) row-major. */
+const scratch = {
+  emphasised: new Float64Array(0),
+  mel: new Float64Array(0),
+  out: new Float32Array(0),
+};
+const grown = (array, size) => (array.length >= size ? array : new array.constructor(size));
 export function features(wave) {
   frontEnd ??= buildFrontEnd();
   const n = wave.length;
-  const emphasised = new Float64Array(n);
+  // Scratch arrays are reused window after window: fresh ones per window were the bulk of the RSS growth on long takes.
+  scratch.emphasised = grown(scratch.emphasised, n);
+  const emphasised = scratch.emphasised;
   if (n) emphasised[0] = wave[0];
   for (let i = 1; i < n; i++) emphasised[i] = wave[i] - 0.97 * wave[i - 1];
   const T = 1 + Math.floor((n + 512 - N_FFT) / HOP);
-  const mel = new Float64Array(T * N_MELS);
+  scratch.mel = grown(scratch.mel, T * N_MELS);
+  const mel = scratch.mel;
   const re = new Float64Array(N_FFT);
   const im = new Float64Array(N_FFT);
   const power = new Float64Array(N_FFT / 2 + 1);
@@ -162,7 +172,8 @@ export function features(wave) {
       mel[t * N_MELS + m] = Math.log(sum + 2 ** -24);
     }
   }
-  const out = new Float32Array(N_MELS * T);
+  scratch.out = grown(scratch.out, N_MELS * T);
+  const out = scratch.out.subarray(0, N_MELS * T);
   for (let m = 0; m < N_MELS; m++) {
     let mean = 0;
     for (let t = 0; t < T; t++) mean += mel[t * N_MELS + m];
@@ -225,45 +236,59 @@ export async function releaseAlignerModel() {
   if (pending) await (await pending.catch(() => null))?.release?.();
 }
 
-async function logProbs(session, wave) {
+let waveScratch = new Float32Array(0);
+/** Run one window and hand its log-prob rows to `consume(data, frames, vocab)` before the native output is freed. */
+async function logProbs(session, pcm, consume) {
+  waveScratch = grown(waveScratch, pcm.length);
+  const wave = waveScratch.subarray(0, pcm.length);
+  for (let i = 0; i < pcm.length; i++) wave[i] = pcm[i] / 32768;
   const { data, frames } = features(wave);
   const out = await session.run({
     audio_signal: new ort.Tensor('float32', data, [1, N_MELS, frames]),
     length: new ort.Tensor('int64', BigInt64Array.from([BigInt(frames)]), [1]),
   });
-  const lp = out.logprobs;
-  return { data: lp.data, frames: lp.dims[1], vocab: lp.dims[2] };
+  try {
+    const lp = out.logprobs;
+    return consume(lp.data, lp.dims[1], lp.dims[2]);
+  } finally {
+    for (const tensor of Object.values(out)) tensor.dispose?.();
+  }
 }
 
-/** Log-probs for the whole take, in ~5 s windows with 2 s of context so memory stays flat. Returns one Float32Array per window slice. */
-async function emissions(session, wave) {
-  if (wave.length <= 9 * SR) {
-    const lp = await logProbs(session, wave);
-    return { data: lp.data, frames: lp.frames, vocab: lp.vocab };
-  }
-  const parts = [];
-  let vocab = 0;
+/**
+ * Log-probs for the whole take, in ~5 s windows with 2 s of context so memory stays flat. Each window is reduced at once to
+ * the `columns` the transcript can use (its tokens and the blank, in that order), so the full 1025-wide rows never pile up.
+ */
+async function emissions(session, pcm, columns) {
+  const K = columns.length;
+  const total = Math.floor(pcm.length / FRAME_SAMPLES) + 2;
+  const data = new Float32Array(total * K);
   let frames = 0;
-  for (let s = 0; s < wave.length; s += CORE) {
-    const l = Math.max(0, s - CONTEXT);
-    const r = Math.min(wave.length, s + CORE + CONTEXT);
-    const lp = await logProbs(session, wave.subarray(l, r));
-    vocab = lp.vocab;
-    const skip = Math.floor((s - l) / FRAME_SAMPLES);
-    let n = Math.floor(Math.min(CORE, wave.length - s) / FRAME_SAMPLES);
-    if (wave.length - s < CORE) n += 1;
-    n = Math.max(1, Math.min(n, lp.frames - skip));
-    parts.push(lp.data.subarray(skip * vocab, (skip + n) * vocab));
+  const take = (skip, want) => (lpData, lpFrames, vocab) => {
+    const n = Math.max(1, Math.min(want, lpFrames - skip));
+    for (let f = 0; f < n; f++) {
+      const row = (skip + f) * vocab;
+      const at = (frames + f) * K;
+      for (let k = 0; k < K; k++) data[at + k] = lpData[row + columns[k]];
+    }
     frames += n;
+  };
+  if (pcm.length <= 9 * SR) {
+    await logProbs(session, pcm, (lpData, lpFrames, vocab) =>
+      take(0, lpFrames)(lpData, lpFrames, vocab)
+    );
+    return { data: data.subarray(0, frames * K), frames, vocab: K };
+  }
+  for (let s = 0; s < pcm.length; s += CORE) {
+    const l = Math.max(0, s - CONTEXT);
+    const r = Math.min(pcm.length, s + CORE + CONTEXT);
+    const skip = Math.floor((s - l) / FRAME_SAMPLES);
+    let n = Math.floor(Math.min(CORE, pcm.length - s) / FRAME_SAMPLES);
+    if (pcm.length - s < CORE) n += 1;
+    await logProbs(session, pcm.subarray(l, r), take(skip, n));
     await yieldLoop(); // keep /api/health responsive between windows
   }
-  const data = new Float32Array(frames * vocab);
-  let at = 0;
-  for (const part of parts) {
-    data.set(part, at);
-    at += part.length;
-  }
-  return { data, frames, vocab };
+  return { data: data.subarray(0, frames * K), frames, vocab: K };
 }
 
 // ── Text to pieces, CTC Viterbi ─────────────────────────────────────────────
@@ -301,17 +326,21 @@ export function pieces(word) {
   return out.reverse();
 }
 
-/** Standard CTC Viterbi. Returns, for each target token, the first frame it occupies. */
-export function ctcFirstFrames({ data, frames: T, vocab }, target) {
+/**
+ * Standard CTC Viterbi. Returns, for each target token, the first frame it occupies. `blank` is the blank's column in
+ * `data` (the full vocabulary by default; emissions() passes a compact one). The backpointers (stay, +1, +2) take 2 bits
+ * each, so the trellis costs T*S/4 bytes rather than T*S.
+ */
+export function ctcFirstFrames({ data, frames: T, vocab }, target, blank = BLANK) {
   const L = target.length;
   const S = 2 * L + 1;
   const NEG = -1e30;
-  const label = (s) => (s % 2 ? target[(s - 1) >> 1] : BLANK);
+  const label = (s) => (s % 2 ? target[(s - 1) >> 1] : blank);
   const canSkip = (s) => s % 2 === 1 && s >= 3 && target[(s - 1) >> 1] !== target[(s - 3) >> 1];
   let dp = new Float64Array(S).fill(NEG);
   let next = new Float64Array(S);
-  const back = new Uint8Array(T * S); // 0 stay, 1 from s-1, 2 from s-2
-  dp[0] = data[BLANK];
+  const back = new Uint8Array(Math.ceil((T * S) / 4)); // 0 stay, 1 from s-1, 2 from s-2
+  dp[0] = data[blank];
   if (S > 1) dp[1] = data[label(1)];
   for (let t = 1; t < T; t++) {
     const row = t * vocab;
@@ -327,7 +356,10 @@ export function ctcFirstFrames({ data, frames: T, vocab }, target) {
         arg = 2;
       }
       next[s] = bestScore + data[row + label(s)];
-      back[t * S + s] = arg;
+      if (arg) {
+        const at = t * S + s;
+        back[at >> 2] |= arg << ((at & 3) << 1);
+      }
     }
     [dp, next] = [next, dp];
   }
@@ -335,19 +367,25 @@ export function ctcFirstFrames({ data, frames: T, vocab }, target) {
   const first = new Array(L).fill(-1);
   for (let t = T - 1; t >= 0; t--) {
     if (s % 2 === 1) first[(s - 1) >> 1] = t; // walking backwards: the last assignment is the earliest frame
-    s -= back[t * S + s];
+    const at = t * S + s;
+    s -= (back[at >> 2] >> ((at & 3) << 1)) & 3;
   }
   return first;
 }
 
 // ── Public ──────────────────────────────────────────────────────────────────
 
-async function decode16k(audio) {
+/** Streamed ffmpeg decode into one preallocated Int16Array (no stdout Buffer of the whole take, no Float32 copy). */
+async function decode16k(audio, seconds) {
   const dir = await mkdtemp(join(tmpdir(), 'align-'));
   try {
     const src = join(dir, 'in.m4a');
     await writeFile(src, audio);
-    const { stdout } = await run(
+    const capacity = Math.ceil((seconds + 1) * SR);
+    const pcm = new Int16Array(capacity);
+    let n = 0;
+    let odd = -1;
+    const child = spawn(
       await ffmpegPath(),
       [
         '-v',
@@ -355,7 +393,7 @@ async function decode16k(audio) {
         '-i',
         src,
         '-t',
-        String(MAX_SECONDS + 1),
+        String(seconds + 1),
         '-ac',
         '1',
         '-ar',
@@ -364,26 +402,34 @@ async function decode16k(audio) {
         's16le',
         'pipe:1',
       ],
-      { encoding: 'buffer', timeout: 30_000, maxBuffer: (MAX_SECONDS + 2) * SR * 2 }
+      { stdio: ['ignore', 'pipe', 'pipe'] }
     );
-    const wave = new Float32Array(Math.floor(stdout.length / 2));
-    for (let i = 0; i < wave.length; i++) wave[i] = stdout.readInt16LE(i * 2) / 32768;
-    return wave;
+    let stderr = '';
+    child.stderr.on('data', (c) => (stderr = (stderr + c).slice(-500)));
+    child.stdout.on('data', (chunk) => {
+      let i = 0;
+      if (odd >= 0 && chunk.length) {
+        if (n < capacity) pcm[n++] = (((chunk[0] << 8) | odd) << 16) >> 16;
+        odd = -1;
+        i = 1;
+      }
+      for (; i + 1 < chunk.length && n < capacity; i += 2) pcm[n++] = chunk.readInt16LE(i);
+      if (i < chunk.length && n < capacity) odd = chunk[i];
+    });
+    const timer = setTimeout(() => child.kill('SIGKILL'), 30_000 + seconds * 100);
+    const code = await new Promise((resolveExit, reject) => {
+      child.on('error', reject);
+      child.on('close', resolveExit);
+    }).finally(() => clearTimeout(timer));
+    if (code !== 0) throw new Error(`ffmpeg exited ${code}: ${stderr.trim()}`);
+    return pcm.subarray(0, n);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
 }
 
-/** Same contract as the worker: `{ version, textHash, lineStarts, wordStarts }` for the exact delivery file, or null. */
-export async function alignLocal({ audio, lines, duration }) {
-  if (duration > MAX_SECONDS || !localModelPresent()) return null;
-  const wave = await decode16k(audio);
-  if (!wave.length || wave.length > MAX_SECONDS * SR) return null;
-  const session = await getSession();
-  const lp = await emissions(session, wave);
-  await yieldLoop();
-
-  const words = lines.map((line) => line.trim().split(/\s+/u));
+/** The CTC target for these lines: every word's BPE pieces, and where each word's pieces start in it. Needs the model's tokens. */
+function targetFor(words) {
   const target = [];
   const ranges = [];
   for (const word of words.flat()) {
@@ -391,8 +437,56 @@ export async function alignLocal({ audio, lines, duration }) {
     ranges.push(ids.length ? target.length : -1);
     target.push(...ids);
   }
-  if (!target.length || target.length > lp.frames) return null;
-  const first = ctcFirstFrames(lp, target);
+  return { target, ranges };
+}
+
+/**
+ * Same contract as the worker: `{ version, textHash, lineStarts, wordStarts }` for the exact delivery file, or null.
+ * No duration cap: a take whose estimated memory (frames x CTC states) exceeds ALIGN_MEMORY_BUDGET_MB throws
+ * OverBudgetError before any audio work, and server/word-alignment.js sends it to Gemini.
+ */
+export class OverBudgetError extends Error {}
+
+export async function alignLocal({ audio, lines, duration, log }) {
+  if (!localModelPresent()) return null;
+  const session = await getSession();
+  const words = lines.map((line) => line.trim().split(/\s+/u));
+  const { target, ranges } = targetFor(words);
+  const frames = Math.ceil(duration / FRAME_SEC) + 1;
+  if (!target.length || target.length > frames) return null;
+  const columns = [...new Set([...target, BLANK])];
+  const compact = new Map(columns.map((id, i) => [id, i]));
+  const estimate = estimateLocalMemoryMB({
+    seconds: duration,
+    tokens: target.length,
+    columns: columns.length,
+  });
+  const limit = memoryBudgetMB();
+  log?.info?.(
+    'Align',
+    `local: ${Math.round(duration)} s, ${target.length} tokens, estimated ${Math.round(estimate)} MB of ${limit}`
+  );
+  if (estimate > limit)
+    throw new OverBudgetError(
+      `estimated ${Math.round(estimate)} MB exceeds the ${limit} MB budget`
+    );
+
+  const rss = (what) =>
+    log?.info?.('Align', `rss after ${what}: ${Math.round(process.memoryUsage().rss / 1e6)} MB`);
+  rss('session');
+  const pcm = await decode16k(audio, duration);
+  if (!pcm.length) return null;
+  rss('decode');
+  const lp = await emissions(session, pcm, columns);
+  rss('emissions');
+  await yieldLoop();
+  if (target.length > lp.frames) return null;
+  const first = ctcFirstFrames(
+    lp,
+    target.map((id) => compact.get(id)),
+    compact.get(BLANK)
+  );
+  rss('viterbi');
   const starts = ranges.map((at) =>
     at < 0 || first[at] < 0 ? null : Math.round(first[at] * FRAME_SEC * 1000) / 1000
   );
@@ -405,5 +499,5 @@ export async function alignLocal({ audio, lines, duration }) {
     i === 0 ? 0 : (line.find((x) => x !== null) ?? null)
   );
   const cues = { version: LOCAL_VERSION, textHash: textHash(lines), lineStarts, wordStarts };
-  return validCues(cues, lines, wave.length / SR + 0.1) ? cues : null;
+  return validCues(cues, lines, pcm.length / SR + 0.1) ? cues : null;
 }

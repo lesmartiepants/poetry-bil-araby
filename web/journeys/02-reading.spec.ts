@@ -100,7 +100,7 @@ test.describe('Area 2 · Reading', () => {
     await page.locator("[data-line='1'] [data-word='2']").click();
     const s = page.getByRole('dialog', { name: 'Word meaning' });
     await expect(s.getByText(/the walls of Layla/)).toBeVisible();
-    await expect(s.getByRole('button', { name: /How it’s built/ })).toHaveAttribute('aria-expanded', 'false');
+    await expect(s.getByRole('button', { name: /Explore the Root/ })).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('.word--selected')).toHaveCount(1);
   });
 
@@ -136,7 +136,7 @@ test.describe('Area 2 · Reading', () => {
     ]);
     await image.focus();
     await image.press('Enter');
-    await expect(page).toHaveURL(/\/p\/araka$/);
+    await expect(page).toHaveURL(/\/p\/araka\?voice=Orus&source=auto$/);
   });
 
   test('the standard reader tabs are in view at the start of the Guide and return to Journey', async ({ page }) => {
@@ -152,7 +152,7 @@ test.describe('Area 2 · Reading', () => {
     await page.getByRole('link', { name: 'Explore', exact: true }).click();
     await page.getByRole('link', { name: /Longing/ }).first().click();
     await page.locator('a[href$="/p/amurru"]').first().click();
-    await expect(page).toHaveURL(/\/new\/p\/amurru$/);
+    await expect(page).toHaveURL(/\/new\/p\/amurru\?voice=Orus&source=auto$/);
     const guide = page.getByRole('region', { name: 'Where the guide would take you next' });
     const scrollTop = () => page.evaluate(() => window.scrollY);
     const toBottom = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -176,7 +176,8 @@ test.describe('Area 2 · Reading', () => {
       const next = doors.nth(step);
       const href = await next.getAttribute('href');
       await next.click();
-      await expect(page).toHaveURL(new URL(href!, page.url()).href);
+      // The door opens its poem; the address then gains the voice and source (3.12).
+      await expect(page).toHaveURL(`${new URL(href!, page.url()).href}?voice=Orus&source=auto`);
       await expect.poll(scrollTop).toBe(0);
       await expect(tabs).toBeVisible();
     }
@@ -334,14 +335,14 @@ test.describe('Area 2 · Reading', () => {
     await page.goto('./p/amurru');
     const guide = page.getByRole('region', { name: 'Where the guide would take you next' });
     await guide.getByRole('link').first().click();
-    await expect(page).toHaveURL(/\/p\/qifa$/);
+    await expect(page).toHaveURL(/\/p\/qifa\?voice=Orus&source=auto$/);
     await expect(guide.getByRole('link')).toHaveCount(3);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeInViewport();
     const back = page.getByRole('button', { name: 'Back', exact: true });
     await expect(back).toBeInViewport({ ratio: 1 });
     await back.tap();
-    await expect(page).toHaveURL(/\/p\/amurru$/);
+    await expect(page).toHaveURL(/\/p\/amurru\?voice=Orus&source=auto$/);
   });
 
   test('2.2 scrolling down folds the dock; a small scroll up brings it back, jitter does not', async ({ page }) => {
@@ -375,14 +376,14 @@ test.describe('Area 2 · Reading', () => {
     await expect(s.getByRole('button', { name: 'Hear this word' })).toBeVisible();
   });
 
-  test('2.6 How it’s built unfolds the root, its family, how the word is put together, and other senses', async ({ page }) => {
+  test('2.6 Explore the Root unfolds the family and keeps other senses visible', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.locator("[data-line='1'] [data-word='2']").click();
     const s = page.getByRole('dialog', { name: 'Word meaning' });
     await expect(s.getByText('THE ROOT')).toHaveCount(0);
-    await expect(s.getByText('OTHER SENSES')).toHaveCount(0);
-    const fold = s.getByRole('button', { name: /How it’s built/ });
+    await expect(s.getByText('OTHER SENSES')).toBeVisible();
+    const fold = s.getByRole('button', { name: /Explore the Root/ });
     await fold.click();
     await expect(fold).toHaveAttribute('aria-expanded', 'true');
     await expect(s.getByText('THE ROOT · BEING SOLID')).toBeVisible();
@@ -392,7 +393,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(s.getByText('OTHER SENSES')).toBeVisible();
     await expect(page.getByText('Written by the guide')).toHaveCount(0);
     await fold.click();
-    await expect(s.getByText('OTHER SENSES')).toHaveCount(0);
+    await expect(s.getByText('OTHER SENSES')).toBeVisible();
   });
 
   test('2.6 the sheet fits a 390px screen with the longest word, folded and unfolded, and Hear this word is a real button', async ({ page }) => {
@@ -412,7 +413,7 @@ test.describe('Area 2 · Reading', () => {
       return { scroll: el.scrollWidth <= el.clientWidth, wide: wide.length };
     });
     expect(await fits()).toEqual({ scroll: true, wide: 0 });
-    await s.getByRole('button', { name: /How it’s built/ }).click();
+    await s.getByRole('button', { name: /Explore the Root/ }).click();
     await expect(s.getByText('OTHER SENSES')).toBeVisible();
     expect(await fits()).toEqual({ scroll: true, wide: 0 });
   });

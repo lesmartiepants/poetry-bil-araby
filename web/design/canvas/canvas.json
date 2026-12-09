@@ -51,7 +51,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "2.6 · Tap a word · How it’s built open: the root and its family",
+      "title": "2.6 · Tap a word · Explore the Root, expanded",
       "w": 390,
       "x": 2350,
       "y": 4048
@@ -1894,7 +1894,7 @@
       "h": 844,
       "page": "bottom",
       "radius": 44,
-      "title": "2.6a · Tap a word · meaning first, How it’s built folded",
+      "title": "2.6a · Tap a word · Explore the Root, folded",
       "w": 390,
       "x": 5340,
       "y": 4048
@@ -1934,6 +1934,15 @@
       "w": 390,
       "x": 4700,
       "y": 9520
+    },
+    "ArchivedWordGlossRoot.dc.html": {
+      "h": 844,
+      "page": "archive",
+      "radius": 44,
+      "title": "Word gloss · The Root ladder",
+      "w": 390,
+      "x": 3000,
+      "y": 110
     }
   },
   "createdOnFiles": {
@@ -2085,7 +2094,8 @@
     "brErr",
     "numbering",
     "frN0a",
-    "fl_Continue820"
+    "fl_Continue820",
+    "archWordGlossRoot"
   ],
   "notes": {
     "frN14": {
@@ -2128,7 +2138,7 @@
       "w": 390,
       "x": 2350,
       "y": 4932,
-      "text": "From: tapping any Arabic word on the reading screen (2.1), or MEANING after tapping a word while listening (3.7).\nMeaning first, grammar folded. Top row: the word, a round Hear this word button and close. Then the translation in this line as the header (here “to the night caller”), its sounds, and the meaning in this line as body text. Then How it’s built ⌄ with the root letters; folded, that is 2.6a.\nOpen (this frame): THE ROOT · BARKING with the large root letters, the root’s family in tiles (it barked, barking, and this word highlighted, “makes dogs bark”) and “Here with li-, ‘to’: the one who makes dogs bark”; then OTHER SENSES. Hear this word recites just that word, pausing the recitation first. Glosses are written by the guide (Gemini) once per word in its line and cached.\nSwipe down or × closes, back to 2.1 in place."
+      "text": "From: tapping an Arabic word (2.1), or MEANING while listening (3.7).\nThe Arabic word has transliteration directly beneath it. The short translation appears first, and IN THIS LINE fills in above Explore the Root.\nExpanded here: THE ROOT · BARKING, the root letters, related words, the highlighted tapped word and the grammar note. OTHER SENSES stays outside the fold."
     },
     "frN1": {
       "page": "bottom",
@@ -2156,7 +2166,7 @@
       "w": 390,
       "x": 2820,
       "y": 8580,
-      "text": "While listening, tapping a word highlights the whole word, as in reading mode, and frames its verse with two chips: PLAY FROM HERE jumps the recitation to that verse (the player shows LINE 3 OF 4), and MEANING opens the sheet for the word tapped, folded (2.6a); How it’s built opens it (2.6). Closing the menu clears the highlight. Not listening: a tap goes straight to 2.6a."
+      "text": "While listening, tapping a word highlights the whole word, as in reading mode, and frames its verse with two chips: PLAY FROM HERE jumps the recitation to that verse (the player shows LINE 3 OF 4), and MEANING opens the sheet for the word tapped, folded (2.6a); Explore the Root opens it (2.6). Closing the menu clears the highlight. Not listening: a tap goes straight to 2.6a."
     },
     "frN5": {
       "page": "bottom",
@@ -3631,7 +3641,7 @@
       "w": 390,
       "x": 5340,
       "y": 4932,
-      "text": "From: tapping a word (2.1), or MEANING while listening (3.7).\nThe sheet always opens like this: the Arabic word, Hear this word and close, the translation, the sounds and the meaning in this line. How it’s built shows only the root letters; tapping the row opens it (2.6), tapping again folds it."
+      "text": "From: tapping a word (2.1), or MEANING while listening (3.7).\nExplore the Root starts collapsed, with the Arabic root letters to the right of its label. The translation, contextual meaning and other senses are available while the root is collapsed."
     },
     "fl_Continue820": {
       "page": "bottom",
@@ -3639,6 +3649,14 @@
       "x": 3290,
       "y": 10404,
       "text": "Continue reading (#820): chosen 2026-11-30 — the resume strip above the tab bar (9.11, 4.8, 8.16); the hero card on Library → Poems (8.17). Updated 2026-12-01: one place per tab, and it follows the signed-in account. Updated 2026-12-07: the last poem read in each tab stays on offer, finished or not; only × removes it.\nTapping a tab opens that tab's top screen, never a poem. If you read a poem there (you scrolled into it, listened, or read it to the end; finished or not), the strip offers it back on the tab that opened it: Journey, Explore or the Library hub. CONTINUE · LINE n OF N, the title, × and ›. On Library → Poems the hero card does the same for the Library's place, with START OVER beside CONTINUE; Poems never shows the strip as well.\nCONTINUE reopens the poem at that line with the tab you tapped from lit; if you were listening, the player is there paused at that line. START OVER opens it at the top. Only × removes the strip; Continue and Start over keep it, and leaving the poem saves the new place over it. A finished poem stays on offer at its last line (the card says \"You read to the end\"). Opening a poem and leaving it at the title doesn't replace it. One place per tab: each tab's top screen shows only its own, × clears only that tab's, and a poem sits in one tab at a time (reading it from another tab moves it there). Signed in, the places follow your account: leave a poem on one device and Continue offers it on another, which goes to the verse where you stopped instead of a scroll position. Signing out takes them off the device. Never shown in a poem or over a sheet. Other remembered places (a collection, a poet, a list) still reopen from their tab as before."
+    },
+    "archWordGlossRoot": {
+      "x": 3000,
+      "y": 0,
+      "text": "Word gloss · explored layouts",
+      "kind": "title1",
+      "maxW": 900,
+      "page": "archive"
     }
   },
   "order": [
@@ -3860,7 +3878,8 @@
     "ContinueStripJourney.dc.html",
     "ContinueStripExplore.dc.html",
     "ContinueStripHub.dc.html",
-    "ContinueHeroPoems.dc.html"
+    "ContinueHeroPoems.dc.html",
+    "ArchivedWordGlossRoot.dc.html"
   ],
   "pages": [
     {

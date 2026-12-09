@@ -75,8 +75,8 @@
       "name": "Reader and Appearance",
       "version": "V1.2",
       "journeys": [
+        "02-reading.spec.ts › 2.2 a poem lights the tab that opened it; a tab tap leaves the reader and never lands back mid-poem",
         "02-reading.spec.ts › 2.2 a remembered copy of the current poem still lets the reader switch tabs",
-        "02-reading.spec.ts › 2.2 returning to a poem from another tab restores its original tab and can exit the reader",
         "02-reading.spec.ts › 2.2 scrolling down folds the dock; a small scroll up brings it back, jitter does not",
         "02-reading.spec.ts › 2.2 scrolling up restores the action bar and brings the bottom tabs back",
         "02-reading.spec.ts › 2.2–2.3 the folded mark glides up to open the fan and bottom tabs",
@@ -120,14 +120,14 @@
       "name": "Tap a word",
       "version": "V1.3",
       "journeys": [
+        "02-reading.spec.ts › 2.6 Explore the Root unfolds the family and keeps other senses visible",
         "02-reading.spec.ts › 2.6 Hear this word only plays a take matching the selected word",
-        "02-reading.spec.ts › 2.6 How it’s built unfolds the root, its family, how the word is put together, and other senses",
         "02-reading.spec.ts › 2.6 tap a word shows its translation and its meaning in this line, with the grammar folded",
         "02-reading.spec.ts › 2.6 the sheet fits a 390px screen with the longest word, folded and unfolded, and Hear this word is a real button",
         "02-reading.spec.ts › 2.6 the word sheet leads with its English translation",
         "03-listening.spec.ts › 2.6 a word that will not play says so quietly and the button returns to play",
         "03-listening.spec.ts › 2.6 the gloss leads with the translation; Hear this word pauses the recitation and closing stops it",
-        "live.spec.ts › 2.6 the word sheet accepts partial glosses and only retries on request"
+        "live.spec.ts › 2.6 details load without expanding the root and only retry on request"
       ]
     },
     {
@@ -271,7 +271,7 @@
       "version": "V1.4",
       "journeys": [
         "03-listening.spec.ts › 3.4–3.6 scrolling keeps the full listening bar and the recitation keeps going",
-        "13-navigation.spec.ts › 3.6 listening, switching tabs and coming back shows the player paused at that line; Resume plays"
+        "13-navigation.spec.ts › 3.6 listening, switching tabs and coming back (by Continue) shows the player paused at that line; Resume plays"
       ]
     },
     {
@@ -316,6 +316,14 @@
       "version": "V1.4",
       "journeys": [
         "03-listening.spec.ts › 3.11 a voice that fails keeps the current one and says so"
+      ]
+    },
+    {
+      "id": "3.12",
+      "name": "Listening",
+      "version": "V1.4",
+      "journeys": [
+        "03-listening.spec.ts › 3.12 the address carries the voice and source; a link with a voice plays it for that visit only"
       ]
     },
     {
@@ -381,6 +389,15 @@
         "04-explore-05-poet.spec.ts › 4.7 a difficulty band lists its poems and hops between bands",
         "live.spec.ts › 4.7 each difficulty band has poems",
         "prod.spec.ts › 4.7 each difficulty band has poems"
+      ]
+    },
+    {
+      "id": "4.8",
+      "name": "Continue reading (#820)",
+      "journeys": [
+        "13-navigation.spec.ts › 4.8 the gold round › on the strip continues too (a tap, not only the text)",
+        "13-navigation.spec.ts › 4.8 the strip shows on Explore; × dismisses it, and it stays gone after a reload",
+        "13-navigation.spec.ts › 9.11 4.8 8.16 each tab offers only its own place; × on one keeps the others"
       ]
     },
     {
@@ -701,6 +718,23 @@
       ]
     },
     {
+      "id": "8.16",
+      "name": "Continue reading (#820)",
+      "journeys": [
+        "13-navigation.spec.ts › 8.16 the Library hub shows the strip; 8.17 Poems shows the hero card instead, and Start over opens the poem at the top and keeps the offer",
+        "13-navigation.spec.ts › 9.11 4.8 8.16 each tab offers only its own place; × on one keeps the others"
+      ]
+    },
+    {
+      "id": "8.17",
+      "name": "Continue reading (#820)",
+      "journeys": [
+        "13-navigation.spec.ts › 8.16 the Library hub shows the strip; 8.17 Poems shows the hero card instead, and Start over opens the poem at the top and keeps the offer",
+        "13-navigation.spec.ts › 8.17 Continue on the hero reopens the poem",
+        "13-navigation.spec.ts › 8.17 the card for a poem read to the end says so"
+      ]
+    },
+    {
       "id": "9.1",
       "name": "First run, Tonight and journeys",
       "version": "V3.1",
@@ -741,6 +775,7 @@
       "journeys": [
         "09-12-guide.spec.ts › 9.5 Pathways shows the doors of the last poem finished, and none before the first",
         "09-12-guide.spec.ts › 9.5 and 2.18 the doors on Pathways and at the end of Tonight’s poem follow the guide’s settings",
+        "13-navigation.spec.ts › 9.5 Pathways shows the strip and \"From your last poem\" side by side, each from its own record",
         "live.spec.ts › 9.5–9.6 Pathways lists the published journeys and opens one"
       ]
     },
@@ -784,6 +819,15 @@
       "name": "First run, Tonight and journeys",
       "version": "V3.1",
       "gap": "no journey yet"
+    },
+    {
+      "id": "9.11",
+      "name": "Continue reading (#820)",
+      "journeys": [
+        "13-navigation.spec.ts › 9.11 4.8 8.16 each tab offers only its own place; × on one keeps the others",
+        "13-navigation.spec.ts › 9.11 Tonight fits with the strip: Enter clears \"Why tonight\" and the strip at 390×844 and 375×667",
+        "13-navigation.spec.ts › 9.11 leaving a poem halfway offers it back on Journey; Continue reopens it at that line with Journey lit"
+      ]
     },
     {
       "id": "10.1",

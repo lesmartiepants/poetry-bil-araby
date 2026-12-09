@@ -122,13 +122,43 @@ const PROMPTS = {
   glossDetails: ({ verse, token }) =>
     `Arabic verse: ${verse}\nSelected word: ${token}\n` +
     'Explain the selected word as used in this verse, including its grammatical function and any attached particles. ' +
-    'Use clear contemporary English. Supply a root and same-root examples only when applicable and certain. ' +
+    'Use clear contemporary English. Supply a root only when applicable and certain. ' +
+    'Choose up to two distinct and familiar same-root words, excluding the selected word. Prefer a helpful base word ' +
+    'and a related form that clarifies the selected word. Return fewer when a second example adds little. ' +
+    'Use otherSenses only for a distinct meaning of the selected word. ' +
     'Return JSON {"meaning": one short sentence in context, "root": spaced Arabic root letters or empty, ' +
     '"rootMeaning": short English phrase or empty, "built": short plain English explanation or empty, ' +
     '"family": up to two same-root examples with {"ar": Arabic, "en": English}, "otherSenses": short note or empty}.',
 };
 const GLOSS_MODEL = 'gemini-3.5-flash-lite';
 const nonblank = (value) => typeof value === 'string' && value.trim().length > 0;
+const stringField = { type: 'string' };
+const GLOSS_SCHEMAS = {
+  gloss: {
+    type: 'object',
+    properties: { translation: stringField },
+    required: ['translation'],
+  },
+  glossDetails: {
+    type: 'object',
+    properties: {
+      meaning: stringField,
+      root: stringField,
+      rootMeaning: stringField,
+      built: stringField,
+      family: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: { ar: stringField, en: stringField },
+          required: ['ar', 'en'],
+        },
+      },
+      otherSenses: stringField,
+    },
+    required: ['meaning'],
+  },
+};
 
 // Tabs opened before the meaning-only reader shipped still expect these two strings.
 const glossResponse = (payload) => ({
@@ -137,29 +167,65 @@ const glossResponse = (payload) => ({
   root: payload.root ?? '',
 });
 
-export async function geminiText(kind, input) {
+export async function geminiText(kind, input, onInvalid = () => {}) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
-  const isGloss = kind === 'gloss' || kind === 'glossDetails';
-  const model = isGloss ? GLOSS_MODEL : 'gemini-2.5-flash';
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: PROMPTS[kind](input) }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          ...(isGloss ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}),
-        },
-      }),
-      signal: AbortSignal.timeout(12_000),
-    }
-  );
-  if (!res.ok) throw new Error(`Gemini ${res.status}`);
-  const data = await res.json();
-  return JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text ?? 'null');
+  const schema = GLOSS_SCHEMAS[kind];
+  const model = schema ? GLOSS_MODEL : 'gemini-2.5-flash';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+  const options = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: PROMPTS[kind](input) }] }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        ...(schema && {
+          responseJsonSchema: schema,
+          thinkingConfig: { thinkingLevel: 'minimal' },
+        }),
+      },
+    }),
+    signal: AbortSignal.timeout(12_000),
+  };
+  const attempts = kind === 'glossDetails' ? 2 : 1;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    const res = await fetch(url, options);
+    if (!res.ok) throw new Error(`Gemini ${res.status}`);
+    const data = await res.json();
+    const candidate = data.candidates?.[0];
+    if (!schema) return JSON.parse(candidate?.content?.parts?.[0]?.text ?? 'null');
+    const { answer, problem } = parseGlossCandidate(
+      candidate,
+      schema.required[0],
+      data.promptFeedback
+    );
+    if (!problem) return answer;
+    onInvalid(`${kind} attempt ${attempt}: ${problem}`);
+    if (options.signal.aborted) break;
+  }
+  return null;
+}
+
+function parseGlossCandidate(candidate, field, promptFeedback) {
+  if (!candidate) {
+    return { problem: `no candidate (${promptFeedback?.blockReason ?? 'no block reason'})` };
+  }
+  if (candidate.finishReason && candidate.finishReason !== 'STOP') {
+    return { problem: `finish reason ${candidate.finishReason}` };
+  }
+  const text = candidate.content?.parts
+    ?.filter((part) => !part.thought && typeof part.text === 'string')
+    .map((part) => part.text)
+    .join('');
+  if (!nonblank(text)) return { problem: 'no answer text' };
+  let answer;
+  try {
+    answer = JSON.parse(text);
+  } catch {
+    return { problem: 'malformed JSON' };
+  }
+  return nonblank(answer?.[field]) ? { answer } : { problem: `missing or invalid ${field}` };
 }
 
 // ── Recitation: Gemini TTS, server-side only ───────────────────────────────

@@ -7,6 +7,9 @@
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import { setTimeout as wait } from 'node:timers/promises';
+import { planAlignment } from './word-alignment-budget.js';
+import { GEMINI_VERSION } from './word-alignment-gemini.js';
+import { localModelPresent } from './word-alignment-local.js';
 import { matchingAlignment, sweepTarget } from './word-alignment.js';
 
 const jobKey = (job) => `${job.poemId}:${job.voice}:${job.path ?? ''}`;
@@ -82,6 +85,7 @@ export function createAlignmentQueue({ align, write, log = {} }) {
 
 const CURATED_FIRST = `
   SELECT pa.poem_id, pa.voice, pa.path, pa.duration, CONTENT AS arabic,
+         pa.word_alignment->>'version' AS version,
          (EXISTS (SELECT 1 FROM featured_poems f WHERE f.poem_id = pa.poem_id)
           OR EXISTS (SELECT 1 FROM collection_poems cp JOIN collections c ON c.id = cp.collection_id
                      WHERE cp.poem_id = pa.poem_id AND c.published)) AS curated
@@ -89,6 +93,7 @@ const CURATED_FIRST = `
   WHERE pa.path LIKE '%.m4a'
     AND (pa.word_alignment IS NULL
          OR ($1::text IS NOT NULL AND pa.word_alignment->>'version' IS DISTINCT FROM $1))
+    AND pa.poem_id % $3 = $4
   ORDER BY curated DESC, pa.poem_id, pa.voice
   LIMIT $2`;
 
@@ -109,6 +114,7 @@ export async function sweepAlignments({
   limit = 5,
   pauseMs = 5_000,
   dryRun = false,
+  shard = [0, 1], // [k, n]: only poems with id % n === k, so several backfills can run side by side
   failed = new Set(),
   fetchAudio = async (path) => {
     const res = await fetch(audioUrl(path), { signal: AbortSignal.timeout(30_000) });
@@ -121,6 +127,8 @@ export async function sweepAlignments({
   const { rows } = await pool.query(CURATED_FIRST.replace('CONTENT', contentExpr()), [
     target.version,
     limit + failed.size,
+    shard[1],
+    shard[0],
   ]);
   const todo = rows.filter((row) => !failed.has(row.path)).slice(0, limit);
   const out = [];
@@ -132,6 +140,16 @@ export async function sweepAlignments({
       const lines = splitLines(row.arabic);
       const duration = Number(row.duration);
       if (!lines.length) throw new Error('poem has no lines');
+      // A take that is too long for local alignment would only get Gemini cues again: keep the ones it has.
+      if (
+        row.version === GEMINI_VERSION &&
+        planAlignment({ seconds: duration, lines, localReady: localModelPresent() }).engine !==
+          'local'
+      ) {
+        failed.add(row.path);
+        item.result = 'kept';
+        continue;
+      }
       const audio = await fetchAudio(row.path);
       const result = await queue.enqueue({ ...item, audio, lines, duration }, { low: true });
       item.result = result;

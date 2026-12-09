@@ -95,11 +95,11 @@ test.describe('@live @supabase Google callback', () => {
     await page.getByRole('button', { name: 'Keep' }).click();
     await page.getByRole('button', { name: 'Continue with Google' }).click();
     await expect(page.getByRole('dialog', { name: 'Sign in' }).getByRole('alert')).toContainText('Sign-in didn’t finish');
-    await expect(page).toHaveURL(/\/new\/p\/24\?from=qa$/);
+    await expect(page).toHaveURL(/\/new\/p\/24\?from=qa&voice=Orus&source=auto$/);
     expect(writes).toBe(0);
     await page.getByRole('button', { name: 'Continue with Google' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Kept in Favorites' })).toBeVisible();
-    await expect(page).toHaveURL(/\/new\/p\/24\?from=qa$/);
+    await expect(page).toHaveURL(/\/new\/p\/24\?from=qa&voice=Orus&source=auto$/);
     await page.reload();
     await expect(page.getByRole('button', { name: 'Kept. Tap to remove', exact: true })).toBeVisible();
     expect(calls()).toBe(2);

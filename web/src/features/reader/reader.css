@@ -186,14 +186,19 @@
   min-width: 44px;
   min-height: 55px;
   display: grid;
+  grid-template-rows: 36px 1fr;
   justify-items: center;
-  align-content: center;
-  gap: 5px;
-  padding: 4px 0;
+  align-items: center;
+  row-gap: 1px;
+  padding: 0;
   border: none;
   border-radius: 12px;
   background: transparent;
   color: var(--c-accent);
+}
+.reader-actions button > svg {
+  width: 21px;
+  height: 21px;
 }
 .reader-actions button > span:last-child {
   color: var(--c-text);

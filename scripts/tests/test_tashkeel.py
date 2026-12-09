@@ -66,6 +66,40 @@ class TashkeelTests(unittest.TestCase):
         candidate, *_ = self.merge("طَبِيبٌ عَرَبِيٌّ وحَيٌّ", "طَبِيبٌ عَرَبِيّ وحَيُّ")
         self.assertEqual(candidate["lines"], ["طَبِيبٌ عَرَبِيٌّ وحَيٌّ"])
 
+    def test_contextual_possessives_restore_the_attested_reading(self):
+        for source, donor, expected in (
+            ("وَسِرُّ قَلبي", "وَسِرُّ قَلْبِيٌّ", "وَسِرُّ قَلْبِي"),
+            ("حَشوَ قَلبي", "حَشوَ قَلْبِيٌّ", "حَشوَ قَلْبِي"),
+            (
+                "في عَيني ونَشرُكِ في يَدي",
+                "في عَيني ونَشرُكِ في يَدِيٌّ",
+                "في عَيني ونَشرُكِ في يَدِي",
+            ),
+            ("عِقْدِ ثَغْرِ حبيبي", "عِقْدِ ثَغْرِ حَبيبِيٌّ", "عِقْدِ ثَغْرِ حَبِيبِي"),
+            ("بَقاءَ أَيّامِ عُمري", "بَقاءَ أَيّامِ عُمَرِيٌّ", "بَقاءَ أَيّامِ عُمْرِي"),
+        ):
+            with self.subTest(source=source):
+                candidate, *_ = self.merge(source, donor)
+                self.assertEqual(candidate["lines"], [expected])
+                self.assertEqual(candidate["rule_hits"]["contextual_possessive_ending"], 1)
+                self.assertEqual(list(lint_line(expected)), [])
+
+    def test_contextual_possessives_abstain_without_continuous_source_evidence(self):
+        for source, donor, expected in (
+            ("دَوَاءٌ قلبي", "دَوَاءٌ قَلْبِيٌّ", "دَوَاءٌ قَلْبِيٌّ"),
+            ("وَسِرُّ، قلبي", "وَسِرُّ، قَلْبِيٌّ", "وَسِرُّ، قَلْبِيٌّ"),
+            ("وَسِرٌّ قلبي", "وَسِرٌّ قَلْبِيٌّ", "وَسِرٌّ قَلْبِيٌّ"),
+            ("وَسِرُّ قلبي مَكْنُونٌ", "وَسِرُّ قَلْبِيٌّ مَكْنُونٌ", "وَسِرُّ قَلْبِيٌّ مَكْنُونٌ"),
+            ("وَسِرُّ قَلْبِيٍّ", "وَسِرُّ قَلْبِيٌّ", "وَسِرُّ قَلْبِيٍّ"),
+            ("وَسِرُّ قُلبِي", "وَسِرُّ قَلْبِيٌّ", "وَسِرُّ قُلبِي"),
+            ("وَسِرُّ قلبي", "وَسِرُّ قَلْبِيٍّ", "وَسِرُّ قَلْبِيٍّ"),
+            ("جاعلاً قبرَه قلبي", "جاعلاً قبرَه قَلْبِيٌّ", "جاعلاً قبرَه قَلْبِيٌّ"),
+        ):
+            with self.subTest(source=source, donor=donor):
+                candidate, *_ = self.merge(source, donor)
+                self.assertEqual(candidate["lines"], [expected])
+                self.assertNotIn("contextual_possessive_ending", candidate["rule_hits"])
+
     def test_conflicting_donor_does_not_round_out_another_reading(self):
         candidate, *_ = self.merge("تَكونوا", "تَكَوَّنُوا")
         self.assertEqual(candidate["lines"], ["تَكونوا"])

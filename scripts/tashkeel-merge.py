@@ -22,6 +22,14 @@ from tashkeel_common import (
 
 TEMPORAL_ADVERB_DONOR_ERRORS = {"بعد": "ُ", "قبل": "َِ"}
 DEMONSTRATIVES = frozenset(("هذا", "هذه", "ذاك", "ذلك", "تلك"))
+# Vetted possessive readings and the immediately preceding source phrases.
+# Marks in the anchor spellings specify required endings of those words.
+CONTEXTUAL_POSSESSIVES = {
+    "قلبي": ("قَلْبِي", ("سرُّ", "وسرُّ", "حشوَ")),
+    "يدي": ("يَدِي", ("في عيني ونشرك في",)),
+    "حبيبي": ("حَبِيبِي", ("عقدِ ثغرِ",)),
+    "عمري": ("عُمْرِي", ("بقاء أيامِ",)),
+}
 
 
 def temporal_adverb_reading(source, following):
@@ -38,6 +46,51 @@ def temporal_adverb_reading(source, following):
             or mark_key(following.marks[-1]).replace(SHADDA, "") in ("ِ", "ٍ")
         )
     )
+
+
+def contextual_possessive_reading(source, donor, preceding):
+    """Restore a possessive only in a vetted, contiguous source phrase."""
+    if (
+        source.marks[-1]
+        or donor.marks[-2] != "ِ"
+        or mark_key(donor.marks[-1]) != mark_key("ٌّ")
+    ):
+        return None
+    reading, phrases = CONTEXTUAL_POSSESSIVES[source.bare]
+    for phrase in phrases:
+        anchor = [Word.parse(token) for token in phrase.split()]
+        if len(preceding) >= len(anchor) and all(
+            observed.bare == required.bare
+            and (
+                not required.marks[-1]
+                or mark_key(observed.marks[-1]) == mark_key(required.marks[-1])
+            )
+            for observed, required in zip(preceding[-len(anchor) :], anchor)
+        ):
+            break
+    else:
+        return None
+    vetted = Word.parse(reading)
+    if any(
+        existing and mark_key(existing) != mark_key(mark)
+        for existing, mark in zip(source.marks, vetted.marks, strict=True)
+    ):
+        return None
+    return Word(
+        source.letters,
+        [existing or mark for existing, mark in zip(source.marks, vetted.marks, strict=True)],
+    )
+
+
+def preceding_source_words(line, matches, index):
+    words = []
+    right = matches[index].start()
+    for prior in reversed(matches[:index]):
+        if not line[prior.end() : right].isspace():
+            break
+        words.append(Word.parse(prior.group()))
+        right = prior.start()
+    return list(reversed(words))
 
 
 def merge_word(source, old, hits, *, is_line_end, rhyme, next_source=None):
@@ -149,6 +202,7 @@ def merge_line(source, old, hits, audit, rhyme):
         if source_word.bare != old_word.bare:
             raise ValueError("different_word_skeleton")
         audit_marks(source_word, old_word, audit)
+        is_line_end = index == len(source_words) - 1
         next_source = None
         if source_word.bare in TEMPORAL_ADVERB_DONOR_ERRORS and index + 1 < len(
             source_words
@@ -156,14 +210,22 @@ def merge_line(source, old, hits, audit, rhyme):
             next_match = source_words[index + 1]
             if source[source_match.end() : next_match.start()].isspace():
                 next_source = Word.parse(next_match.group())
-        merged = merge_word(
-            source_word,
-            old_word,
-            hits,
-            is_line_end=index == len(source_words) - 1,
-            rhyme=rhyme,
-            next_source=next_source,
-        )
+        merged = None
+        if is_line_end and source_word.bare in CONTEXTUAL_POSSESSIVES:
+            merged = contextual_possessive_reading(
+                source_word, old_word, preceding_source_words(source, source_words, index)
+            )
+        if merged is None:
+            merged = merge_word(
+                source_word,
+                old_word,
+                hits,
+                is_line_end=is_line_end,
+                rhyme=rhyme,
+                next_source=next_source,
+            )
+        else:
+            hits["contextual_possessive_ending"] += 1
         changed += sum(
             mark_key(a) != mark_key(b) for a, b in zip(merged.marks, old_word.marks)
         )

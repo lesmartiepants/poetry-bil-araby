@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Pause, Play, Retry } from '@ds/icons';
+import { Chevron, Pause, Play, Retry } from '@ds/icons';
 import { Segmented, Toast } from '@ds/primitives';
 import { useDismissable } from '@ds/dismissable';
 import { usePlayback } from '@components/playback';
@@ -75,30 +75,32 @@ function VoicePicker({ voice, onClose }: { voice: string; onClose: () => void })
   };
   const group = (title: string, ar: string, list: Voice[]) => (
     <div role="radiogroup" aria-label={`${title} voices`}>
-      <p className={`voice-group voice-group--${title.toLowerCase()}`}>{title} · <span lang="ar" className="ar">{ar}</span></p>
+      <p className={`reciter-group reciter-group--${title.toLowerCase()}`}>{title} · <span lang="ar" className="ar">{ar}</span></p>
       {(all ? list : [list.find((v) => v.name === voice) ?? list[0]]).map((v) => (
-        <button key={v.name} type="button" role="radio" aria-checked={voice === v.name} className="voice-row" onClick={() => pick(v)}>
-          <span className="voice-row__name">{v.name}</span>
-          <span className="voice-radio" aria-hidden />
-          <span className="voice-row__desc">{v.descriptor}</span>
-          {pb.failedVoice === v.name && <span className="voice-row__desc">Not available</span>}
+        <button key={v.name} type="button" role="radio" aria-checked={voice === v.name} className="reciter-choice" onClick={() => pick(v)}>
+          <span className="reciter-choice__name">{v.name}</span>
+          <span className="reciter-radio" aria-hidden />
+          <span className="reciter-choice__desc">{v.descriptor}</span>
+          {pb.failedVoice === v.name && <span className="reciter-choice__desc">Not available</span>}
         </button>
       ))}
     </div>
   );
   return (
     <section ref={popover} tabIndex={-1} className="reciter-popover" role="dialog" aria-label="Choose a voice">
-      <header className="reciter-popover__header"><h2>Reciter</h2><span lang="ar" className="t-title-ar">القارئ</span></header>
-      <p className="t-note">{pb.status === 'playing' ? 'Changing reciter or source restarts this line.' :
-        pb.status === 'paused' ? 'Changes apply when you resume.' : pb.status === 'finished' ? 'Changes apply when you replay.' : 'Choose who reads the poem.'}</p>
-      <div className="voice-pair">{group('Female', 'نساء', FEMALE_VOICES)}{group('Male', 'رجال', MALE_VOICES)}</div>
-      <button type="button" className="voice-all" aria-expanded={all} onClick={() => setAll(!all)}>
-        {all ? 'Show two voices' : 'All voices'}<span aria-hidden>{all ? '⌃' : '⌄'}</span>
-      </button>
-      <div className="source-pick">
-        <span className="t-eyebrow">SOURCE</span>
-        <Segmented label="Recitation source" value={source} onChange={(s: RecitationSource) => setPrefs.mutate({ recitationSource: s })}
-          options={[{ value: 'auto', label: 'AUTO' }, { value: 'live', label: 'LIVE' }, { value: 'rest', label: 'REST' }]} />
+      <div className="reciter-popover__body">
+        <header className="reciter-popover__header"><h2>Reciter</h2><span lang="ar" className="t-title-ar">القارئ</span></header>
+        <p className="t-note">{pb.status === 'playing' ? 'Changing reciter or source restarts this line.' :
+          pb.status === 'paused' ? 'Changes apply when you resume.' : pb.status === 'finished' ? 'Changes apply when you replay.' : 'Choose who reads the poem.'}</p>
+        <div className="reciter-pair">{group('Female', 'نساء', FEMALE_VOICES)}{group('Male', 'رجال', MALE_VOICES)}</div>
+        <button type="button" className="reciter-all" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? 'Show two voices' : 'All voices'}<Chevron size={14} />
+        </button>
+        <div className="reciter-source">
+          <span className="t-eyebrow">SOURCE</span>
+          <Segmented label="Recitation source" value={source} onChange={(s: RecitationSource) => setPrefs.mutate({ recitationSource: s })}
+            options={[{ value: 'auto', label: 'AUTO' }, { value: 'live', label: 'LIVE' }, { value: 'rest', label: 'REST' }]} />
+        </div>
       </div>
     </section>
   );

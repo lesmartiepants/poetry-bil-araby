@@ -92,7 +92,7 @@ function VoicePicker({ voice, onClose }: { voice: string; onClose: () => void })
         <header className="reciter-popover__header"><h2>Reciter</h2><span lang="ar" className="t-title-ar">القارئ</span></header>
         <p className="t-note">{pb.status === 'playing' ? 'Changing reciter or source restarts this line.' :
           pb.status === 'paused' ? 'Changes apply when you resume.' : pb.status === 'finished' ? 'Changes apply when you replay.' : 'Choose who reads the poem.'}</p>
-        <div className="reciter-pair">{group('Female', 'نساء', FEMALE_VOICES)}{group('Male', 'رجال', MALE_VOICES)}</div>
+        <div className="reciter-pair">{group('Female', 'نسائي', FEMALE_VOICES)}{group('Male', 'رجالي', MALE_VOICES)}</div>
         <button type="button" className="reciter-all" aria-expanded={all} onClick={() => setAll(!all)}>
           {all ? 'Show two voices' : 'All voices'}<Chevron size={14} />
         </button>

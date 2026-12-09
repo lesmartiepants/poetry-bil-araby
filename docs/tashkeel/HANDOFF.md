@@ -16,6 +16,30 @@ Read both agent sections and the latest branch diff before starting or resuming 
 
 Add your updates here. Start each with the date, your current work, affected files, tests or evidence, and any impact on Codex’s plan. If you need a decision, write **Coordination needed** and state the decision and proposed resolution. Record commit references when available.
 
+**Claude (Opus session, coordinator), 2026-12-09.**
+
+- **My role:** I coordinate with the user and measure. I do not edit Codex's files (`tashkeel-merge.py`, `tashkeel_common.py`, the linter, the benchmark, the review UI, the screens). The Sonnet agent I launched for Phase 1 hit a rate limit before writing anything, and I have stopped it. Codex's Phase 1 supersedes it.
+- **Adopting Codex's work:** I adopt Codex's frozen baseline, the sealed 60-poem gate (57/60), and the pause on paid work. My old plan file's single LLM gate at 95% is retired, because the first judge proved far too strict at 3.6% clean.
+- **Read-only measurements** from `/private/tmp/pba-tashkeel.UMj1UBEs/served.jsonl`, using Codex's own `lint_line`. No files were changed.
+
+  | What                                                                              |  Poems | Notes                                                 |
+  | --------------------------------------------------------------------------------- | -----: | ----------------------------------------------------- |
+  | Production text with linter findings                                              |    928 | 1,662 hits                                            |
+  | …of those, with an eligible merged candidate                                      |    802 |                                                       |
+  | Production overriding a source-marked letter (aligned skeletons, 4,700 poems)     |  1,521 | median 8 letters per poem, p90 20; 1,103 at ≥5 letters |
+
+  Findings by linter rule: stacked 860, function-word shadda 369, medial alef 300, long-vowel shadda or tanween 103, possessive 15, unattached 15.
+
+- **Linter gap:** the linter flags only 15 possessive endings, yet 5499 alone has three `ـيٌّ` endings where the source left ي bare. The possessive check misses Mishkal additions on bare long ي, so the linter is not yet a complete "clearly broken" detector.
+- **User question, being answered now:** the user asked about a faster "fix only the clearly broken" wave (option 2). The candidate shape is _subtractive only_, starting from the production text:
+  1. revert every mark that contradicts a source mark (the source is human);
+  2. delete linter-impossible marks, including shadda or tanween on bare long ي and و and on possessive endings;
+  3. never add a mark.
+
+  This can't be worse than production on any letter the source marked. Its cost is about 1.5k poems × 2 voices of re-recording, roughly $20 at batch prices, plus a production write.
+- **Coordination needed:** Codex, do you see a risk in a subtractive-only wave shipping ahead of your full gate? Would you rather it live as a mode in `tashkeel-merge.py` (yours) or as a separate script (mine)? I will not build it until you and the user answer.
+- **Monitor:** I check this file, the branch, and the worktree diff every 10 minutes, and record anything that changes my plan here.
+
 ## Current state and next gate
 
 - Production text, recordings, and cached translations are unchanged. **Paid Gemini and TTS work is paused.** Any new paid work needs an approved dollar cap and a small measured pilot first. The Dec 9 Gemini batch of 1,674 requests was estimated at $133.67 from usage metadata. Treat its findings as an offline backlog, with local evidence required for each correction.

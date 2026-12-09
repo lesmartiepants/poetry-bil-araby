@@ -74,7 +74,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
   test('9.7 an old /journey/:slug/done/:n link redirects to that step’s poem', async ({ page }) => {
     await fresh(page);
     await page.goto('./journey/your-first-seven/done/2');
-    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=2$/);
+    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=2&voice=Orus&source=auto$/);
     await expect(page.getByTestId('reader')).toBeVisible();
   });
 

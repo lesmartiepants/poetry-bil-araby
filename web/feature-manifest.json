@@ -5,9 +5,7 @@
       "id": "1.1",
       "name": "Foundations and developer panel",
       "version": "V1.1",
-      "journeys": [
-        "01-shell.spec.ts › 1.1 the splash shows on first open, then the app"
-      ]
+      "journeys": ["01-shell.spec.ts › 1.1 the splash shows on first open, then the app"]
     },
     {
       "id": "1.2",
@@ -120,8 +118,8 @@
       "name": "Tap a word",
       "version": "V1.3",
       "journeys": [
-        "02-reading.spec.ts › 2.6 Hear this word only plays a take matching the selected word",
         "02-reading.spec.ts › 2.6 Explore the Root unfolds the family and keeps other senses visible",
+        "02-reading.spec.ts › 2.6 Hear this word only plays a take matching the selected word",
         "02-reading.spec.ts › 2.6 tap a word shows its translation and its meaning in this line, with the grammar folded",
         "02-reading.spec.ts › 2.6 the sheet fits a 390px screen with the longest word, folded and unfolded, and Hear this word is a real button",
         "02-reading.spec.ts › 2.6 the word sheet leads with its English translation",
@@ -319,6 +317,14 @@
       ]
     },
     {
+      "id": "3.12",
+      "name": "Listening",
+      "version": "V1.4",
+      "journeys": [
+        "03-listening.spec.ts › 3.12 the address carries the voice and source; a link with a voice plays it for that visit only"
+      ]
+    },
+    {
       "id": "4.1",
       "name": "Hub",
       "version": "V1.5",
@@ -361,17 +367,13 @@
       "id": "4.5",
       "name": "Explore",
       "version": "V1.5",
-      "journeys": [
-        "04-explore-05-poet.spec.ts › 4.5 → 4.6 an era shelf opens one era"
-      ]
+      "journeys": ["04-explore-05-poet.spec.ts › 4.5 → 4.6 an era shelf opens one era"]
     },
     {
       "id": "4.6",
       "name": "Explore",
       "version": "V1.5",
-      "journeys": [
-        "04-explore-05-poet.spec.ts › 4.5 → 4.6 an era shelf opens one era"
-      ]
+      "journeys": ["04-explore-05-poet.spec.ts › 4.5 → 4.6 an era shelf opens one era"]
     },
     {
       "id": "4.7",
@@ -670,9 +672,7 @@
       "id": "8.11",
       "name": "Library",
       "version": "V2.3",
-      "journeys": [
-        "06-keep-07-share-08-library.spec.ts › 8.10–8.11 select, remove, then undo"
-      ]
+      "journeys": ["06-keep-07-share-08-library.spec.ts › 8.10–8.11 select, remove, then undo"]
     },
     {
       "id": "8.12",
@@ -854,9 +854,7 @@
       "id": "12.2",
       "name": "Reader and Appearance",
       "version": "V1.2",
-      "journeys": [
-        "supabase.spec.ts › 12.2 settings follow the reader to another device"
-      ]
+      "journeys": ["supabase.spec.ts › 12.2 settings follow the reader to another device"]
     },
     {
       "id": "12.3",
@@ -891,17 +889,13 @@
       "id": "12.7",
       "name": "Translation and sounds",
       "version": "V3.5",
-      "journeys": [
-        "09-12-guide.spec.ts › 12.7 the translation choice is previewed on a real line"
-      ]
+      "journeys": ["09-12-guide.spec.ts › 12.7 the translation choice is previewed on a real line"]
     },
     {
       "id": "12.8",
       "name": "Delete account",
       "version": "Later",
-      "journeys": [
-        "09-12-guide.spec.ts › 12.8 account only offers supported actions"
-      ]
+      "journeys": ["09-12-guide.spec.ts › 12.8 account only offers supported actions"]
     }
   ]
 }

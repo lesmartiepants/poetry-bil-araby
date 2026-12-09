@@ -16,6 +16,7 @@ import { DeveloperModeSetting, DevPanel } from '../features/shell/DevPanel';
 import { Splash } from '../features/shell/Splash';
 import { AppearanceControls, ReaderScreen } from '../features/reader/ReaderScreen';
 import { Player, useDefaultVoice } from '../features/listening/Player';
+import { useVoiceInUrl } from './useVoiceInUrl';
 import { openWordStream } from '../features/listening/liveStream';
 import { AllPoets, EraShelves, ExploreHub, FeelingShelves, OneShelf } from '../features/explore/Explore';
 import { FollowAfterSignIn, PoetScreen } from '../features/poet/PoetScreen';
@@ -80,6 +81,7 @@ function Routes() {
   const [, nav] = useLocation();
   const [loc] = useLocation();
   useTabMemory();
+  useVoiceInUrl();
   const hideTabs = loc.startsWith('/p/') || loc === '/welcome';
   return (
     <>

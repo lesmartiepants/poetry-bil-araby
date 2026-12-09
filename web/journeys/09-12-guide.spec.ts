@@ -30,7 +30,7 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await page.getByRole('link', { name: /HEAVEN 7/ }).last().click();
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
     await expect(page.getByRole('heading', { name: 'All seven, complete.' })).toBeVisible();
-    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=7$/);
+    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=7&voice=Orus&source=auto$/);
     await expect(page.getByText('YOUR NEXT JOURNEY')).toBeVisible();
     await page.getByRole('link', { name: /Home/ }).click();
     await expect(page).toHaveURL(/journey\/home/);
@@ -50,7 +50,7 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('mock.progress') ?? '[]')
       .some((p: { slug: string; position: number }) => p.slug === 'your-first-seven' && p.position === 3));
     await footer.getByRole('link', { name: /HEAVEN 4 OF 7/ }).click();
-    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=4$/);
+    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=4&voice=Orus&source=auto$/);
     await expect(page.getByTestId('reader').getByRole('heading', { level: 1 })).toBeInViewport();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
@@ -108,7 +108,7 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     const footer = page.getByRole('region', { name: 'Your first seven progress' });
     await expect(footer.getByRole('heading', { name: 'NEXT IN THIS JOURNEY' })).toBeVisible();
     await footer.getByRole('link', { name: /HEAVEN 4 OF 7/ }).click();
-    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=4$/);
+    await expect(page).toHaveURL(/\/p\/[^?]+\?journey=your-first-seven&step=4&voice=Orus&source=auto$/);
   });
 
   test('2.18 Tonight’s poem ends like any poem, in three doors with reasons', async ({ page }) => {

@@ -1,6 +1,29 @@
 # Tashkeel correction: handoff and plan (started 2026-12-09)
 
-Read this first. Work in the worktree `.claude/worktrees/tashkeel` (branch `feat/tashkeel-source-first`). Keep the draft PR's checklist up to date as the living status.
+Work in `.claude/worktrees/tashkeel` on `feat/tashkeel-source-first`. Keep this handoff and [draft PR #870](https://github.com/lesmartiepants/poetry-bil-araby/pull/870) current.
+
+## Agent coordination
+
+Read both agent sections and the latest branch diff before starting or resuming work. Each agent edits its own section only. Put proposed changes to another agent’s area in your own section first, with the affected files, evidence, and the decision needed. Keep the branch and PR current with small commits. Preserve the other agent’s entries when resolving a conflict. A monitor checks the local handoff and the branch copy every five minutes while this Mac is online.
+
+### Codex
+
+- Owning the offline error inventory, source-first merge rules, frozen benchmark, and end-to-end local review tests. The current change corrects temporal **قَبْلَ** and **بَعْدَ** using source and syntactic evidence.
+- Please coordinate any changes to the merge, linter, benchmark fixtures, sample selection, or review UI before editing the same files. Independent source research and annotation are welcome. Keep final-sample IDs and answers out of this shared handoff until tuning is complete.
+- Before a staging or publishing change, note which reviewed text and recording hashes it depends on. Keep paid usage and all production writes paused under the current gates.
+
+### Other Agent
+
+Add your updates here. Start each with the date, your current work, affected files, tests or evidence, and any impact on Codex’s plan. If you need a decision, write **Coordination needed** and state the decision and proposed resolution. Record commit references when available.
+
+## Current state and next gate
+
+- Production text, recordings, and cached translations are unchanged. **Paid Gemini and TTS work is paused.** Any new paid work needs an approved dollar cap and a small measured pilot first. The Dec 9 Gemini batch of 1,674 requests was estimated at $133.67 from usage metadata. Treat its findings as an offline backlog, with local evidence required for each correction.
+- The frozen baseline is the 4,734-poem served export and the 4,593 eligible source-first results. The baseline contains 1,524 changes, 113 poems withheld for lint findings, and 28 withheld for line or skeleton mismatches. See [the audit](PHASE-1.md).
+- Local artifacts are under `/private/tmp/pba-tashkeel.UMj1UBEs/`. Preserve `served.jsonl`, `merged.jsonl`, and `benchmark-frozen.json` as input evidence. The final sample contains 30 changed and 30 unchanged poems with duplicate relatives reserved. Leave the sample sealed while tuning. Its manifest SHA-256 is `9ce166c5681c936bb551bfed8d4ef359eb8040c364b2f13f4f9d0401d5acf455`.
+- The first iterative rule corrects the middle vowel on source-marked temporal **قَبْلَ** and **بَعْدَ** when the next word supports the construction. The first repeatable local run changed 93 lines in 88 poems relative to the prior merge, preserved every letter and layout, and reported zero lint findings on eligible output. The separate editorial wave and final 60-poem acceptance gate are still open.
+- The parent repo pins Mishkal at `dc620c3040506f89fb73b1719317dadca1de550f`. The configured fork advertised `507f9f0` on `fix/tashkeel-bugs` and refused a checkout of the pinned hash during the initial clone. The temporal rule works on stored Mishkal output in the merge, and no upstream analyzer change has been validated.
+- See [5499 review](5499-REVIEW.md) for the exact editorial text, the old and revised Orus comparison, and the intentional **الـ | ـمَوْتِ** division. The revised take has zero null word cues. The stray source **ش** still needs approval. [45678's English pairing](TRANSLATION-45678.md) has a verified candidate and remains a separate pending production data fix.
 
 ## Why
 
@@ -8,13 +31,13 @@ Read this first. Work in the worktree `.claude/worktrees/tashkeel` (branch `feat
 
 | Original `content`                        | `diacritized_content` (what is recited) |
 | ----------------------------------------- | --------------------------------------- |
-| مَوتي / ثيابي / ناري (the rhyme ending -ī) | مَوْتُيٌّ / ثِيَابُيٌّ / نَارَيٌّ                     |
+| مَوتي / ثيابي / ناري (first-half endings in -ī) | مَوْتُيٌّ / ثِيَابُيٌّ / نَارَيٌّ                     |
 | تَحتَ                                       | تَحُتَّ                                     |
 | فَوقَها                                     | فَوَّقَهَا                                   |
 | مَكاناً                                     | مَكَاِنَا                                   |
 | البنَينِ                                    | الْبُنَّيْنِ                                  |
 
-- **The source text has defects too:** line 7 has a stray letter (`حَوَمةش` should be حَوْمَةِ), and the word الموت is split across the line break (`ال` / `مَوتِ`).
+- **Source and recitation:** line 7 has a stray ش. The division of الموت across the half-lines is documented تدوير. Keep the division in the reader and speak the word continuously.
 
 ## Where the vowelled text came from (investigated 2026-12-09)
 
@@ -31,7 +54,7 @@ Read this first. Work in the worktree `.claude/worktrees/tashkeel` (branch `feat
 
 ## Measured on production (2026-12-09, read-only)
 
-- **Served poems:** 4,734 (`quality_score >= 75`, ≤ 24 lines by `splitLines`), all ≤ 171 s of audio. 4,727 have a Mishkal text.
+- **Served poems:** 4,734 (`quality_score >= 75`, ≤ 24 asterisk-delimited segments in the eligibility query), all ≤ 171 s of audio. 4,727 have a Mishkal text.
 - **Same letters:** the letter skeleton (letters without marks) of `content` and `diacritized_content` is identical in all but 7 poems, so the two can be aligned character by character.
 - **Source already vowelled:** 3,904 served poems carry vowel marks on more than 50% of letters in `content`.
 - **Disagreement where both versions mark the same letter:** median 0%, p90 4.9%. 745 poems disagree on more than 5% of letters, 219 on more than 10%, and 116 on more than 20%.
@@ -48,66 +71,12 @@ Read this first. Work in the worktree `.claude/worktrees/tashkeel` (branch `feat
 - **Hand-picked recordings:** 85954 (_To My Mother_) uses `manual-override` rows (Iapetus in the Orus slot). If its text changes, ask the user rather than overwriting.
 - **Background:** `docs/voice/` (PR #869) has the voice decisions and alignment design.
 
-## Goal
+## Remaining verification and release
 
-Every served poem's tashkeel is **grammatically, sonically and poetically** correct (i'rab, meter, rhyme). Prove it with automated checks, an LLM review and the user's own targeted and random checks. **Re-record in Orus and Sulafat every poem whose text changes.**
-
-## Approach
-
-Don't re-vocalize from scratch. Keep the human source marks, let Mishkal fill only the gaps under hard rules, then verify three ways before writing anything.
-
-## Plan (tick in the draft PR as you go)
-
-### Phase 1: Build the corrected text (no production writes)
-
-1. **`scripts/tashkeel-merge.py`,** per poem, character-aligned on the shared skeleton:
-   - **Source marks always win.** Mishkal fills only letters the source left unmarked.
-   - **Where Mishkal fills,** apply hard rules:
-     - no shadda or tanween on a possessive or rhyme-final ي/و/ا, or on a bare long vowel;
-     - no shadda on function words (على, لم, قد, من, عن, في, …);
-     - no vowel on a bare mid-word alef;
-     - no stacked short vowels.
-   - **Rhyme (qāfiya) consistency:** find the rawī vowel from the source's marked line endings, by majority, and make every line ending agree. Leave the ending bare where a pause silences it.
-   - **Output:** `merged.jsonl` (`{id, lines, changed_chars, rule_hits}`) plus a diff report.
-2. **`scripts/tashkeel-lint.py`:** the impossible-pattern linter. It must report 0 on the merged output. Unit tests seed the known bad cases: the 5499 lines, and possessive vs nisba pairs.
-3. **Source-text anomalies:** flag, don't auto-fix, stray letters that make non-words (`حَوَمةش`) and words split across line breaks. Produce a short list; fixes are applied only after the user approves each one.
-4. **Measure:** how many poems change, the size distribution of the changes, and the top 20 most-changed poems.
-
-### Phase 2: Verify the text
-
-5. **LLM review** (Gemini 3.x Pro, structured JSON per line: i'rab, meter/bahr, rhyme, a suggested fix):
-   - **Coverage:** all changed poems, plus a **stratified random 150** unchanged ones (by era, source-vowelled or not, and length).
-   - **Auto-apply rule:** a fix is applied only if it keeps the skeleton, passes the linter, and **a second independent judge call agrees**. Everything else is logged for review.
-   - **Cost control:** use the Batch API where possible, and cache by text hash.
-   - **Gate:** at least 95% of the sampled poems clean at the line level.
-6. **Sound check:** recite 20 poems from the merged text (Orus, the production recipe) and run diacritized STT on them. Compare line-final vowels and i'rab with the text, old against new.
-
-### Phase 3: The user's review (decision gate)
-
-7. **Ship-format review page:** keyboard M/N, sticky Arabic and English, auto-save through the review server.
-   - **Targeted (12):** 5499, the 6 most-changed poems, 3 with rhyme-consistency changes, and 2 flagged for source typos.
-   - **Random (12):** seeded and blind, from the changed and unchanged served poems.
-   - **Each item shows** the old and new text with the changes highlighted, plus the step-6 audio where it exists.
-   - **Pass bar:** new is better or equal on 11 of 12 random and 12 of 12 targeted. A failure leads to a rule fix, then that category re-runs.
-
-### Phase 4: Write the text (production write; ask the user for a go after Phase 3)
-
-8. **Back up and update:**
-   - Back up `diacritized_content` for every changed poem, to `archive.diacritized_content_20261209` or JSON.
-   - UPDATE only the changed rows through `PROD_DATABASE_URL` (a transaction pooler, so no bare `SET`), one transaction per batch.
-   - Re-read the rows and run the linter on the DB values: 0 hits.
-
-### Phase 5: Re-record the changed poems (approved together with Phase 4)
-
-9. **Re-record:** `pregenerate-recitations.mjs` with a new `--ids-file changed.txt --replace`. Orus is 2 takes, keep the shorter; Sulafat is 1. Keep the `manual-override` rows.
-   - **Cost:** about $1.35 per 100 poems at batch prices (all 4,734 cost about $63.50 on 8 Dec).
-10. **Word cues:** run `backfill-word-alignment.mjs` locally. The text hash changes, so make sure the backfill treats a hash mismatch as needing re-alignment.
-11. **Verify:**
-    - every changed poem has both voices, with `created_at` after the text update;
-    - the cues match the new `textHash`, with 0 null words;
-    - 5 random files are m4a with quiet ends;
-    - 3 API spot checks return `wordStarts`.
-12. **The user's phone listen:** 5499 plus 4 random changed poems, both voices.
+1. Review error families on development examples, held-out poems, and verified good controls. Preserve source marks. Stage ambiguous readings and skeleton changes for editorial review. Use the pipeline layer that caused the issue.
+2. Run each candidate twice, lint it, and reconcile the full corpus against the frozen baseline. When rules stabilize, label the sealed 60-poem sample against textual or listening evidence. The gate is 57/60 clean, zero pronunciation regressions in verified good controls, and zero known material errors in the release set. If tuning resumes after opening this sample, freeze a fresh one before claiming a pass.
+3. Dogfood the loopback review page with exact text and audio pairings, English context, keyboard navigation, blinding, and saved votes. The user's review gate remains 12/12 targeted and at least 11/12 blind. Agent fixture votes and staged audio checks provide integration evidence. The user's votes remain a separate decision.
+4. After explicit rollout approval, back up the current text and recording metadata and retain the old objects. Stage **both** voices, verify cues against the candidate display hash, and publish text, audio pointers, and cues together with guarded updates. Keep manual overrides protected. Re-read text and cues, listen to both voices for 5499 and four changed controls, and check the API's `wordStarts` on three poems.
 
 ## How to work
 

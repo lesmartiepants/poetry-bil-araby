@@ -13,10 +13,11 @@ It starts from the production text and never adds a mark except a mark the human
    - tanween on a non-final letter;
    - any mark on a medial bare alef (the linter's own definition);
    - stacked or duplicated vowels (all vowels dropped, nothing guessed);
-   - shadda on function words (the linter's list plus على قد من عن في ما لا بل أو);
+   - shadda on function words (the linter's list plus على قد من عن في ما لا بل أو). Every production mark on that letter goes, so لَمَّ becomes لَم, not لَمَ;
    - damma or fatha before a word-final ي that carries tanween or a bare shadda, and the marks on that ي (possessive; needs 4+ letters or a known possessive form);
    - marks on unattached or non-Arabic characters.
-4. One contradiction rule: if production geminates a letter the source marks without shadda, or leaves bare between two source-marked letters, production analysed a different word (تَحُتَّ for تَحتَ). The shadda goes and so do production's other vowels on source-bare letters of that word. Sukun is kept.
+4. Sun-letter exemption. The source systematically omits the shadda on a sun letter after the definite article (لِلنِساءِ, بِالنَهارِ, التَشبيهُ). That is a convention, not a contradiction. Production's shadda stays when the source gives the same vowel without shadda, or leaves the letter bare. This covers ال, لل, وال, فال, بال, كال, وبال and similar prefixes, and the contradiction rule below does not fire on those letters.
+5. One contradiction rule: if production geminates a letter the source marks without shadda, or leaves bare between two source-marked letters, production analysed a different word (تَحُتَّ for تَحتَ). The shadda goes and so do production's other vowels on source-bare letters of that word. Sukun is kept.
 
 Letters, spaces, line breaks and asterisks are asserted identical to production for every poem.
 
@@ -24,20 +25,20 @@ Letters, spaces, line breaks and asterisks are asserted identical to production 
 
 | Measure | Value |
 | --- | ---: |
-| Poems changed | 1,533 |
+| Poems changed | 1,522 |
 | Skeleton mismatch, left unchanged | 23 |
-| Letters restored from the source | 20,812 |
-| Letters with marks deleted | 6,573 |
+| Letters restored from the source | 18,079 |
+| Letters with marks deleted | 5,529 |
 
-Changes per changed poem (restored plus deleted letters): median 11, p90 28, max 131. 395 poems have 5 or fewer, 855 have 6 to 20, 283 have more than 20.
+Changes per changed poem (restored plus deleted letters): median 8, p90 23, max 130. 499 poems have 5 or fewer, 839 have 6 to 20, 184 have more than 20.
 
 Deletions by rule (letters):
 
 | Rule | Count |
 | --- | ---: |
-| Other vowels in a contradicted-gemination word | 3,245 |
-| Function-word shadda | 842 |
-| Medial alef mark | 664 |
+| Function-word shadda (all marks on the letter) | 1,298 |
+| Other vowels in a contradicted-gemination word | 1,725 |
+| Medial alef mark | 684 |
 | Stacked marks | 655 |
 | Shadda contradicted on a bare letter | 589 |
 | Non-final tanween | 211 |
@@ -61,7 +62,7 @@ Every remaining finding is either on a letter the source itself marked (105 poem
 
 ## Overlap with Codex's changed set
 
-Option 2 changes 1,533 poems and Codex's baseline merge changes 1,524. 1,492 poems are in both, 41 only in option 2, and 32 only in the merge. The merge also adds marks, which this candidate never does.
+Option 2 changes 1,522 poems and Codex's baseline merge changes 1,524. 1,481 poems are in both, 41 only in option 2, and 43 only in the merge. The merge also adds marks, which this candidate never does.
 
 ## Benchmark (read-only use of `evaluate-tashkeel.py`)
 
@@ -71,7 +72,7 @@ Run with the served export, `merged.jsonl` as baseline, the frozen manifest, and
 | --- | ---: | ---: | ---: | ---: |
 | Diagnostic annotations (31) | 5 | 0 | 15 | 11 |
 
-The 5 fixes are the stacked-mark positives. The 15 retained are all 15 controls. The 11 unresolved are the 5 possessive positives and 6 temporal قَبْلَ/بَعْدَ positives, which a subtractive pass does not add. Poem 19488 is flagged `unverified_change`: the source's own يمانيُّ replaces production's يَمَانِيٌّ on the final ya, a source-driven case-ending change that the control lists as neither accepted nor rejected. The baseline merge scores 6 fixed on the same annotations.
+The 5 fixes are the stacked-mark positives. The 15 retained are all 15 controls. The 11 unresolved are the 5 possessive positives and 6 temporal قَبْلَ/بَعْدَ positives, which a subtractive pass does not add. Nothing regressed. Poem 19488 is flagged `unverified_change`: the source's own يمانيُّ replaces production's يَمَانِيٌّ on the final ya, a source-driven case-ending change that the control lists as neither accepted nor rejected. The baseline merge scores 6 fixed on the same annotations.
 
 ## Poem 5499, production against option 2
 
@@ -88,24 +89,44 @@ The 5 fixes are the stacked-mark positives. The 15 retained are all 15 controls.
 
 What it cannot do: the source leaves ب bare in البنَينِ, so the wrong production damma is deleted but the right fatha is not added (الْبنَيْنِ, not الْبَنِينِ). The stray ش and the odd الَ are not touched. Possessive endings stay unvowelled where the source has them bare (مَوْتي, not مَوْتِي), because adding is out of scope.
 
-## Eight seeded changed lines (seed 2026, other poems)
+## Sun-letter exemption
+
+Without the exemption, 939 poems and 4,233 letters would have lost a correct production shadda after the article. The exemption keeps 3,916 sun-letter shadda letters in 1,199 poems (the letters it examined; most would have been left alone by the older rules anyway).
+
+## Eight seeded changed lines (seed 2026, same poems as before)
+
+Poem 55018 is now unchanged (النِّسَاءِ is kept). The others:
 
 | Poem | Production | Option 2 |
 | --- | --- | --- |
 | 75058 | وَقَّعَ اِلْقَنَا وَنَضَّتْ عَنهُنَّ أَلْبَادَ | وَقعُ اِلْقَنَا وَنَضَتْ عَنهُنَّ أَلْبَادُ |
 | 77541 | وَكَلَّفَنِي مَا لَا يُطِيقُ مِن الْحُبِّ | وَكَلَّفَنِي مَا لَا يُطِيقُ مِنَ الْحُبِّ |
 | 71254 | أَوَ مَا تَرَى الْجَوْزَاءَ كَيَّفَ تَعَرَّضَتْ | أَوَ مَا تَرَى الْجَوْزَاءَ كَيفَ تَعَرَّضَتْ |
-| 55018 | مَا لِلنِّسَاءِ سِوى الْقُبُورِ حُصُونُ | مَا لِلنِساءِ سِوى الْقُبُورِ حُصُونُ |
-| 56491 | إِن لَمَّ يَزُرْهَا بِالنَّهَارِ سَرَى لَهَا | إِن لَمَ يَزُرْهَا بِالنَهارِ سَرَى لَهَا |
-| 66583 | لَمَّ يَظْفَرْ التَّشْبِيهُ مِنْكَ بِطَائِلٍ | لَمَ يَظْفَرِ التَشْبيهُ مِنْكَ بِطَائِلٍ |
+| 55018 | مَا لِلنِّسَاءِ سِوى الْقُبُورِ حُصُونُ | unchanged |
+| 56491 | إِن لَمَّ يَزُرْهَا بِالنَّهَارِ سَرَى لَهَا | إِن لَم يَزُرْهَا بِالنَّهَارِ سَرَى لَهَا |
+| 66583 | لَمَّ يَظْفَرْ التَّشْبِيهُ مِنْكَ بِطَائِلٍ | لَم يَظْفَرِ التَّشْبِيهُ مِنْكَ بِطَائِلٍ |
 | 27236 | وَلَكِنَ تُحَسِّنُ أَخْلَاَقَهُ | وَلَكِنَ تُحَسِّنُ أَخْلَاقَهُ |
 | 6838 | طَلَبْتُ الْمُسْتَقَرَّ بِكُلِّ أَرَضٍّ | طَلَبْتُ الْمُسْتَقَرَّ بِكُلِّ أَرضٍ |
 
-Several lines show the cost of obeying the source: it often omits shadda (النِّسَاءِ becomes النِساءِ, النَّهَارِ becomes النَهارِ) where the source writes none and production had a correct one. The shadda is lost because the source marked the letter without it, not because the pass judged it wrong. Whether that is acceptable for recitation is a decision for the user.
+## Eight seeded lines with ال plus a sun letter (seed 7)
+
+| Poem | Production | Option 2 |
+| --- | --- | --- |
+| 45732 | وَأَن يَكْسُو اللَّذَّاتِ إِذ عِفَّتَهَا هُجِرَا | وَأَن يَكْسُوَ اللَّذّاتِ إِذ عِفتَها هُجِرَا |
+| 27206 | وَهَذَّا الدُّرُّ مَأْمُونُ التَّشَظِّي | وَهَذَّا الدُّرُّ مَأْمُونُ التَّشَظّي |
+| 49051 | يَطْعَنُ الطَّعْنَةُ َ لَا يُرْقِئُها | يَطْعَنُ الطّعْنَةُ  لَا يُرْقِئُها |
+| 65383 | تَرَاهَا إِذَا صُمِّ النَّهَارِ كَأَنَّمَا | تَرَاهَا إِذَا صَمَ النَّهَارُ كَأَنَّمَا |
+| 6858 | عِبَادٌ أَخَلَّصُوا فِي السِّرِّ حَتَّى | عِبَادٌ أَخلَصوا فِي السِّرِّ حَتّى |
+| 12627 | وَنَجَا بِعَنتَرَةَ الْأغَرُّ مِنَ الرَّدَى | وَنَجَا بِعَنتَرَةَ الْأَغَرُّ مِنَ الرَّدَى |
+| 77780 | وَأَثْلَاثُهَا السُّفْلَى بُرَادِي سَاحِلٍ | وَأَثْلَاثُهَا السُّفْلَى بُرَادِيُّ سَاحِلٍ |
+| 57085 | أَزَمَّتْ عَلَّيْهِ وَلا الدُّموعُ غِزَارُ | أَزمَتْ عَلَيْهِ وَلا الدُّموعُ غِزَارُ |
+
+In every line the sun-letter shadda (النَّهَارِ, الطَّعْنَةُ aside, الدُّمُوعُ, السِّرِّ) is untouched by the exemption. The changes around it come from the source.
 
 ## Judgment calls
 
 - ثُمَّ is not in the shadda-deletion list (its shadda is real). مَنَّ, عَنَّ and قَدَّ are kept when the first letter has fatha.
 - A kasra before a final ي with tanween is treated as a real nisba and left alone, even for words like قلبي. Only damma or fatha triggers the possessive rule.
 - Rule 4 (contradicted gemination) goes beyond the plain brief. It is what turns تَحُتَّ into تَحتَ and فَوَّقَهَا into فَوقَها, and it accounts for about half the deleted letters.
+- إِنَّ and أَنَّ keep their shadda even when the source writes إِن or أَن bare: the source also drops shadda there often, and the shadda is real. Only the function words listed in the rules lose it. مَنَّ, عَنَّ and قَدَّ are kept only when the source leaves the whole word bare.
 - و with shadda or tanween is never deleted on its own (عَدُوٌّ, قُوَّةٌ).

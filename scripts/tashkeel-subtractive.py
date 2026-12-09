@@ -13,6 +13,7 @@ Writes OUTDIR/option2.jsonl, changed-ids.txt, skeleton-mismatch-ids.txt, stats.j
 """
 
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -123,7 +124,9 @@ def vowels_of(marks):
     return [char for char in marks if char in VOWELS]
 
 
-def delete_impossible(letters, marks, source, lo, hi, rules, touched, original):
+def delete_impossible(
+    letters, marks, source, lo, hi, rules, touched, original, exempt=frozenset()
+):
     """Delete impossible marks inside one word, only on source-bare letters."""
     word = "".join(letters[lo:hi])
     last = hi - 1
@@ -159,7 +162,7 @@ def delete_impossible(letters, marks, source, lo, hi, rules, touched, original):
     # that nothing contradicts. Never adds a mark.
     contradicted = False
     for i in range(lo, hi):
-        if SHADDA not in original[i] or SHADDA in source[i]:
+        if SHADDA not in original[i] or SHADDA in source[i] or i in exempt:
             continue
         flanked = (
             0 < i - lo
@@ -174,7 +177,7 @@ def delete_impossible(letters, marks, source, lo, hi, rules, touched, original):
                 drop(i, MARKS, "contradicted_shadda_bare_letter")
     if contradicted:
         for i in range(lo, hi):
-            if not source[i]:
+            if not source[i] and i not in exempt:
                 drop(i, "ًٌٍَُِ", "untrusted_vowel_in_contradicted_word")
     for i in range(lo, hi):
         if source[i]:
@@ -198,9 +201,38 @@ def delete_impossible(letters, marks, source, lo, hi, rules, touched, original):
         if (
             word in SHADDA_WORDS
             and SHADDA in marks[i]
-            and not (word in VERB_HOMOGRAPHS and "َ" in marks[lo])
+            and not (
+                word in VERB_HOMOGRAPHS
+                and "َ" in marks[lo]
+                and not any(source[lo:hi])
+            )
         ):
-            drop(i, SHADDA, "function_word_shadda")
+            # Delete every production mark on the letter (لَمَّ -> لَم, not لَمَ).
+            drop(i, MARKS, "function_word_shadda")
+
+
+SUN_LETTERS = frozenset("تثدذرزسشصضطظلن")
+SUN_LETTER_EXEMPTION = True
+# Prefix before the sun letter: optional و/ف, then optional ب/ك/ل and ال, or لل.
+ARTICLE_PREFIX = re.compile(r"[وف]?(?:[بكل]?ال|لل)")
+
+
+def sun_letter_exempt(prod, src):
+    """Flat indexes of sun letters after the definite article whose shadda the
+    source omits by convention (النِّسَاءِ vs source النِساءِ). Production's
+    shadda stands when the source gives the same vowel without it, or none."""
+    keep = set()
+    for lo, hi in prod.words:
+        for i in range(lo + 2, hi):
+            if (
+                prod.letters[i] in SUN_LETTERS
+                and SHADDA in prod.marks[i]
+                and SHADDA not in src.marks[i]
+                and ARTICLE_PREFIX.fullmatch("".join(prod.letters[lo:i]))
+                and set(src.marks[i]) <= set(prod.marks[i])
+            ):
+                keep.add(i)
+    return keep
 
 
 def process(production, source):
@@ -213,7 +245,11 @@ def process(production, source):
         return production, info
     final = list(prod.marks)
     touched, restored = set(), set()
+    exempt = sun_letter_exempt(prod, src) if SUN_LETTER_EXEMPTION else set()
+    info["rules"]["sun_letter_shadda_kept"] = len(exempt)
     for i, mark in enumerate(src.marks):
+        if i in exempt:
+            continue
         if mark and set(mark) != set(final[i]):
             final[i] = mark
             restored.add(i)
@@ -226,7 +262,15 @@ def process(production, source):
             touched.add(i)
     for lo, hi in prod.words:
         delete_impossible(
-            prod.letters, final, src.marks, lo, hi, info["rules"], touched, prod.marks
+            prod.letters,
+            final,
+            src.marks,
+            lo,
+            hi,
+            info["rules"],
+            touched,
+            prod.marks,
+            exempt,
         )
     touched -= restored
     info["restored"] = len(restored)

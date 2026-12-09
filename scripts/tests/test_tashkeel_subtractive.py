@@ -79,7 +79,46 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(out("قَلْبِيٌّ", "قلبي"), "قَلْبِيٌّ")
 
     def test_function_word_shadda_removed(self):
-        self.assertEqual(out("عَلَّى لَمَّ", "على لم"), "عَلَى لَمَ")
+        self.assertEqual(out("عَلَّى لَمَّ", "على لم"), "عَلى لَم")
+
+    def test_function_word_shadda_deletes_every_mark_on_the_letter(self):
+        self.assertEqual(out("لَمَّ يَزُرْهَا", "لَم يَزُرها"), "لَم يَزُرْهَا")
+        self.assertEqual(out("لَمَّ", "لم"), "لَم")
+        self.assertEqual(out("قَدَّ", "قَد"), "قَد")
+        self.assertEqual(out("مِنَّ", "مِن"), "مِن")
+        self.assertEqual(out("عَنِّ", "عَن"), "عَن")
+
+    def test_inna_is_a_real_shadda_and_kept(self):
+        self.assertEqual(out("إِنَّ", "إِن"), "إِنَّ")
+
+    def test_verb_homograph_kept_when_source_is_silent(self):
+        self.assertEqual(out("مَنَّ", "من"), "مَنَّ")
+
+    def test_sun_letter_shadda_kept_after_article(self):
+        cases = [
+            ("لِلنِّسَاءِ", "لِلنِساءِ"),
+            ("النِّسَاءِ", "النِساءِ"),
+            ("بِالنَّهَارِ", "بِالنَهارِ"),
+            ("النَّهَارِ", "النَهارِ"),
+            ("التَّشْبِيهُ", "التَشبيهُ"),
+            ("وَالتَّشْبِيهُ", "وَالتَشبيهُ"),
+            ("فَالنَّهَارِ", "فَالنَهارِ"),
+            ("كَالنَّهَارِ", "كَالنَهارِ"),
+            ("وَبِالنَّهَارِ", "وَبِالنَهارِ"),
+            ("اللَّيْلُ", "الليلُ"),
+            ("النَّهَارِ", "النهارِ"),
+        ]
+        for production, source in cases:
+            self.assertEqual(out(production, source), production, source)
+
+    def test_sun_letter_exemption_does_not_fire_contradicted_rule(self):
+        # other vowels in the word must survive; ه keeps its fatha
+        text = out("النَّهَارِ", "النَهارِ")
+        self.assertIn("هَ", text)
+
+    def test_sun_letter_exemption_needs_matching_vowel(self):
+        # source gives a different vowel: source wins as before
+        self.assertEqual(out("النَّهَارِ", "النُهارِ"), "النُهارِ")
 
     def test_function_word_shadda_kept_when_source_marks_it(self):
         self.assertEqual(out("لَمَّ", "لَمَّ"), "لَمَّ")

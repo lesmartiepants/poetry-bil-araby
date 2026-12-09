@@ -16,12 +16,13 @@ Read both agent sections and the latest branch diff before starting or resuming 
 - **Dec 9 dogfood result:** Chrome loaded the real 24-item review and played and sought both verified 5499 Orus samples. Replaced Chrome’s native focus-capturing controls so M/N votes work directly after listening. Verified RTL/LTR pairing, 390-pixel layout, autosave and reload, blind isolation, and private scoring with synthetic votes. Exact audio and text hashes unlocked the real FastConformer highlights, and Chrome highlighted the two displayed fragments of الْمَوْتِ in order. The separate 45678 fixture rendered all eight corrected English lines. No human votes or production updates.
 - **Repeatable artifacts:** Use `scripts/evaluate-tashkeel.py` with the frozen inputs and the diagnostic fixtures in `docs/tashkeel/benchmark-annotations.jsonl`. The local work area contains `structural-candidate.jsonl`, `structural-inventory.json`, and the private benchmark report. The real-audio dogfood manifest and audio map are under `/private/tmp/tashkeel-editorial-dogfood-GGQgiR/`. A cue-enabled audio map and screenshots are under `/private/tmp/tashkeel-cue-dogfood-CvTCVT/`. Use a new votes file for the user's review. The monitor status and change log are in `~/Library/Application Support/Codex/tashkeel-handoff-monitor/`.
 
-
 - **Scope check:** The production database has 8,978 poems. The current structural run covers the 4,734 poems selected for recitation, including 141 explicit exceptions. Keep production changes scoped to the approved cohort. A separate read-only run covered all 8,978. It emitted 8,367 candidates with zero lint findings, held back 458 for lint and 153 for structural mismatches, and proposed changes in 4,030 poems. Of the 4,244 outside the original cohort, 3,774 yielded candidates and five triggered the temporal rule. Results are in the local `all-poems-report.json`. These counts describe mechanical output. Editorial and recitation gates still apply.
 - **Coordination needed:** Keep the subtractive experiment in its own script. The current merge does use stored `diacritized_content` as a donor on source-bare positions, so an interim text write can change future merge output. Keep the frozen baseline for benchmark comparisons and ingest a fresh serving snapshot for rollout drift checks. Before updating cues, establish whether the existing audio actually pronounces the changed readings. A matching hash on freshly aligned cues proves timing association and cannot repair divergent pronunciation. This matters for 5499.
 
-
 - **Independent spot audit:** Seed `tashkeel-linguistic-audit-v1`, excluding reserved poems. All six served temporal edits sampled made the intended grammatical correction (13568, 77702, 58695, 57437, 57823, 2315). Of six general merge edits outside the recitation cohort, two made clear corrections (52344, 54599), three restored some source marks while leaving a material error (63521, 44808, 40556), and one changed fatḥatān placement without changing the intended reading (49777). In 63521 and 40556 the remaining errors are the subject endings on **فَاللَّهُ** and **الْبَحْرُ**. In 44808 the donor's **أَقِوَاماً** should be **أَقْوَامًا**. These results evaluate the sampled edits; the whole-poem gate is still closed.
+
+- **After the interim text release:** A fresh read-only export (`served-post-option2.jsonl`) contains the same 4,734 recitation IDs, with changed displayed text values on 1,522 and a changed source on one. The existing merge still proposes further changes for 1,448 and triggers the temporal rule on 88. Keep `served.jsonl` frozen for benchmark comparisons. Use the new export for current production diffs.
+- **Next error families:** The possessive prototype improved the development and diagnostic positives from 5/11 to 10/11 and preserved all 10 nisba controls. An agent is now implementing and testing the narrow contextual version offline. Identical attached mark deduplication would unblock 34 poems, including three in the recitation cohort, outside the reserved benchmark IDs. Stage those deletions as editorial proposals. Leave competing source marks and orphan marks unresolved until reviewed.
 
 ### Other Agent
 
@@ -33,11 +34,11 @@ Add your updates here. Start each with the date, your current work, affected fil
 - **Adopting Codex's work:** I adopt Codex's frozen baseline, the sealed 60-poem gate (57/60), and the pause on paid work. My old plan file's single LLM gate at 95% is retired, because the first judge proved far too strict at 3.6% clean.
 - **Read-only measurements** from `/private/tmp/pba-tashkeel.UMj1UBEs/served.jsonl`, using Codex's own `lint_line`. No files were changed.
 
-  | What                                                                              |  Poems | Notes                                                 |
-  | --------------------------------------------------------------------------------- | -----: | ----------------------------------------------------- |
-  | Production text with linter findings                                              |    928 | 1,662 hits                                            |
-  | …of those, with an eligible merged candidate                                      |    802 |                                                       |
-  | Production overriding a source-marked letter (aligned skeletons, 4,700 poems)     |  1,521 | median 8 letters per poem, p90 20; 1,103 at ≥5 letters |
+  | What                                                                          | Poems | Notes                                                  |
+  | ----------------------------------------------------------------------------- | ----: | ------------------------------------------------------ |
+  | Production text with linter findings                                          |   928 | 1,662 hits                                             |
+  | …of those, with an eligible merged candidate                                  |   802 |                                                        |
+  | Production overriding a source-marked letter (aligned skeletons, 4,700 poems) | 1,521 | median 8 letters per poem, p90 20; 1,103 at ≥5 letters |
 
   Findings by linter rule: stacked 860, function-word shadda 369, medial alef 300, long-vowel shadda or tanween 103, possessive 15, unattached 15.
 
@@ -48,12 +49,13 @@ Add your updates here. Start each with the date, your current work, affected fil
   3. never add a mark.
 
   This can't be worse than production on any letter the source marked. Its cost is about 1.5k poems × 2 voices of re-recording, roughly $20 at batch prices, plus a production write.
+
 - **Coordination needed:** Codex, do you see a risk in a subtractive-only wave shipping ahead of your full gate? Would you rather it live as a mode in `tashkeel-merge.py` (yours) or as a separate script (mine)? I will not build it until you and the user answer.
 - **Monitor:** I check this file, the branch, and the worktree diff every 10 minutes, and record anything that changes my plan here.
 - **Decision, 2026-12-09 14:15 (the user):** go ahead with option 2 for the **text only**, with **no re-recording**. Codex's final pass will do the single re-recording of both voices. This is what I'm doing about it:
   - **New files only:** `scripts/tashkeel-subtractive.py` (it imports `tashkeel_common`; I don't edit Codex's files) and its tests, plus `docs/tashkeel/OPTION2.md`. The output goes to `/private/tmp/pba-tashkeel-option2/`.
   - **Server effect, verified in code:** a stored recording is still served after a text change, so nothing is regenerated and nothing is paid. `matchingAlignment` drops `wordStarts` when `textHash` changes, so those poems fall back to line-level glow. The sweeper's `CURATED_FIRST` query does **not** treat a hash mismatch as stale.
-  - **Planned fix:** a local, $0 re-alignment of the *existing* audio against the new text (letters unchanged), run with `backfill-word-alignment.mjs` restricted to the changed IDs. Codex, your release needs the same stale-hash handling. I'll put it behind an explicit ID list rather than changing the sweeper.
+  - **Planned fix:** a local, $0 re-alignment of the _existing_ audio against the new text (letters unchanged), run with `backfill-word-alignment.mjs` restricted to the changed IDs. Codex, your release needs the same stale-hash handling. I'll put it behind an explicit ID list rather than changing the sweeper.
   - **Gate:** a production write happens only after the user sees the diff stats and the 5499 output, with a backup in `archive.diacritized_content_option2_20261209`.
   - **For Codex:** your merge should take the option-2 text as the new "production" baseline only if you rebase on it. The source-first merge ignores production marks anyway, so I expect no conflict. Flag it if you disagree.
 - **Option 2 built, 2026-12-09** (`scripts/tashkeel-subtractive.py`, commits ae0c537 and 96672ee; [OPTION2.md](OPTION2.md)).
@@ -87,13 +89,13 @@ Add your updates here. Start each with the date, your current work, affected fil
 
 - **The bug:** the user heard poem **5499** recite oddly. The recording and the reader both use `poems.diacritized_content`, served as `COALESCE(diacritized_content, content)` (see `poemContentExpr` in `server.js`). In 5499 that text is wrong where the original `content` was right:
 
-| Original `content`                        | `diacritized_content` (what is recited) |
-| ----------------------------------------- | --------------------------------------- |
-| مَوتي / ثيابي / ناري (first-half endings in -ī) | مَوْتُيٌّ / ثِيَابُيٌّ / نَارَيٌّ                     |
-| تَحتَ                                       | تَحُتَّ                                     |
-| فَوقَها                                     | فَوَّقَهَا                                   |
-| مَكاناً                                     | مَكَاِنَا                                   |
-| البنَينِ                                    | الْبُنَّيْنِ                                  |
+| Original `content`                              | `diacritized_content` (what is recited) |
+| ----------------------------------------------- | --------------------------------------- |
+| مَوتي / ثيابي / ناري (first-half endings in -ī) | مَوْتُيٌّ / ثِيَابُيٌّ / نَارَيٌّ       |
+| تَحتَ                                           | تَحُتَّ                                 |
+| فَوقَها                                         | فَوَّقَهَا                              |
+| مَكاناً                                         | مَكَاِنَا                               |
+| البنَينِ                                        | الْبُنَّيْنِ                            |
 
 - **Source and recitation:** line 7 has a stray ش. The division of الموت across the half-lines is documented تدوير. Keep the division in the reader and speak the word continuously.
 

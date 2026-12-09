@@ -233,11 +233,11 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
     window.scrollTo(0, Math.max(0, window.scrollY + verse.getBoundingClientRect().top - window.innerHeight * RESTORE_AT));
     history.replaceState({ ...history.state, line: undefined }, ''); // spent: a reload restores by scroll
   }, [poemId, id]);
-  useReadAlongScroll(reader, poemId && pb.poemId === poemId && pb.status === 'playing' ? pb.line : null);
+  const actionsOpen = sheet === 'actions';
+  useReadAlongScroll(reader, !actionsOpen && poemId && pb.poemId === poemId && pb.status === 'playing' ? pb.line : null);
   const ownsPlayback = Boolean(poemId && pb.poemId === poemId);
   const listening = ownsPlayback && pb.status !== 'idle' && pb.status !== 'finished';
   const lineOnly = useLineOnly(listening, pb.line, pb.word, pb.hasTimings);
-  const actionsOpen = sheet === 'actions';
   const voiceOpen = sheet === 'voice';
   const atEnd = progress > 0 && endInView;
   const showEndNavigation = !folded || pinned || atEnd || actionsOpen;
@@ -329,6 +329,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
     setSheet('insights');
   };
   const closeControls = () => setSheet('none');
+  const backgroundInert = actionsOpen ? { inert: '' } : {};
   const actions = {
     listen: () => {
       if (!listening) return startListening();
@@ -345,17 +346,17 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
   return (
     <div ref={reader} className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}${actionsOpen ? ' reader--actions-open' : ''}${voiceOpen ? ' reader--voice-open' : ''}`} data-testid="reader">
       <ReaderBackdrop />
-      <header className="reader__top">
+      <header className="reader__top" {...backgroundInert}>
         <button className="icon-btn reader__back" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>
         <Mark size={28} colour="var(--c-accent-line)" />
         <span className="hdr__spacer" />
       </header>
-      <section className="reader__title">
+      <section className="reader__title" {...backgroundInert}>
         <h1 lang="ar" dir="rtl" className="reader__title-ar">{poem.titleAr}</h1>
         <p className="reader__title-en">{poem.titleEn.toUpperCase()}</p>
         <Link href={`/poet/${poem.poetSlug}`} className="reader__poet"><span lang="ar" className="ar" style={{ fontSize: 17 }}>{poem.poetAr}</span> · {poem.poetEn}</Link>
       </section>
-      <main className="reader__verses">
+      <main className="reader__verses" {...backgroundInert}>
         {poem.lines.map((l, i) => (
           <Verse key={i} line={l} index={i} showMarks={marks} under={under} translit={under === 'sounds' ? transliterate(l.ar) : undefined}
             active={listening ? pb.line === i : undefined} wordAt={listening ? (i === pb.line ? pb.word : i < pb.line ? Infinity : -2) : undefined} lineOnly={i === pb.line && lineOnly}
@@ -363,7 +364,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
         ))}
         {listening && pb.status === 'error' && <MarginNote message="The recitation won’t load." onRetry={() => startListening(pb.line)} />}
       </main>
-      <div ref={poemEnd}>
+      <div ref={poemEnd} {...backgroundInert}>
         <EndOfPoem poem={poem} JourneyEnd={JourneyEnd} onInsights={openInsights} />
       </div>
       {endNavigation(showEndNavigation, actionsOpen || voiceOpen)}
@@ -448,7 +449,7 @@ function UnfoldingDock({ insights, keep, share, aa, kept, onClose }: Omit<Action
   ];
   return (
     <>
-      <Dismiss onClose={onClose} />
+      <Dismiss onClose={onClose} scrollLock />
       <div className="reader-actions-scrim" aria-hidden onClick={onClose} />
       <div className="reader-actions" id="reader-actions" role="group" aria-label="Poem actions">
         {items.map(({ label, name, icon, action }) => (

@@ -158,6 +158,13 @@
   background: rgba(8, 12, 28, 0.62);
   z-index: 41;
   animation: fade var(--motion-base);
+  touch-action: none;
+}
+.reader--actions-open :is(.reader-actions, .reader__fold, .player, .tabbar) {
+  pointer-events: none;
+}
+.reader--actions-open :is(.reader-actions, .reader__fold, .player, .tabbar) > :is(button, a) {
+  pointer-events: auto;
 }
 [data-page='indigo'] .reader-actions-scrim,
 [data-page='parchment'] .reader-actions-scrim {

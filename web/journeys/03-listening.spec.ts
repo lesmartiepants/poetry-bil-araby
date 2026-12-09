@@ -117,6 +117,8 @@ test.describe('Area 3 · Listening', () => {
   });
 
   test('3.4–3.6 scrolling keeps the compact player and the recitation keeps going', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 620 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
@@ -140,8 +142,10 @@ test.describe('Area 3 · Listening', () => {
     await page.getByRole('button', { name: 'Actions', exact: true }).click();
     await expect(page.getByRole('group', { name: 'Poem actions' })).toBeVisible();
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
-    await page.getByRole('button', { name: 'Close actions' }).click();
+    const heldAt = await page.evaluate(() => window.scrollY);
     await expect(player.getByText(/LINE [2-4] OF 4/)).toBeVisible({ timeout: 6000 });
+    expect(await page.evaluate(() => window.scrollY)).toBe(heldAt);
+    await page.getByRole('button', { name: 'Close actions' }).click();
   });
 
   test('3.4 the player shows the mark hint when scrolling hides navigation', async ({ page }) => {

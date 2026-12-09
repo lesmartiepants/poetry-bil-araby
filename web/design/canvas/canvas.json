@@ -3765,7 +3765,7 @@
     },
     "readerControlsDockNight": {
       "page": "bottom",
-      "text": "The tabs return, the Mark and player rise together, and the four-action dock opens above the Mark. Audio remains accessible.",
+      "text": "The tabs return, the Mark and player rise together, and the four-action dock opens above the Mark. Audio remains accessible. The poem holds its place while the dock is open. Tapping outside the controls closes it.",
       "x": 940,
       "y": 4918,
       "w": 393

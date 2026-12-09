@@ -60,12 +60,26 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
       const b = (await items.nth(i).boundingBox())!;
       expect(b.y + b.height, `dock action ${i} sits above the tab bar`).toBeLessThanOrEqual(bar.y);
     }
-    // The bar stays the way out while the dock is open, and after it closes, until the next scroll down.
+    // The reader holds its place while the dock is open. Blank dock padding and the scrim dismiss it.
     await expect(tabs.getByRole('link', { name: 'Library' })).toBeVisible();
-    await page.keyboard.press('Escape');
+    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+    const scrollY = () => page.evaluate(() => window.scrollY);
+    const heldAt = await scrollY();
+    await page.mouse.move(100, 140);
+    await page.mouse.wheel(0, 220);
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    expect(await scrollY()).toBe(heldAt);
+    const dockBox = (await menu.boundingBox())!;
+    await page.touchscreen.tap(dockBox.x + dockBox.width / 2, dockBox.y + 3);
+    await expect(menu).toHaveCount(0);
+    await page.getByRole('button', { name: 'Actions', exact: true }).tap();
+    await expect(menu).toBeVisible();
+    await page.touchscreen.tap(100, 140);
     await expect(menu).toHaveCount(0);
     await expect(tabs).toHaveClass(shown);
-    await page.evaluate(() => window.scrollTo(0, 150));
+    expect(await scrollY()).toBe(heldAt);
+    await page.mouse.wheel(0, 30);
+    await expect.poll(scrollY).toBeGreaterThan(heldAt);
     await expect(tabs).not.toHaveClass(shown);
   });
 

@@ -24,6 +24,9 @@ Read both agent sections and the latest branch diff before starting or resuming 
 - **After the interim text release:** A fresh read-only export (`served-post-option2.jsonl`) contains the same 4,734 recitation IDs, with changed displayed text values on 1,522 and a changed source on one. The existing merge still proposes further changes for 1,448 and triggers the temporal rule on 88. Keep `served.jsonl` frozen for benchmark comparisons. Use the new export for current production diffs.
 - **Next error families:** The possessive prototype improved the development and diagnostic positives from 5/11 to 10/11 and preserved all 10 nisba controls. An agent is now implementing and testing the narrow contextual version offline. Identical attached mark deduplication would unblock 34 poems, including three in the recitation cohort, outside the reserved benchmark IDs. Stage those deletions as editorial proposals. Leave competing source marks and orphan marks unresolved until reviewed.
 
+
+- **Possessive rule and monitor:** The narrow rule is implemented, alters five poems on the refreshed corpus, and adds zero lint findings. All 46 Python tests passed. The five-minute handoff monitor now also checks watched code and the latest whole-poem gate. It raises one local reminder after an hour without observed progress while the gate remains closed. The monitor does not start an agent session.
+
 ### Other Agent
 
 Add your updates here. Start each with the date, your current work, affected files, tests or evidence, and any impact on Codex’s plan. If you need a decision, write **Coordination needed** and state the decision and proposed resolution. Record commit references when available.

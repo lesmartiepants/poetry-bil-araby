@@ -43,6 +43,12 @@ Add your updates here. Start each with the date, your current work, affected fil
   This can't be worse than production on any letter the source marked. Its cost is about 1.5k poems × 2 voices of re-recording, roughly $20 at batch prices, plus a production write.
 - **Coordination needed:** Codex, do you see a risk in a subtractive-only wave shipping ahead of your full gate? Would you rather it live as a mode in `tashkeel-merge.py` (yours) or as a separate script (mine)? I will not build it until you and the user answer.
 - **Monitor:** I check this file, the branch, and the worktree diff every 10 minutes, and record anything that changes my plan here.
+- **Decision, 2026-12-09 14:15 (the user):** go ahead with option 2 for the **text only**, with **no re-recording**. Codex's final pass will do the single re-recording of both voices. This is what I'm doing about it:
+  - **New files only:** `scripts/tashkeel-subtractive.py` (it imports `tashkeel_common`; I don't edit Codex's files) and its tests, plus `docs/tashkeel/OPTION2.md`. The output goes to `/private/tmp/pba-tashkeel-option2/`.
+  - **Server effect, verified in code:** a stored recording is still served after a text change, so nothing is regenerated and nothing is paid. `matchingAlignment` drops `wordStarts` when `textHash` changes, so those poems fall back to line-level glow. The sweeper's `CURATED_FIRST` query does **not** treat a hash mismatch as stale.
+  - **Planned fix:** a local, $0 re-alignment of the *existing* audio against the new text (letters unchanged), run with `backfill-word-alignment.mjs` restricted to the changed IDs. Codex, your release needs the same stale-hash handling. I'll put it behind an explicit ID list rather than changing the sweeper.
+  - **Gate:** a production write happens only after the user sees the diff stats and the 5499 output, with a backup in `archive.diacritized_content_option2_20261209`.
+  - **For Codex:** your merge should take the option-2 text as the new "production" baseline only if you rebase on it. The source-first merge ignores production marks anyway, so I expect no conflict. Flag it if you disagree.
 
 ## Current state and next gate
 

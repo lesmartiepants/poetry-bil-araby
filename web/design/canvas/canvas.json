@@ -2024,6 +2024,104 @@
       "w": 393,
       "x": 2350,
       "y": 7696
+    },
+    "OBArrival.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.0 · Arrival · the mark draws itself",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "OBName.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.1 · Your name · the guide's greeting",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "OBReading.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.2 · How you read · the reading lens",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "OBReciter.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.3 · Your reciter · the voice ring",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "OBPage.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.4 · Your page · page reveal",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "OBTourPoem.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.5 · Tour 1 of 3 · In every poem",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "OBTourChosen.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.6 · Tour 2 of 3 · Chosen for you",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "OBTourAround.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.7 · Tour 3 of 3 · Your way around",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "OBThreshold.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.8 · Threshold · into tonight's poem",
+      "w": 390,
+      "x": 3760,
+      "y": 0
+    },
+    "OBPrototype.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.9 · Prototype · click through the whole first run",
+      "w": 390,
+      "x": 4230,
+      "y": 0
+    },
+    "OBPatterns.dc.html": {
+      "h": 1060,
+      "page": "first-run",
+      "title": "First run · new patterns: P1–P6",
+      "w": 2000,
+      "x": 0,
+      "y": 1480
     }
   },
   "createdOnFiles": {
@@ -2186,7 +2284,20 @@
     "readerControlsContinue",
     "readerControlsVoice",
     "readerControlsReadingEnd",
-    "readerControlsReplay"
+    "readerControlsReplay",
+    "fr_title",
+    "fr_brief",
+    "fr_title2",
+    "fl_OBArrival",
+    "fl_OBName",
+    "fl_OBReading",
+    "fl_OBReciter",
+    "fl_OBPage",
+    "fl_OBTourPoem",
+    "fl_OBTourChosen",
+    "fl_OBTourAround",
+    "fl_OBThreshold",
+    "fl_OBPrototype"
   ],
   "notes": {
     "frN14": {
@@ -3819,6 +3930,112 @@
       "x": 0,
       "y": 20390,
       "maxW": 1900
+    },
+    "fr_title": {
+      "kind": "title1",
+      "maxW": 4600,
+      "page": "first-run",
+      "text": "First run at /new · proposal",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "fr_brief": {
+      "fill": "blue",
+      "page": "first-run",
+      "w": 860,
+      "x": 0,
+      "y": -200,
+      "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.9 is clickable. Proposes replacing 9.1–9.3."
+    },
+    "fr_title2": {
+      "kind": "title1",
+      "maxW": 2400,
+      "page": "first-run",
+      "text": "New patterns",
+      "w": 240,
+      "x": 0,
+      "y": 1180
+    },
+    "fl_OBArrival": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "First open of /new. Nothing asked yet: the Seven heavens draws ring by ring, the dot lands, شعر بالعربي writes in from the right, then one verse arrives word by word. Come in · تفضّل appears after about 4 s. A tap anywhere fast-forwards the animation, never skips the screen. Come in → the mark flies to the top and its rings empty (O.1). Sign in → the existing sign-in sheet; returning readers skip the rest.",
+      "w": 390,
+      "x": 0,
+      "y": 884
+    },
+    "fl_OBName": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "From: O.0. A page-like input (Cormorant 36, underline, no box). The greeting card below assembles as you type, in both languages. For a short list of known names the Arabic spelling is offered as a chip, pressed by default; tap to keep the greeting English-only. Optional: Skip (top right) or Continue with nothing typed both go to O.2. The mark at the top is the progress: no ring lit yet.",
+      "w": 390,
+      "x": 470,
+      "y": 884
+    },
+    "fl_OBReading": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "From: O.1. One verse, three layers. The lens (a three-stop segmented slider) adds and removes layers in place: Arabic · + English · + Sounds. + English is preselected. The verse never moves. Vowel marks strip or restore the tashkeel on the same verse. Saved to You · Translation and sounds (12.7) and Aa. Continue → O.3. Ring 1 (name) is lit.",
+      "w": 390,
+      "x": 940,
+      "y": 884
+    },
+    "fl_OBReciter": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "From: O.2. Opening the step plays a sample in Noor's voice. The ring (the mark's star) breathes while a voice reads and the words of al-Mutanabbi's line light in turn. Medallions show each voice's Arabic name; the ring adds its meaning. Six featured, alternating women's and men's voices; +10 opens the full list (12.6). Tap the ring to stop or replay. Continue → O.4.",
+      "w": 390,
+      "x": 1410,
+      "y": 884
+    },
+    "fl_OBPage": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "From: O.3. Three tall page swatches carry a real title and verse. Choosing one floods the whole screen with the new page as a circle from the swatch (View Transition, 420 ms; cut with reduced motion). Match my device: Night after dark, Parchment by day. The page carries through the rest of the flow. Continue → O.5.",
+      "w": 390,
+      "x": 1880,
+      "y": 884
+    },
+    "fl_OBTourPoem": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "From: O.4 (all four rings lit). The arch window plays each feature while its row lights: Listen (words light as read), Read (the English layer folds in), Gloss (tap شغفن, the card rises with its root). Swipe or Next → O.6. Skip the tour → O.8.",
+      "w": 390,
+      "x": 2350,
+      "y": 884
+    },
+    "fl_OBTourChosen": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "Tonight's poem with its reason line; Your first seven lighting heaven by heaven on its path; three collections fanning out in their era colours. Swipe or Next → O.7; swipe right → O.5. Skip the tour → O.8.",
+      "w": 390,
+      "x": 2820,
+      "y": 884
+    },
+    "fl_OBTourAround": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "The tab bar inside the arch lights with each row: Explore (eras slide by, feelings below), Your diwan (a poem is kept and the heart stamps), Continue (the resume strip rises on Journey at line 3 of 9). Continue → O.8.",
+      "w": 390,
+      "x": 3290,
+      "y": 884
+    },
+    "fl_OBThreshold": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into 9.4 (Your first seven, heaven 1), greeted by name. The frame loops through the opening.",
+      "w": 390,
+      "x": 3760,
+      "y": 884
+    },
+    "fl_OBPrototype": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "Open full size and use it: type a name (try Layla, Omar or Sara), drag through the lens, play voices, change the page, swipe the tour, then Read tonight's poem. Replay the first run starts again. Built from tools/first_run_src.html with tools/build_first_run.py.",
+      "w": 390,
+      "x": 4230,
+      "y": 884
     }
   },
   "order": [
@@ -4050,7 +4267,18 @@
     "ReaderControlsContinue.dc.html",
     "ReaderControlsVoice.dc.html",
     "ReaderControlsReadingEnd.dc.html",
-    "ReaderControlsReplay.dc.html"
+    "ReaderControlsReplay.dc.html",
+    "OBArrival.dc.html",
+    "OBName.dc.html",
+    "OBReading.dc.html",
+    "OBReciter.dc.html",
+    "OBPage.dc.html",
+    "OBTourPoem.dc.html",
+    "OBTourChosen.dc.html",
+    "OBTourAround.dc.html",
+    "OBThreshold.dc.html",
+    "OBPrototype.dc.html",
+    "OBPatterns.dc.html"
   ],
   "pages": [
     {
@@ -4064,6 +4292,10 @@
     {
       "id": "bottom",
       "name": "App flow"
+    },
+    {
+      "id": "first-run",
+      "name": "First run · proposal"
     },
     {
       "id": "archive",

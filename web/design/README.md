@@ -32,6 +32,7 @@ Fonts load from Google Fonts, so text renders in the brand typefaces when you ar
 - **App flow (ReDesign2):** every screen, laid out in version bands: **V1** (shell and developer panel, reading, listening, Explore, poet pages, You first build), **V2** (keep and lists, share, Library), **V3** (the guide's doors, saved collections, journey and first run, collections, search, You) and **Later** (delete account and the deferred list). Each screen is numbered N.x, where N is a feature area that never changes (1 Shell · 2 Reading · 3 Listening · 4 Explore · 5 Poet pages · 6 Keep and lists · 7 Share · 8 Library · 9 Journey and first run · 10 Collections · 11 Search · 12 You); a later version continues its area's numbers (Reading is 2.1–2.16 in V1, 2.17–2.18 in V3). Errors and loading states sit in the band of the area they belong to. Gray notes under each screen say where it comes from and where each tap goes. What gets built from these frames is in `docs/redesign2/BUILD-SPEC.md`.
 - **Archive:** earlier rounds and options kept for reference.
 - The reader controls for #843 are in **App flow**, under Reading and Listening. The previous controls are grouped under **Superseded reader controls · #843** in **Archive**.
+- The end-of-poem actions for #849 (the approved Afterword index) are in **App flow** at 2.17, 2.18 and 9.7. The four options not chosen (Reading links, Paired choices, Split panel, Inline notes) are under **End-of-poem actions · options not chosen · #849** in **Archive**.
 
 ## Bringing it back into Claude for more iteration
 

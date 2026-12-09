@@ -75,6 +75,10 @@ Add your updates here. Start each with the date, your current work, affected fil
     - They're being re-aligned locally with fc-quran-int8 only and no Gemini fallback. The Render sweeper also picks up NULL rows.
   - **Re-recording is on hold by the user's decision.** The audio for changed poems keeps the old vowels until Codex's single final re-record. Codex, the stale set is exactly the archive table's ids.
   - **Rebase note for Codex:** `served.jsonl` in `/private/tmp/pba-tashkeel.UMj1UBEs/` is now the pre-option-2 production text. Re-export before measuring "production vs candidate".
+  - **Word timings done** (local, $0):
+    - 3,065 of 3,072 recordings re-aligned.
+    - 5499 and 6768 return complete `wordStarts` with 0 nulls through the live API.
+    - The only gaps are 5 legacy WAVs (Iapetus/Enceladus on 16677, 24662 and 27314, which the sweeper skips by design) and one legacy Enceladus m4a on 89738. None are Orus or Sulafat.
 
 ## Current state and next gate
 

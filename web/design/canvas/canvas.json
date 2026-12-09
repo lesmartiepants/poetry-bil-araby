@@ -2121,7 +2121,25 @@
       "title": "First run · new patterns: P1–P6",
       "w": 2000,
       "x": 0,
-      "y": 1480
+      "y": 2920
+    },
+    "OBReciterPair.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.3b · Your reciter · the two recorded voices, by gender",
+      "w": 390,
+      "x": 1410,
+      "y": 1300
+    },
+    "OBReciterMany.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.3c · Your reciter · later, with more voices",
+      "w": 390,
+      "x": 1880,
+      "y": 1300
     }
   },
   "createdOnFiles": {
@@ -2297,7 +2315,10 @@
     "fl_OBTourChosen",
     "fl_OBTourAround",
     "fl_OBThreshold",
-    "fl_OBPrototype"
+    "fl_OBPrototype",
+    "fr_title3",
+    "fl_OBReciterPair",
+    "fl_OBReciterMany"
   ],
   "notes": {
     "frN14": {
@@ -3955,7 +3976,7 @@
       "text": "New patterns",
       "w": 240,
       "x": 0,
-      "y": 1180
+      "y": 2620
     },
     "fl_OBArrival": {
       "fill": "gray",
@@ -3984,7 +4005,7 @@
     "fl_OBReciter": {
       "fill": "gray",
       "page": "first-run",
-      "text": "From: O.2. Opening the step plays a sample in Noor's voice. The ring (the mark's star) breathes while a voice reads and the words of al-Mutanabbi's line light in turn. Medallions show each voice's Arabic name; the ring adds its meaning. Six featured, alternating women's and men's voices; +10 opens the full list (12.6). Tap the ring to stop or replay. Continue → O.4.",
+      "text": "From: O.2. Opening the step plays a sample in Noor's voice. The ring (the mark's star) breathes while a voice reads and the words of al-Mutanabbi's line light in turn. Medallions show each voice's Arabic name; the ring adds its meaning. Six featured, alternating women's and men's voices; +10 opens the full list (12.6). Tap the ring to stop or replay. Continue → O.4. An exploration across six voices; only two are recorded today, so see O.3b (recommended) and O.3c below.",
       "w": 390,
       "x": 1410,
       "y": 884
@@ -4036,6 +4057,31 @@
       "w": 390,
       "x": 4230,
       "y": 884
+    },
+    "fr_title3": {
+      "kind": "title1",
+      "maxW": 1000,
+      "page": "first-run",
+      "text": "O.3 variants · reciters by gender",
+      "w": 240,
+      "x": 1410,
+      "y": 1200
+    },
+    "fl_OBReciterPair": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "Recommended: what the audio supports today. Every served poem is pre-generated in two voices, Sulafat and Orus, shown by their Arabic names Widad (وداد, “affection”) and Azzam (عزّام, “resolve”). Azzam is preselected because Orus is the app's default. Colour follows the reciter picker in the player: rose for a woman's voice, verdigris for a man's (--voice-female / --voice-male). The ring, the name and the word being read all take the voice's colour, and the CONTINUE button stays gold. Used in the prototype (O.9).",
+      "w": 390,
+      "x": 1410,
+      "y": 2184
+    },
+    "fl_OBReciterMany": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "The same screen once more voices are recorded. The voices are grouped as Women · نساء and Men · رجال in their colours, with a voice count per group. RECORDED marks the voices with stored audio; the others would play live. Each group holds three; past that, a group scrolls sideways. The ring and the reading colour work as in O.3b.",
+      "w": 390,
+      "x": 1880,
+      "y": 2184
     }
   },
   "order": [
@@ -4278,7 +4324,9 @@
     "OBTourAround.dc.html",
     "OBThreshold.dc.html",
     "OBPrototype.dc.html",
-    "OBPatterns.dc.html"
+    "OBPatterns.dc.html",
+    "OBReciterPair.dc.html",
+    "OBReciterMany.dc.html"
   ],
   "pages": [
     {

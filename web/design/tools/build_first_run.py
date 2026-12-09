@@ -51,7 +51,11 @@ FRAMES = [
     ("OBReading", 2, 1, "O.2 · How you read · the reading lens",
      "From: O.1. One verse, three layers. The lens (a three-stop segmented slider) adds and removes layers in place: Arabic · + English · + Sounds. + English is preselected. The verse never moves. Vowel marks strip or restore the tashkeel on the same verse. Saved to You · Translation and sounds (12.7) and Aa. Continue → O.3. Ring 1 (name) is lit."),
     ("OBReciter", 3, 1, "O.3 · Your reciter · the voice ring",
-     "From: O.2. Opening the step plays a sample in Noor's voice. The ring (the mark's star) breathes while a voice reads and the words of al-Mutanabbi's line light in turn. Medallions show each voice's Arabic name; the ring adds its meaning. Six featured, alternating women's and men's voices; +10 opens the full list (12.6). Tap the ring to stop or replay. Continue → O.4."),
+     "From: O.2. Opening the step plays a sample in Noor's voice. The ring (the mark's star) breathes while a voice reads and the words of al-Mutanabbi's line light in turn. Medallions show each voice's Arabic name; the ring adds its meaning. Six featured, alternating women's and men's voices; +10 opens the full list (12.6). Tap the ring to stop or replay. Continue → O.4. An exploration across six voices; only two are recorded today, so see O.3b (recommended) and O.3c below."),
+    ("OBReciterPair", 3, 1, "O.3b · Your reciter · the two recorded voices, by gender",
+     "Recommended: what the audio supports today. Every served poem is pre-generated in two voices, Sulafat and Orus, shown by their Arabic names Widad (وداد, “affection”) and Azzam (عزّام, “resolve”). Azzam is preselected because Orus is the app's default. Colour follows the reciter picker in the player: rose for a woman's voice, verdigris for a man's (--voice-female / --voice-male). The ring, the name and the word being read all take the voice's colour, and the CONTINUE button stays gold. Used in the prototype (O.9).", "two", 1410, 1300),
+    ("OBReciterMany", 3, 1, "O.3c · Your reciter · later, with more voices",
+     "The same screen once more voices are recorded. The voices are grouped as Women · نساء and Men · رجال in their colours, with a voice count per group. RECORDED marks the voices with stored audio; the others would play live. Each group holds three; past that, a group scrolls sideways. The ring and the reading colour work as in O.3b.", "many", 1880, 1300),
     ("OBPage", 4, 1, "O.4 · Your page · page reveal",
      "From: O.3. Three tall page swatches carry a real title and verse. Choosing one floods the whole screen with the new page as a circle from the swatch (View Transition, 420 ms; cut with reduced motion). Match my device: Night after dark, Parchment by day. The page carries through the rest of the flow. Continue → O.5."),
     ("OBTourPoem", 5, 1, "O.5 · Tour 1 of 3 · In every poem",
@@ -73,10 +77,12 @@ def build():
         src = src.replace(k, v)
     src = src.replace("__NODES__", NODES).replace("__COVERPAT__", COVERPAT)
     assert "__" not in src.replace("__TITLE__", ""), "unfilled placeholder"
-    for name, step, demo, title, _ in FRAMES:
+    for name, step, demo, title, *rest in FRAMES:
+        # the prototype offers what the audio supports today: the two recorded voices
+        variant = rest[1] if len(rest) > 1 else ("two" if name == "OBPrototype" else "")
         html = src.replace("__TITLE__", title).replace(
-            '<html lang="en" data-step="0" data-demo="0">',
-            f'<html lang="en" data-step="{step}" data-demo="{demo}">')
+            '<html lang="en" data-step="0" data-demo="0" data-variant="">',
+            f'<html lang="en" data-step="{step}" data-demo="{demo}" data-variant="{variant}">')
         open(os.path.join(CANVAS, name + ".dc.html"), "w", encoding="utf-8").write(html)
 
     cpath = os.path.join(CANVAS, "canvas.json")
@@ -88,13 +94,19 @@ def build():
         "fr_title": {"kind": "title1", "maxW": 4600, "page": PAGE, "text": "First run at /new · proposal", "w": 240, "x": 0, "y": -300},
         "fr_brief": {"fill": "blue", "page": PAGE, "w": 860, "x": 0, "y": -200,
                      "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.9 is clickable. Proposes replacing 9.1–9.3."},
-        "fr_title2": {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "New patterns", "w": 240, "x": 0, "y": 1180},
+        "fr_title3": {"kind": "title1", "maxW": 1000, "page": PAGE, "text": "O.3 variants · reciters by gender", "w": 240, "x": 1410, "y": 1200},
+        "fr_title2": {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "New patterns", "w": 240, "x": 0, "y": 2620},
     }
-    for i, (name, _, _, title, note) in enumerate(FRAMES):
-        x = i * 470
-        c["boards"][name + ".dc.html"] = {"h": 844, "page": PAGE, "radius": 44, "title": title, "w": 390, "x": x, "y": 0}
-        notes["fl_" + name] = {"fill": "gray", "page": PAGE, "text": note, "w": 390, "x": x, "y": 884}
-    c["boards"]["OBPatterns.dc.html"] = {"h": 1060, "page": PAGE, "title": "First run · new patterns: P1–P6", "w": 2000, "x": 0, "y": 1480}
+    col = 0
+    for name, _, _, title, note, *rest in FRAMES:
+        if len(rest) == 3:  # a variant placed under the frame it varies
+            x, y = rest[1], rest[2]
+        else:
+            x, y = col * 470, 0
+            col += 1
+        c["boards"][name + ".dc.html"] = {"h": 844, "page": PAGE, "radius": 44, "title": title, "w": 390, "x": x, "y": y}
+        notes["fl_" + name] = {"fill": "gray", "page": PAGE, "text": note, "w": 390, "x": x, "y": y + 884}
+    c["boards"]["OBPatterns.dc.html"] = {"h": 1060, "page": PAGE, "title": "First run · new patterns: P1–P6", "w": 2000, "x": 0, "y": 2920}
     c["notes"].update(notes)
     for k in [n + ".dc.html" for n, *_ in FRAMES] + ["OBPatterns.dc.html"]:
         if k not in c["order"]:

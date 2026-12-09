@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-step="4" data-demo="1">
+<html lang="en" data-step="4" data-demo="1" data-variant="">
 <head>
 <meta charset="utf-8">
 <title>O.4 · Your page · page reveal</title>
@@ -189,6 +189,45 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .vm b{font-weight:400;font-size:12px;color:var(--text)}
 .vm small{font-size:10px;color:var(--muted);margin-top:-5px}
 .vm.more .disc{font-family:'Josefin Sans';font-size:13px;letter-spacing:.06em;border-style:dashed}
+
+
+/* ---------- O.3b/c · voices coloured by gender (the app's --voice-male / --voice-female) ---------- */
+.ph{--vm:#7FB8A4;--vf:#C98A8A;--vc:var(--acc)}
+.ph[data-theme=parchment]{--vm:#2F6B5A;--vf:#8A3A48}
+.ph.gendered[data-g=m]{--vc:var(--vm)}
+.ph.gendered[data-g=f]{--vc:var(--vf)}
+.gendered .vring .st,.gendered .vring .st2,.gendered .vring .halo2{stroke:var(--vc);transition:stroke .4s var(--e)}
+.gendered .vname .kufi,.gendered .kv .w.now{color:var(--vc);transition:color .4s var(--e)}
+.gendered .kv .w.now{text-shadow:0 0 14px color-mix(in srgb,var(--vc) 45%,transparent)}
+.gendered .vname small{color:var(--vc)}
+.pair{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vc{--g:var(--vm);position:relative;min-height:118px;border-radius:16px;border:1px solid var(--bord);background:var(--surf);padding:12px 14px;text-align:left;display:flex;flex-direction:column;transition:border-color .25s,background .25s,transform .2s var(--e)}
+.vc[data-g=f]{--g:var(--vf)}
+.vc .gk{display:flex;align-items:center;gap:6px;font-size:9.5px;letter-spacing:.2em;color:var(--g)}
+.vc .gk i{width:6px;height:6px;border-radius:3px;background:var(--g)}
+.vc .gk [lang=ar]{font-family:'Reem Kufi',sans-serif;letter-spacing:0;font-size:11px}
+.vc .kufi{margin-top:10px;font-size:28px;line-height:1.1;color:var(--g);text-align:right}
+.vc b{margin-top:2px;font-weight:400;font-size:13px;color:var(--text)}
+.vc small{font-size:11px;color:var(--muted)}
+.vc .tag{position:absolute;left:14px;bottom:11px;font-size:8.5px;letter-spacing:.2em;color:var(--muted)}
+.vc[aria-checked=true]{border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--surf))}
+.vc .pl{position:absolute;right:12px;bottom:10px;width:24px;height:24px;border-radius:12px;border:1px solid var(--g);display:flex;align-items:center;justify-content:center;color:var(--g);opacity:0;transition:opacity .2s}
+.vc[aria-checked=true] .pl{opacity:1}
+.pairnote{margin:10px 0 0;text-align:center;font-size:12px;color:var(--muted)}
+.vgroups{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.vg .gk{display:flex;align-items:center;gap:6px;font-size:9.5px;letter-spacing:.2em;color:var(--g)}
+.vg .gk i{width:6px;height:6px;border-radius:3px;background:var(--g)}
+.vg .gk [lang=ar]{font-family:'Reem Kufi',sans-serif;letter-spacing:0;font-size:11px}
+.vg .gk em{margin-left:auto;font-style:normal;color:var(--faint);letter-spacing:.16em}
+.vg{--g:var(--vm)}.vg[data-g=f]{--g:var(--vf)}
+.vg .row3{margin-top:6px;display:flex;gap:10px}
+.vg .vm{width:auto;flex:1;flex-direction:row;gap:9px;align-items:center;border-radius:14px;border:1px solid var(--bord);background:var(--surf);padding:7px 8px;scroll-snap-align:none}
+.vg .vm .disc{width:40px;height:40px;border-radius:20px;font-size:13px;color:var(--g);border-color:color-mix(in srgb,var(--g) 50%,transparent);background:none;box-shadow:none!important}
+.vg .vm span.t{display:flex;flex-direction:column;align-items:flex-start}
+.vg .vm small{margin-top:1px}
+.vg .vm[aria-checked=true]{border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--surf))}
+.vg .vm[aria-checked=true] .disc{background:none;color:var(--g);border-color:var(--g)}
+.vg .vm .rec{margin-top:2px;font-size:8px;letter-spacing:.16em;white-space:nowrap;color:var(--g)}
 
 /* ---------- O.4 page ---------- */
 .swatches{margin-top:24px;display:flex;gap:12px}
@@ -583,8 +622,23 @@ function mark(k){let s='<svg viewBox="0 0 120 120" aria-hidden="true">';P.forEac
 $$('[data-mark]').forEach(e=>e.innerHTML=mark(1));$('#pm').innerHTML=mark(2.4);
 
 /* voices · Arabic names with meanings, from src/constants/voices.js */
-const V=[['نور','Noor','light','Bright',360],['عارف','Aref','one who knows','Informative',430],['وداد','Widad','affection','Warm',400],['نسيم','Naseem','breeze','Breathy',450],['حنان','Hanan','tenderness','Gentle',440],['صخر','Sakhr','rock','Gravelly',480]];
-$('#voices').innerHTML=V.map((v,i)=>`<button class="vm" role="radio" data-v="${i}" aria-checked="${i===0}"><span class="disc" lang="ar">${v[0]}</span><b>${v[1]}</b><small>${v[3]}</small></button>`).join('')+'<button class="vm more"><span class="disc">+10</span><b>All 16</b><small>voices</small></button>';
+const VAR=H.dataset.variant||'';
+const VSETS={
+ '':[['نور','Noor','light','Bright',360,'f'],['عارف','Aref','one who knows','Informative',430,'m'],['وداد','Widad','affection','Warm',400,'f'],['نسيم','Naseem','breeze','Breathy',450,'m'],['حنان','Hanan','tenderness','Gentle',440,'f'],['صخر','Sakhr','rock','Gravelly',480,'m']],
+ /* the two voices every served poem is recorded in (Sulafat, Orus); Orus is the app's default */
+ two:[['وداد','Widad','affection','Warm',400,'f',1],['عزّام','Azzam','resolve','Firm',430,'m',1]],
+ /* later: the live voices join their group; recorded ones keep the mark */
+ many:[['وداد','Widad','affection','Warm',400,'f',1],['نور','Noor','light','Bright',360,'f'],['إشراق','Ishraq','radiance','Bright',380,'f'],['عزّام','Azzam','resolve','Firm',430,'m',1],['نسيم','Naseem','breeze','Breathy',450,'m'],['صافي','Safi','clear','Clear',420,'m']]};
+const V=VSETS[VAR]||VSETS[''];
+if(VAR)ph.classList.add('gendered');
+const play_ic='<svg width="9" height="9" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5v9l7.5-4.5z"/></svg>';
+if(VAR==='two'){
+ $('#voices').outerHTML='<div class="pair rv" style="--i:4" role="radiogroup" aria-label="Reciters" id="voices">'+V.map((v,i)=>`<button class="vc" role="radio" data-v="${i}" data-g="${v[5]}" aria-checked="false"><span class="gk"><i></i>${v[5]==='f'?'WOMAN · <span lang="ar">نسائي</span>':'MAN · <span lang="ar">رجالي</span>'}</span><span class="kufi" lang="ar">${v[0]}</span><b>${v[1]}</b><small>${v[3]} · “${v[2]}”</small><span class="pl">${play_ic}</span></button>`).join('')+'</div><p class="pairnote rv" style="--i:5">Every poem is recorded in both voices.</p>';
+}else if(VAR==='many'){
+ const grp=(g,label,ar)=>`<div class="vg" data-g="${g}"><span class="gk"><i></i>${label} · <span lang="ar">${ar}</span><em>${V.filter(v=>v[5]===g).length} VOICES</em></span><div class="row3">`+V.map((v,i)=>v[5]!==g?'':`<button class="vm" role="radio" data-v="${i}" aria-checked="false"><span class="disc" lang="ar">${v[0]}</span><span class="t"><b>${v[1]}</b><small>${v[3]}</small>${v[6]?'<span class="rec">RECORDED</span>':''}</span></button>`).join('')+'</div></div>';
+ $('#voices').outerHTML='<div class="vgroups rv" style="--i:4" role="radiogroup" aria-label="Reciters" id="voices">'+grp('f','WOMEN','نساء')+grp('m','MEN','رجال')+'</div>';
+}else $('#voices').innerHTML=V.map((v,i)=>`<button class="vm" role="radio" data-v="${i}" aria-checked="${i===0}"><span class="disc" lang="ar">${v[0]}</span><b>${v[1]}</b><small>${v[3]}</small></button>`).join('')+'<button class="vm more"><span class="disc">+10</span><b>All 16</b><small>voices</small></button>';
+const VDEF=VAR?V.findIndex(v=>v[1]==='Azzam'):0;
 
 /* pages */
 const T={night:['Night','ليل','#0A0A0D','#F2EEE6','#D4B36A'],parchment:['Parchment','رَقّ','#EFE6D2','#2A2216','#6E4F14'],indigo:['Indigo','نيل','#141A33','#EDE3CF','#E8CC8A']};
@@ -651,13 +705,14 @@ async function play(){
  await wait(900);if(t===S.ptok)w.forEach(x=>x.classList.remove('lit'));
 }
 function stop(){S.ptok++;ph.classList.remove('playing');$$('#kv .w').forEach(x=>x.classList.remove('lit','now'))}
+function showVoice(i,now){S.voice=i;ph.dataset.g=V[i][5];$$('[data-v]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.v===i));const v=V[i];$('#vname').innerHTML=`<span class="kufi" lang="ar">${v[0]}</span><i>${v[1]} · “${v[2]}”</i><small>${v[3].toUpperCase()} · ${now?'NOW READING':'TAP TO HEAR'}</small>`;summary()}
 async function setVoice(i){
- S.voice=i;$$('.vm[data-v]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.v===i));
  const n=$('#vname');n.classList.add('swap');stop();await wait(180);
- const v=V[i];n.innerHTML=`<span class="kufi" lang="ar">${v[0]}</span><i>${v[1]} · “${v[2]}”</i><small>${v[3].toUpperCase()} · NOW READING</small>`;n.classList.remove('swap');summary();
+ showVoice(i,true);n.classList.remove('swap');
  return play();
 }
-$$('.vm[data-v]').forEach(b=>b.onclick=()=>setVoice(+b.dataset.v));
+showVoice(VDEF,false);
+$$('[data-v]').forEach(b=>b.onclick=()=>setVoice(+b.dataset.v));
 $('#vring').onclick=()=>ph.classList.contains('playing')?stop():play();
 
 /* ---------- page ---------- */
@@ -721,7 +776,7 @@ const DEMOS={
  0:async ok=>{restart('.s0');await wait(5600);if(!ok())return;await tap($('#comein'));await wait(1400)},
  1:async ok=>{await typeName('');await wait(900);await typeName('Nour');await wait(2200);if(!ok())return;await tap($('#archip'));S.useAr=false;setName('Nour');await wait(1600);await tap($('#archip'));S.useAr=true;setName('Nour');await wait(1800)},
  2:async ok=>{const b=$$('.lens button');setLens(2);await wait(1800);await tap(b[2]);setLens(3);await wait(2200);if(!ok())return;await tap(b[0]);setLens(1);await wait(1900);await tap($('#vowels'));setVowels(false);await wait(1900);if(!ok())return;await tap($('#vowels'));setVowels(true);await wait(900);await tap(b[1]);setLens(2);await wait(1400)},
- 3:async ok=>{for(const i of [0,1,2]){if(!ok())return;await tap($(`.vm[data-v="${i}"]`));await setVoice(i);await wait(500)}},
+ 3:async ok=>{for(const i of (VAR==='two'?[0,1]:VAR==='many'?[0,3,1,4]:[0,1,2])){if(!ok())return;await tap($(`[data-v="${i}"]`));await setVoice(i);await wait(500)}},
  4:async ok=>{for(const t of ['parchment','indigo','night']){if(!ok())return;const s=$(`.sw[data-t=${t}]`);await tap(s);setTheme(t,s);await wait(2300)}},
  8:async ok=>{restart('.s8');await wait(3400);if(!ok())return;await tap($('#readnow'));go(9)},
  9:async ok=>{await wait(3600);if(ok())go(8)}

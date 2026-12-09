@@ -20,8 +20,27 @@ from tashkeel_common import (
     unmarked,
 )
 
+TEMPORAL_ADVERB_DONOR_ERRORS = {"بعد": "ُ", "قبل": "َِ"}
+DEMONSTRATIVES = frozenset(("هذا", "هذه", "ذاك", "ذلك", "تلك"))
 
-def merge_word(source, old, hits, *, is_line_end, rhyme):
+
+def temporal_adverb_reading(source, following):
+    """Recognize a source-marked adverb in a continuous genitive construction."""
+    if source.bare not in TEMPORAL_ADVERB_DONOR_ERRORS or following is None:
+        return False
+    first, middle, last = source.marks
+    return (
+        first == "َ"
+        and not middle
+        and last in ("َ", "ِ")
+        and (
+            following.bare in DEMONSTRATIVES
+            or mark_key(following.marks[-1]).replace(SHADDA, "") in ("ِ", "ٍ")
+        )
+    )
+
+
+def merge_word(source, old, hits, *, is_line_end, rhyme, next_source=None):
     result = Word(source.letters, source.marks.copy())
     possessive = is_possessive_ending(source, old, is_line_end=is_line_end)
     conflicting_marks = any(
@@ -33,6 +52,7 @@ def merge_word(source, old, hits, *, is_line_end, rhyme):
         for known, donor in zip(source.marks, old.marks)
     )
     incompatible = conflicting_marks or unconfirmed_gemination
+    temporal_adverb = temporal_adverb_reading(source, next_source)
     for index, source_marks in enumerate(source.marks):
         if source_marks:
             continue
@@ -83,6 +103,14 @@ def merge_word(source, old, hits, *, is_line_end, rhyme):
             if mark_key(rhyme_marks) != mark_key(candidate):
                 hits["rhyme_vowel"] += 1
             candidate = rhyme_marks
+        if (
+            temporal_adverb
+            and index == 1
+            and candidate
+            and candidate in TEMPORAL_ADVERB_DONOR_ERRORS[source.bare]
+        ):
+            candidate = "ْ"
+            hits["temporal_adverb_sukun"] += 1
         violations = list(rule_violations(result, index, candidate))
         if violations:
             hits.update(violations)
@@ -121,12 +149,20 @@ def merge_line(source, old, hits, audit, rhyme):
         if source_word.bare != old_word.bare:
             raise ValueError("different_word_skeleton")
         audit_marks(source_word, old_word, audit)
+        next_source = None
+        if source_word.bare in TEMPORAL_ADVERB_DONOR_ERRORS and index + 1 < len(
+            source_words
+        ):
+            next_match = source_words[index + 1]
+            if source[source_match.end() : next_match.start()].isspace():
+                next_source = Word.parse(next_match.group())
         merged = merge_word(
             source_word,
             old_word,
             hits,
             is_line_end=index == len(source_words) - 1,
             rhyme=rhyme,
+            next_source=next_source,
         )
         changed += sum(
             mark_key(a) != mark_key(b) for a, b in zip(merged.marks, old_word.marks)

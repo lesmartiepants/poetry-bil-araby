@@ -91,6 +91,29 @@ class TashkeelTests(unittest.TestCase):
         self.assertTrue(candidate["lines"][5].endswith("جِ"))
         self.assertTrue(candidate["lines"][7].endswith("جْ"))
 
+    def test_reads_source_supported_temporal_adverbs(self):
+        for source, donor, expected in (
+            ("قَبلَ ذاكَ", "قَبَلَ ذَاكَ", "قَبْلَ ذَاكَ"),
+            ("بَعدَ عِزٍّ", "بَعُدَ عِزٍّ", "بَعْدَ عِزٍّ"),
+            ("مِن قَبلِ الهِجاءِ", "مِنْ قِبَلِ الهِجَاءِ", "مِنْ قَبلِ الهِجَاءِ"),
+        ):
+            with self.subTest(source=source):
+                candidate, *_ = self.merge(source, donor)
+                self.assertEqual(candidate["lines"], [expected])
+
+    def test_temporal_rule_leaves_verbs_other_senses_and_ambiguous_text(self):
+        for source, donor, expected in (
+            ("بَعُدَ دَارُهُ", "بَعُدَ دَارُهُ", "بَعُدَ دَارُهُ"),
+            ("قَبِلَ ذَاكَ", "قَبِلَ ذَاكَ", "قَبِلَ ذَاكَ"),
+            ("مِن قِبَلِ الأَميرِ", "مِنْ قِبَلِ الأَمِيرِ", "مِنْ قِبَلِ الأَمِيرِ"),
+            ("قَبلَ، ذاكَ", "قَبَلَ، ذَاكَ", "قَبَلَ، ذَاكَ"),
+            ("بَعدَ أمر", "بَعُدَ أَمْرٌ", "بَعُدَ أَمْرٌ"),
+        ):
+            with self.subTest(source=source):
+                candidate, *_ = self.merge(source, donor)
+                self.assertEqual(candidate["lines"], [expected])
+                self.assertNotIn("temporal_adverb_sukun", candidate["rule_hits"])
+
     def test_letter_mismatch_is_not_auto_corrected(self):
         with self.assertRaisesRegex(ValueError, "different_line_skeleton"):
             self.merge("قَلْبِي", "كَلْبِي")
@@ -108,6 +131,17 @@ class TashkeelTests(unittest.TestCase):
             screen.check_edit("حَوَمةش", "حَوَمةش", "حَوْمَةِ"), "letter_or_layout_change"
         )
         self.assertEqual(screen.check_edit("مَكاناً", "مَكاناً", "مَكَاِنَاً"), "lint")
+
+    def test_groups_review_leads_without_treating_them_as_verified(self):
+        self.assertEqual(
+            screen.error_families("بَعُدَ عِزٍّ", "بَعْدَ عِزٍّ", "independent_judge"),
+            ("temporal_adverb_sukun",),
+        )
+        self.assertEqual(
+            screen.error_families("هَذَا مَرْأَى", "هَذَا مَآبٌ", "letter_or_layout_change"),
+            ("letter_or_layout_change",),
+        )
+        self.assertEqual(screen.error_families("عَرَبِيٌّ", "عَرَبِيٌّ", "no_edit"), ("no_edit",))
 
     def test_cli_is_repeatable_and_accounts_for_withheld_rows(self):
         with TemporaryDirectory() as directory:

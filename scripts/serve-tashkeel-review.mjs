@@ -3,6 +3,7 @@
  * node scripts/serve-tashkeel-review.mjs MANIFEST RESULTS [--port 8766] [--audio AUDIO_MAP]
  * Add --score to evaluate saved votes privately. Use the same audio map as the review session.
  * AUDIO_MAP is optional JSON keyed by review item key, then A/B. Paths are relative to that file.
+ * Targeted takes can specify {file, cues, duration} for playback highlights.
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
@@ -10,6 +11,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { textHash, validCues } from '../server/word-alignment-cues.js';
 
 const TYPES = { '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
 const HTML = readFileSync(new URL('./tashkeel-review.html', import.meta.url));
@@ -32,6 +34,24 @@ function localAudio(file, root) {
   }
 }
 
+function recordingCueStarts(config, root, file, text) {
+  if (!config.cues || !file) return null;
+  const { audioHash, cues } = readJson(resolve(root, config.cues));
+  const checksum = createHash('sha256').update(readFileSync(file.path)).digest('hex');
+  const { duration } = config;
+  if (
+    checksum !== audioHash ||
+    cues?.textHash !== textHash(text) ||
+    !Number.isFinite(duration) ||
+    duration <= 0 ||
+    !validCues(cues, text, duration + 0.05) ||
+    cues.wordStarts.flat().includes(null)
+  ) {
+    throw new Error(`Playback cues do not match the review take: ${file.path}`);
+  }
+  return cues.wordStarts;
+}
+
 function publicReview(review, audioFiles, audioRoot) {
   if (!Array.isArray(review) || review.length === 0) throw new Error('Review has no items');
   const seen = new Set();
@@ -49,11 +69,15 @@ function publicReview(review, audioFiles, audioRoot) {
       const variant = getVariant(letter);
       const text = lines(variant?.lines);
       if (!text.length) throw new Error(`Missing ${letter} text for ${key}`);
+      const config = audioFiles[key]?.[letter];
+      const file = localAudio(typeof config === 'string' ? config : config?.file, audioRoot);
       return {
         letter,
         label: targeted ? string(variant.label) || letter : letter,
         lines: text,
-        file: localAudio(audioFiles[key]?.[letter], audioRoot),
+        file,
+        ...(targeted &&
+          config?.cues && { wordStarts: recordingCueStarts(config, audioRoot, file, text) }),
       };
     });
     // An audio take on only one side would disclose the answer in a blind comparison.

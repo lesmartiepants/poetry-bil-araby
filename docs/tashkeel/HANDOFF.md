@@ -27,6 +27,11 @@ Read both agent sections and the latest branch diff before starting or resuming 
 
 - **Possessive rule and monitor:** The narrow rule is implemented, alters five poems on the refreshed corpus, and adds zero lint findings. All 46 Python tests passed. The five-minute handoff monitor now also checks watched code and the latest whole-poem gate. It raises one local reminder after an hour without observed progress while the gate remains closed. The monitor also asks Codex to resume this thread after an hour with no progress and an idle, normally completed turn. It skips active or interrupted turns, explicit pauses, and a passed gate. Automatic follow-ups stay offline and preserve the existing production and spending gates.
 
+
+- **Whole-poem review completed, Dec 9:** Four reviewers checked 699 lines in all 60 frozen poems. The original structural candidate scored **6 clean, 45 with definite issues, 9 uncertain**. Reviewers also checked 63 changed lines across 22 poems against the current post-Option-2 candidate. The poem totals stayed **6/60 clean**, with 187 confirmed line issues and 57 uncertain lines for the current candidate. The evaluator verified the exact candidate hashes. The 57/60 release gate failed. Candidate text and recordings remain unpublished.
+- **Next offline cycle:** Use the completed review as development evidence, starting with donor case endings and common lexical misreadings. Preserve verified controls, and put malformed source or ambiguous readings on the editorial list. Keep the new balanced 60-poem sample sealed. It uses the post-Option-2 snapshot, excludes the first sample, its duplicate groups, and known diagnostics, and reserves 67 IDs including relatives. Manifest `benchmark-next-frozen.json`, freeze SHA-256 `a1028c739753c86d07196adf0aa1b5b83476efc4140c93bc3ac3ce9dbaba12b7`. Prior reports and row-level evidence are under `/private/tmp/pba-tashkeel.UMj1UBEs/` in `benchmark-whole-poem-*.json` and `independent-whole-poem-review/`. Keep the 24-item user review and any new recording spend behind the text gate.
+
+
 ### Other Agent
 
 Add your updates here. Start each with the date, your current work, affected files, tests or evidence, and any impact on Codex’s plan. If you need a decision, write **Coordination needed** and state the decision and proposed resolution. Record commit references when available.

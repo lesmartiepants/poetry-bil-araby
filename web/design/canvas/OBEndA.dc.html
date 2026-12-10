@@ -2,7 +2,7 @@
 <html lang="en" data-step="8" data-demo="1" data-variant="portraitg" data-tour="endA">
 <head>
 <meta charset="utf-8">
-<title>O.10a · Into the first poem · Tonight, greeted</title>
+<title>O.10a · Into the first poem · Tonight, greeted (for reference)</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -994,7 +994,7 @@ async function tour3(ok){
 }
 
 /* ---------- O.10 · into the first poem: A tonight greeted, B the arch furnished, C straight into the poem ---------- */
-const END=(TOURS.find(t=>/^end[ABC]$/.test(t))||'endC').slice(3);
+const END=(TOURS.find(t=>/^end[ABC]$/.test(t))||'endB').slice(3);
 ph.classList.add('end'+END);
 const tpl=id=>{const t=$('#'+id);return t?t.innerHTML:''};
 function appScreen(sel,html){const s=$(sel);if(!html||!s)return;s.classList.add('app');s.innerHTML='<div class="root">'+html+'</div>'}

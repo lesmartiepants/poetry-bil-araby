@@ -109,7 +109,7 @@ svg .base{fill:none;stroke:#2A2722}
   <div class="cell"><div class="vis p5"><div class="arch"></div><div class="ln on" style="top:130px"></div><div class="ln" style="top:146px;width:60%"></div><div class="ln" style="top:162px;width:45%"></div></div><div class="tx"><span class="k">P5 · Arch window</span><h2>Show it moving, then name it</h2><p>A live demo framed in the brand's arch, with three rows beneath. The row that matches what's playing lights; the rest sit at half strength.</p><dl><dt>ANATOMY</dt><dd>318 px arch, double hairline like a mihrab. Rows: 36 px icon disc, name + Arabic, one line.</dd><dt>MOTION</dt><dd>Scenes cross-fade 350 ms; each demo loops about 9 s. Swipe between screens.</dd><dt>A11Y</dt><dd>Demos are decorative; the rows carry the meaning.</dd><dt>REUSE</dt><dd>What's new, empty states (an empty diwan shows Keep in action).</dd></dl></div></div>
   <div class="cell"><div class="vis p6"><div class="c"><span class="k">HOW THE GUIDE WILL GREET YOU</span><div class="ar">مساء الخير يا <span class="nm">نور</span></div><div class="en">Good evening, <span class="nm">Nour</span>.</div></div></div><div class="tx"><span class="k">P6 · Greeting in two scripts</span><h2>Your name, written both ways</h2><p>The payoff for giving a name is shown while you type: the greeting assembles in Arabic and English. Known names are offered in Arabic script as a pressed chip you can turn off.</p><dl><dt>ANATOMY</dt><dd>Flat card: kicker, Kufi line (right), Cormorant line (left), tonight rule.</dd><dt>MOTION</dt><dd>Each change rises 4 px and fades in, 300 ms.</dd><dt>VOICE</dt><dd>مساء الخير / Good evening. Never “Hi there”.</dd><dt>REUSE</dt><dd>Tonight's eyebrow (9.4), You header.</dd></dl></div></div>
   <div class="cell wide"><div class="vis p7"><!--P7--><iframe class="p7f" title="O.8 threshold, looping" srcdoc="&lt;!doctype html&gt;
-&lt;html lang=&quot;en&quot; data-step=&quot;8&quot; data-demo=&quot;1&quot; data-variant=&quot;&quot; data-tour=&quot;endC&quot;&gt;
+&lt;html lang=&quot;en&quot; data-step=&quot;8&quot; data-demo=&quot;1&quot; data-variant=&quot;&quot; data-tour=&quot;endB&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;title&gt;O.8 · Threshold · into tonight&#x27;s poem&lt;/title&gt;
@@ -1098,7 +1098,7 @@ async function tour3(ok){
 }
 
 /* ---------- O.10 · into the first poem: A tonight greeted, B the arch furnished, C straight into the poem ---------- */
-const END=(TOURS.find(t=&gt;/^end[ABC]$/.test(t))||&#x27;endC&#x27;).slice(3);
+const END=(TOURS.find(t=&gt;/^end[ABC]$/.test(t))||&#x27;endB&#x27;).slice(3);
 ph.classList.add(&#x27;end&#x27;+END);
 const tpl=id=&gt;{const t=$(&#x27;#&#x27;+id);return t?t.innerHTML:&#x27;&#x27;};
 function appScreen(sel,html){const s=$(sel);if(!html||!s)return;s.classList.add(&#x27;app&#x27;);s.innerHTML=&#x27;&lt;div class=&quot;root&quot;&gt;&#x27;+html+&#x27;&lt;/div&gt;&#x27;}

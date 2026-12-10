@@ -135,23 +135,21 @@ def tile_svg(name, tone, uid, scale=0.7):
 
 
 # ---- O.10 · into the first poem: three ways to leave the threshold
-_byname["OBThreshold"].update(tours="endC", note="From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the poem itself (O.10c): no landing screen in between. The frame loops the opening, then back out to Tonight and Pathways. Pattern P7.")
-_byname["OBPrototype"]["tours"] += " endC"
+_byname["OBThreshold"].update(tours="endB", note="From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the first-visit landing (O.10b): the greeting, the arch with the first verses and Enter, the journey's seven stars, and two exits. The frame loops through it into Pathways and the poem. Pattern P7.")
+_byname["OBPrototype"]["tours"] += " endB"
 _O10 = [
- ("A", "Tonight, greeted",
+ ("A", "Tonight, greeted (for reference)",
   "Land on the app's own Tonight (9.4), changed only for the first visit. The threshold's arch shrinks into Tonight's door as the hero fades in, and the nav rises after it. Good evening, Layla. takes the logo's place for four seconds, then yields to it. The eyebrow becomes the journey: seven stars, the first one lit, tap for Pathways. The Tonight's poem / Pathways toggle is the alternate path. Costs: a second tap to reach the poem, and the ceremony ends in a busy screen."),
- ("B", "The arch, furnished",
+ ("B", "The arch, furnished (selected)",
   "Keep the landing as it was (greeting, the arch with the first verses, Enter, no nav) and answer what it lacked on the page itself: the seven stars of Your first seven under the arch, and two exits, Other paths and Look around, both into the app (Pathways here). No nav on this one screen: every exit lands somewhere that has it. Costs: still a stop before the poem, and a screen that exists once."),
- ("C", "Straight into the poem (recommended)",
-  "No landing screen. Read tonight's poem opens O.8's arch into the reader at the first verse. The greeting rides in the reader's top bar, then turns into the journey ribbon: seven stars, HEAVEN 1 OF 7. The reader has no nav, as now. Exits are where you'd expect them: back lands on Tonight with the nav; the poem's end offers the next heaven and Other paths. The setup promised a poem; this keeps the promise in one tap."),
 ]
 for _i, (_k, _t, _n) in enumerate(_O10):
     FRAMES.append(dict(name=f"OBEnd{_k}", step=8, variant="portraitg", tours=f"end{_k}", x=_i * 940, y=2780,
         title=f"O.10{_k.lower()} · Into the first poem · {_t}", note=_n + " This frame loops it from the threshold."))
     FRAMES.append(dict(name=f"OBEnd{_k}Click", step=8, demo=0, variant="portraitg", tours=f"end{_k}", x=_i * 940 + 470, y=2780,
         title=f"O.10{_k.lower()} · prototype · click from the threshold",
-        note=f"Starts at O.8 with Layla's choices. Read tonight's poem, then try the way out: {'the toggle, the stars and the door' if _k == 'A' else 'the stars, Other paths, Look around and Enter' if _k == 'B' else 'back, then the toggle; the poem end offers Other paths'}. ↺ at the top restarts the first run."))
-REMOVED = ["OBTourAroundFeelRow", "OBTourChosenPatterns", "OBTourAroundAppNav", "OBReciterPair", "OBReciterShape", "OBReciterPortraitG", "OBTourUnderstand"]
+        note=f"Starts at O.8 with Layla's choices. Read tonight's poem, then try the way out: {'the toggle, the stars and the door' if _k == 'A' else 'the stars, Other paths, Look around and Enter'}. ↺ at the top restarts the first run."))
+REMOVED = ["OBEndC", "OBEndCClick", "OBTourAroundFeelRow", "OBTourChosenPatterns", "OBTourAroundAppNav", "OBReciterPair", "OBReciterShape", "OBReciterPortraitG", "OBTourUnderstand"]
 
 
 def elem(s, i):
@@ -276,9 +274,9 @@ def build():
                      "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.9 is clickable. Proposes replacing 9.1–9.3."},
         "fr_title3": {"kind": "title1", "maxW": 2800, "page": PAGE, "text": "Variants and earlier versions", "w": 240, "x": 0, "y": 1200},
         "fr_title2": {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "New patterns", "w": 240, "x": 0, "y": 4120},
-        "fr_title4": {"kind": "title1", "maxW": 2800, "page": PAGE, "text": "Into the first poem · three ways (O.10)", "w": 240, "x": 0, "y": 2500},
+        "fr_title4": {"kind": "title1", "maxW": 2800, "page": PAGE, "text": "Into the first poem (O.10)", "w": 240, "x": 0, "y": 2500},
         "fr_brief4": {"fill": "blue", "page": PAGE, "w": 1330, "x": 0, "y": 2600,
-                      "text": "What happens after Read tonight's poem. The landing we had kept the arch, the welcome by name and no nav, but lost what the app's Tonight gives: the nav, clear other paths and exits, and the journey. A lands on the app's Tonight, greeted. B keeps the landing and adds the journey and two exits to it. C, recommended, has no landing: the arch opens into the poem, the greeting becomes the journey ribbon, and Tonight with its nav is one back-tap away. Each option has a looping frame and a clickable one that starts at the threshold. O.8 and O.9 use C."},
+                      "text": "What happens after Read tonight's poem. Selected: O.10b, the arch furnished. The first-visit landing keeps the arch, the welcome by name and no nav, and adds what the app's Tonight gives: the journey (seven stars under the arch) and clear exits (Other paths, Look around), each into a screen that has the nav. O.8 and O.9 use it. O.10a, landing on the app's own Tonight greeted by name, is kept for reference. Each has a looping frame and a clickable one that starts at the threshold."},
     }
     for f in FRAMES:
         c["boards"][f["name"] + ".dc.html"] = {"h": 844, "page": PAGE, "radius": 44, "title": f["title"], "w": 390, "x": f["x"], "y": f["y"]}

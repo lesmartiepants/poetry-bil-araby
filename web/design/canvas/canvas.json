@@ -2190,7 +2190,7 @@
       "h": 844,
       "page": "first-run",
       "radius": 44,
-      "title": "O.10a · Into the first poem · Tonight, greeted",
+      "title": "O.10a · Into the first poem · Tonight, greeted (for reference)",
       "w": 390,
       "x": 0,
       "y": 2780
@@ -2208,7 +2208,7 @@
       "h": 844,
       "page": "first-run",
       "radius": 44,
-      "title": "O.10b · Into the first poem · The arch, furnished",
+      "title": "O.10b · Into the first poem · The arch, furnished (selected)",
       "w": 390,
       "x": 940,
       "y": 2780
@@ -2220,24 +2220,6 @@
       "title": "O.10b · prototype · click from the threshold",
       "w": 390,
       "x": 1410,
-      "y": 2780
-    },
-    "OBEndC.dc.html": {
-      "h": 844,
-      "page": "first-run",
-      "radius": 44,
-      "title": "O.10c · Into the first poem · Straight into the poem (recommended)",
-      "w": 390,
-      "x": 1880,
-      "y": 2780
-    },
-    "OBEndCClick.dc.html": {
-      "h": 844,
-      "page": "first-run",
-      "radius": 44,
-      "title": "O.10c · prototype · click from the threshold",
-      "w": 390,
-      "x": 2350,
       "y": 2780
     }
   },
@@ -2428,9 +2410,7 @@
     "fl_OBEndA",
     "fl_OBEndAClick",
     "fl_OBEndB",
-    "fl_OBEndBClick",
-    "fl_OBEndC",
-    "fl_OBEndCClick"
+    "fl_OBEndBClick"
   ],
   "notes": {
     "frN14": {
@@ -4157,7 +4137,7 @@
     "fl_OBThreshold": {
       "fill": "gray",
       "page": "first-run",
-      "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the poem itself (O.10c): no landing screen in between. The frame loops the opening, then back out to Tonight and Pathways. Pattern P7.",
+      "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the first-visit landing (O.10b): the greeting, the arch with the first verses and Enter, the journey's seven stars, and two exits. The frame loops through it into Pathways and the poem. Pattern P7.",
       "w": 390,
       "x": 4230,
       "y": 884
@@ -4239,7 +4219,7 @@
       "kind": "title1",
       "maxW": 2800,
       "page": "first-run",
-      "text": "Into the first poem · three ways (O.10)",
+      "text": "Into the first poem (O.10)",
       "w": 240,
       "x": 0,
       "y": 2500
@@ -4250,7 +4230,7 @@
       "w": 1330,
       "x": 0,
       "y": 2600,
-      "text": "What happens after Read tonight's poem. The landing we had kept the arch, the welcome by name and no nav, but lost what the app's Tonight gives: the nav, clear other paths and exits, and the journey. A lands on the app's Tonight, greeted. B keeps the landing and adds the journey and two exits to it. C, recommended, has no landing: the arch opens into the poem, the greeting becomes the journey ribbon, and Tonight with its nav is one back-tap away. Each option has a looping frame and a clickable one that starts at the threshold. O.8 and O.9 use C."
+      "text": "What happens after Read tonight's poem. Selected: O.10b, the arch furnished. The first-visit landing keeps the arch, the welcome by name and no nav, and adds what the app's Tonight gives: the journey (seven stars under the arch) and clear exits (Other paths, Look around), each into a screen that has the nav. O.8 and O.9 use it. O.10a, landing on the app's own Tonight greeted by name, is kept for reference. Each has a looping frame and a clickable one that starts at the threshold."
     },
     "fl_OBEndA": {
       "fill": "gray",
@@ -4282,22 +4262,6 @@
       "text": "Starts at O.8 with Layla's choices. Read tonight's poem, then try the way out: the stars, Other paths, Look around and Enter. ↺ at the top restarts the first run.",
       "w": 390,
       "x": 1410,
-      "y": 3664
-    },
-    "fl_OBEndC": {
-      "fill": "gray",
-      "page": "first-run",
-      "text": "No landing screen. Read tonight's poem opens O.8's arch into the reader at the first verse. The greeting rides in the reader's top bar, then turns into the journey ribbon: seven stars, HEAVEN 1 OF 7. The reader has no nav, as now. Exits are where you'd expect them: back lands on Tonight with the nav; the poem's end offers the next heaven and Other paths. The setup promised a poem; this keeps the promise in one tap. This frame loops it from the threshold.",
-      "w": 390,
-      "x": 1880,
-      "y": 3664
-    },
-    "fl_OBEndCClick": {
-      "fill": "gray",
-      "page": "first-run",
-      "text": "Starts at O.8 with Layla's choices. Read tonight's poem, then try the way out: back, then the toggle; the poem end offers Other paths. ↺ at the top restarts the first run.",
-      "w": 390,
-      "x": 2350,
       "y": 3664
     }
   },
@@ -4552,9 +4516,7 @@
     "OBEndA.dc.html",
     "OBEndAClick.dc.html",
     "OBEndB.dc.html",
-    "OBEndBClick.dc.html",
-    "OBEndC.dc.html",
-    "OBEndCClick.dc.html"
+    "OBEndBClick.dc.html"
   ],
   "pages": [
     {

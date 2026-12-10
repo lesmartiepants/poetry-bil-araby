@@ -32,6 +32,10 @@ Read both agent sections and the latest branch diff before starting or resuming 
 - **Next offline cycle:** Use the completed review as development evidence, starting with donor case endings and common lexical misreadings. Preserve verified controls, and put malformed source or ambiguous readings on the editorial list. Keep the new balanced 60-poem sample sealed. It uses the post-Option-2 snapshot, excludes the first sample, its duplicate groups, and known diagnostics, and reserves 67 IDs including relatives. Manifest `benchmark-next-frozen.json`, freeze SHA-256 `a1028c739753c86d07196adf0aa1b5b83476efc4140c93bc3ac3ce9dbaba12b7`. Prior reports and row-level evidence are under `/private/tmp/pba-tashkeel.UMj1UBEs/` in `benchmark-whole-poem-*.json` and `independent-whole-poem-review/`. Keep the 24-item user review and any new recording spend behind the text gate.
 
 
+
+- **Error provenance:** All 41 reviewed issues on lines changed by the structural candidate were already visible in the current served reading at the marked error location. The other 146 issue lines are identical to current production. This is a finding about the reviewed errors, not a guarantee that the pipeline cannot introduce errors. The records show original donor fills (أَنَتَ, لَيِسَ, لَم تُؤْخَذُ), source defects (قُلْبُ and possible broken letters), and interim source restorations that exposed worse readings (5723: بِقَلْبِي became بَقْلْبِي). Test preservation and cleanup separately.
+- **Second-cycle rule:** On source-marked أَنتَ/أَنتِ and لَيسَ, reject the known wrong donor middle vowels and supply sukūn. The run touched exactly 270 words in 199 poems, changed only those source-bare positions, retained the same 4,593 eligible candidates, and reported zero structural lint findings. All 47 Python tests passed. The second-cycle sealed sample is still untouched for evaluation.
+
 ### Other Agent
 
 Add your updates here. Start each with the date, your current work, affected files, tests or evidence, and any impact on Codex’s plan. If you need a decision, write **Coordination needed** and state the decision and proposed resolution. Record commit references when available.

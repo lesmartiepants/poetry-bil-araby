@@ -81,7 +81,9 @@ class TashkeelTests(unittest.TestCase):
             with self.subTest(source=source):
                 candidate, *_ = self.merge(source, donor)
                 self.assertEqual(candidate["lines"], [expected])
-                self.assertEqual(candidate["rule_hits"]["contextual_possessive_ending"], 1)
+                self.assertEqual(
+                    candidate["rule_hits"]["contextual_possessive_ending"], 1
+                )
                 self.assertEqual(list(lint_line(expected)), [])
 
     def test_contextual_possessives_abstain_without_continuous_source_evidence(self):
@@ -147,6 +149,22 @@ class TashkeelTests(unittest.TestCase):
                 candidate, *_ = self.merge(source, donor)
                 self.assertEqual(candidate["lines"], [expected])
                 self.assertNotIn("temporal_adverb_sukun", candidate["rule_hits"])
+
+    def test_source_supported_internal_sukun(self):
+        for source, donor, expected, changed in (
+            ("أَنتَ حاضرٌ", "أَنَتَ حاضرٌ", "أَنْتَ حاضرٌ", True),
+            ("وَأَنتِ التي", "وَأَنَتِ التي", "وَأَنْتِ التي", True),
+            ("فَلَيسَ جوابٌ", "فَلَيِسَ جوابٌ", "فَلَيْسَ جوابٌ", True),
+            ("أَنَّتْ ألماً", "أَنَّتْ ألماً", "أَنَّتْ ألماً", False),
+            ("أنت حاضرٌ", "أَنَتَ حاضرٌ", "أَنَتَ حاضرٌ", False),
+            ("لَيسَ جوابٌ", "لَيْسَ جوابٌ", "لَيْسَ جوابٌ", False),
+        ):
+            with self.subTest(source=source, donor=donor):
+                candidate, *_ = self.merge(source, donor)
+                self.assertEqual(candidate["lines"], [expected])
+                self.assertEqual(
+                    bool(candidate["rule_hits"].get("source_supported_sukun")), changed
+                )
 
     def test_letter_mismatch_is_not_auto_corrected(self):
         with self.assertRaisesRegex(ValueError, "different_line_skeleton"):

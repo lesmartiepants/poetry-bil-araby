@@ -78,7 +78,10 @@ def contextual_possessive_reading(source, donor, preceding):
         return None
     return Word(
         source.letters,
-        [existing or mark for existing, mark in zip(source.marks, vetted.marks, strict=True)],
+        [
+            existing or mark
+            for existing, mark in zip(source.marks, vetted.marks, strict=True)
+        ],
     )
 
 
@@ -91,6 +94,21 @@ def preceding_source_words(line, matches, index):
         words.append(Word.parse(prior.group()))
         right = prior.start()
     return list(reversed(words))
+
+
+def source_supported_sukun(source, index, candidate):
+    # A single conjunction does not change the lexical reading. Require the
+    # source to mark both surrounding letters before replacing a donor vowel.
+    token = source.bare
+    prefix = int(len(token) == 4 and token[0] in "وف")
+    if len(token) != prefix + 3 or index != prefix + 1:
+        return False
+    first, _, last = source.marks[prefix:]
+    if first != "َ":
+        return False
+    return (token[prefix:] == "أنت" and last in ("َ", "ِ") and candidate == "َ") or (
+        token[prefix:] == "ليس" and last == "َ" and candidate == "ِ"
+    )
 
 
 def merge_word(source, old, hits, *, is_line_end, rhyme, next_source=None):
@@ -164,6 +182,9 @@ def merge_word(source, old, hits, *, is_line_end, rhyme, next_source=None):
         ):
             candidate = "ْ"
             hits["temporal_adverb_sukun"] += 1
+        if source_supported_sukun(source, index, candidate):
+            candidate = "ْ"
+            hits["source_supported_sukun"] += 1
         violations = list(rule_violations(result, index, candidate))
         if violations:
             hits.update(violations)
@@ -213,7 +234,9 @@ def merge_line(source, old, hits, audit, rhyme):
         merged = None
         if is_line_end and source_word.bare in CONTEXTUAL_POSSESSIVES:
             merged = contextual_possessive_reading(
-                source_word, old_word, preceding_source_words(source, source_words, index)
+                source_word,
+                old_word,
+                preceding_source_words(source, source_words, index),
             )
         if merged is None:
             merged = merge_word(

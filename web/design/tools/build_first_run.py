@@ -110,7 +110,7 @@ def build():
             col += 1
         c["boards"][name + ".dc.html"] = {"h": 844, "page": PAGE, "radius": 44, "title": title, "w": 390, "x": x, "y": y}
         notes["fl_" + name] = {"fill": "gray", "page": PAGE, "text": note, "w": 390, "x": x, "y": y + 884}
-    c["boards"]["OBPatterns.dc.html"] = {"h": 1060, "page": PAGE, "title": "First run · new patterns: P1–P6", "w": 2000, "x": 0, "y": 2920}
+    c["boards"]["OBPatterns.dc.html"] = {"h": 1484, "page": PAGE, "title": "First run · new patterns: P1–P7", "w": 2000, "x": 0, "y": 2920}
     c["notes"].update(notes)
     for k in [n + ".dc.html" for n, *_ in FRAMES] + ["OBPatterns.dc.html"]:
         if k not in c["order"]:

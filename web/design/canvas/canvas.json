@@ -2040,7 +2040,7 @@
       "radius": 44,
       "title": "O.1 · Your name · the guide's greeting",
       "w": 390,
-      "x": 470,
+      "x": 940,
       "y": 0
     },
     "OBReading.dc.html": {
@@ -2049,7 +2049,7 @@
       "radius": 44,
       "title": "O.2 · How you read · the reading lens",
       "w": 390,
-      "x": 940,
+      "x": 1410,
       "y": 0
     },
     "OBReciter.dc.html": {
@@ -2058,7 +2058,7 @@
       "radius": 44,
       "title": "O.3 · Your reciter · the two recorded voices",
       "w": 390,
-      "x": 1410,
+      "x": 1880,
       "y": 0
     },
     "OBPage.dc.html": {
@@ -2067,7 +2067,7 @@
       "radius": 44,
       "title": "O.4 · Your page · page reveal",
       "w": 390,
-      "x": 1880,
+      "x": 2350,
       "y": 0
     },
     "OBTourPoem.dc.html": {
@@ -2076,7 +2076,7 @@
       "radius": 44,
       "title": "O.5 · Tour 1 of 3 · In every poem: Listen, Read, Understand",
       "w": 390,
-      "x": 2350,
+      "x": 2820,
       "y": 0
     },
     "OBTourChosen.dc.html": {
@@ -2085,7 +2085,7 @@
       "radius": 44,
       "title": "O.6 · Tour 2 of 3 · Chosen for you",
       "w": 390,
-      "x": 2820,
+      "x": 3290,
       "y": 0
     },
     "OBTourAround.dc.html": {
@@ -2094,7 +2094,7 @@
       "radius": 44,
       "title": "O.7 · Tour 3 of 3 · Your way around",
       "w": 390,
-      "x": 3290,
+      "x": 3760,
       "y": 0
     },
     "OBThreshold.dc.html": {
@@ -2103,7 +2103,7 @@
       "radius": 44,
       "title": "O.8 · Threshold · into tonight's poem",
       "w": 390,
-      "x": 3760,
+      "x": 4230,
       "y": 0
     },
     "OBPrototype.dc.html": {
@@ -2112,7 +2112,7 @@
       "radius": 44,
       "title": "O.9 · Prototype · click through the whole first run",
       "w": 390,
-      "x": 4230,
+      "x": 4700,
       "y": 0
     },
     "OBPatterns.dc.html": {
@@ -2147,8 +2147,8 @@
       "radius": 44,
       "title": "O.0b · Arrival · Sign in opens the drawer",
       "w": 390,
-      "x": 0,
-      "y": 1300
+      "x": 470,
+      "y": 0
     },
     "OBReciterSix.dc.html": {
       "h": 844,
@@ -2177,13 +2177,13 @@
       "x": 2350,
       "y": 1300
     },
-    "OBTourAroundAppNav.dc.html": {
+    "OBTourChosenPatterns.dc.html": {
       "h": 844,
       "page": "first-run",
       "radius": 44,
-      "title": "O.7c · Tour 3 of 3 · O.7 with the app's tab bar and resume strip",
+      "title": "O.6b · Tour 2 of 3 · collections in the pattern library's tiles",
       "w": 390,
-      "x": 2820,
+      "x": 0,
       "y": 1300
     }
   },
@@ -2368,7 +2368,7 @@
     "fl_OBReciterSix",
     "fl_OBTourGloss",
     "fl_OBTourAroundApp",
-    "fl_OBTourAroundAppNav"
+    "fl_OBTourChosenPatterns"
   ],
   "notes": {
     "frN14": {
@@ -4041,7 +4041,7 @@
       "page": "first-run",
       "text": "From: O.0. A page-like input (Cormorant 36, underline, no box). The greeting card below assembles as you type, in both languages. For a short list of known names the Arabic spelling is offered as a chip, pressed by default; tap to keep the greeting English-only. Optional: Skip (top right) or Continue with nothing typed both go to O.2.",
       "w": 390,
-      "x": 470,
+      "x": 940,
       "y": 884
     },
     "fl_OBReading": {
@@ -4049,7 +4049,7 @@
       "page": "first-run",
       "text": "From: O.1. One verse, three layers. The lens (a three-stop segmented slider) adds and removes layers in place: Arabic · + English · + Sounds. + English is preselected. The verse never moves. Vowel marks strip or restore the tashkeel on the same verse. Saved to You · Translation and sounds (12.7) and Aa. Continue → O.3. Ring 1 (name) is lit.",
       "w": 390,
-      "x": 940,
+      "x": 1410,
       "y": 884
     },
     "fl_OBReciter": {
@@ -4057,7 +4057,7 @@
       "page": "first-run",
       "text": "From: O.2. The two voices every served poem is recorded in: Sulafat as Widad (وداد, “affection”) and Orus as Azzam (عزّام, “resolve”), preselected because Orus is the app's default. Each introduces itself in one line. The Arabic name, on its card and in the ring, takes the reciter picker's colour (rose for Female, verdigris for Male) and the card says FEMALE / MALE. Selection is gold; the star, the ring and the verse highlight stay gold whoever reads. The ring breathes on one continuous loop and brightens while a voice plays. Continue → O.4.",
       "w": 390,
-      "x": 1410,
+      "x": 1880,
       "y": 884
     },
     "fl_OBPage": {
@@ -4065,7 +4065,7 @@
       "page": "first-run",
       "text": "From: O.3. Three tall page swatches carry a real title and verse. Choosing one floods the whole screen with the new page as a circle from the swatch (View Transition, 420 ms; cut with reduced motion). Match my device: Night after dark, Parchment by day. The page carries through the rest of the flow. Continue → O.5.",
       "w": 390,
-      "x": 1880,
+      "x": 2350,
       "y": 884
     },
     "fl_OBTourPoem": {
@@ -4073,7 +4073,7 @@
       "page": "first-run",
       "text": "From: O.4 (all four rings lit). The arch plays each feature while its row lights: Listen (words light as read), Read (the English layer folds in), Understand · افهم: tap شغفن and one card steps through WORD (the gloss and its root), POEM (Insights · إضاءات) and POET. Proposes merging the word-meaning and Insights drawers. Swipe or Next → O.6. Skip the tour → O.8.",
       "w": 390,
-      "x": 2350,
+      "x": 2820,
       "y": 884
     },
     "fl_OBTourChosen": {
@@ -4081,15 +4081,15 @@
       "page": "first-run",
       "text": "Tonight's poem with its reason line; Your first seven lighting heaven by heaven on its path; three collections fanning out in their era colours. Heading: Let the guide show you the way. Swipe or Next → O.7; swipe right → O.5. Skip the tour → O.8.",
       "w": 390,
-      "x": 2820,
+      "x": 3290,
       "y": 884
     },
     "fl_OBTourAround": {
       "fill": "gray",
       "page": "first-run",
-      "text": "The tab bar inside the arch lights with each row: Explore (eras slide by, feelings below), Your diwan (a poem is kept and the heart stamps), Continue (the resume strip rises on Journey at line 3 of 9). Continue → O.8. O.7b fills the same arch with the App flow's own parts.",
+      "text": "The tab bar inside the arch lights with each row: Explore (eras slide by, feelings below), Your diwan (a poem is kept and the heart stamps), Continue (the resume strip rises on Journey at line 3 of 9). The tab bar and the resume strip are the app's own (its active tab opens into a gold pill with its label; 9.11's strip), lifted from the App flow at build time. Continue → O.8.",
       "w": 390,
-      "x": 3290,
+      "x": 3760,
       "y": 884
     },
     "fl_OBThreshold": {
@@ -4097,7 +4097,7 @@
       "page": "first-run",
       "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into 9.4 (Your first seven, heaven 1), greeted by name. The frame loops through the opening. Pattern P7.",
       "w": 390,
-      "x": 3760,
+      "x": 4230,
       "y": 884
     },
     "fl_OBPrototype": {
@@ -4105,7 +4105,7 @@
       "page": "first-run",
       "text": "Open full size and use it: type a name (try Layla, Omar or Sara), drag through the lens, play the two voices, change the page, swipe the tour, then Read tonight's poem. Sign in on the first screen opens the drawer. Replay the first run starts again. Built from tools/first_run_src.html with tools/build_first_run.py.",
       "w": 390,
-      "x": 4230,
+      "x": 4700,
       "y": 884
     },
     "fr_title3": {
@@ -4136,10 +4136,10 @@
     "fl_OBArrivalSignin": {
       "fill": "gray",
       "page": "first-run",
-      "text": "Been here before? Sign in raises the app's sign-in sheet (6.2) over the arrival instead of leaving it: Continue with Apple, Continue with Google, Not now. Worded for a returning reader: أهلاً بعودتك · Welcome back. Signing in skips the setup and opens Tonight with the account's saved choices; Not now or the scrim closes it, back on Come in.",
+      "text": "From: O.0, Been here before? Sign in. The app's sign-in sheet (6.2) rises over the arrival instead of leaving it: Continue with Apple, Continue with Google, Not now. Worded for a returning reader: أهلاً بعودتك · Welcome back. Signing in skips the setup and opens Tonight with the account's saved choices; Not now or the scrim closes it, back on Come in. The frame loops the arrival, the drawer, and the dismissal.",
       "w": 390,
-      "x": 0,
-      "y": 2184
+      "x": 470,
+      "y": 884
     },
     "fl_OBReciterSix": {
       "fill": "gray",
@@ -4160,17 +4160,17 @@
     "fl_OBTourAroundApp": {
       "fill": "gray",
       "page": "first-run",
-      "text": "O.7 with only the arch's contents changed, same timing and animation. The era cards are 4.1's own, with their regional patterns; the tab bar is the app's, its active tab opening into a gold pill with its label; Your diwan follows 8.6 (poet, count, poems); the resume strip is 9.11's. Lifted from those frames at build time, so they stay in step with the App flow.",
+      "text": "O.7 with every part of the arch taken from the App flow, not only the tab bar and strip: 4.1's era cards with their regional patterns, Your diwan laid out as 8.6 (poet, count, poems), and 9.11's resume strip. Same timing and animation as O.7.",
       "w": 390,
       "x": 2350,
       "y": 2184
     },
-    "fl_OBTourAroundAppNav": {
+    "fl_OBTourChosenPatterns": {
       "fill": "gray",
       "page": "first-run",
-      "text": "O.7's own scenes and timing (eras with feelings, the kept-poem stamp, the poem behind Continue), with two parts swapped for the app's: the tab bar (its active tab opens into a gold pill with its label) and 9.11's resume strip. Both are lifted from the App flow at build time, as in O.7b.",
+      "text": "O.6 with only the collection covers changed: each now carries a real tile from the pattern library, drawn the way the app's Pattern component draws a card (0.7 scale, ground fading to 92% at the foot so the title reads). Women who wrote the canon: Star and cross, pomegranate. Gibran to Darwish: ten-point stars, Mamluk, cobalt. Simply beautiful: Lacería, Alhambra, verdigris.",
       "w": 390,
-      "x": 2820,
+      "x": 0,
       "y": 2184
     }
   },
@@ -4421,7 +4421,7 @@
     "OBReciterSix.dc.html",
     "OBTourGloss.dc.html",
     "OBTourAroundApp.dc.html",
-    "OBTourAroundAppNav.dc.html"
+    "OBTourChosenPatterns.dc.html"
   ],
   "pages": [
     {

@@ -81,7 +81,48 @@ FRAMES = [
 ]
 FRAMES.append(dict(name="OBTourAroundAppNav", step=7, tours="appnav", x=2820, y=1300, title="O.7c · Tour 3 of 3 · O.7 with the app's tab bar and resume strip",
     note="O.7's own scenes and timing (eras with feelings, the kept-poem stamp, the poem behind Continue), with two parts swapped for the app's: the tab bar (its active tab opens into a gold pill with its label) and 9.11's resume strip. Both are lifted from the App flow at build time, as in O.7b."))
-REMOVED = ["OBReciterPair", "OBReciterShape", "OBReciterPortraitG", "OBTourUnderstand"]
+
+# ---- latest layout: the sign-in drawer joins the flow; O.7 is the app-parts version; O.6b tries real patterns
+FRAMES[:] = [f for f in FRAMES if f["name"] not in ("OBTourAroundAppNav",)]
+_byname = {f["name"]: f for f in FRAMES}
+_s = _byname["OBArrivalSignin"]
+_s.update(title="O.0b · Arrival · Sign in opens the drawer",
+          note="From: O.0, Been here before? Sign in. The app's sign-in sheet (6.2) rises over the arrival instead of leaving it: Continue with Apple, Continue with Google, Not now. Worded for a returning reader: أهلاً بعودتك · Welcome back. Signing in skips the setup and opens Tonight with the account's saved choices; Not now or the scrim closes it, back on Come in. The frame loops the arrival, the drawer, and the dismissal.")
+_a = _byname["OBTourAround"]
+_a.update(tours="appnav", note="The tab bar inside the arch lights with each row: Explore (eras slide by, feelings below), Your diwan (a poem is kept and the heart stamps), Continue (the resume strip rises on Journey at line 3 of 9). The tab bar and the resume strip are the app's own (its active tab opens into a gold pill with its label; 9.11's strip), lifted from the App flow at build time. Continue → O.8.")
+_byname["OBPrototype"]["tours"] = "understand appnav"
+_main = ["OBArrival", "OBArrivalSignin", "OBName", "OBReading", "OBReciter", "OBPage", "OBTourPoem",
+         "OBTourChosen", "OBTourAround", "OBThreshold", "OBPrototype"]
+for _i, _n in enumerate(_main):
+    _byname[_n].update(x=_i * 470, y=0)
+FRAMES.append(dict(name="OBTourChosenPatterns", step=6, tours="patterns", x=0, y=1300,
+    title="O.6b · Tour 2 of 3 · collections in the pattern library's tiles",
+    note="O.6 with only the collection covers changed: each now carries a real tile from the pattern library, drawn the way the app's Pattern component draws a card (0.7 scale, ground fading to 92% at the foot so the title reads). Women who wrote the canon: Star and cross, pomegranate. Gibran to Darwish: ten-point stars, Mamluk, cobalt. Simply beautiful: Lacería, Alhambra, verdigris."))
+for _i, _n in enumerate(["OBTourChosenPatterns", "OBReciterSix", "OBReciterMany", "OBReciterPortrait", "OBTourGloss", "OBTourAroundApp"]):
+    _byname.setdefault(_n, FRAMES[-1] if _n == "OBTourChosenPatterns" else None)
+    _byname[_n].update(x=_i * 470, y=1300)
+_byname["OBTourAroundApp"]["note"] = "O.7 with every part of the arch taken from the App flow, not only the tab bar and strip: 4.1's era cards with their regional patterns, Your diwan laid out as 8.6 (poet, count, poems), and 9.11's resume strip. Same timing and animation as O.7."
+
+PATTERNS = json.load(open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "src", "design-system", "patterns.json"), encoding="utf-8"))
+# the covers in DOM order: c1 pomegranate, c3 cobalt, c2 verdigris
+COVER_TILES = [("starcross", "pom"), ("mamluk", "cob"), ("laceria", "ver")]
+
+
+def tile_svg(name, tone, uid, scale=0.7):
+    """A card pattern as web/src/design-system/Pattern.tsx draws it, with the 'fade' scrim."""
+    t = PATTERNS[name]
+    v = t["variants"].get(tone) or t["variants"]["m"]
+    ground, colours = v["ground"], v["colours"]
+    defs = re.sub(r"%id(\d+)", lambda m: f"{uid}p{m.group(1)}", t["body"])
+    defs = re.sub(r"%(\d+)", lambda m: colours[int(m.group(1))], defs)
+    pct = f"{100 / scale:.2f}%"
+    return (f'<svg class="cvpat" aria-hidden="true" width="100%" height="100%"><defs>{defs}'
+            f'<linearGradient id="{uid}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ground}" stop-opacity="0.45"/>'
+            f'<stop offset="1" stop-color="{ground}" stop-opacity="0.92"/></linearGradient></defs>'
+            f'<rect width="100%" height="100%" fill="{ground}"/><g transform="scale({scale})"><rect width="{pct}" height="{pct}" fill="url(#{uid}p0)"/></g>'
+            f'<rect width="100%" height="100%" fill="url(#{uid}s)"/></svg>')
+
+REMOVED = ["OBTourAroundAppNav", "OBReciterPair", "OBReciterShape", "OBReciterPortraitG", "OBTourUnderstand"]
 
 
 def elem(s, i):
@@ -118,6 +159,10 @@ def page(src, f):
         '<html lang="en" data-step="0" data-demo="0" data-variant="" data-tour="">',
         f'<html lang="en" data-step="{f["step"]}" data-demo="{f.get("demo", 1)}" '
         f'data-variant="{f.get("variant", "")}" data-tour="{f.get("tours", "")}">')
+    if "patterns" in f.get("tours", ""):
+        for n, (name, tone) in enumerate(COVER_TILES):
+            html = html.replace("__COVERPAT__", tile_svg(name, tone, f"cv{n}"), 1)
+    html = html.replace("__COVERPAT__", COVERPAT)
     if "app" not in f.get("tours", ""):  # only O.7b carries the App flow's parts
         html = re.sub(r'<template id="t3app">.*?</template>\n?', "", html, flags=re.S)
     return html
@@ -127,10 +172,10 @@ def build():
     src = open(os.path.join(HERE, "first_run_src.html"), encoding="utf-8").read()
     for k, v in ICONS.items():
         src = src.replace(k, v)
-    src = src.replace("__NODES__", NODES).replace("__COVERPAT__", COVERPAT)
+    src = src.replace("__NODES__", NODES)
     for k, v in app_parts().items():
         src = src.replace(k, v)
-    assert "__" not in src.replace("__TITLE__", ""), "unfilled placeholder"
+    assert "__" not in src.replace("__TITLE__", "").replace("__COVERPAT__", ""), "unfilled placeholder"
     pages = {}
     for f in FRAMES:
         pages[f["name"]] = page(src, f)

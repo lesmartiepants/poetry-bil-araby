@@ -2056,7 +2056,7 @@
       "h": 844,
       "page": "first-run",
       "radius": 44,
-      "title": "O.3 · Your reciter · the voice ring",
+      "title": "O.3 · Your reciter · the two recorded voices",
       "w": 390,
       "x": 1410,
       "y": 0
@@ -2074,7 +2074,7 @@
       "h": 844,
       "page": "first-run",
       "radius": 44,
-      "title": "O.5 · Tour 1 of 3 · In every poem",
+      "title": "O.5 · Tour 1 of 3 · In every poem: Listen, Read, Understand",
       "w": 390,
       "x": 2350,
       "y": 0
@@ -2116,21 +2116,12 @@
       "y": 0
     },
     "OBPatterns.dc.html": {
-      "h": 1484,
+      "h": 1624,
       "page": "first-run",
       "title": "First run · new patterns: P1–P7",
       "w": 2000,
       "x": 0,
       "y": 2920
-    },
-    "OBReciterPair.dc.html": {
-      "h": 844,
-      "page": "first-run",
-      "radius": 44,
-      "title": "O.3b · Your reciter · the two recorded voices, by gender",
-      "w": 390,
-      "x": 1410,
-      "y": 1300
     },
     "OBReciterMany.dc.html": {
       "h": 844,
@@ -2138,43 +2129,61 @@
       "radius": 44,
       "title": "O.3c · Your reciter · later, with more voices",
       "w": 390,
-      "x": 1880,
-      "y": 1300
-    },
-    "OBReciterShape.dc.html": {
-      "h": 844,
-      "page": "first-run",
-      "radius": 44,
-      "title": "O.3d · Your reciter · the ring's shape says who",
-      "w": 390,
-      "x": 2350,
+      "x": 940,
       "y": 1300
     },
     "OBReciterPortrait.dc.html": {
       "h": 844,
       "page": "first-run",
       "radius": 44,
-      "title": "O.3e · Your reciter · a portrait you hear",
+      "title": "O.3e · Your reciter · a portrait you hear, no gender shown",
+      "w": 390,
+      "x": 1410,
+      "y": 1300
+    },
+    "OBArrivalSignin.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.0b · Arrival · Sign in opens the drawer",
+      "w": 390,
+      "x": 0,
+      "y": 1300
+    },
+    "OBReciterSix.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.3a · Your reciter · six voices (the first exploration)",
+      "w": 390,
+      "x": 470,
+      "y": 1300
+    },
+    "OBTourGloss.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.5a · Tour 1 of 3 · with Gloss (the first version)",
+      "w": 390,
+      "x": 1880,
+      "y": 1300
+    },
+    "OBTourAroundApp.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.7b · Tour 3 of 3 · the arch filled with the App flow's parts",
+      "w": 390,
+      "x": 2350,
+      "y": 1300
+    },
+    "OBTourAroundAppNav.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.7c · Tour 3 of 3 · O.7 with the app's tab bar and resume strip",
       "w": 390,
       "x": 2820,
-      "y": 1300
-    },
-    "OBReciterPortraitG.dc.html": {
-      "h": 844,
-      "page": "first-run",
-      "radius": 44,
-      "title": "O.3f · Your reciter · portrait, with gender shown",
-      "w": 390,
-      "x": 3290,
-      "y": 1300
-    },
-    "OBTourUnderstand.dc.html": {
-      "h": 844,
-      "page": "first-run",
-      "radius": 44,
-      "title": "O.5b · Tour 1 of 3 · In every poem, with Understand",
-      "w": 390,
-      "x": 3760,
       "y": 1300
     }
   },
@@ -2353,12 +2362,13 @@
     "fl_OBThreshold",
     "fl_OBPrototype",
     "fr_title3",
-    "fl_OBReciterPair",
     "fl_OBReciterMany",
-    "fl_OBReciterShape",
     "fl_OBReciterPortrait",
-    "fl_OBReciterPortraitG",
-    "fl_OBTourUnderstand"
+    "fl_OBArrivalSignin",
+    "fl_OBReciterSix",
+    "fl_OBTourGloss",
+    "fl_OBTourAroundApp",
+    "fl_OBTourAroundAppNav"
   ],
   "notes": {
     "frN14": {
@@ -4021,7 +4031,7 @@
     "fl_OBArrival": {
       "fill": "gray",
       "page": "first-run",
-      "text": "First open of /new. Nothing asked yet: the Seven heavens draws ring by ring, the dot lands, شعر بالعربي writes in from the right, then one verse arrives word by word. Come in · تفضّل appears after about 4 s. A tap anywhere fast-forwards the animation, never skips the screen. Come in → the mark flies to the top and its rings empty (O.1). Sign in → the existing sign-in sheet; returning readers skip the rest.",
+      "text": "First open of /new. Nothing asked yet: the Seven heavens draws ring by ring, the dot lands, شعر بالعربي writes in from the right, then Darwish's line arrives word by word. Come in · تفضّل appears after about 4 s. A tap anywhere fast-forwards the animation, never skips the screen. Come in → the mark flies to the top and its rings empty (O.1). Been here before? Sign in → the sign-in drawer (O.0b).",
       "w": 390,
       "x": 0,
       "y": 884
@@ -4029,7 +4039,7 @@
     "fl_OBName": {
       "fill": "gray",
       "page": "first-run",
-      "text": "From: O.0. A page-like input (Cormorant 36, underline, no box). The greeting card below assembles as you type, in both languages. For a short list of known names the Arabic spelling is offered as a chip, pressed by default; tap to keep the greeting English-only. Optional: Skip (top right) or Continue with nothing typed both go to O.2. The mark at the top is the progress: no ring lit yet.",
+      "text": "From: O.0. A page-like input (Cormorant 36, underline, no box). The greeting card below assembles as you type, in both languages. For a short list of known names the Arabic spelling is offered as a chip, pressed by default; tap to keep the greeting English-only. Optional: Skip (top right) or Continue with nothing typed both go to O.2.",
       "w": 390,
       "x": 470,
       "y": 884
@@ -4045,7 +4055,7 @@
     "fl_OBReciter": {
       "fill": "gray",
       "page": "first-run",
-      "text": "From: O.2. Opening the step plays a sample in Noor's voice. The ring (the mark's star) breathes while a voice reads and the words of al-Mutanabbi's line light in turn. Medallions show each voice's Arabic name; the ring adds its meaning. Six featured, alternating women's and men's voices; +10 opens the full list (12.6). Tap the ring to stop or replay. Continue → O.4. An exploration across six voices; only two are recorded today, so see O.3b (recommended) and O.3c below.",
+      "text": "From: O.2. The two voices every served poem is recorded in: Sulafat as Widad (وداد, “affection”) and Orus as Azzam (عزّام, “resolve”), preselected because Orus is the app's default. Each introduces itself in one line. The Arabic name, on its card and in the ring, takes the reciter picker's colour (rose for Female, verdigris for Male) and the card says FEMALE / MALE. Selection is gold; the star, the ring and the verse highlight stay gold whoever reads. The ring breathes on one continuous loop and brightens while a voice plays. Continue → O.4.",
       "w": 390,
       "x": 1410,
       "y": 884
@@ -4061,7 +4071,7 @@
     "fl_OBTourPoem": {
       "fill": "gray",
       "page": "first-run",
-      "text": "From: O.4 (all four rings lit). The arch window plays each feature while its row lights: Listen (words light as read), Read (the English layer folds in), Gloss (tap شغفن, the card rises with its root). Swipe or Next → O.6. Skip the tour → O.8.",
+      "text": "From: O.4 (all four rings lit). The arch plays each feature while its row lights: Listen (words light as read), Read (the English layer folds in), Understand · افهم: tap شغفن and one card steps through WORD (the gloss and its root), POEM (Insights · إضاءات) and POET. Proposes merging the word-meaning and Insights drawers. Swipe or Next → O.6. Skip the tour → O.8.",
       "w": 390,
       "x": 2350,
       "y": 884
@@ -4069,7 +4079,7 @@
     "fl_OBTourChosen": {
       "fill": "gray",
       "page": "first-run",
-      "text": "Tonight's poem with its reason line; Your first seven lighting heaven by heaven on its path; three collections fanning out in their era colours. Swipe or Next → O.7; swipe right → O.5. Skip the tour → O.8.",
+      "text": "Tonight's poem with its reason line; Your first seven lighting heaven by heaven on its path; three collections fanning out in their era colours. Heading: Let the guide show you the way. Swipe or Next → O.7; swipe right → O.5. Skip the tour → O.8.",
       "w": 390,
       "x": 2820,
       "y": 884
@@ -4077,7 +4087,7 @@
     "fl_OBTourAround": {
       "fill": "gray",
       "page": "first-run",
-      "text": "The tab bar inside the arch lights with each row: Explore (eras slide by, feelings below), Your diwan (a poem is kept and the heart stamps), Continue (the resume strip rises on Journey at line 3 of 9). Continue → O.8.",
+      "text": "The tab bar inside the arch lights with each row: Explore (eras slide by, feelings below), Your diwan (a poem is kept and the heart stamps), Continue (the resume strip rises on Journey at line 3 of 9). Continue → O.8. O.7b fills the same arch with the App flow's own parts.",
       "w": 390,
       "x": 3290,
       "y": 884
@@ -4085,7 +4095,7 @@
     "fl_OBThreshold": {
       "fill": "gray",
       "page": "first-run",
-      "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into 9.4 (Your first seven, heaven 1), greeted by name. The frame loops through the opening.",
+      "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into 9.4 (Your first seven, heaven 1), greeted by name. The frame loops through the opening. Pattern P7.",
       "w": 390,
       "x": 3760,
       "y": 884
@@ -4093,7 +4103,7 @@
     "fl_OBPrototype": {
       "fill": "gray",
       "page": "first-run",
-      "text": "Open full size and use it: type a name (try Layla, Omar or Sara), drag through the lens, play voices, change the page, swipe the tour, then Read tonight's poem. Replay the first run starts again. Built from tools/first_run_src.html with tools/build_first_run.py.",
+      "text": "Open full size and use it: type a name (try Layla, Omar or Sara), drag through the lens, play the two voices, change the page, swipe the tour, then Read tonight's poem. Sign in on the first screen opens the drawer. Replay the first run starts again. Built from tools/first_run_src.html with tools/build_first_run.py.",
       "w": 390,
       "x": 4230,
       "y": 884
@@ -4102,57 +4112,65 @@
       "kind": "title1",
       "maxW": 2800,
       "page": "first-run",
-      "text": "Variants · who reads (O.3b–f) and Understand (O.5b)",
+      "text": "Variants and earlier versions",
       "w": 240,
-      "x": 1410,
+      "x": 0,
       "y": 1200
-    },
-    "fl_OBReciterPair": {
-      "fill": "gray",
-      "page": "first-run",
-      "text": "Recommended: what the audio supports today. Every served poem is pre-generated in two voices, Sulafat and Orus, shown by their Arabic names Widad (وداد, “affection”) and Azzam (عزّام, “resolve”). Azzam is preselected because Orus is the app's default. Rule: gold means selected, colour means who. Only the voice's name (in the ring and on its card) and the dot before WOMAN · نسائي / MAN · رجالي take the reciter picker's colours (rose --voice-female, verdigris --voice-male). The selected card has the usual gold border and fill. The star, the ring and the verse highlight stay gold whoever reads: they belong to the poem, not the voice. Used in the prototype (O.9).",
-      "w": 390,
-      "x": 1410,
-      "y": 2184
     },
     "fl_OBReciterMany": {
       "fill": "gray",
       "page": "first-run",
-      "text": "The same screen once more voices are recorded. The voices are grouped as Women · نساء and Men · رجال in their colours, with a voice count per group. RECORDED marks the voices with stored audio; the others would play live. Each group holds three; past that, a group scrolls sideways. The same rule as O.3b: the name and the group's dot carry the colour; selection is gold.",
+      "text": "The same screen once more voices are recorded. Voices are grouped as Women · نساء and Men · رجال, with a count per group. RECORDED marks the voices with stored audio; the others would play live. The name and the group's dot carry the colour; selection is gold.",
       "w": 390,
-      "x": 1880,
-      "y": 2184
-    },
-    "fl_OBReciterShape": {
-      "fill": "gray",
-      "page": "first-run",
-      "text": "No colour and no labels: the shape of the ring carries the difference. A man's voice reads inside the sharp eight-point star; a woman's inside the same star with its corners softened (rx 34 / 24 on the two squares). Switching voices morphs one into the other in 700 ms while it keeps breathing. Each card carries its shape as a small glyph, gold when selected. Everything else stays gold. Gender is implied rather than stated; pair it with O.3e's line or a plain caption if it reads too subtle.",
-      "w": 390,
-      "x": 2350,
+      "x": 940,
       "y": 2184
     },
     "fl_OBReciterPortrait": {
       "fill": "gray",
       "page": "first-run",
-      "text": "Each voice introduces itself in one line, as a narrator would: Widad “I read slowly, like a letter opened at night.” Azzam “I read it the way it was first said: aloud, across a fire.” Gender comes through when you hear the voice, not from a label or a colour. While a voice plays, four gold bars move on its card. Cards are full width so the line can breathe. Copy is a draft; each line could be recorded in its own voice as the sample.",
+      "text": "O.3 without the gender treatment: names in the house colours and Warm / Firm as descriptors, so gender comes through only when you hear the voice.",
+      "w": 390,
+      "x": 1410,
+      "y": 2184
+    },
+    "fl_OBArrivalSignin": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "Been here before? Sign in raises the app's sign-in sheet (6.2) over the arrival instead of leaving it: Continue with Apple, Continue with Google, Not now. Worded for a returning reader: أهلاً بعودتك · Welcome back. Signing in skips the setup and opens Tonight with the account's saved choices; Not now or the scrim closes it, back on Come in.",
+      "w": 390,
+      "x": 0,
+      "y": 2184
+    },
+    "fl_OBReciterSix": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "The first version of O.3: six featured voices as medallions, alternating women's and men's voices, with +10 for the full list. Only two voices are recorded today, so O.3 now offers those two; this stays for when more voices are recorded (see also O.3c).",
+      "w": 390,
+      "x": 470,
+      "y": 2184
+    },
+    "fl_OBTourGloss": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "The first version of O.5, before Understand: the third row is Gloss, the word's meaning and root only.",
+      "w": 390,
+      "x": 1880,
+      "y": 2184
+    },
+    "fl_OBTourAroundApp": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "O.7 with only the arch's contents changed, same timing and animation. The era cards are 4.1's own, with their regional patterns; the tab bar is the app's, its active tab opening into a gold pill with its label; Your diwan follows 8.6 (poet, count, poems); the resume strip is 9.11's. Lifted from those frames at build time, so they stay in step with the App flow.",
+      "w": 390,
+      "x": 2350,
+      "y": 2184
+    },
+    "fl_OBTourAroundAppNav": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "O.7's own scenes and timing (eras with feelings, the kept-poem stamp, the poem behind Continue), with two parts swapped for the app's: the tab bar (its active tab opens into a gold pill with its label) and 9.11's resume strip. Both are lifted from the App flow at build time, as in O.7b.",
       "w": 390,
       "x": 2820,
-      "y": 2184
-    },
-    "fl_OBReciterPortraitG": {
-      "fill": "gray",
-      "page": "first-run",
-      "text": "O.3e with the voice's gender stated: the Arabic name on each card and in the ring takes the reciter picker's colour (rose for Female, verdigris for Male), and the descriptor reads FEMALE / MALE instead of Warm / Firm. Selection stays gold; the star, ring and verse stay gold.",
-      "w": 390,
-      "x": 3290,
-      "y": 2184
-    },
-    "fl_OBTourUnderstand": {
-      "fill": "gray",
-      "page": "first-run",
-      "text": "Gloss becomes Understand · افهم, which covers three depths in one card: WORD (the gloss and its root), POEM (Insights · إضاءات, the guide's note on the poem) and POET (who wrote it, where and when). The demo taps شغفن, then steps through the three tabs. Heading: Hear it, read it, understand it.",
-      "w": 390,
-      "x": 3760,
       "y": 2184
     }
   },
@@ -4397,12 +4415,13 @@
     "OBThreshold.dc.html",
     "OBPrototype.dc.html",
     "OBPatterns.dc.html",
-    "OBReciterPair.dc.html",
     "OBReciterMany.dc.html",
-    "OBReciterShape.dc.html",
     "OBReciterPortrait.dc.html",
-    "OBReciterPortraitG.dc.html",
-    "OBTourUnderstand.dc.html"
+    "OBArrivalSignin.dc.html",
+    "OBReciterSix.dc.html",
+    "OBTourGloss.dc.html",
+    "OBTourAroundApp.dc.html",
+    "OBTourAroundAppNav.dc.html"
   ],
   "pages": [
     {

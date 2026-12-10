@@ -7,7 +7,7 @@ and the patterns board on the "First run · proposal" canvas page.
 
 Usage: python3 web/design/tools/build_first_run.py && python3 web/design/tools/build_viewer.py
 """
-import json, os
+import html as html_mod, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CANVAS = os.path.join(os.path.dirname(HERE), "canvas")
@@ -44,39 +44,83 @@ COVERPAT = ('<svg viewBox="0 0 132 90" aria-hidden="true"><g fill="none" stroke=
             + '</g></svg>')
 
 FRAMES = [
-    ("OBArrival", 0, 1, "O.0 · Arrival · the mark draws itself",
-     "First open of /new. Nothing asked yet: the Seven heavens draws ring by ring, the dot lands, شعر بالعربي writes in from the right, then one verse arrives word by word. Come in · تفضّل appears after about 4 s. A tap anywhere fast-forwards the animation, never skips the screen. Come in → the mark flies to the top and its rings empty (O.1). Sign in → the existing sign-in sheet; returning readers skip the rest."),
-    ("OBName", 1, 1, "O.1 · Your name · the guide's greeting",
-     "From: O.0. A page-like input (Cormorant 36, underline, no box). The greeting card below assembles as you type, in both languages. For a short list of known names the Arabic spelling is offered as a chip, pressed by default; tap to keep the greeting English-only. Optional: Skip (top right) or Continue with nothing typed both go to O.2. The mark at the top is the progress: no ring lit yet."),
-    ("OBReading", 2, 1, "O.2 · How you read · the reading lens",
-     "From: O.1. One verse, three layers. The lens (a three-stop segmented slider) adds and removes layers in place: Arabic · + English · + Sounds. + English is preselected. The verse never moves. Vowel marks strip or restore the tashkeel on the same verse. Saved to You · Translation and sounds (12.7) and Aa. Continue → O.3. Ring 1 (name) is lit."),
-    ("OBReciter", 3, 1, "O.3 · Your reciter · the voice ring",
-     "From: O.2. Opening the step plays a sample in Noor's voice. The ring (the mark's star) breathes while a voice reads and the words of al-Mutanabbi's line light in turn. Medallions show each voice's Arabic name; the ring adds its meaning. Six featured, alternating women's and men's voices; +10 opens the full list (12.6). Tap the ring to stop or replay. Continue → O.4. An exploration across six voices; only two are recorded today, so see O.3b (recommended) and O.3c below."),
-    ("OBReciterPair", 3, 1, "O.3b · Your reciter · the two recorded voices, by gender",
-     "Recommended: what the audio supports today. Every served poem is pre-generated in two voices, Sulafat and Orus, shown by their Arabic names Widad (وداد, “affection”) and Azzam (عزّام, “resolve”). Azzam is preselected because Orus is the app's default. Rule: gold means selected, colour means who. Only the voice's name (in the ring and on its card) and the dot before WOMAN · نسائي / MAN · رجالي take the reciter picker's colours (rose --voice-female, verdigris --voice-male). The selected card has the usual gold border and fill. The star, the ring and the verse highlight stay gold whoever reads: they belong to the poem, not the voice. Used in the prototype (O.9).", "two", 1410, 1300),
-    ("OBReciterMany", 3, 1, "O.3c · Your reciter · later, with more voices",
-     "The same screen once more voices are recorded. The voices are grouped as Women · نساء and Men · رجال in their colours, with a voice count per group. RECORDED marks the voices with stored audio; the others would play live. Each group holds three; past that, a group scrolls sideways. The same rule as O.3b: the name and the group's dot carry the colour; selection is gold.", "many", 1880, 1300),
-    ("OBReciterShape", 3, 1, "O.3d · Your reciter · the ring's shape says who",
-     "No colour and no labels: the shape of the ring carries the difference. A man's voice reads inside the sharp eight-point star; a woman's inside the same star with its corners softened (rx 34 / 24 on the two squares). Switching voices morphs one into the other in 700 ms while it keeps breathing. Each card carries its shape as a small glyph, gold when selected. Everything else stays gold. Gender is implied rather than stated; pair it with O.3e's line or a plain caption if it reads too subtle.", "shape", 2350, 1300),
-    ("OBReciterPortrait", 3, 1, "O.3e · Your reciter · a portrait you hear",
-     "Each voice introduces itself in one line, as a narrator would: Widad “I read slowly, like a letter opened at night.” Azzam “I read it the way it was first said: aloud, across a fire.” Gender comes through when you hear the voice, not from a label or a colour. While a voice plays, four gold bars move on its card. Cards are full width so the line can breathe. Copy is a draft; each line could be recorded in its own voice as the sample.", "portrait", 2820, 1300),
-    ("OBReciterPortraitG", 3, 1, "O.3f · Your reciter · portrait, with gender shown",
-     "O.3e with the voice's gender stated: the Arabic name on each card and in the ring takes the reciter picker's colour (rose for Female, verdigris for Male), and the descriptor reads FEMALE / MALE instead of Warm / Firm. Selection stays gold; the star, ring and verse stay gold.", "portraitg", 3290, 1300),
-    ("OBTourUnderstand", 5, 1, "O.5b · Tour 1 of 3 · In every poem, with Understand",
-     "Gloss becomes Understand · افهم, which covers three depths in one card: WORD (the gloss and its root), POEM (Insights · إضاءات, the guide's note on the poem) and POET (who wrote it, where and when). The demo taps شغفن, then steps through the three tabs. Heading: Hear it, read it, understand it.", "understand", 3760, 1300),
-    ("OBPage", 4, 1, "O.4 · Your page · page reveal",
-     "From: O.3. Three tall page swatches carry a real title and verse. Choosing one floods the whole screen with the new page as a circle from the swatch (View Transition, 420 ms; cut with reduced motion). Match my device: Night after dark, Parchment by day. The page carries through the rest of the flow. Continue → O.5."),
-    ("OBTourPoem", 5, 1, "O.5 · Tour 1 of 3 · In every poem",
-     "From: O.4 (all four rings lit). The arch window plays each feature while its row lights: Listen (words light as read), Read (the English layer folds in), Gloss (tap شغفن, the card rises with its root). Swipe or Next → O.6. Skip the tour → O.8."),
-    ("OBTourChosen", 6, 1, "O.6 · Tour 2 of 3 · Chosen for you",
-     "Tonight's poem with its reason line; Your first seven lighting heaven by heaven on its path; three collections fanning out in their era colours. Swipe or Next → O.7; swipe right → O.5. Skip the tour → O.8."),
-    ("OBTourAround", 7, 1, "O.7 · Tour 3 of 3 · Your way around",
-     "The tab bar inside the arch lights with each row: Explore (eras slide by, feelings below), Your diwan (a poem is kept and the heart stamps), Continue (the resume strip rises on Journey at line 3 of 9). Continue → O.8."),
-    ("OBThreshold", 8, 1, "O.8 · Threshold · into tonight's poem",
-     "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into 9.4 (Your first seven, heaven 1), greeted by name. The frame loops through the opening."),
-    ("OBPrototype", 0, 0, "O.9 · Prototype · click through the whole first run",
-     "Open full size and use it: type a name (try Layla, Omar or Sara), drag through the lens, play voices, change the page, swipe the tour, then Read tonight's poem. Replay the first run starts again. Built from tools/first_run_src.html with tools/build_first_run.py."),
+    # name, step, demo, variant (reciter set), tours (flags), x, y, title, note
+    dict(name="OBArrival", step=0, x=0, y=0, title="O.0 · Arrival · the mark draws itself",
+         note="First open of /new. Nothing asked yet: the Seven heavens draws ring by ring, the dot lands, شعر بالعربي writes in from the right, then Darwish's line arrives word by word. Come in · تفضّل appears after about 4 s. A tap anywhere fast-forwards the animation, never skips the screen. Come in → the mark flies to the top and its rings empty (O.1). Been here before? Sign in → the sign-in drawer (O.0b)."),
+    dict(name="OBName", step=1, x=470, y=0, title="O.1 · Your name · the guide's greeting",
+         note="From: O.0. A page-like input (Cormorant 36, underline, no box). The greeting card below assembles as you type, in both languages. For a short list of known names the Arabic spelling is offered as a chip, pressed by default; tap to keep the greeting English-only. Optional: Skip (top right) or Continue with nothing typed both go to O.2."),
+    dict(name="OBReading", step=2, x=940, y=0, title="O.2 · How you read · the reading lens",
+         note="From: O.1. One verse, three layers. The lens (a three-stop segmented slider) adds and removes layers in place: Arabic · + English · + Sounds. + English is preselected. The verse never moves. Vowel marks strip or restore the tashkeel on the same verse. Saved to You · Translation and sounds (12.7) and Aa. Continue → O.3. Ring 1 (name) is lit."),
+    dict(name="OBReciter", step=3, variant="portraitg", x=1410, y=0, title="O.3 · Your reciter · the two recorded voices",
+         note="From: O.2. The two voices every served poem is recorded in: Sulafat as Widad (وداد, “affection”) and Orus as Azzam (عزّام, “resolve”), preselected because Orus is the app's default. Each introduces itself in one line. The Arabic name, on its card and in the ring, takes the reciter picker's colour (rose for Female, verdigris for Male) and the card says FEMALE / MALE. Selection is gold; the star, the ring and the verse highlight stay gold whoever reads. The ring breathes on one continuous loop and brightens while a voice plays. Continue → O.4."),
+    dict(name="OBPage", step=4, x=1880, y=0, title="O.4 · Your page · page reveal",
+         note="From: O.3. Three tall page swatches carry a real title and verse. Choosing one floods the whole screen with the new page as a circle from the swatch (View Transition, 420 ms; cut with reduced motion). Match my device: Night after dark, Parchment by day. The page carries through the rest of the flow. Continue → O.5."),
+    dict(name="OBTourPoem", step=5, tours="understand", x=2350, y=0, title="O.5 · Tour 1 of 3 · In every poem: Listen, Read, Understand",
+         note="From: O.4 (all four rings lit). The arch plays each feature while its row lights: Listen (words light as read), Read (the English layer folds in), Understand · افهم: tap شغفن and one card steps through WORD (the gloss and its root), POEM (Insights · إضاءات) and POET. Proposes merging the word-meaning and Insights drawers. Swipe or Next → O.6. Skip the tour → O.8."),
+    dict(name="OBTourChosen", step=6, x=2820, y=0, title="O.6 · Tour 2 of 3 · Chosen for you",
+         note="Tonight's poem with its reason line; Your first seven lighting heaven by heaven on its path; three collections fanning out in their era colours. Heading: Let the guide show you the way. Swipe or Next → O.7; swipe right → O.5. Skip the tour → O.8."),
+    dict(name="OBTourAround", step=7, x=3290, y=0, title="O.7 · Tour 3 of 3 · Your way around",
+         note="The tab bar inside the arch lights with each row: Explore (eras slide by, feelings below), Your diwan (a poem is kept and the heart stamps), Continue (the resume strip rises on Journey at line 3 of 9). Continue → O.8. O.7b fills the same arch with the App flow's own parts."),
+    dict(name="OBThreshold", step=8, x=3760, y=0, title="O.8 · Threshold · into tonight's poem",
+         note="From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into 9.4 (Your first seven, heaven 1), greeted by name. The frame loops through the opening. Pattern P7."),
+    dict(name="OBPrototype", step=0, demo=0, variant="portraitg", tours="understand", x=4230, y=0, title="O.9 · Prototype · click through the whole first run",
+         note="Open full size and use it: type a name (try Layla, Omar or Sara), drag through the lens, play the two voices, change the page, swipe the tour, then Read tonight's poem. Sign in on the first screen opens the drawer. Replay the first run starts again. Built from tools/first_run_src.html with tools/build_first_run.py."),
+    # variants
+    dict(name="OBArrivalSignin", step=0, tours="signin", x=0, y=1300, title="O.0b · Arrival · Sign in opens the drawer",
+         note="Been here before? Sign in raises the app's sign-in sheet (6.2) over the arrival instead of leaving it: Continue with Apple, Continue with Google, Not now. Worded for a returning reader: أهلاً بعودتك · Welcome back. Signing in skips the setup and opens Tonight with the account's saved choices; Not now or the scrim closes it, back on Come in."),
+    dict(name="OBReciterSix", step=3, x=470, y=1300, title="O.3a · Your reciter · six voices (the first exploration)",
+         note="The first version of O.3: six featured voices as medallions, alternating women's and men's voices, with +10 for the full list. Only two voices are recorded today, so O.3 now offers those two; this stays for when more voices are recorded (see also O.3c)."),
+    dict(name="OBReciterMany", step=3, variant="many", x=940, y=1300, title="O.3c · Your reciter · later, with more voices",
+         note="The same screen once more voices are recorded. Voices are grouped as Women · نساء and Men · رجال, with a count per group. RECORDED marks the voices with stored audio; the others would play live. The name and the group's dot carry the colour; selection is gold."),
+    dict(name="OBReciterPortrait", step=3, variant="portrait", x=1410, y=1300, title="O.3e · Your reciter · a portrait you hear, no gender shown",
+         note="O.3 without the gender treatment: names in the house colours and Warm / Firm as descriptors, so gender comes through only when you hear the voice."),
+    dict(name="OBTourGloss", step=5, x=1880, y=1300, title="O.5a · Tour 1 of 3 · with Gloss (the first version)",
+         note="The first version of O.5, before Understand: the third row is Gloss, the word's meaning and root only."),
+    dict(name="OBTourAroundApp", step=7, tours="app", x=2350, y=1300, title="O.7b · Tour 3 of 3 · the arch filled with the App flow's parts",
+         note="O.7 with only the arch's contents changed, same timing and animation. The era cards are 4.1's own, with their regional patterns; the tab bar is the app's, its active tab opening into a gold pill with its label; Your diwan follows 8.6 (poet, count, poems); the resume strip is 9.11's. Lifted from those frames at build time, so they stay in step with the App flow."),
 ]
+FRAMES.append(dict(name="OBTourAroundAppNav", step=7, tours="appnav", x=2820, y=1300, title="O.7c · Tour 3 of 3 · O.7 with the app's tab bar and resume strip",
+    note="O.7's own scenes and timing (eras with feelings, the kept-poem stamp, the poem behind Continue), with two parts swapped for the app's: the tab bar (its active tab opens into a gold pill with its label) and 9.11's resume strip. Both are lifted from the App flow at build time, as in O.7b."))
+REMOVED = ["OBReciterPair", "OBReciterShape", "OBReciterPortraitG", "OBTourUnderstand"]
+
+
+def elem(s, i):
+    """The balanced element starting at s[i] ('<tag ...')."""
+    tag = re.match(r"<(\w+)", s[i:]).group(1)
+    depth, j = 0, i
+    for m in re.finditer(rf"<(/?){tag}\b[^>]*>", s[i:]):
+        depth += -1 if m.group(1) else 1
+        if depth == 0:
+            return s[i:i + m.end()]
+    raise ValueError("unbalanced " + tag)
+
+
+def app_parts():
+    """The App flow's own era cards, tab bar icons, poet avatar and resume strip."""
+    ex = open(os.path.join(CANVAS, "NExplore.dc.html"), encoding="utf-8").read()
+    i = ex.index("ERAS</p>")
+    eras = elem(ex, ex.index("<div", i))
+    nav = elem(ex, ex.index("<nav"))
+    icons = [m.replace("#A8A296", "currentColor") for m in re.findall(r"<svg.*?</svg>", nav, re.S)]
+    labels = ["JOURNEY", "EXPLORE", "LIBRARY", "YOU"]
+    navhtml = '<div class="appnav" id="tabs">' + "".join(
+        f"<span>{icons[k]}<b>{labels[k]}</b></span>" for k in range(4)) + "</div>"
+    lib = open(os.path.join(CANVAS, "NLibraryPoems.dc.html"), encoding="utf-8").read()
+    k = lib.index("Abu Firas")
+    avatar = elem(lib, lib.rindex("<svg", 0, k))
+    cs = open(os.path.join(CANVAS, "ContinueStripJourney.dc.html"), encoding="utf-8").read()
+    cont = elem(cs, cs.index('<section aria-label="Continue reading"'))
+    return {"__APP_ERAROW__": eras, "__APP_NAV__": navhtml, "__APP_AVATAR__": avatar, "__APP_CONT__": cont}
+
+
+def page(src, f):
+    html = src.replace("__TITLE__", f["title"]).replace(
+        '<html lang="en" data-step="0" data-demo="0" data-variant="" data-tour="">',
+        f'<html lang="en" data-step="{f["step"]}" data-demo="{f.get("demo", 1)}" '
+        f'data-variant="{f.get("variant", "")}" data-tour="{f.get("tours", "")}">')
+    if "app" not in f.get("tours", ""):  # only O.7b carries the App flow's parts
+        html = re.sub(r'<template id="t3app">.*?</template>\n?', "", html, flags=re.S)
+    return html
 
 
 def build():
@@ -84,39 +128,53 @@ def build():
     for k, v in ICONS.items():
         src = src.replace(k, v)
     src = src.replace("__NODES__", NODES).replace("__COVERPAT__", COVERPAT)
+    for k, v in app_parts().items():
+        src = src.replace(k, v)
     assert "__" not in src.replace("__TITLE__", ""), "unfilled placeholder"
-    for name, step, demo, title, *rest in FRAMES:
-        # the prototype offers what the audio supports today: the two recorded voices
-        variant = rest[1] if len(rest) > 1 else ("two" if name == "OBPrototype" else "")
-        html = src.replace("__TITLE__", title).replace(
-            '<html lang="en" data-step="0" data-demo="0" data-variant="">',
-            f'<html lang="en" data-step="{step}" data-demo="{demo}" data-variant="{variant}">')
-        open(os.path.join(CANVAS, name + ".dc.html"), "w", encoding="utf-8").write(html)
+    pages = {}
+    for f in FRAMES:
+        pages[f["name"]] = page(src, f)
+        open(os.path.join(CANVAS, f["name"] + ".dc.html"), "w", encoding="utf-8").write(pages[f["name"]])
+    for n in REMOVED:
+        p = os.path.join(CANVAS, n + ".dc.html")
+        if os.path.exists(p):
+            os.remove(p)
+
+    # P7 on the patterns board is O.8 itself, embedded, so it is always the exact animation
+    pb = os.path.join(CANVAS, "OBPatterns.dc.html")
+    board = open(pb, encoding="utf-8").read()
+    o8 = pages["OBThreshold"].replace('<script src="./support.js"></script>', "")
+    o8 = re.sub(r'<script type="text/x-dc".*?</script>', "", o8, flags=re.S)
+    frame = f'<iframe class="p7f" title="O.8 threshold, looping" srcdoc="{html_mod.escape(o8, quote=True)}"></iframe>'
+    board = re.sub(r"<!--P7-->.*?<!--/P7-->", lambda m: "<!--P7-->" + frame + "<!--/P7-->", board, flags=re.S)
+    open(pb, "w", encoding="utf-8").write(board)
 
     cpath = os.path.join(CANVAS, "canvas.json")
     c = json.load(open(cpath, encoding="utf-8"))
     if not any(p["id"] == PAGE for p in c["pages"]):
         i = next(i for i, p in enumerate(c["pages"]) if p["id"] == "bottom")
         c["pages"].insert(i + 1, {"id": PAGE, "name": "First run · proposal"})
+    live = {f["name"] for f in FRAMES}
+    for k in [k for k, b in c["boards"].items() if b.get("page") == PAGE and k.startswith("OB")
+              and k != "OBPatterns.dc.html" and k[:-8] not in live]:
+        del c["boards"][k]
+    for k in [k for k, n in c["notes"].items() if n.get("page") == PAGE and k.startswith("fl_OB") and k[3:] not in live]:
+        del c["notes"][k]
+    c["order"] = [k for k in c["order"] if not (k.startswith("OB") and k != "OBPatterns.dc.html" and k[:-8] not in live)]
+    c["noteOrder"] = [k for k in c["noteOrder"] if k in c["notes"] or not k.startswith("fl_OB")]
     notes = {
         "fr_title": {"kind": "title1", "maxW": 4600, "page": PAGE, "text": "First run at /new · proposal", "w": 240, "x": 0, "y": -300},
         "fr_brief": {"fill": "blue", "page": PAGE, "w": 860, "x": 0, "y": -200,
                      "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.9 is clickable. Proposes replacing 9.1–9.3."},
-        "fr_title3": {"kind": "title1", "maxW": 2800, "page": PAGE, "text": "Variants · who reads (O.3b–f) and Understand (O.5b)", "w": 240, "x": 1410, "y": 1200},
+        "fr_title3": {"kind": "title1", "maxW": 2800, "page": PAGE, "text": "Variants and earlier versions", "w": 240, "x": 0, "y": 1200},
         "fr_title2": {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "New patterns", "w": 240, "x": 0, "y": 2620},
     }
-    col = 0
-    for name, _, _, title, note, *rest in FRAMES:
-        if len(rest) == 3:  # a variant placed under the frame it varies
-            x, y = rest[1], rest[2]
-        else:
-            x, y = col * 470, 0
-            col += 1
-        c["boards"][name + ".dc.html"] = {"h": 844, "page": PAGE, "radius": 44, "title": title, "w": 390, "x": x, "y": y}
-        notes["fl_" + name] = {"fill": "gray", "page": PAGE, "text": note, "w": 390, "x": x, "y": y + 884}
-    c["boards"]["OBPatterns.dc.html"] = {"h": 1484, "page": PAGE, "title": "First run · new patterns: P1–P7", "w": 2000, "x": 0, "y": 2920}
+    for f in FRAMES:
+        c["boards"][f["name"] + ".dc.html"] = {"h": 844, "page": PAGE, "radius": 44, "title": f["title"], "w": 390, "x": f["x"], "y": f["y"]}
+        notes["fl_" + f["name"]] = {"fill": "gray", "page": PAGE, "text": f["note"], "w": 390, "x": f["x"], "y": f["y"] + 884}
+    c["boards"]["OBPatterns.dc.html"] = {"h": 1624, "page": PAGE, "title": "First run · new patterns: P1–P7", "w": 2000, "x": 0, "y": 2920}
     c["notes"].update(notes)
-    for k in [n + ".dc.html" for n, *_ in FRAMES] + ["OBPatterns.dc.html"]:
+    for k in [f["name"] + ".dc.html" for f in FRAMES] + ["OBPatterns.dc.html"]:
         if k not in c["order"]:
             c["order"].append(k)
     for k in notes:

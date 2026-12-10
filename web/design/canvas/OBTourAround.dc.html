@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-step="7" data-demo="1" data-variant="">
+<html lang="en" data-step="7" data-demo="1" data-variant="" data-tour="">
 <head>
 <meta charset="utf-8">
 <title>O.7 · Tour 3 of 3 · Your way around</title>
@@ -29,7 +29,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .kufi{font-family:'Reem Kufi',sans-serif}
 .en-v{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--text3)}
 .btn{height:54px;border-radius:27px;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font-size:13px;font-weight:600;letter-spacing:.16em;transition:transform .2s var(--e),background .28s}
-.btn [lang=ar]{font-family:'Reem Kufi',sans-serif;letter-spacing:0;font-size:16px;font-weight:500;opacity:.8}
+.btn{line-height:1}
+.btn>*{line-height:1}
+.btn [lang=ar]{font-family:'Reem Kufi',sans-serif;letter-spacing:0;font-size:16px;font-weight:500;opacity:.8;display:inline-block;transform:translateY(-1.5px)}
+.btn .lt{display:inline-block;transform:translateY(1px)}
 .btn:active,.pressed{transform:scale(.965)}
 .link{display:block;text-align:center;padding:14px 0 0;font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
 
@@ -282,6 +285,51 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .portraitg .vp .hd small{color:var(--g)}
 .portraitg .vname small{display:none}
 
+
+/* ---------- O.0b · sign-in drawer (6.2's sheet, worded for a returning reader) ---------- */
+.si-scrim{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .28s var(--e)}
+.si{position:absolute;left:0;right:0;bottom:0;z-index:31;border-radius:28px 28px 0 0;background:var(--surf2);border-top:1px solid var(--bord);padding:10px 22px 30px;display:flex;flex-direction:column;gap:14px;transform:translateY(105%);transition:transform .28s var(--e)}
+.ph.signin .si-scrim{opacity:1;pointer-events:auto}
+.ph.signin .si{transform:none}
+.si .grab{width:40px;height:4px;border-radius:2px;background:var(--bord);align-self:center}
+.si .hd{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.si .hd .mk{width:52px;height:52px}
+.si .hd .mk .base{display:none}.si .hd .mk .lit{stroke-dashoffset:0}
+.si .hd .kufi{font-size:22px;color:var(--acc);word-spacing:.2em}
+.si .hd p{margin:0;font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--text)}
+.si .hd small{font-size:13px;line-height:1.5;color:var(--muted)}
+.si .apple{height:52px;border-radius:26px;background:var(--text);color:var(--bg);font-size:14px;font-weight:600}
+.si .google{height:52px;border-radius:26px;border:1px solid var(--bord);color:var(--text);font-size:14px;font-weight:600}
+.si .later{height:44px;color:var(--muted);font-size:12px;letter-spacing:.16em}
+/* ---------- O.7b · the arch filled with the App flow's own parts ---------- */
+.appnav{position:absolute;left:12px;right:12px;bottom:14px;height:56px;border-radius:28px;background:var(--surf2);border:1px solid var(--bord);display:flex;align-items:center;justify-content:space-between;padding:0 6px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.appnav span{height:42px;padding:0 13px;border-radius:21px;display:flex;align-items:center;color:var(--muted);transition:background .35s var(--e),color .35s var(--e)}
+.appnav span svg{width:20px;height:20px;flex:none}
+.appnav span b{max-width:0;overflow:hidden;white-space:nowrap;font-weight:600;font-size:10.5px;letter-spacing:.14em;transition:max-width .35s var(--e),margin .35s var(--e)}
+.appnav span.on{background:var(--acc);color:var(--onacc)}
+.appnav span.on b{max-width:90px;margin-left:7px}
+.app-sec{position:absolute;left:52px;right:52px;top:74px;display:flex;justify-content:space-between;align-items:baseline}
+.app-sec p{margin:0;font-size:11px;letter-spacing:.2em;color:var(--acc)}
+.app-sec a{font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.app-eras{position:absolute;left:22px;top:98px;width:700px;transform:scale(.8);transform-origin:left top}
+.app-eras>div{margin-right:0!important;overflow:visible!important;animation:slide 7s ease-in-out infinite alternate}
+.app-dw{position:absolute;left:26px;right:26px;top:52px}
+.app-dw .ttl{display:flex;justify-content:space-between;align-items:baseline}
+.app-dw .ttl b{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:22px}
+.app-dw .ttl span{font-family:'Reem Kufi',sans-serif;font-size:17px;color:var(--acc)}
+.app-dw .poet{margin-top:10px;display:flex;align-items:center;gap:10px}
+.app-dw .poet svg{flex:none;width:34px;height:34px;border-radius:17px}
+.app-dw .poet b{font-weight:400;font-size:13px}
+.app-dw .poet span{font-family:'Reem Kufi',sans-serif;font-size:12px;color:var(--muted)}
+.app-dw .poet em{margin-left:auto;font-style:normal;font-size:11px;color:var(--muted)}
+.app-dw .kp{margin-top:6px;margin-left:44px;display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--hair)}
+.app-dw .kp .t{flex:1;display:flex;justify-content:space-between;align-items:baseline}
+.app-dw .kp .t i{font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--text3)}
+.app-dw .kp .t span{font-family:Amiri,serif;font-size:15px}
+.cs-app{position:absolute;left:50%;width:350px;margin-left:-175px;bottom:76px;transform:translateY(30px) scale(.9);transform-origin:center bottom;opacity:0;transition:all .4s var(--e)}
+.cs-app.in{transform:scale(.9);opacity:1}
+.cs-app section{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important}
+
 /* ---------- O.4 page ---------- */
 .swatches{margin-top:24px;display:flex;gap:12px}
 .sw{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -470,11 +518,11 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
  <div class="wm"><span class="wm-ar" lang="ar">شعر بالعربي</span><span class="wm-en">poetry in Arabic</span></div>
  <div class="av">
   <div class="ar" lang="ar"><span class="w" style="--i:0">عَلى</span> <span class="w" style="--i:1">هَذِهِ</span> <span class="w" style="--i:2">الأَرضِ</span> <span class="w" style="--i:3">ما</span> <span class="w" style="--i:4">يَستَحِقُّ</span> <span class="w" style="--i:5">الحَياةْ</span></div>
-  <span class="en-v">On this earth, there is that which is worthy of life.</span>
+  <span class="en-v">On this earth is that which is worthy of life.</span>
   <span class="who"><span lang="ar">محمود درويش</span> · MAHMOUD DARWISH</span>
  </div>
  <p class="promise">Fourteen centuries of Arabic poetry.<br>Discover the Diwan, one poem a night.</p>
- <div class="cta"><button class="btn" id="comein">COME IN <span lang="ar">تفضّل</span></button><button class="link" style="width:100%">Been here before? Sign in</button></div>
+ <div class="cta"><button class="btn" id="comein"><span class="lt">COME IN</span> <span lang="ar">تفضّل</span></button><button class="link" id="signinlink" style="width:100%">Been here before? Sign in</button></div>
 </section>
 
 <!-- O.1 name -->
@@ -649,6 +697,8 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
  <button class="link" id="replay">↺ Replay the first run</button>
 </section>
 
+<div class="si-scrim" id="siscrim"></div>
+<section class="si" role="dialog" aria-label="Sign in"><span class="grab"></span><div class="hd"><span class="mk" data-mark="sheet"></span><span class="kufi" lang="ar">أهلاً بعودتك</span><p>Welcome back</p><small>Your diwan, your place in every poem and your settings come with you.</small></div><button class="apple">Continue with Apple</button><button class="google">Continue with Google</button><button class="later" id="sinot">NOT NOW</button></section>
 <div class="finger" id="finger"></div>
 </div>
 </x-dc>
@@ -675,6 +725,7 @@ $$('[data-mark]').forEach(e=>e.innerHTML=mark(1));$('#pm').innerHTML=mark(2.4);
 
 /* voices · Arabic names with meanings, from src/constants/voices.js */
 const VAR=H.dataset.variant||'';
+const TOURS=(H.dataset.tour||'').split(' ');
 const VSETS={
  '':[['نور','Noor','light','Bright',360,'f'],['عارف','Aref','one who knows','Informative',430,'m'],['وداد','Widad','affection','Warm',400,'f'],['نسيم','Naseem','breeze','Breathy',450,'m'],['حنان','Hanan','tenderness','Gentle',440,'f'],['صخر','Sakhr','rock','Gravelly',480,'m']],
  /* the two voices every served poem is recorded in (Sulafat, Orus); Orus is the app's default */
@@ -730,6 +781,9 @@ $$('.nx').forEach(b=>b.onclick=next);
 $('.s0').addEventListener('click',e=>{if(!e.target.closest('.cta'))$('.s0').classList.add('ff')});
 $('#comein').onclick=async()=>{const s=$('.s0');s.classList.add('ff','leaving');await wait(440);go(1);setTimeout(()=>!DEMO&&$('#name').focus(),400)};
 $('#readnow').onclick=()=>go(9);
+const openSI=on=>ph.classList.toggle('signin',on);
+$('#signinlink').onclick=e=>{e.stopPropagation();$('.s0').classList.add('ff');openSI(true)};
+$('#sinot').onclick=()=>openSI(false);$('#siscrim').onclick=()=>openSI(false);
 $('#replay').onclick=()=>{S.max=0;go(0);restart('.s0')};
 $$('.sum button').forEach(b=>b.onclick=()=>go(+b.dataset.go));
 
@@ -803,7 +857,7 @@ function summary(){
 function rowOn(sel,i){$$(sel+' .tr').forEach((r,j)=>r.classList.toggle('on',j===i))}
 function scene(a,i){$$(a+' .scene').forEach(s=>s.classList.toggle('on',+s.dataset.sc===i))}
 function pane(i){$$('#t1 .gp').forEach(p=>p.classList.toggle('on',+p.dataset.p===i));$$('#gtabs span').forEach((t,j)=>t.classList.toggle('on',j===i))}
-if(VAR==='understand'){
+if(TOURS.includes('understand')){
  ph.classList.add('understand');
  $('#t1 .gloss').insertAdjacentHTML('beforeend','<div class="gp" data-p="1"><span class="gk2">INSIGHTS · <span lang="ar">إضاءات</span></span><p>Weeping at the abandoned camp was an old convention. Majnun makes it an obsession: he kisses the walls, not for the stones but for Layla.</p></div><div class="gp" data-p="2"><span class="gk2">THE POET · <span lang="ar">الشاعر</span></span><div class="pn"><b>Qays ibn al-Mulawwah</b><span class="kufi" lang="ar">قيس بن الملوّح</span></div><p>Called Majnun, “possessed”, for his love of Layla. Najd, 7th century. 9 poems in the Diwan.</p></div>');
  const r=$$('.s5 .tr')[2];r.querySelector('b').innerHTML='Understand <span lang="ar">افهم</span>';r.querySelector('small').textContent='The word, the poem, the poet: go as deep as you like.';
@@ -816,7 +870,7 @@ async function tour1(ok){
  $$('#t1 .now').forEach(y=>y.className='w lit');await wait(300);if(!ok())return;
  rowOn('.s5',1);a.classList.add('read');await wait(2000);if(!ok())return;
  rowOn('.s5',2);w.forEach(x=>x.className='w');pane(0);await tap($('#gw'));$('#gw').classList.add('tap');a.classList.add('glossing');
- if(VAR==='understand'){await wait(2600);if(!ok())return;pane(1);await wait(3000);if(!ok())return;pane(2);await wait(3000)}else await wait(3400);
+ if(TOURS.includes('understand')){await wait(2600);if(!ok())return;pane(1);await wait(3000);if(!ok())return;pane(2);await wait(3000)}else await wait(3400);
  a.classList.remove('glossing');$('#gw').classList.remove('tap');await wait(500);
 }
 async function tour2(ok){
@@ -827,6 +881,9 @@ async function tour2(ok){
  await wait(1100);if(!ok())return;
  rowOn('.s6',2);scene('#t2',2);await wait(450);a.classList.add('fan');await wait(2600);
 }
+if(TOURS.includes('app'))$('#t3').innerHTML=$('#t3app').innerHTML;
+/* O.7c keeps O.7's scenes and swaps in only the app's tab bar and resume strip */
+if(TOURS.includes('appnav')){const t=$('#t3app').content;$('#tabs').replaceWith(t.querySelector('.appnav').cloneNode(true));$('#cs').replaceWith(t.querySelector('.cs-app').cloneNode(true))}
 async function tour3(ok){
  const tb=$$('#tabs span');const tab=i=>tb.forEach((t,j)=>t.classList.toggle('on',j===i));
  rowOn('.s7',0);scene('#t3',0);tab(1);await wait(3000);if(!ok())return;
@@ -844,7 +901,7 @@ async function tap(el){
 }
 async function typeName(s){const i=$('#name');i.value='';setName('');for(const c of s){i.value+=c;setName(i.value);await wait(160)}}
 const DEMOS={
- 0:async ok=>{restart('.s0');await wait(5600);if(!ok())return;await tap($('#comein'));await wait(1400)},
+ 0:async ok=>{restart('.s0');openSI(false);await wait(5600);if(!ok())return;if(TOURS.includes('signin')){await tap($('#signinlink'));openSI(true);await wait(3600);if(!ok())return;await tap($('#sinot'));openSI(false);await wait(900)}else{await tap($('#comein'));await wait(1400)}},
  1:async ok=>{await typeName('');await wait(900);await typeName('Nour');await wait(2200);if(!ok())return;await tap($('#archip'));S.useAr=false;setName('Nour');await wait(1600);await tap($('#archip'));S.useAr=true;setName('Nour');await wait(1800)},
  2:async ok=>{const b=$$('.lens button');setLens(2);await wait(1800);await tap(b[2]);setLens(3);await wait(2200);if(!ok())return;await tap(b[0]);setLens(1);await wait(1900);await tap($('#vowels'));setVowels(false);await wait(1900);if(!ok())return;await tap($('#vowels'));setVowels(true);await wait(900);await tap(b[1]);setLens(2);await wait(1400)},
  3:async ok=>{for(const i of (VAR==='two'||VAR==='shape'||VAR==='portrait'||VAR==='portraitg'?[0,1]:VAR==='many'?[0,3,1,4]:[0,1,2])){if(!ok())return;await tap($(`[data-v="${i}"]`));await setVoice(i);await wait(500)}},

@@ -12,7 +12,7 @@
 <style>
 body{margin:0;background:#0A0A0D}
 *{box-sizing:border-box}
-.bd{width:2000px;height:1484px;background:#0A0A0D;color:#F2EEE6;font-family:'Josefin Sans',sans-serif;padding:56px 64px}
+.bd{width:2000px;height:1624px;background:#0A0A0D;color:#F2EEE6;font-family:'Josefin Sans',sans-serif;padding:56px 64px}
 .k{font-size:11px;letter-spacing:.22em;color:#D4B36A;text-transform:uppercase}
 h1{margin:8px 0 0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:44px}
 h1 span{word-spacing:.2em;font-family:'Reem Kufi',sans-serif;font-size:32px;color:#D4B36A;margin-left:14px}
@@ -85,29 +85,10 @@ svg .base{fill:none;stroke:#2A2722}
 .p6 .nm{display:inline-block;animation:p6 4s infinite}
 @keyframes p6{0%,15%{opacity:0;transform:translateY(4px)}25%,90%{opacity:1;transform:none}100%{opacity:0}}
 
-/* P7 · threshold: settle, land, rise, open (one 7 s loop of O.8) */
-.cell.wide{grid-column:1/-1;height:400px}
-.p7{width:230px}
-.p7 .mk{position:absolute;top:58px;left:50%;margin-left:-48px;width:96px;height:96px;animation:p7settle 7s cubic-bezier(.2,.7,.2,1) infinite}
-.p7 .mk svg{width:96px!important;height:96px!important}
-.p7 .mk .base{display:none}
-.p7 .mk .lit{stroke-dashoffset:0}
-.p7 .mk .dot{fill:#D4B36A;transform-box:fill-box;transform-origin:center;animation:p7dot 7s cubic-bezier(.2,.7,.2,1) infinite}
-.p7 .halo{position:absolute;top:100px;left:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:1px solid #D4B36A;opacity:0;animation:p7halo 7s ease-out infinite}
-.p7 .hi{position:absolute;left:0;right:0;top:176px;text-align:center;animation:p7rise 7s cubic-bezier(.2,.7,.2,1) infinite}
-.p7 .hi b{word-spacing:.2em;display:block;font-family:'Reem Kufi',sans-serif;font-weight:500;font-size:24px;color:#D4B36A}
-.p7 .hi span{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:20px}
-.p7 .btn7{position:absolute;left:24px;right:24px;bottom:22px;height:30px;border-radius:15px;background:#D4B36A;color:#17140D;font-size:8.5px;font-weight:600;letter-spacing:.16em;display:flex;align-items:center;justify-content:center;animation:p7rise 7s cubic-bezier(.2,.7,.2,1) infinite}
-.p7 .open{position:absolute;inset:0;background:#141318;display:flex;flex-direction:column;align-items:center;padding-top:74px;animation:p7open 7s cubic-bezier(.2,.7,.2,1) infinite}
-.p7 .open::before{content:'';position:absolute;left:18px;right:18px;top:40px;bottom:40px;border:1px solid #2A2722;border-radius:97px 97px 12px 12px/80px 80px 12px 12px}
-.p7 .open small{font-size:7.5px;letter-spacing:.2em;color:#D4B36A}
-.p7 .open b{margin-top:8px;font-family:'Aref Ruqaa',serif;font-weight:700;font-size:24px;color:#D4B36A}
-.p7 .open i{margin-top:8px;font-family:Amiri,serif;font-style:normal;font-size:14px;color:#F2EEE6}
-@keyframes p7settle{0%{transform:rotate(-22.5deg) scale(.9);opacity:.35}14%,100%{transform:none;opacity:1}}
-@keyframes p7dot{0%,8%{transform:scale(0)}14%{transform:scale(1.5)}18%,100%{transform:scale(1)}}
-@keyframes p7halo{0%,10%{opacity:0;transform:scale(1)}12%{opacity:.7}34%,100%{opacity:0;transform:scale(9)}}
-@keyframes p7rise{0%,18%{opacity:0;transform:translateY(10px)}26%,100%{opacity:1;transform:none}}
-@keyframes p7open{0%,58%{clip-path:inset(30% 22% 26% 22% round 80px 80px 10px 10px);opacity:0}59%{opacity:1}70%,94%{clip-path:inset(0 0 0 0 round 0);opacity:1}100%{clip-path:inset(0 0 0 0 round 0);opacity:0}}
+/* P7 · threshold: O.8 itself, embedded and scaled */
+.cell.wide{grid-column:1/-1;height:560px}
+.p7{width:258px;height:510px;align-self:center}
+.p7f{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform:scale(.6);transform-origin:0 0;pointer-events:none}
 .seq{margin-top:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .seq div{border-top:1px solid #8A7442;padding-top:8px}
 .seq b{display:block;font-size:9.5px;letter-spacing:.2em;color:#D4B36A;font-weight:400}
@@ -127,7 +108,920 @@ svg .base{fill:none;stroke:#2A2722}
   <div class="cell"><div class="vis p4"><div class="pg a" lang="ar">ليل</div><div class="pg b" lang="ar">رَقّ</div><div class="pg c" lang="ar">نيل</div></div><div class="tx"><span class="k">P4 · Page reveal</span><h2>The new page floods in</h2><p>Changing the page colour spreads it as a circle from the finger, as if ink soaked the paper. The only place the whole screen moves at once.</p><dl><dt>ANATOMY</dt><dd>View Transition on the root; clip-path circle from the tapped swatch's upper third.</dd><dt>MOTION</dt><dd>420 ms, the hero ease. Old page holds still underneath.</dd><dt>A11Y</dt><dd>Reduced motion: the page cuts. Swatches are a radiogroup.</dd><dt>REUSE</dt><dd>You · Appearance (12.x), Match my device at dusk.</dd></dl></div></div>
   <div class="cell"><div class="vis p5"><div class="arch"></div><div class="ln on" style="top:130px"></div><div class="ln" style="top:146px;width:60%"></div><div class="ln" style="top:162px;width:45%"></div></div><div class="tx"><span class="k">P5 · Arch window</span><h2>Show it moving, then name it</h2><p>A live demo framed in the brand's arch, with three rows beneath. The row that matches what's playing lights; the rest sit at half strength.</p><dl><dt>ANATOMY</dt><dd>318 px arch, double hairline like a mihrab. Rows: 36 px icon disc, name + Arabic, one line.</dd><dt>MOTION</dt><dd>Scenes cross-fade 350 ms; each demo loops about 9 s. Swipe between screens.</dd><dt>A11Y</dt><dd>Demos are decorative; the rows carry the meaning.</dd><dt>REUSE</dt><dd>What's new, empty states (an empty diwan shows Keep in action).</dd></dl></div></div>
   <div class="cell"><div class="vis p6"><div class="c"><span class="k">HOW THE GUIDE WILL GREET YOU</span><div class="ar">مساء الخير يا <span class="nm">نور</span></div><div class="en">Good evening, <span class="nm">Nour</span>.</div></div></div><div class="tx"><span class="k">P6 · Greeting in two scripts</span><h2>Your name, written both ways</h2><p>The payoff for giving a name is shown while you type: the greeting assembles in Arabic and English. Known names are offered in Arabic script as a pressed chip you can turn off.</p><dl><dt>ANATOMY</dt><dd>Flat card: kicker, Kufi line (right), Cormorant line (left), tonight rule.</dd><dt>MOTION</dt><dd>Each change rises 4 px and fades in, 300 ms.</dd><dt>VOICE</dt><dd>مساء الخير / Good evening. Never “Hi there”.</dd><dt>REUSE</dt><dd>Tonight's eyebrow (9.4), You header.</dd></dl></div></div>
-  <div class="cell wide"><div class="vis p7"><div class="halo"></div><div class="mk" data-m></div><div class="hi"><b lang="ar">أهلاً يا نور</b><span>Welcome, Nour.</span></div><div class="btn7">READ TONIGHT’S POEM</div><div class="open"><small>TONIGHT’S POEM</small><b lang="ar">أمرُّ على الديار</b><i lang="ar">أَمُرُّ عَلى الدِيارِ دِيارِ لَيلى</i></div></div><div class="tx"><span class="k">P7 · Threshold</span><h2>The mark completes, then the arch opens</h2><p>The moment a setup ends and reading begins. The mark that tracked progress (P1) turns its last eighth into place and its dot lands with a ripple; the greeting rises; the primary action opens the brand's arch into the first poem. It turns "done" into an arrival, with no confetti or score.</p>
+  <div class="cell wide"><div class="vis p7"><!--P7--><iframe class="p7f" title="O.8 threshold, looping" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; data-step=&quot;8&quot; data-demo=&quot;1&quot; data-variant=&quot;&quot; data-tour=&quot;&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;title&gt;O.8 · Threshold · into tonight&#x27;s poem&lt;/title&gt;
+
+&lt;/head&gt;
+&lt;body&gt;
+&lt;x-dc&gt;
+&lt;helmet&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Aref+Ruqaa:wght@400;700&amp;family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&amp;family=Reem+Kufi:wght@500;700&amp;family=Josefin+Sans:wght@100;200;300;400;600&amp;display=swap&quot;&gt;
+&lt;style&gt;
+body{margin:0;background:#0A0A0D}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:root{--e:cubic-bezier(.2,.7,.2,1)}
+.ph{--bg:#0A0A0D;--surf:#111015;--surf2:#141318;--hair:#1F1D22;--bord:#2A2722;--text:#F2EEE6;--text3:#C9C2B4;--muted:#A8A296;--faint:#6F6A60;--acc:#D4B36A;--acchi:#E8CC8A;--accline:#8A7442;--accbg:#17150F;--onacc:#17140D;--lat:#3B4466;--heart:#C4566B;
+ width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);color:var(--text);font-family:&#x27;Josefin Sans&#x27;,sans-serif;transition:background .28s var(--e),color .28s var(--e)}
+.ph[data-theme=parchment]{--bg:#EFE6D2;--surf:#E6DBC3;--surf2:#E9DFC8;--hair:#D8CBAE;--bord:#CDBF9F;--text:#2A2216;--text3:#4A3F2E;--muted:#5E5444;--faint:#8A7E6A;--acc:#6E4F14;--acchi:#8A6A2A;--accline:#A88A52;--accbg:#E2D4B4;--onacc:#EFE6D2;--lat:#D9CBAA;--heart:#A8384E}
+.ph[data-theme=indigo]{--bg:#141A33;--surf:#1A2140;--surf2:#1C2446;--hair:#252D52;--bord:#2C355C;--text:#EDE3CF;--text3:#C9C2B4;--muted:#A9A7B8;--faint:#6F6C84;--acc:#E8CC8A;--acchi:#F2DCA6;--accline:#8A7442;--accbg:#232A4A;--onacc:#141A33;--lat:#323C66}
+[lang=ar]{direction:rtl}
+.kufi,.k [lang=ar],.wm-ar,.g-ar,.btn [lang=ar],.row .t b [lang=ar],.tr b [lang=ar],.sum b [lang=ar]{word-spacing:.2em}
+.h1{text-wrap:balance}
+.k{font-size:11px;letter-spacing:.2em;color:var(--acc);text-transform:uppercase}
+.k [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;letter-spacing:0;font-size:13px}
+.h1{margin:8px 0 0;font-family:&#x27;Cormorant Garamond&#x27;,serif;font-weight:500;font-size:31px;line-height:1.12;color:var(--text)}
+.sub{margin:6px 0 0;font-family:&#x27;Cormorant Garamond&#x27;,serif;font-size:17px;line-height:1.4;color:var(--text3)}
+.ar{font-family:Amiri,serif}
+.kufi{font-family:&#x27;Reem Kufi&#x27;,sans-serif}
+.en-v{font-family:&#x27;Cormorant Garamond&#x27;,serif;font-style:italic;color:var(--text3)}
+.btn{height:54px;border-radius:27px;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font-size:13px;font-weight:600;letter-spacing:.16em;transition:transform .2s var(--e),background .28s}
+.btn{line-height:1}
+.btn&gt;*{line-height:1}
+.btn [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;letter-spacing:0;font-size:16px;font-weight:500;opacity:.8;display:inline-block;transform:translateY(-1.5px)}
+.btn .lt{display:inline-block;transform:translateY(1px)}
+.btn:active,.pressed{transform:scale(.965)}
+.link{display:block;text-align:center;padding:14px 0 0;font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+
+
+/* onboarding headers: one Arabic word, large, on its own edge; the English question is the header */
+.arw{margin:0 0 2px;font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-weight:500;font-size:38px;line-height:1.15;color:var(--acc);text-align:right;padding:2px 0}
+.scr.on .arw{animation:write .8s var(--e) .05s both}
+.tt .arw{font-size:32px;margin-bottom:0}
+.arw+.h1{margin-top:0}
+/* ---------- top bar: back · mark progress · skip ---------- */
+.top{position:absolute;left:0;right:0;top:14px;height:44px;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:0 12px;transition:opacity .28s var(--e)}
+.ph[data-step=&quot;0&quot;] .top,.ph[data-step=&quot;8&quot;] .top,.ph[data-step=&quot;9&quot;] .top{opacity:0;pointer-events:none}
+.back{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--acc)}
+.skip{min-width:44px;height:44px;padding:0 10px;font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.pm{width:30px;height:30px;position:absolute;left:50%;top:7px;margin-left:-15px}
+.pm svg{width:30px;height:30px;overflow:visible}
+svg .base{fill:none;stroke:var(--bord)}
+svg .lit{fill:none;stroke:var(--acc);stroke-dasharray:1;stroke-dashoffset:1}
+.pm .lit{transition:stroke-dashoffset .7s var(--e)}
+.pm .r.on .lit{stroke-dashoffset:0}
+.pm .dot{fill:var(--bord);transition:fill .3s}
+.pm .halo{fill:none}
+
+/* ---------- screens ---------- */
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:76px 22px 30px;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s var(--e),visibility 0s .2s}
+.scr.on{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .28s var(--e) .08s}
+.rv{opacity:0;transform:translateY(14px)}
+.scr.on .rv{animation:rv .42s var(--e) both;animation-delay:calc(var(--i,0) * 70ms + 90ms)}
+@keyframes rv{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fill{flex:1}
+
+/* ---------- O.0 arrival ---------- */
+.lattice{position:absolute;left:0;top:0;width:390px;height:420px;opacity:0}
+.s0.on .lattice{animation:fade 1.6s ease-out both}
+@keyframes fade{from{opacity:0}to{opacity:.32}}
+.am{position:absolute;left:139px;top:118px;width:112px;height:112px;transition:transform .42s var(--e)}
+.am svg{width:112px;height:112px;overflow:visible}
+.am .base{display:none}
+.s0.on .am .lit{animation:draw .8s var(--e) both}
+.s0.on .am .r1 .lit{animation-delay:.1s}.s0.on .am .r2 .lit{animation-delay:.32s}.s0.on .am .r3 .lit{animation-delay:.54s}.s0.on .am .r4 .lit{animation-delay:.76s}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+svg .dot{fill:var(--acc);transform-box:fill-box;transform-origin:center}
+svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;transform-origin:center;opacity:0}
+.s0.on .am .dot{animation:pop .45s var(--e) 1.4s both}
+.s0.on .am .halo{animation:halo 1.3s ease-out 1.5s both}
+@keyframes pop{0%{transform:scale(0)}65%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes halo{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(9)}}
+.wm{position:absolute;left:0;right:0;top:252px;text-align:center}
+.wm-ar{display:inline-block;padding:4px 8px;font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-weight:700;font-size:44px;line-height:1.15;color:var(--acc);clip-path:inset(0 0 0 100%)}
+.s0.on .wm-ar{animation:write .9s var(--e) 1.55s both}
+@keyframes write{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.wm-en{display:block;margin-top:2px;font-weight:200;font-size:26px;color:var(--acc);letter-spacing:.02em;opacity:0}
+.s0.on .wm-en{animation:up .6s var(--e) 2.25s both}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.av{position:absolute;left:22px;right:22px;top:410px;text-align:center}
+.av .ar{font-size:27px;line-height:1.5;color:var(--text)}
+.av .w{display:inline-block;opacity:0}
+.s0.on .av .w{animation:word .6s var(--e) both;animation-delay:calc(2.7s + var(--i) * 110ms)}
+@keyframes word{from{opacity:0;transform:translateY(6px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.av .en-v{display:block;margin-top:4px;font-size:19px;opacity:0}
+.av .who{display:block;margin-top:10px;font-size:10px;letter-spacing:.22em;color:var(--muted);opacity:0}
+.av .who [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;letter-spacing:0;font-size:17px;word-spacing:.2em;color:var(--text3)}
+.s0.on .av .en-v{animation:up .6s var(--e) 3.55s both}
+.s0.on .av .who{animation:up .6s var(--e) 3.8s both}
+.promise{position:absolute;left:34px;right:34px;top:604px;text-align:center;font-family:&#x27;Cormorant Garamond&#x27;,serif;font-size:18px;line-height:1.4;color:var(--text3);opacity:0}
+.s0.on .promise{animation:up .6s var(--e) 4.1s both}
+.s0 .cta{position:absolute;left:22px;right:22px;bottom:30px;opacity:0}
+.s0.on .cta{animation:up .5s var(--e) 4.5s both}
+.s0.ff *{animation-delay:0s!important;animation-duration:.25s!important}
+.s0.leaving .am{transform:translateY(-152px) scale(.268)}
+.s0.leaving .am .lit{stroke:var(--bord);transition:stroke .35s}
+.s0.leaving .am .dot{fill:var(--bord)}
+.s0.leaving .wm,.s0.leaving .av,.s0.leaving .promise,.s0.leaving .cta,.s0.leaving .lattice{opacity:0!important;transition:opacity .25s;animation:none}
+
+/* ---------- O.1 name ---------- */
+.namefield{margin-top:30px;position:relative}
+.namefield input{width:100%;height:58px;border:0;border-bottom:1px solid var(--accline);background:none;color:var(--text);font-family:&#x27;Cormorant Garamond&#x27;,serif;font-weight:500;font-size:36px;padding:0 0 4px;outline:none;caret-color:var(--acc);border-radius:0}
+.namefield input::placeholder{color:var(--faint);font-style:italic;font-weight:300}
+.namefield input:focus{border-bottom-color:var(--acc)}
+.namefield .caret{position:absolute;bottom:14px;width:1.5px;height:30px;background:var(--acc);animation:blink 1s steps(1) infinite;display:none}
+[data-demo=&quot;1&quot;] .namefield .caret{display:block}
+@keyframes blink{50%{opacity:0}}
+.arsug{margin-top:12px;display:flex;align-items:center;gap:10px;min-height:44px;opacity:0;transform:translateY(-4px);transition:opacity .28s var(--e),transform .28s var(--e)}
+.arsug.show{opacity:1;transform:none}
+.arsug .chip{height:40px;padding:0 14px 0 12px;border-radius:20px;border:1px solid var(--accline);display:flex;align-items:center;gap:8px;transition:background .2s,border-color .2s}
+.arsug .chip[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
+.arsug .chip .kufi{font-size:22px;color:var(--acc);line-height:1}
+.arsug .tick{width:16px;height:16px;border-radius:8px;border:1.5px solid var(--accline);display:flex;align-items:center;justify-content:center}
+.arsug .chip[aria-pressed=true] .tick{background:var(--acc);border-color:var(--acc)}
+.arsug .tick svg{opacity:0}
+.arsug .chip[aria-pressed=true] .tick svg{opacity:1}
+.arsug small{font-size:12px;line-height:1.35;color:var(--muted)}
+.greet{margin-top:22px;border-radius:18px;border:1px solid var(--bord);background:var(--surf);padding:16px 18px 14px}
+.greet .k{color:var(--muted);font-size:10px}
+.greet .g-ar{margin-top:12px;font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-weight:500;font-size:26px;color:var(--acc);text-align:right;min-height:34px}
+.greet .g-en{margin-top:2px;font-family:&#x27;Cormorant Garamond&#x27;,serif;font-weight:500;font-size:26px;color:var(--text);min-height:32px}
+.greet .g-tn{margin-top:12px;padding-top:11px;border-top:1px solid var(--hair);display:flex;justify-content:space-between;font-size:10px;letter-spacing:.2em;color:var(--muted)}
+.greet .g-tn [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;letter-spacing:0;font-size:12px}
+.bump{animation:bump .3s var(--e)}
+@keyframes bump{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- O.2 reading lens ---------- */
+.stage{margin-top:22px;padding:22px 4px 20px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);text-align:center;min-height:262px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.hem .ar{font-size:25px;line-height:1.55;display:grid}
+.hem .ar&gt;span{grid-area:1/1;transition:opacity .3s var(--e)}
+.ph[data-vowels=&quot;0&quot;] .hem .vy,.ph:not([data-vowels=&quot;0&quot;]) .hem .vn{opacity:0}
+.ly{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .3s var(--e),opacity .25s var(--e)}
+.ly&gt;span{overflow:hidden;font-family:&#x27;Cormorant Garamond&#x27;,serif;font-style:italic;font-size:16px;line-height:1.35}
+.ly-snd&gt;span{color:var(--acchi)}
+.ly-en&gt;span{color:var(--text3)}
+.ph[data-lens=&quot;1&quot;] .ly-en,.ph[data-lens=&quot;1&quot;] .ly-snd,.ph[data-lens=&quot;2&quot;] .ly-snd{grid-template-rows:0fr;opacity:0}
+.lens{margin-top:20px;position:relative;height:56px;border-radius:28px;background:var(--surf);border:1px solid var(--bord);display:flex;padding:4px}
+.lens .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:24px;background:var(--acc);transition:transform .32s var(--e)}
+.ph[data-lens=&quot;2&quot;] .lens .thumb{transform:translateX(100%)}
+.ph[data-lens=&quot;3&quot;] .lens .thumb{transform:translateX(200%)}
+.lens button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:24px;color:var(--text3);transition:color .25s}
+.lens button b{font-weight:400;font-size:13px;letter-spacing:.04em}
+.lens button [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-size:11px;opacity:.75}
+.lens button[aria-checked=true]{color:var(--onacc)}
+.lensdesc{margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--muted);min-height:18px}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;margin-top:14px;padding:0 2px}
+.row .t{flex:1}
+.row .t b{display:block;font-weight:400;font-size:14px;color:var(--text)}
+.row .t b [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-size:13px;color:var(--acchi);margin-left:4px}
+.row .t small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.sw-t{width:50px;height:30px;border-radius:15px;background:var(--bord);position:relative;transition:background .2s}
+.sw-t::after{content:&#x27;&#x27;;position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:var(--text);transition:transform .22s var(--e)}
+.sw-t[aria-checked=true]{background:var(--acc)}
+.sw-t[aria-checked=true]::after{transform:translateX(20px);background:var(--onacc)}
+.foot{margin:0;text-align:center;font-size:12px;color:var(--faint)}
+
+/* ---------- O.3 reciter ---------- */
+.vring{position:relative;margin:10px auto 0;width:184px;height:184px;display:flex;align-items:center;justify-content:center}
+.vring svg{position:absolute;inset:0;width:184px;height:184px;overflow:visible}
+.vring .st{fill:none;stroke:var(--accline);stroke-width:1;transform-origin:92px 92px}
+.vring .st2{stroke:var(--acc);stroke-width:1;opacity:.45}
+.vring .halo2{fill:none;stroke:var(--acc);stroke-width:.8;opacity:0;transform-origin:92px 92px}
+.vring svg{opacity:.7;transition:opacity .5s var(--e)}
+.ph.playing .vring svg{opacity:1}
+.vring .st{animation:breathe 2.6s ease-in-out infinite;will-change:transform}
+.vring .st2{animation-delay:-1.3s}
+.vring .halo2{animation:ripple 5.2s ease-out infinite}
+.vring .halo2.b{animation-delay:-2.6s}
+.vring .spin{animation:spin 40s linear infinite;transform-origin:92px 92px}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes ripple{0%{opacity:.55;transform:scale(.82)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vname{position:relative;text-align:center;transition:opacity .2s,transform .2s var(--e)}
+.vname.swap{opacity:0;transform:scale(.94)}
+.vname{background:radial-gradient(circle,var(--bg) 55%,transparent 72%);padding:10px 6px;border-radius:50%}
+.vname .kufi{display:block;font-size:40px;line-height:1.1;color:var(--acc)}
+.vname i{display:block;margin-top:2px;font-family:&#x27;Cormorant Garamond&#x27;,serif;font-size:16px;color:var(--text3)}
+.vname small{position:absolute;left:50%;top:calc(100% + 34px);transform:translateX(-50%);white-space:nowrap;display:block;font-size:9.5px;letter-spacing:.22em;color:var(--muted)}
+.kv{margin-top:30px;text-align:center}
+.kv .ar{font-size:22px;line-height:1.55}
+.kv .en-v+.ar{margin-top:10px}
+.kv .w{color:var(--faint);transition:color .18s,text-shadow .3s}
+.kv .w.lit{color:var(--text)}
+.kv .w.now{color:var(--acc);text-shadow:0 0 14px color-mix(in srgb,var(--acc) 45%,transparent)}
+.kv .en-v{display:block;font-size:14.5px;margin-top:3px}
+.voices{margin:16px -22px 0;padding:0 22px 4px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 22px;padding-top:5px;padding-bottom:6px;scrollbar-width:none}
+.voices::-webkit-scrollbar{display:none}
+.vm{flex:none;width:68px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px}
+.vm .disc{width:62px;height:62px;border-radius:31px;border:1px solid var(--bord);background:var(--surf);display:flex;align-items:center;justify-content:center;font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-size:17px;color:var(--text3);transition:all .22s var(--e)}
+.vm[aria-checked=true] .disc{border-color:var(--acc);background:var(--accbg);color:var(--acc);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--accline)}
+.vm b{font-weight:400;font-size:12px;color:var(--text)}
+.vm small{font-size:10px;color:var(--muted);margin-top:-5px}
+.vm.more .disc{font-family:&#x27;Josefin Sans&#x27;;font-size:13px;letter-spacing:.06em;border-style:dashed}
+
+
+/* ---------- O.3b/c · voices coloured by gender (the app&#x27;s --voice-male / --voice-female) ---------- */
+.ph{--vm:#7FB8A4;--vf:#C98A8A;--vc:var(--acc)}
+.ph[data-theme=parchment]{--vm:#2F6B5A;--vf:#8A3A48}
+.ph.gendered[data-g=m]{--vc:var(--vm)}
+.ph.gendered[data-g=f]{--vc:var(--vf)}
+/* colour means who: only the voice&#x27;s name and its label dot; gold still means selected */
+.gendered .vname .kufi{color:var(--vc);transition:color .4s var(--e)}
+.pair{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vc{--g:var(--vm);position:relative;min-height:118px;border-radius:16px;border:1px solid var(--bord);background:var(--surf);padding:12px 14px;text-align:left;display:flex;flex-direction:column;transition:border-color .25s,background .25s,transform .2s var(--e)}
+.vc[data-g=f]{--g:var(--vf)}
+.vc .gk{display:flex;align-items:center;gap:6px;font-size:9.5px;letter-spacing:.2em;color:var(--g)}
+.vc .gk i{width:6px;height:6px;border-radius:3px;background:var(--g)}
+.vc .gk [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;letter-spacing:0;font-size:11px}
+.vc .kufi{margin-top:10px;font-size:28px;line-height:1.1;color:var(--g);text-align:right}
+.vc b{margin-top:2px;font-weight:400;font-size:13px;color:var(--text)}
+.vc small{font-size:11px;color:var(--muted)}
+.vc .tag{position:absolute;left:14px;bottom:11px;font-size:8.5px;letter-spacing:.2em;color:var(--muted)}
+.vc[aria-checked=true]{border-color:var(--acc);background:var(--accbg)}
+.vc .pl{position:absolute;right:12px;bottom:10px;width:24px;height:24px;border-radius:12px;border:1px solid var(--acc);display:flex;align-items:center;justify-content:center;color:var(--acc);opacity:0;transition:opacity .2s}
+.vc[aria-checked=true] .pl{opacity:1}
+.pairnote{margin:10px 0 0;text-align:center;font-size:12px;color:var(--muted)}
+.vgroups{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.vg .gk{display:flex;align-items:center;gap:6px;font-size:9.5px;letter-spacing:.2em;color:var(--g)}
+.vg .gk i{width:6px;height:6px;border-radius:3px;background:var(--g)}
+.vg .gk [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;letter-spacing:0;font-size:11px}
+.vg .gk em{margin-left:auto;font-style:normal;color:var(--faint);letter-spacing:.16em}
+.vg{--g:var(--vm)}.vg[data-g=f]{--g:var(--vf)}
+.vg .row3{margin-top:6px;display:flex;gap:10px}
+.vg .vm{width:auto;flex:1;flex-direction:row;gap:9px;align-items:center;border-radius:14px;border:1px solid var(--bord);background:var(--surf);padding:7px 8px;scroll-snap-align:none}
+.vg .vm .disc{width:40px;height:40px;border-radius:20px;font-size:13px;color:var(--g);border-color:var(--bord);background:none;box-shadow:none!important}
+.vg .vm span.t{display:flex;flex-direction:column;align-items:flex-start}
+.vg .vm small{margin-top:1px}
+.vg .vm[aria-checked=true]{border-color:var(--acc);background:var(--accbg)}
+.vg .vm[aria-checked=true] .disc{background:none;color:var(--g);border-color:var(--accline)}
+.vg .vm .rec{margin-top:2px;font-size:8px;letter-spacing:.16em;white-space:nowrap;color:var(--muted)}
+
+
+/* ---------- O.3d · the ring&#x27;s shape says who: a sharp star, a softened star ---------- */
+.vring .st{transition:rx .7s var(--e),ry .7s var(--e)}
+.ph.shape[data-g=f] .vring .st{rx:34px;ry:34px}
+.ph.shape[data-g=f] .vring .st2{rx:24px;ry:24px}
+.vc.plain .kufi{color:var(--text3)}
+.vc.plain[aria-checked=true] .kufi{color:var(--acc)}
+.vc .glyph{position:absolute;right:12px;top:12px;width:30px;height:30px}
+.vc .glyph rect{fill:none;stroke:var(--faint);stroke-width:2.4}
+.vc[aria-checked=true] .glyph rect{stroke:var(--acc)}
+.vc.plain .kufi{margin-top:30px}
+/* ---------- O.3e · a portrait you hear ---------- */
+.ports{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.vp{position:relative;border-radius:16px;border:1px solid var(--bord);background:var(--surf);padding:13px 16px 12px;text-align:left;display:block;transition:border-color .25s,background .25s}
+.vp[aria-checked=true]{border-color:var(--acc);background:var(--accbg)}
+.vp .hd{display:flex;align-items:baseline;gap:8px}
+.vp .hd b{font-weight:400;font-size:13px;letter-spacing:.06em;color:var(--text)}
+.vp .hd .kufi{font-size:18px;color:var(--text3)}
+.vp[aria-checked=true] .hd .kufi{color:var(--acc)}
+.vp .hd small{margin-left:auto;font-size:9.5px;letter-spacing:.2em;color:var(--muted)}
+.vp q{display:block;margin-top:6px;font-family:&#x27;Cormorant Garamond&#x27;,serif;font-style:italic;font-size:18px;line-height:1.3;color:var(--text);quotes:&#x27;“&#x27; &#x27;”&#x27;}
+.vp .bars{position:absolute;right:16px;bottom:14px;display:flex;gap:2.5px;align-items:flex-end;height:14px;opacity:0;transition:opacity .2s}
+.vp .bars i{width:2.5px;height:100%;border-radius:1px;background:var(--acc);transform-origin:bottom;transform:scaleY(.3)}
+.ph.playing .vp[aria-checked=true] .bars{opacity:1}
+.ph.playing .vp[aria-checked=true] .bars i{animation:bar .9s ease-in-out infinite}
+.vp .bars i:nth-child(2){animation-delay:.15s!important}.vp .bars i:nth-child(3){animation-delay:.3s!important}.vp .bars i:nth-child(4){animation-delay:.45s!important}
+@keyframes bar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+
+
+/* O.5b · Understand: the word, the poem, the poet in one card */
+.gp{display:none}.gp.on{display:block;animation:bump .3s var(--e)}
+.gtabs{display:none;gap:6px;margin-bottom:9px}
+.understand .gtabs{display:flex}
+.gtabs span{height:20px;padding:0 9px;border-radius:10px;border:1px solid var(--bord);font-size:8.5px;letter-spacing:.18em;color:var(--muted);display:flex;align-items:center;transition:all .25s}
+.gtabs span.on{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.gp .gk2{font-size:9px;letter-spacing:.2em;color:var(--acc)}
+.gp .gk2 [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;letter-spacing:0;font-size:11px}
+.gp .pn{margin-top:4px;display:flex;justify-content:space-between;align-items:baseline}
+.gp .pn b{font-weight:400;font-size:13px}
+.gp .pn .kufi{font-size:15px;color:var(--acc)}
+/* O.3f · portrait with the name coloured by gender */
+.vp{--g:var(--vm)}.vp[data-g=f]{--g:var(--vf)}
+.portraitg .vp .hd .kufi,.portraitg .vp[aria-checked=true] .hd .kufi{color:var(--g)}
+.portraitg .vp .hd small{color:var(--g)}
+.portraitg .vname small{display:none}
+
+
+/* ---------- O.0b · sign-in drawer (6.2&#x27;s sheet, worded for a returning reader) ---------- */
+.si-scrim{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .28s var(--e)}
+.si{position:absolute;left:0;right:0;bottom:0;z-index:31;border-radius:28px 28px 0 0;background:var(--surf2);border-top:1px solid var(--bord);padding:10px 22px 30px;display:flex;flex-direction:column;gap:14px;transform:translateY(105%);transition:transform .28s var(--e)}
+.ph.signin .si-scrim{opacity:1;pointer-events:auto}
+.ph.signin .si{transform:none}
+.si .grab{width:40px;height:4px;border-radius:2px;background:var(--bord);align-self:center}
+.si .hd{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.si .hd .mk{width:52px;height:52px}
+.si .hd .mk .base{display:none}.si .hd .mk .lit{stroke-dashoffset:0}
+.si .hd .kufi{font-size:22px;color:var(--acc);word-spacing:.2em}
+.si .hd p{margin:0;font-family:&#x27;Cormorant Garamond&#x27;,serif;font-size:24px;color:var(--text)}
+.si .hd small{font-size:13px;line-height:1.5;color:var(--muted)}
+.si .apple{height:52px;border-radius:26px;background:var(--text);color:var(--bg);font-size:14px;font-weight:600}
+.si .google{height:52px;border-radius:26px;border:1px solid var(--bord);color:var(--text);font-size:14px;font-weight:600}
+.si .later{height:44px;color:var(--muted);font-size:12px;letter-spacing:.16em}
+/* ---------- O.7b · the arch filled with the App flow&#x27;s own parts ---------- */
+.appnav{position:absolute;left:12px;right:12px;bottom:14px;height:56px;border-radius:28px;background:var(--surf2);border:1px solid var(--bord);display:flex;align-items:center;justify-content:space-between;padding:0 6px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.appnav span{height:42px;padding:0 13px;border-radius:21px;display:flex;align-items:center;color:var(--muted);transition:background .35s var(--e),color .35s var(--e)}
+.appnav span svg{width:20px;height:20px;flex:none}
+.appnav span b{max-width:0;overflow:hidden;white-space:nowrap;font-weight:600;font-size:10.5px;letter-spacing:.14em;transition:max-width .35s var(--e),margin .35s var(--e)}
+.appnav span.on{background:var(--acc);color:var(--onacc)}
+.appnav span.on b{max-width:90px;margin-left:7px}
+.app-sec{position:absolute;left:52px;right:52px;top:74px;display:flex;justify-content:space-between;align-items:baseline}
+.app-sec p{margin:0;font-size:11px;letter-spacing:.2em;color:var(--acc)}
+.app-sec a{font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.app-eras{position:absolute;left:22px;top:98px;width:700px;transform:scale(.8);transform-origin:left top}
+.app-eras&gt;div{margin-right:0!important;overflow:visible!important;animation:slide 7s ease-in-out infinite alternate}
+.app-dw{position:absolute;left:26px;right:26px;top:52px}
+.app-dw .ttl{display:flex;justify-content:space-between;align-items:baseline}
+.app-dw .ttl b{font-family:&#x27;Cormorant Garamond&#x27;,serif;font-weight:500;font-size:22px}
+.app-dw .ttl span{font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-size:17px;color:var(--acc)}
+.app-dw .poet{margin-top:10px;display:flex;align-items:center;gap:10px}
+.app-dw .poet svg{flex:none;width:34px;height:34px;border-radius:17px}
+.app-dw .poet b{font-weight:400;font-size:13px}
+.app-dw .poet span{font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-size:12px;color:var(--muted)}
+.app-dw .poet em{margin-left:auto;font-style:normal;font-size:11px;color:var(--muted)}
+.app-dw .kp{margin-top:6px;margin-left:44px;display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--hair)}
+.app-dw .kp .t{flex:1;display:flex;justify-content:space-between;align-items:baseline}
+.app-dw .kp .t i{font-family:&#x27;Cormorant Garamond&#x27;,serif;font-size:14px;color:var(--text3)}
+.app-dw .kp .t span{font-family:Amiri,serif;font-size:15px}
+.cs-app{position:absolute;left:50%;width:350px;margin-left:-175px;bottom:76px;transform:translateY(30px) scale(.9);transform-origin:center bottom;opacity:0;transition:all .4s var(--e)}
+.cs-app.in{transform:scale(.9);opacity:1}
+.cs-app section{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important}
+
+/* ---------- O.4 page ---------- */
+.swatches{margin-top:24px;display:flex;gap:12px}
+.sw{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px}
+.sw .pg{width:100%;height:214px;border-radius:16px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;border:1px solid rgba(128,120,100,.35);transition:transform .28s var(--e),box-shadow .28s var(--e);position:relative}
+.sw[aria-checked=true] .pg{transform:translateY(-6px);box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--acc)}
+.sw .pg .ruq{font-family:&#x27;Aref Ruqaa&#x27;,serif;font-weight:700;font-size:19px;line-height:1.3}
+.sw .pg .ln{font-family:Amiri,serif;font-size:12.5px;line-height:1.6;text-align:center}
+.sw .pg .en{font-family:&#x27;Cormorant Garamond&#x27;,serif;font-style:italic;font-size:10.5px;line-height:1.3;text-align:center;opacity:.75}
+.sw .pg .mk{margin-top:auto;width:18px;height:18px}
+.sw-n{text-align:center}
+.sw-n b{display:block;font-weight:400;font-size:13px;color:var(--text)}
+.sw-n span{font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-size:13px;color:var(--muted)}
+.sw .chk{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:9px;background:var(--acc);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.5);transition:all .22s var(--e)}
+.sw[aria-checked=true] .chk{opacity:1;transform:none}
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:reveal .42s var(--e)}
+@keyframes reveal{from{clip-path:circle(0 at var(--rx,50%) var(--ry,50%))}to{clip-path:circle(140% at var(--rx,50%) var(--ry,50%))}}
+
+/* ---------- tour: arch window ---------- */
+.ts{padding-top:68px}
+.arch{position:relative;height:318px;border-radius:173px 173px 18px 18px/150px 150px 18px 18px;background:var(--surf);border:1px solid var(--bord);overflow:hidden;touch-action:pan-y}
+.arch::after{content:&#x27;&#x27;;position:absolute;inset:6px;border-radius:167px 167px 13px 13px/144px 144px 13px 13px;border:1px solid var(--hair);pointer-events:none}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .35s var(--e)}
+.scene.on{opacity:1}
+.tt{margin-top:18px}
+.tt .h1{font-size:28px}
+.trows{margin-top:10px;display:flex;flex-direction:column}
+.tr{display:flex;align-items:center;gap:12px;padding:8px 0;opacity:.5;transition:opacity .3s var(--e)}
+.tr.on{opacity:1}
+.tr .ic{flex:none;width:36px;height:36px;border-radius:18px;border:1px solid var(--bord);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all .3s var(--e)}
+.tr.on .ic{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.tr b{display:block;font-weight:400;font-size:14px}
+.tr b [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-size:13px;color:var(--acchi);margin-left:4px}
+.tr small{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:var(--muted)}
+.pager{display:flex;justify-content:center;gap:6px;margin-bottom:16px}
+.pager i{width:6px;height:6px;border-radius:3px;background:var(--bord);transition:all .3s var(--e)}
+.pager i.on{width:18px;background:var(--acc)}
+/* tour 1 · in every poem */
+.t1 .ttl{position:absolute;top:50px;left:0;right:0;text-align:center}
+.t1 .ttl .ruq{font-family:&#x27;Aref Ruqaa&#x27;,serif;font-weight:700;font-size:27px;color:var(--acc);line-height:1.2}
+.t1 .ttl small{display:block;font-size:9px;letter-spacing:.22em;color:var(--muted);margin-top:4px}
+.t1 .vs{position:absolute;top:122px;left:18px;right:18px;text-align:center}
+.t1 .vs .ar{font-size:19px;line-height:1.55}
+.t1 .w{color:var(--text3);transition:color .2s;border-radius:4px;padding:0 1px}
+.t1 .w.now{color:var(--acc)}
+.t1 .w.lit{color:var(--text)}
+.t1 .w.tap{background:var(--accbg);color:var(--acc);box-shadow:0 0 0 1px var(--accline)}
+.t1 .en-l{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .3s var(--e),opacity .3s}
+.t1 .en-l&gt;span{overflow:hidden;font-family:&#x27;Cormorant Garamond&#x27;,serif;font-style:italic;font-size:13px;color:var(--text3)}
+.t1.read .en-l{grid-template-rows:1fr;opacity:1}
+.t1 .lpill{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--accline);display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.2em;color:var(--acc);background:var(--bg);transition:opacity .3s}
+.t1.glossing .lpill{opacity:0}
+.t1 .lpill.pressed{transform:translateX(-50%) scale(.95)}
+.gloss{position:absolute;left:14px;right:14px;bottom:14px;border-radius:14px;background:var(--surf2);border:1px solid var(--accline);padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.45);transform:translateY(120%);transition:transform .32s var(--e)}
+.t1.glossing .gloss{transform:none}
+.gloss .gh{display:flex;justify-content:space-between;align-items:baseline}
+.gloss .gh .ar{font-size:22px;color:var(--acc)}
+.gloss .gh i{font-family:&#x27;Cormorant Garamond&#x27;,serif;font-size:15px;color:var(--text3)}
+.gloss .root{display:flex;gap:5px;margin-top:6px;align-items:center;font-size:9px;letter-spacing:.2em;color:var(--muted)}
+.gloss .root span{width:24px;height:24px;border-radius:6px;border:1px solid var(--bord);display:flex;align-items:center;justify-content:center;font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-size:13px;color:var(--text);letter-spacing:0}
+.gloss p{margin:7px 0 0;font-size:12px;line-height:1.45;color:var(--text3)}
+/* tour 2 · chosen for you */
+.t2 .tn{position:absolute;left:30px;right:30px;top:60px;text-align:center}
+.t2 .tn .k{font-size:9.5px}
+.t2 .tn .ruq{margin-top:12px;font-family:&#x27;Aref Ruqaa&#x27;,serif;font-weight:700;font-size:30px;color:var(--acc);line-height:1.25}
+.t2 .tn .p{margin-top:4px;font-size:9.5px;letter-spacing:.2em;color:var(--muted)}
+.t2 .tn .ar{margin-top:14px;font-size:18px;line-height:1.5}
+.t2 .tn .en-v{font-size:13.5px}
+.t2 .tn .why{margin-top:14px;font-family:&#x27;Cormorant Garamond&#x27;,serif;font-size:14px;color:var(--text3)}
+.t2 .tn .why::before{content:&#x27;&#x27;;display:block;width:28px;height:1px;background:var(--accline);margin:0 auto 10px}
+.jpath{position:absolute;left:0;right:0;top:66px;text-align:center}
+.jpath .kufi{font-size:24px;color:var(--acc)}
+.jpath b{display:block;font-weight:400;font-size:14px;margin-top:2px}
+.jpath small{display:block;font-size:9.5px;letter-spacing:.2em;color:var(--muted);margin-top:4px}
+.jpath svg{display:block;margin:16px auto 0}
+.jpath .node{fill:var(--surf);stroke:var(--accline);stroke-width:1.2;transition:fill .3s,stroke .3s}
+.jpath .node.on{fill:var(--acc);stroke:var(--acc)}
+.jpath .seg{stroke:var(--bord);stroke-width:1;stroke-dasharray:3 4}
+.jpath .bar{margin:14px auto 0;width:200px;height:2px;background:var(--bord);border-radius:1px;overflow:hidden}
+.jpath .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s var(--e)}
+.jpath .cnt{margin-top:8px;font-size:10px;letter-spacing:.2em;color:var(--text3)}
+.covers{position:absolute;left:0;right:0;top:92px;height:200px}
+.cv{position:absolute;left:50%;top:0;width:132px;height:178px;margin-left:-66px;border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;justify-content:flex-end;color:#F2EEE6;transition:transform .5s var(--e);box-shadow:0 10px 26px rgba(0,0,0,.35);overflow:hidden}
+.cv svg{position:absolute;left:0;top:0;width:100%;height:90px;opacity:.35}
+.cv .kufi{font-size:15px;line-height:1.3;text-align:right}
+.cv b{font-weight:400;font-size:11.5px;line-height:1.25;margin-top:3px}
+.cv small{font-size:8.5px;letter-spacing:.2em;opacity:.75;margin-top:6px}
+.cv.c1{background:#4A1620}.cv.c2{background:#2F6B5A}.cv.c3{background:#22406E}
+.t2.fan .cv.c1{transform:translateX(-96px) rotate(-9deg)}
+.t2.fan .cv.c3{transform:translateX(96px) rotate(9deg)}
+.t2.fan .cv.c2{transform:translateY(-8px)}
+/* tour 3 · your way around */
+.tabs{position:absolute;left:18px;right:18px;bottom:16px;height:52px;border-radius:26px;background:var(--surf2);border:1px solid var(--bord);display:flex;align-items:center;justify-content:space-around;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.tabs span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8.5px;letter-spacing:.16em;color:var(--faint);transition:color .25s}
+.tabs span.on{color:var(--acc)}
+.tabs span svg{width:18px;height:18px}
+.ex{position:absolute;left:0;right:0;top:56px}
+.ex .k,.dw .k{text-align:center;display:block;font-size:9.5px}
+.eras{margin-top:14px;display:flex;gap:8px;padding-left:22px;animation:slide 7s ease-in-out infinite alternate}
+.era{flex:none;width:112px;height:92px;border-radius:12px;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;color:#F2EEE6}
+.era .kufi{font-size:15px;text-align:right}
+.era b{font-weight:400;font-size:11px}
+.era small{font-size:8px;letter-spacing:.14em;opacity:.7;margin-top:2px}
+@keyframes slide{to{transform:translateX(-200px)}}
+.feels{margin:12px 22px 0;display:flex;flex-wrap:wrap;gap:6px}
+.feels span{height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--bord);display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)}
+.feels span [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-size:11px;color:var(--muted)}
+.dw{position:absolute;left:30px;right:30px;top:60px}
+.dw .kp{margin-top:12px;display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--hair)}
+.dw .kp .t{flex:1}
+.dw .kp .ruq{font-family:&#x27;Aref Ruqaa&#x27;,serif;font-weight:700;font-size:16px;color:var(--acc);text-align:right;display:block}
+.dw .kp small{display:block;font-size:9px;letter-spacing:.18em;color:var(--muted)}
+.dw .kp svg{flex:none}
+.dw .kp.new{transform:translateX(-14px);opacity:0;transition:all .4s var(--e)}
+.dw .kp.new.in{transform:none;opacity:1}
+.stamp{opacity:0;transform:scale(1.8) rotate(-20deg);transition:all .35s var(--e)}
+.in .stamp{opacity:1;transform:none}
+.cs{position:absolute;left:18px;right:18px;bottom:78px;height:56px;border-radius:16px;background:var(--surf2);border:1px solid var(--accline);display:flex;align-items:center;gap:10px;padding:0 12px;transform:translateY(30px);opacity:0;transition:all .4s var(--e);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.cs.in{transform:none;opacity:1}
+.cs .t{flex:1}
+.cs .t small{display:block;font-size:8.5px;letter-spacing:.2em;color:var(--acc)}
+.cs .t .ruq{font-family:&#x27;Aref Ruqaa&#x27;,serif;font-weight:700;font-size:15px;color:var(--text)}
+.cs .bar{position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--hair)}
+.cs .bar i{display:block;width:33%;height:100%;background:var(--acc)}
+.cs-poem{position:absolute;left:24px;right:24px;top:52px;text-align:center}
+.cs-poem .ruq{font-family:&#x27;Aref Ruqaa&#x27;,serif;font-weight:700;font-size:24px;color:var(--acc)}
+.cs-poem .ar{font-size:16px;line-height:1.75;color:var(--faint)}
+.cs-poem .ar .here{color:var(--text);background:var(--accbg);border-radius:4px;padding:0 4px}
+
+/* ---------- O.8 threshold ---------- */
+.s8 .bm{margin:56px auto 0;width:128px;height:128px}
+.s8 .bm svg{width:128px;height:128px;overflow:visible}
+.s8 .bm .base{display:none}
+.s8 .bm .lit{stroke-dashoffset:0}
+.s8 .bm .dot{transform:scale(0)}
+.s8.on .bm .dot{animation:pop .5s var(--e) .55s both}
+.s8.on .bm .halo{animation:halo 1.4s ease-out .65s both}
+.s8.on .bm svg{animation:settle 1s var(--e) both}
+@keyframes settle{from{transform:rotate(-22.5deg) scale(.9);opacity:.4}to{transform:none;opacity:1}}
+.s8 .hi{margin-top:28px;text-align:center}
+.s8 .hi .kufi{font-size:36px;font-weight:500;color:var(--acc)}
+.s8 .hi .h1{margin-top:2px;font-size:30px}
+.s8 .hi .sub{margin-top:6px}
+.sumk{margin-top:28px;text-align:center;font-size:10px;color:var(--muted)}
+.sum{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sum button{min-height:56px;border-radius:14px;border:1px solid var(--bord);background:var(--surf);padding:9px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;transition:border-color .2s}
+.sum button:hover{border-color:var(--accline)}
+.sum small{font-size:9px;letter-spacing:.2em;color:var(--muted)}
+.sum b{margin-top:3px;font-weight:400;font-size:13.5px;color:var(--text);display:flex;justify-content:space-between;gap:6px}
+.sum b [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;color:var(--acchi);font-size:13px}
+/* ---------- 9.4 tonight (end of prototype) ---------- */
+.s9.on{animation:archOpen .62s var(--e) both}
+@keyframes archOpen{from{clip-path:inset(30% 22% 26% 22% round 160px 160px 18px 18px)}to{clip-path:inset(0 0 0 0 round 0)}}
+.s9 .hd{text-align:center;margin-top:-28px}
+.s9 .hd .kufi{font-weight:700;font-size:20px;color:var(--text)}
+.s9 .hd span{font-weight:200;font-size:13px;color:var(--text)}
+.s9 .gm{margin-top:22px;font-family:&#x27;Cormorant Garamond&#x27;,serif;font-size:24px;font-weight:500}
+.s9 .arch{height:470px;margin-top:14px;display:flex;flex-direction:column;align-items:center;padding:88px 20px 20px;text-align:center}
+.s9 .arch .k{font-size:9.5px}
+.s9 .arch .ruq{margin-top:12px;font-family:&#x27;Aref Ruqaa&#x27;,serif;font-weight:700;font-size:32px;color:var(--acc)}
+.s9 .arch .p{font-size:9.5px;letter-spacing:.2em;color:var(--muted);margin-top:4px}
+.s9 .arch .ar{margin-top:18px;font-size:20px;line-height:1.6}
+.s9 .arch .en-v{font-size:14.5px;margin-bottom:6px}
+.s9 .arch .btn{margin-top:auto;width:150px;height:46px}
+
+/* ---------- demo finger ---------- */
+.finger{position:absolute;z-index:20;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:23px;background:rgba(242,238,230,.22);border:1px solid rgba(242,238,230,.55);pointer-events:none;opacity:0}
+.ph[data-theme=parchment] .finger{background:rgba(42,34,22,.16);border-color:rgba(42,34,22,.45)}
+.finger.go{animation:finger .55s ease-out}
+@keyframes finger{0%{opacity:0;transform:scale(1.4)}30%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.15)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
+&lt;/style&gt;
+&lt;/helmet&gt;
+&lt;div class=&quot;ph&quot; id=&quot;ph&quot; data-theme=&quot;night&quot; data-step=&quot;0&quot; data-lens=&quot;2&quot; data-vowels=&quot;1&quot;&gt;
+
+&lt;div class=&quot;top&quot; aria-label=&quot;Setup&quot;&gt;
+ &lt;button class=&quot;back&quot; id=&quot;back&quot; aria-label=&quot;Back&quot;&gt;&lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;0 0 20 20&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot;&gt;&lt;path d=&quot;M12.5 4 6.5 10l6 6&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+ &lt;div class=&quot;pm&quot; id=&quot;pm&quot; role=&quot;img&quot; aria-label=&quot;Setup progress&quot;&gt;&lt;/div&gt;
+ &lt;button class=&quot;skip&quot; id=&quot;skip&quot;&gt;Skip&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;!-- O.0 arrival --&gt;
+&lt;section class=&quot;scr s0&quot; data-s=&quot;0&quot; aria-label=&quot;Welcome&quot;&gt;
+ &lt;svg class=&quot;lattice&quot; aria-hidden=&quot;true&quot; viewBox=&quot;0 0 390 420&quot;&gt;&lt;defs&gt;&lt;pattern id=&quot;lp&quot; width=&quot;64&quot; height=&quot;64&quot; patternUnits=&quot;userSpaceOnUse&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;var(--lat)&quot; stroke-width=&quot;1&quot;&gt;&lt;rect x=&quot;16&quot; y=&quot;16&quot; width=&quot;32&quot; height=&quot;32&quot;/&gt;&lt;rect x=&quot;16&quot; y=&quot;16&quot; width=&quot;32&quot; height=&quot;32&quot; transform=&quot;rotate(45 32 32)&quot;/&gt;&lt;/g&gt;&lt;/pattern&gt;&lt;linearGradient id=&quot;lf&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;0&quot; y2=&quot;1&quot;&gt;&lt;stop offset=&quot;0&quot; stop-color=&quot;#fff&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;#fff&quot; stop-opacity=&quot;0&quot;/&gt;&lt;/linearGradient&gt;&lt;mask id=&quot;lm&quot;&gt;&lt;rect width=&quot;390&quot; height=&quot;420&quot; fill=&quot;url(#lf)&quot;/&gt;&lt;/mask&gt;&lt;/defs&gt;&lt;rect width=&quot;390&quot; height=&quot;420&quot; fill=&quot;url(#lp)&quot; mask=&quot;url(#lm)&quot;/&gt;&lt;/svg&gt;
+ &lt;div class=&quot;am&quot; data-mark=&quot;big&quot;&gt;&lt;/div&gt;
+ &lt;div class=&quot;wm&quot;&gt;&lt;span class=&quot;wm-ar&quot; lang=&quot;ar&quot;&gt;شعر بالعربي&lt;/span&gt;&lt;span class=&quot;wm-en&quot;&gt;poetry in Arabic&lt;/span&gt;&lt;/div&gt;
+ &lt;div class=&quot;av&quot;&gt;
+  &lt;div class=&quot;ar&quot; lang=&quot;ar&quot;&gt;&lt;span class=&quot;w&quot; style=&quot;--i:0&quot;&gt;عَلى&lt;/span&gt; &lt;span class=&quot;w&quot; style=&quot;--i:1&quot;&gt;هَذِهِ&lt;/span&gt; &lt;span class=&quot;w&quot; style=&quot;--i:2&quot;&gt;الأَرضِ&lt;/span&gt; &lt;span class=&quot;w&quot; style=&quot;--i:3&quot;&gt;ما&lt;/span&gt; &lt;span class=&quot;w&quot; style=&quot;--i:4&quot;&gt;يَستَحِقُّ&lt;/span&gt; &lt;span class=&quot;w&quot; style=&quot;--i:5&quot;&gt;الحَياةْ&lt;/span&gt;&lt;/div&gt;
+  &lt;span class=&quot;en-v&quot;&gt;On this earth is that which is worthy of life.&lt;/span&gt;
+  &lt;span class=&quot;who&quot;&gt;&lt;span lang=&quot;ar&quot;&gt;محمود درويش&lt;/span&gt; · MAHMOUD DARWISH&lt;/span&gt;
+ &lt;/div&gt;
+ &lt;p class=&quot;promise&quot;&gt;Fourteen centuries of Arabic poetry.&lt;br&gt;Discover the Diwan, one poem a night.&lt;/p&gt;
+ &lt;div class=&quot;cta&quot;&gt;&lt;button class=&quot;btn&quot; id=&quot;comein&quot;&gt;&lt;span class=&quot;lt&quot;&gt;COME IN&lt;/span&gt; &lt;span lang=&quot;ar&quot;&gt;تفضّل&lt;/span&gt;&lt;/button&gt;&lt;button class=&quot;link&quot; id=&quot;signinlink&quot; style=&quot;width:100%&quot;&gt;Been here before? Sign in&lt;/button&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- O.1 name --&gt;
+&lt;section class=&quot;scr s1&quot; data-s=&quot;1&quot; aria-label=&quot;Your name&quot;&gt;
+ &lt;p class=&quot;arw&quot; lang=&quot;ar&quot;&gt;اسمك&lt;/p&gt;
+ &lt;h1 class=&quot;h1 rv&quot; style=&quot;--i:1&quot;&gt;What should the guide call you?&lt;/h1&gt;
+ &lt;p class=&quot;sub rv&quot; style=&quot;--i:2&quot;&gt;Just a first name, if you like.&lt;/p&gt;
+ &lt;div class=&quot;namefield rv&quot; style=&quot;--i:3&quot;&gt;&lt;input id=&quot;name&quot; autocomplete=&quot;given-name&quot; placeholder=&quot;Your first name&quot; aria-label=&quot;Your first name&quot; maxlength=&quot;24&quot;&gt;&lt;span class=&quot;caret&quot; id=&quot;caret&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+ &lt;div class=&quot;arsug&quot; id=&quot;arsug&quot;&gt;&lt;button class=&quot;chip&quot; id=&quot;archip&quot; aria-pressed=&quot;true&quot;&gt;&lt;span class=&quot;tick&quot;&gt;&lt;svg width=&quot;10&quot; height=&quot;10&quot; viewBox=&quot;0 0 10 10&quot; fill=&quot;none&quot; stroke=&quot;var(--onacc)&quot; stroke-width=&quot;1.6&quot;&gt;&lt;path d=&quot;m2 5 2 2 4-4&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot; id=&quot;arname&quot;&gt;&lt;/span&gt;&lt;/button&gt;&lt;small&gt;Your name in Arabic,&lt;br&gt;for the greeting. Keep it?&lt;/small&gt;&lt;/div&gt;
+ &lt;div class=&quot;greet rv&quot; style=&quot;--i:4&quot;&gt;
+  &lt;span class=&quot;k&quot;&gt;How the guide will greet you&lt;/span&gt;
+  &lt;div class=&quot;g-ar&quot; lang=&quot;ar&quot; id=&quot;gar&quot;&gt;مساء الخير&lt;/div&gt;
+  &lt;div class=&quot;g-en&quot; id=&quot;gen&quot;&gt;Good evening.&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;fill&quot;&gt;&lt;/div&gt;
+ &lt;button class=&quot;btn rv nx&quot; style=&quot;--i:5&quot;&gt;CONTINUE&lt;/button&gt;
+&lt;/section&gt;
+
+&lt;!-- O.2 reading lens --&gt;
+&lt;section class=&quot;scr s2&quot; data-s=&quot;2&quot; aria-label=&quot;How you read&quot;&gt;
+ &lt;p class=&quot;arw&quot; lang=&quot;ar&quot;&gt;القراءة&lt;/p&gt;
+ &lt;h1 class=&quot;h1 rv&quot; style=&quot;--i:1&quot;&gt;How would you like to read?&lt;/h1&gt;
+ &lt;div class=&quot;stage rv&quot; style=&quot;--i:2&quot;&gt;
+  &lt;div class=&quot;hem&quot;&gt;&lt;div class=&quot;ar&quot; lang=&quot;ar&quot;&gt;&lt;span class=&quot;vy&quot;&gt;وَما حُبُّ الدِيارِ شَغَفنَ قَلبي&lt;/span&gt;&lt;span class=&quot;vn&quot;&gt;وما حب الديار شغفن قلبي&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;ly ly-snd&quot;&gt;&lt;span&gt;wa-mā ḥubbu d-diyāri shaghafna qalbī&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;ly ly-en&quot;&gt;&lt;span&gt;It is not love of the dwellings that took my heart,&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;hem&quot;&gt;&lt;div class=&quot;ar&quot; lang=&quot;ar&quot;&gt;&lt;span class=&quot;vy&quot;&gt;وَلَكِن حُبُّ مَن سَكَنَ الدِيارا&lt;/span&gt;&lt;span class=&quot;vn&quot;&gt;ولكن حب من سكن الديارا&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;ly ly-snd&quot;&gt;&lt;span&gt;wa-lākin ḥubbu man sakana d-diyārā&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;ly ly-en&quot;&gt;&lt;span&gt;but love of the one who lived in them.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;lens rv&quot; style=&quot;--i:3&quot; role=&quot;radiogroup&quot; aria-label=&quot;Reading lens&quot;&gt;&lt;span class=&quot;thumb&quot;&gt;&lt;/span&gt;
+  &lt;button role=&quot;radio&quot; data-l=&quot;1&quot; aria-checked=&quot;false&quot;&gt;&lt;b&gt;Arabic&lt;/b&gt;&lt;span lang=&quot;ar&quot;&gt;عربي&lt;/span&gt;&lt;/button&gt;
+  &lt;button role=&quot;radio&quot; data-l=&quot;2&quot; aria-checked=&quot;true&quot;&gt;&lt;b&gt;+ English&lt;/b&gt;&lt;span lang=&quot;ar&quot;&gt;مع الترجمة&lt;/span&gt;&lt;/button&gt;
+  &lt;button role=&quot;radio&quot; data-l=&quot;3&quot; aria-checked=&quot;false&quot;&gt;&lt;b&gt;+ Sounds&lt;/b&gt;&lt;span lang=&quot;ar&quot;&gt;مع النطق&lt;/span&gt;&lt;/button&gt;
+ &lt;/div&gt;
+ &lt;p class=&quot;lensdesc rv&quot; style=&quot;--i:4&quot; id=&quot;lensdesc&quot;&gt;English under every line. Most people read this way.&lt;/p&gt;
+ &lt;div class=&quot;row rv&quot; style=&quot;--i:5&quot;&gt;&lt;div class=&quot;t&quot;&gt;&lt;b&gt;Vowel marks &lt;span lang=&quot;ar&quot;&gt;تشكيل&lt;/span&gt;&lt;/b&gt;&lt;small&gt;A guide to pronouncing every word.&lt;/small&gt;&lt;/div&gt;&lt;button class=&quot;sw-t&quot; id=&quot;vowels&quot; role=&quot;switch&quot; aria-checked=&quot;true&quot; aria-label=&quot;Vowel marks&quot;&gt;&lt;/button&gt;&lt;/div&gt;
+ &lt;div class=&quot;fill&quot;&gt;&lt;/div&gt;
+ &lt;p class=&quot;foot rv&quot; style=&quot;--i:6;margin-bottom:14px&quot;&gt;Change it any time with Aa while you read.&lt;/p&gt;
+ &lt;button class=&quot;btn rv nx&quot; style=&quot;--i:7&quot;&gt;CONTINUE&lt;/button&gt;
+&lt;/section&gt;
+
+&lt;!-- O.3 reciter --&gt;
+&lt;section class=&quot;scr s3&quot; data-s=&quot;3&quot; aria-label=&quot;Your reciter&quot;&gt;
+ &lt;p class=&quot;arw&quot; lang=&quot;ar&quot;&gt;القارئ&lt;/p&gt;
+ &lt;h1 class=&quot;h1 rv&quot; style=&quot;--i:1&quot;&gt;Who should read to you?&lt;/h1&gt;
+ &lt;button class=&quot;vring rv&quot; style=&quot;--i:2&quot; id=&quot;vring&quot; aria-label=&quot;Play a sample&quot;&gt;
+  &lt;svg viewBox=&quot;0 0 184 184&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle class=&quot;halo2&quot; cx=&quot;92&quot; cy=&quot;92&quot; r=&quot;80&quot;/&gt;&lt;circle class=&quot;halo2 b&quot; cx=&quot;92&quot; cy=&quot;92&quot; r=&quot;80&quot;/&gt;&lt;g class=&quot;spin&quot;&gt;&lt;rect class=&quot;st&quot; x=&quot;27&quot; y=&quot;27&quot; width=&quot;130&quot; height=&quot;130&quot;/&gt;&lt;g transform=&quot;rotate(45 92 92)&quot;&gt;&lt;rect class=&quot;st&quot; x=&quot;27&quot; y=&quot;27&quot; width=&quot;130&quot; height=&quot;130&quot;/&gt;&lt;/g&gt;&lt;/g&gt;&lt;g transform=&quot;rotate(22.5 92 92)&quot;&gt;&lt;rect class=&quot;st st2&quot; x=&quot;40&quot; y=&quot;40&quot; width=&quot;104&quot; height=&quot;104&quot;/&gt;&lt;/g&gt;&lt;g transform=&quot;rotate(67.5 92 92)&quot;&gt;&lt;rect class=&quot;st st2&quot; x=&quot;40&quot; y=&quot;40&quot; width=&quot;104&quot; height=&quot;104&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;
+  &lt;span class=&quot;vname&quot; id=&quot;vname&quot;&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;نور&lt;/span&gt;&lt;i&gt;Noor · “light”&lt;/i&gt;&lt;small&gt;BRIGHT · TAP TO HEAR&lt;/small&gt;&lt;/span&gt;
+ &lt;/button&gt;
+ &lt;div class=&quot;kv rv&quot; style=&quot;--i:3&quot; id=&quot;kv&quot;&gt;
+  &lt;div class=&quot;ar&quot; lang=&quot;ar&quot;&gt;&lt;span class=&quot;w&quot;&gt;الخَيلُ&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;وَاللَيلُ&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;وَالبَيداءُ&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;تَعرِفُني&lt;/span&gt;&lt;/div&gt;
+  &lt;span class=&quot;en-v&quot;&gt;The horses, the night and the desert know me,&lt;/span&gt;
+  &lt;div class=&quot;ar&quot; lang=&quot;ar&quot;&gt;&lt;span class=&quot;w&quot;&gt;وَالسَيفُ&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;وَالرُمحُ&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;وَالقِرطاسُ&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;وَالقَلَمُ&lt;/span&gt;&lt;/div&gt;
+  &lt;span class=&quot;en-v&quot;&gt;the sword, the lance, the page and the pen.&lt;/span&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;voices rv&quot; style=&quot;--i:4&quot; role=&quot;radiogroup&quot; aria-label=&quot;Reciters&quot; id=&quot;voices&quot;&gt;&lt;/div&gt;
+ &lt;div class=&quot;fill&quot;&gt;&lt;/div&gt;
+ &lt;button class=&quot;btn rv nx&quot; style=&quot;--i:5&quot;&gt;CONTINUE&lt;/button&gt;
+&lt;/section&gt;
+
+&lt;!-- O.4 page --&gt;
+&lt;section class=&quot;scr s4&quot; data-s=&quot;4&quot; aria-label=&quot;Your page&quot;&gt;
+ &lt;p class=&quot;arw&quot; lang=&quot;ar&quot;&gt;الصفحة&lt;/p&gt;
+ &lt;h1 class=&quot;h1 rv&quot; style=&quot;--i:1&quot;&gt;Choose your page.&lt;/h1&gt;
+ &lt;p class=&quot;sub rv&quot; style=&quot;--i:2&quot;&gt;The colour of the paper you read on.&lt;/p&gt;
+ &lt;div class=&quot;swatches rv&quot; style=&quot;--i:3&quot; role=&quot;radiogroup&quot; aria-label=&quot;Page colour&quot; id=&quot;swatches&quot;&gt;&lt;/div&gt;
+ &lt;div class=&quot;row rv&quot; style=&quot;--i:4;margin-top:22px&quot;&gt;&lt;div class=&quot;t&quot;&gt;&lt;b&gt;Match my device&lt;/b&gt;&lt;small&gt;Night after dark, Parchment by day.&lt;/small&gt;&lt;/div&gt;&lt;button class=&quot;sw-t&quot; id=&quot;auto&quot; role=&quot;switch&quot; aria-checked=&quot;false&quot; aria-label=&quot;Match my device&quot;&gt;&lt;/button&gt;&lt;/div&gt;
+ &lt;div class=&quot;fill&quot;&gt;&lt;/div&gt;
+ &lt;button class=&quot;btn rv nx&quot; style=&quot;--i:5&quot;&gt;CONTINUE&lt;/button&gt;
+&lt;/section&gt;
+
+&lt;!-- O.5 tour · in every poem --&gt;
+&lt;section class=&quot;scr s5 ts&quot; data-s=&quot;5&quot; aria-label=&quot;In every poem&quot;&gt;
+ &lt;div class=&quot;arch rv t1&quot; style=&quot;--i:0&quot; id=&quot;t1&quot;&gt;
+  &lt;div class=&quot;ttl&quot;&gt;&lt;div class=&quot;ruq&quot; lang=&quot;ar&quot;&gt;أمرُّ على الديار&lt;/div&gt;&lt;small&gt;I PASS BY THE DWELLINGS · MAJNUN&lt;/small&gt;&lt;/div&gt;
+  &lt;div class=&quot;vs&quot;&gt;
+   &lt;div class=&quot;ar&quot; lang=&quot;ar&quot;&gt;&lt;span class=&quot;w&quot;&gt;أَمُرُّ&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;عَلى&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;الدِيارِ&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;دِيارِ&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;لَيلى&lt;/span&gt;&lt;/div&gt;
+   &lt;div class=&quot;en-l&quot;&gt;&lt;span&gt;I pass by the dwellings, Layla’s dwellings,&lt;/span&gt;&lt;/div&gt;
+   &lt;div class=&quot;ar&quot; lang=&quot;ar&quot;&gt;&lt;span class=&quot;w&quot;&gt;وَما&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;حُبُّ&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;الدِيارِ&lt;/span&gt; &lt;span class=&quot;w&quot; id=&quot;gw&quot;&gt;شَغَفنَ&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;قَلبي&lt;/span&gt;&lt;/div&gt;
+   &lt;div class=&quot;en-l&quot;&gt;&lt;span&gt;It is not love of the dwellings that took my heart&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;lpill&quot; id=&quot;lpill&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 12 12&quot; fill=&quot;currentColor&quot;&gt;&lt;path d=&quot;M3 1.5v9l7.5-4.5z&quot;/&gt;&lt;/svg&gt;LISTEN&lt;/div&gt;
+  &lt;div class=&quot;gloss&quot;&gt;&lt;div class=&quot;gtabs&quot; id=&quot;gtabs&quot;&gt;&lt;span class=&quot;on&quot;&gt;WORD&lt;/span&gt;&lt;span&gt;POEM&lt;/span&gt;&lt;span&gt;POET&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;gp on&quot; data-p=&quot;0&quot;&gt;&lt;div class=&quot;gh&quot;&gt;&lt;span class=&quot;ar&quot; lang=&quot;ar&quot;&gt;شَغَفنَ&lt;/span&gt;&lt;i&gt;shaghafna&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;root&quot;&gt;&lt;span lang=&quot;ar&quot;&gt;ش&lt;/span&gt;&lt;span lang=&quot;ar&quot;&gt;غ&lt;/span&gt;&lt;span lang=&quot;ar&quot;&gt;ف&lt;/span&gt;&amp;nbsp;ROOT&lt;/div&gt;&lt;p&gt;Reached the &lt;i&gt;shaghāf&lt;/i&gt;, the thin lining around the heart. Love that gets under it.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;tt&quot;&gt;&lt;p class=&quot;arw&quot; lang=&quot;ar&quot;&gt;القصيدة&lt;/p&gt;&lt;h2 class=&quot;h1 rv&quot; style=&quot;--i:2&quot;&gt;Hear it, read it, open any word.&lt;/h2&gt;&lt;/div&gt;
+ &lt;div class=&quot;trows rv&quot; style=&quot;--i:3&quot;&gt;
+  &lt;div class=&quot;tr&quot;&gt;&lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;div&gt;&lt;b&gt;Listen &lt;span lang=&quot;ar&quot;&gt;استمع&lt;/span&gt;&lt;/b&gt;&lt;small&gt;Your reciter reads aloud, word by word.&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;tr&quot;&gt;&lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 6h7M3 10h5M3 14h7M3 18h5&quot;/&gt;&lt;path d=&quot;M14 18l3.5-12L21 18M15.3 14h4.4&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;div&gt;&lt;b&gt;Read &lt;span lang=&quot;ar&quot;&gt;اقرأ&lt;/span&gt;&lt;/b&gt;&lt;small&gt;Arabic, English and sounds, as you set them.&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;tr&quot;&gt;&lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 5h11v8H9l-4 3v-3H4z&quot;/&gt;&lt;path d=&quot;M15 9h5v8h-1v3l-4-3h-3v-2&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;div&gt;&lt;b&gt;Gloss &lt;span lang=&quot;ar&quot;&gt;المعنى&lt;/span&gt;&lt;/b&gt;&lt;small&gt;Tap any word for its meaning and its root.&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;fill&quot;&gt;&lt;/div&gt;
+ &lt;div class=&quot;pager&quot;&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
+ &lt;button class=&quot;btn nx&quot;&gt;NEXT&lt;/button&gt;
+&lt;/section&gt;
+
+&lt;!-- O.6 tour · chosen for you --&gt;
+&lt;section class=&quot;scr s6 ts&quot; data-s=&quot;6&quot; aria-label=&quot;Chosen for you&quot;&gt;
+ &lt;div class=&quot;arch rv t2&quot; style=&quot;--i:0&quot; id=&quot;t2&quot;&gt;
+  &lt;div class=&quot;scene&quot; data-sc=&quot;0&quot;&gt;&lt;div class=&quot;tn&quot;&gt;&lt;span class=&quot;k&quot;&gt;Tonight’s poem · &lt;span lang=&quot;ar&quot;&gt;قصيدة الليلة&lt;/span&gt;&lt;/span&gt;&lt;div class=&quot;ruq&quot; lang=&quot;ar&quot;&gt;أراك عصيّ الدمع&lt;/div&gt;&lt;div class=&quot;p&quot;&gt;ABU FIRAS · 10TH C.&lt;/div&gt;&lt;div class=&quot;ar&quot; lang=&quot;ar&quot;&gt;أَراكَ عَصِيَّ الدَمعِ شيمَتُكَ الصَبرُ&lt;/div&gt;&lt;span class=&quot;en-v&quot;&gt;I see you, hard of tears, patience your nature.&lt;/span&gt;&lt;p class=&quot;why&quot;&gt;Written as a prisoner, about the tears he won’t let fall.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;scene&quot; data-sc=&quot;1&quot;&gt;&lt;div class=&quot;jpath&quot;&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;سبع سماوات&lt;/span&gt;&lt;b&gt;Your first seven&lt;/b&gt;&lt;small&gt;FROM THE DESERT CAMP TO THE CITY&lt;/small&gt;
+   &lt;svg width=&quot;290&quot; height=&quot;70&quot; viewBox=&quot;0 0 290 70&quot;&gt;&lt;path class=&quot;seg&quot; d=&quot;M20 50 Q60 10 100 40 T180 30 T270 20&quot; fill=&quot;none&quot;/&gt;&lt;path class=&quot;node&quot; d=&quot;M20,43L27,50L20,57L13,50Z&quot;/&gt;&lt;path class=&quot;node&quot; d=&quot;M60,20.5L67,27.5L60,34.5L53,27.5Z&quot;/&gt;&lt;path class=&quot;node&quot; d=&quot;M100,33L107,40L100,47L93,40Z&quot;/&gt;&lt;path class=&quot;node&quot; d=&quot;M140,45.5L147,52.5L140,59.5L133,52.5Z&quot;/&gt;&lt;path class=&quot;node&quot; d=&quot;M180,23L187,30L180,37L173,30Z&quot;/&gt;&lt;path class=&quot;node&quot; d=&quot;M223,2L230,9L223,16L216,9Z&quot;/&gt;&lt;path class=&quot;node&quot; d=&quot;M270,13L277,20L270,27L263,20Z&quot;/&gt;&lt;/svg&gt;
+   &lt;div class=&quot;bar&quot;&gt;&lt;i id=&quot;jbar&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;cnt&quot; id=&quot;jcnt&quot;&gt;HEAVEN 1 OF 7&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;scene&quot; data-sc=&quot;2&quot;&gt;&lt;div class=&quot;covers&quot;&gt;
+   &lt;div class=&quot;cv c1&quot;&gt;&lt;svg viewBox=&quot;0 0 132 90&quot; aria-hidden=&quot;true&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#F2EEE6&quot; stroke-width=&quot;.8&quot;&gt;&lt;rect x=&quot;8&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 16 16)&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 16 48)&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 16 80)&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 48 16)&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 48 48)&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 48 80)&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 80 16)&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 80 48)&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 80 80)&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 112 16)&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 112 48)&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 112 80)&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 144 16)&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 144 48)&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 144 80)&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;نساء كتبن الديوان&lt;/span&gt;&lt;b&gt;Women who wrote the canon&lt;/b&gt;&lt;small&gt;12 POEMS&lt;/small&gt;&lt;/div&gt;
+   &lt;div class=&quot;cv c3&quot;&gt;&lt;svg viewBox=&quot;0 0 132 90&quot; aria-hidden=&quot;true&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#F2EEE6&quot; stroke-width=&quot;.8&quot;&gt;&lt;rect x=&quot;8&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 16 16)&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 16 48)&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 16 80)&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 48 16)&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 48 48)&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 48 80)&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 80 16)&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 80 48)&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 80 80)&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 112 16)&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 112 48)&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 112 80)&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 144 16)&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 144 48)&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 144 80)&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;من جبران إلى درويش&lt;/span&gt;&lt;b&gt;Gibran to Darwish&lt;/b&gt;&lt;small&gt;9 POEMS&lt;/small&gt;&lt;/div&gt;
+   &lt;div class=&quot;cv c2&quot;&gt;&lt;svg viewBox=&quot;0 0 132 90&quot; aria-hidden=&quot;true&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#F2EEE6&quot; stroke-width=&quot;.8&quot;&gt;&lt;rect x=&quot;8&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 16 16)&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 16 48)&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 16 80)&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 48 16)&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 48 48)&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 48 80)&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 80 16)&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 80 48)&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;72&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 80 80)&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 112 16)&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 112 48)&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;104&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 112 80)&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;8&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 144 16)&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;40&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 144 48)&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot;/&gt;&lt;rect x=&quot;136&quot; y=&quot;72&quot; width=&quot;16&quot; height=&quot;16&quot; transform=&quot;rotate(45 144 80)&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;جميلة فحسب&lt;/span&gt;&lt;b&gt;Simply beautiful&lt;/b&gt;&lt;small&gt;15 POEMS&lt;/small&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;tt&quot;&gt;&lt;p class=&quot;arw&quot; lang=&quot;ar&quot;&gt;مختارات&lt;/p&gt;&lt;h2 class=&quot;h1 rv&quot; style=&quot;--i:2&quot;&gt;Let the guide show you the way.&lt;/h2&gt;&lt;/div&gt;
+ &lt;div class=&quot;trows rv&quot; style=&quot;--i:3&quot;&gt;
+  &lt;div class=&quot;tr&quot;&gt;&lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M18 15.5A7.5 7.5 0 0 1 8.5 6 7.5 7.5 0 1 0 18 15.5z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;div&gt;&lt;b&gt;Tonight’s poem &lt;span lang=&quot;ar&quot;&gt;قصيدة الليلة&lt;/span&gt;&lt;/b&gt;&lt;small&gt;One a night, the same for everyone.&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;tr&quot;&gt;&lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 19c3-1 3-5 7-6s4-5 7-7&quot;/&gt;&lt;path d=&quot;M5 17l2 2-2 2-2-2zM19 4l2 2-2 2-2-2z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;div&gt;&lt;b&gt;Journeys &lt;span lang=&quot;ar&quot;&gt;رحلات&lt;/span&gt;&lt;/b&gt;&lt;small&gt;A path of poems, read one step at a time.&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;tr&quot;&gt;&lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4&quot; y=&quot;8&quot; width=&quot;12&quot; height=&quot;12&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M8 5h10a2 2 0 0 1 2 2v10&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;div&gt;&lt;b&gt;Collections &lt;span lang=&quot;ar&quot;&gt;مجموعات&lt;/span&gt;&lt;/b&gt;&lt;small&gt;Shelves the guide has gathered by hand.&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;fill&quot;&gt;&lt;/div&gt;
+ &lt;div class=&quot;pager&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
+ &lt;button class=&quot;btn nx&quot;&gt;NEXT&lt;/button&gt;
+&lt;/section&gt;
+
+&lt;!-- O.7 tour · your way around --&gt;
+&lt;section class=&quot;scr s7 ts&quot; data-s=&quot;7&quot; aria-label=&quot;Your way around&quot;&gt;
+ &lt;div class=&quot;arch rv t3&quot; style=&quot;--i:0&quot; id=&quot;t3&quot;&gt;
+  &lt;div class=&quot;scene&quot; data-sc=&quot;0&quot;&gt;&lt;div class=&quot;ex&quot;&gt;&lt;span class=&quot;k&quot;&gt;Explore · &lt;span lang=&quot;ar&quot;&gt;استكشف&lt;/span&gt;&lt;/span&gt;
+   &lt;div class=&quot;eras&quot;&gt;
+    &lt;div class=&quot;era&quot; style=&quot;background:#4A1620&quot;&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;الجاهلية&lt;/span&gt;&lt;b&gt;Pre-Islamic&lt;/b&gt;&lt;small&gt;C. 500–622&lt;/small&gt;&lt;/div&gt;
+    &lt;div class=&quot;era&quot; style=&quot;background:#2F6B5A&quot;&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;الأموي&lt;/span&gt;&lt;b&gt;Umayyad&lt;/b&gt;&lt;small&gt;661–750&lt;/small&gt;&lt;/div&gt;
+    &lt;div class=&quot;era&quot; style=&quot;background:#22406E&quot;&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;العباسي&lt;/span&gt;&lt;b&gt;Abbasid&lt;/b&gt;&lt;small&gt;750–1258&lt;/small&gt;&lt;/div&gt;
+    &lt;div class=&quot;era&quot; style=&quot;background:#2F6B5A&quot;&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;الأندلسي&lt;/span&gt;&lt;b&gt;Andalusian&lt;/b&gt;&lt;small&gt;711–1492&lt;/small&gt;&lt;/div&gt;
+    &lt;div class=&quot;era&quot; style=&quot;background:#22406E&quot;&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;الحديث&lt;/span&gt;&lt;b&gt;Modern&lt;/b&gt;&lt;small&gt;1900–TODAY&lt;/small&gt;&lt;/div&gt;
+   &lt;/div&gt;
+   &lt;div class=&quot;feels&quot;&gt;&lt;span&gt;Longing &lt;span lang=&quot;ar&quot;&gt;حنين&lt;/span&gt;&lt;/span&gt;&lt;span&gt;Grief &lt;span lang=&quot;ar&quot;&gt;رثاء&lt;/span&gt;&lt;/span&gt;&lt;span&gt;Pride &lt;span lang=&quot;ar&quot;&gt;فخر&lt;/span&gt;&lt;/span&gt;&lt;span&gt;Love &lt;span lang=&quot;ar&quot;&gt;غزل&lt;/span&gt;&lt;/span&gt;&lt;span&gt;Home &lt;span lang=&quot;ar&quot;&gt;وطن&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;scene&quot; data-sc=&quot;1&quot;&gt;&lt;div class=&quot;dw&quot;&gt;&lt;span class=&quot;k&quot;&gt;Your diwan · &lt;span lang=&quot;ar&quot;&gt;ديوانك&lt;/span&gt;&lt;/span&gt;
+   &lt;div class=&quot;kp new&quot; id=&quot;kpnew&quot;&gt;&lt;svg class=&quot;stamp&quot; width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z&quot; fill=&quot;var(--heart)&quot;/&gt;&lt;/svg&gt;&lt;div class=&quot;t&quot;&gt;&lt;span class=&quot;ruq&quot; lang=&quot;ar&quot;&gt;أراك عصيّ الدمع&lt;/span&gt;&lt;small&gt;ABU FIRAS · KEPT TONIGHT&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+   &lt;div class=&quot;kp&quot;&gt;&lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z&quot; fill=&quot;var(--heart)&quot;/&gt;&lt;/svg&gt;&lt;div class=&quot;t&quot;&gt;&lt;span class=&quot;ruq&quot; lang=&quot;ar&quot;&gt;أمرُّ على الديار&lt;/span&gt;&lt;small&gt;MAJNUN LAYLA&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+     &lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;scene&quot; data-sc=&quot;2&quot;&gt;&lt;div class=&quot;cs-poem&quot;&gt;&lt;div class=&quot;ruq&quot; lang=&quot;ar&quot;&gt;أمرُّ على الديار&lt;/div&gt;&lt;div class=&quot;ar&quot; lang=&quot;ar&quot;&gt;أَمُرُّ عَلى الدِيارِ دِيارِ لَيلى&lt;br&gt;أُقَبِّلُ ذا الجِدارَ وَذا الجِدارا&lt;br&gt;&lt;span class=&quot;here&quot;&gt;وَما حُبُّ الدِيارِ شَغَفنَ قَلبي&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+   &lt;div class=&quot;cs&quot; id=&quot;cs&quot;&gt;&lt;div class=&quot;t&quot;&gt;&lt;small&gt;CONTINUE · LINE 3 OF 9&lt;/small&gt;&lt;span class=&quot;ruq&quot; lang=&quot;ar&quot;&gt;أمرُّ على الديار&lt;/span&gt;&lt;/div&gt;&lt;svg width=&quot;16&quot; height=&quot;16&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; stroke=&quot;var(--acc)&quot; stroke-width=&quot;1.6&quot;&gt;&lt;path d=&quot;m6 3 5 5-5 5&quot;/&gt;&lt;/svg&gt;&lt;div class=&quot;bar&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;tabs&quot; id=&quot;tabs&quot;&gt;&lt;span&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 21V11a6 6 0 0 1 12 0v10M4 21h16&quot;/&gt;&lt;/svg&gt;JOURNEY&lt;/span&gt;&lt;span&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;8.5&quot;/&gt;&lt;path d=&quot;M15.5 8.5l-2 5-5 2 2-5z&quot;/&gt;&lt;/svg&gt;EXPLORE&lt;/span&gt;&lt;span&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13&quot;/&gt;&lt;/svg&gt;LIBRARY&lt;/span&gt;&lt;span&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;8.5&quot; r=&quot;3.5&quot;/&gt;&lt;path d=&quot;M5 20a7 7 0 0 1 14 0&quot;/&gt;&lt;/svg&gt;YOU&lt;/span&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;tt&quot;&gt;&lt;p class=&quot;arw&quot; lang=&quot;ar&quot;&gt;طريقك&lt;/p&gt;&lt;h2 class=&quot;h1 rv&quot; style=&quot;--i:2&quot;&gt;Wander, keep, come back.&lt;/h2&gt;&lt;/div&gt;
+ &lt;div class=&quot;trows rv&quot; style=&quot;--i:3&quot;&gt;
+  &lt;div class=&quot;tr&quot;&gt;&lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;8.5&quot;/&gt;&lt;path d=&quot;M15.5 8.5l-2 5-5 2 2-5z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;div&gt;&lt;b&gt;Explore &lt;span lang=&quot;ar&quot;&gt;استكشف&lt;/span&gt;&lt;/b&gt;&lt;small&gt;Browse by era, place and feeling.&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;tr&quot;&gt;&lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;div&gt;&lt;b&gt;Your diwan &lt;span lang=&quot;ar&quot;&gt;ديوانك&lt;/span&gt;&lt;/b&gt;&lt;small&gt;Everything you keep, follow and save.&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;tr&quot;&gt;&lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 6h10M4 10h10M4 14h6&quot;/&gt;&lt;path d=&quot;M15 13l5 3.5-5 3.5z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;div&gt;&lt;b&gt;Continue &lt;span lang=&quot;ar&quot;&gt;تابع&lt;/span&gt;&lt;/b&gt;&lt;small&gt;Pick up any poem at the line you left.&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;fill&quot;&gt;&lt;/div&gt;
+ &lt;div class=&quot;pager&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+ &lt;button class=&quot;btn nx&quot;&gt;CONTINUE&lt;/button&gt;
+&lt;/section&gt;
+
+&lt;!-- O.8 threshold --&gt;
+&lt;section class=&quot;scr s8&quot; data-s=&quot;8&quot; aria-label=&quot;Ready&quot;&gt;
+ &lt;div class=&quot;bm&quot; data-mark=&quot;done&quot;&gt;&lt;/div&gt;
+ &lt;div class=&quot;hi&quot;&gt;&lt;div class=&quot;kufi rv&quot; style=&quot;--i:4&quot; lang=&quot;ar&quot; id=&quot;thar&quot;&gt;أهلاً بك&lt;/div&gt;&lt;h1 class=&quot;h1 rv&quot; style=&quot;--i:5&quot; id=&quot;then&quot;&gt;Welcome.&lt;/h1&gt;&lt;p class=&quot;sub rv&quot; style=&quot;--i:6&quot;&gt;Tonight’s poem is ready.&lt;/p&gt;&lt;/div&gt;
+ &lt;p class=&quot;k sumk rv&quot; style=&quot;--i:7&quot;&gt;Your choices · tap to change&lt;/p&gt;
+ &lt;div class=&quot;sum rv&quot; style=&quot;--i:8&quot;&gt;
+  &lt;button data-go=&quot;1&quot;&gt;&lt;small&gt;NAME&lt;/small&gt;&lt;b id=&quot;sm1&quot;&gt;—&lt;/b&gt;&lt;/button&gt;
+  &lt;button data-go=&quot;2&quot;&gt;&lt;small&gt;READING&lt;/small&gt;&lt;b id=&quot;sm2&quot;&gt;With English&lt;/b&gt;&lt;/button&gt;
+  &lt;button data-go=&quot;3&quot;&gt;&lt;small&gt;RECITER&lt;/small&gt;&lt;b id=&quot;sm3&quot;&gt;Noor &lt;span lang=&quot;ar&quot;&gt;نور&lt;/span&gt;&lt;/b&gt;&lt;/button&gt;
+  &lt;button data-go=&quot;4&quot;&gt;&lt;small&gt;PAGE&lt;/small&gt;&lt;b id=&quot;sm4&quot;&gt;Night &lt;span lang=&quot;ar&quot;&gt;ليل&lt;/span&gt;&lt;/b&gt;&lt;/button&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;fill&quot;&gt;&lt;/div&gt;
+ &lt;button class=&quot;btn rv&quot; style=&quot;--i:9&quot; id=&quot;readnow&quot;&gt;READ TONIGHT’S POEM&lt;/button&gt;
+&lt;/section&gt;
+
+&lt;!-- 9.4 tonight (where first run lands) --&gt;
+&lt;section class=&quot;scr s9&quot; data-s=&quot;9&quot; aria-label=&quot;Tonight&#x27;s poem&quot;&gt;
+ &lt;div class=&quot;hd&quot;&gt;&lt;span&gt;poetry&lt;/span&gt; &lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;بالعربي&lt;/span&gt;&lt;/div&gt;
+ &lt;div class=&quot;gm&quot; id=&quot;tgreet&quot;&gt;Good evening.&lt;/div&gt;
+ &lt;div class=&quot;arch&quot;&gt;&lt;span class=&quot;k&quot;&gt;Your first seven · Heaven 1 of 7&lt;/span&gt;&lt;div class=&quot;ruq&quot; lang=&quot;ar&quot;&gt;أمرُّ على الديار&lt;/div&gt;&lt;div class=&quot;p&quot;&gt;QAYS IBN AL-MULAWWAH · MAJNUN LAYLA&lt;/div&gt;
+  &lt;div class=&quot;ar&quot; lang=&quot;ar&quot;&gt;أَمُرُّ عَلى الدِيارِ دِيارِ لَيلى&lt;/div&gt;&lt;span class=&quot;en-v&quot;&gt;I pass by the dwellings, Layla’s dwellings,&lt;/span&gt;
+  &lt;div class=&quot;ar&quot; lang=&quot;ar&quot; style=&quot;margin-top:4px&quot;&gt;أُقَبِّلُ ذا الجِدارَ وَذا الجِدارا&lt;/div&gt;&lt;span class=&quot;en-v&quot;&gt;and kiss this wall, and then that wall.&lt;/span&gt;
+  &lt;button class=&quot;btn&quot;&gt;ENTER&lt;/button&gt;&lt;/div&gt;
+ &lt;div class=&quot;fill&quot;&gt;&lt;/div&gt;
+ &lt;button class=&quot;link&quot; id=&quot;replay&quot;&gt;↺ Replay the first run&lt;/button&gt;
+&lt;/section&gt;
+
+&lt;div class=&quot;si-scrim&quot; id=&quot;siscrim&quot;&gt;&lt;/div&gt;
+&lt;section class=&quot;si&quot; role=&quot;dialog&quot; aria-label=&quot;Sign in&quot;&gt;&lt;span class=&quot;grab&quot;&gt;&lt;/span&gt;&lt;div class=&quot;hd&quot;&gt;&lt;span class=&quot;mk&quot; data-mark=&quot;sheet&quot;&gt;&lt;/span&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;أهلاً بعودتك&lt;/span&gt;&lt;p&gt;Welcome back&lt;/p&gt;&lt;small&gt;Your diwan, your place in every poem and your settings come with you.&lt;/small&gt;&lt;/div&gt;&lt;button class=&quot;apple&quot;&gt;Continue with Apple&lt;/button&gt;&lt;button class=&quot;google&quot;&gt;Continue with Google&lt;/button&gt;&lt;button class=&quot;later&quot; id=&quot;sinot&quot;&gt;NOT NOW&lt;/button&gt;&lt;/section&gt;
+&lt;div class=&quot;finger&quot; id=&quot;finger&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/x-dc&gt;
+
+&lt;script&gt;
+(()=&gt;{
+const $=(s,r=document)=&gt;r.querySelector(s),$$=(s,r=document)=&gt;[...r.querySelectorAll(s)];
+const H=document.documentElement,ph=$(&#x27;#ph&#x27;);
+const DEMO=H.dataset.demo===&#x27;1&#x27;,START=+H.dataset.step||0;
+const RM=matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches;
+const wait=ms=&gt;new Promise(r=&gt;setTimeout(r,ms));
+const S={step:-1,max:0,name:&#x27;&#x27;,useAr:true,lens:2,vowels:true,voice:0,theme:&#x27;night&#x27;,tok:0,ptok:0};
+
+/* the mark, built once: four ring pairs and the dot */
+const P=[[&quot;M21.82,21.82L98.18,21.82L98.18,98.18L21.82,98.18Z&quot;,&quot;M60,6L114,60L60,114L6,60Z&quot;,1.4],[&quot;M43.93,21.2L98.8,43.93L76.07,98.8L21.2,76.07Z&quot;,&quot;M76.07,21.2L98.8,76.07L43.93,98.8L21.2,43.93Z&quot;,1.8],[&quot;M38.79,38.79L81.21,38.79L81.21,81.21L38.79,81.21Z&quot;,&quot;M60,30L90,60L60,90L30,60Z&quot;,2.2],[&quot;M53.11,43.37L76.63,53.11L66.89,76.63L43.37,66.89Z&quot;,&quot;M66.89,43.37L76.63,66.89L53.11,76.63L43.37,53.11Z&quot;,2.6]];
+function mark(k){let s=&#x27;&lt;svg viewBox=&quot;0 0 120 120&quot; aria-hidden=&quot;true&quot;&gt;&#x27;;P.forEach((p,i)=&gt;{s+=`&lt;g class=&quot;r r${i+1}&quot;&gt;`;[p[0],p[1]].forEach(d=&gt;{s+=`&lt;path class=&quot;base&quot; d=&quot;${d}&quot; stroke-width=&quot;${p[2]*k}&quot;/&gt;&lt;path class=&quot;lit&quot; pathLength=&quot;1&quot; d=&quot;${d}&quot; stroke-width=&quot;${p[2]*k}&quot;/&gt;`});s+=&#x27;&lt;/g&gt;&#x27;});return s+`&lt;circle class=&quot;halo&quot; cx=&quot;60&quot; cy=&quot;60&quot; r=&quot;5&quot;/&gt;&lt;circle class=&quot;dot&quot; cx=&quot;60&quot; cy=&quot;60&quot; r=&quot;${k&gt;1?7:5}&quot;/&gt;&lt;/svg&gt;`}
+$$(&#x27;[data-mark]&#x27;).forEach(e=&gt;e.innerHTML=mark(1));$(&#x27;#pm&#x27;).innerHTML=mark(2.4);
+
+/* voices · Arabic names with meanings, from src/constants/voices.js */
+const VAR=H.dataset.variant||&#x27;&#x27;;
+const TOURS=(H.dataset.tour||&#x27;&#x27;).split(&#x27; &#x27;);
+const VSETS={
+ &#x27;&#x27;:[[&#x27;نور&#x27;,&#x27;Noor&#x27;,&#x27;light&#x27;,&#x27;Bright&#x27;,360,&#x27;f&#x27;],[&#x27;عارف&#x27;,&#x27;Aref&#x27;,&#x27;one who knows&#x27;,&#x27;Informative&#x27;,430,&#x27;m&#x27;],[&#x27;وداد&#x27;,&#x27;Widad&#x27;,&#x27;affection&#x27;,&#x27;Warm&#x27;,400,&#x27;f&#x27;],[&#x27;نسيم&#x27;,&#x27;Naseem&#x27;,&#x27;breeze&#x27;,&#x27;Breathy&#x27;,450,&#x27;m&#x27;],[&#x27;حنان&#x27;,&#x27;Hanan&#x27;,&#x27;tenderness&#x27;,&#x27;Gentle&#x27;,440,&#x27;f&#x27;],[&#x27;صخر&#x27;,&#x27;Sakhr&#x27;,&#x27;rock&#x27;,&#x27;Gravelly&#x27;,480,&#x27;m&#x27;]],
+ /* the two voices every served poem is recorded in (Sulafat, Orus); Orus is the app&#x27;s default */
+ two:[[&#x27;وداد&#x27;,&#x27;Widad&#x27;,&#x27;affection&#x27;,&#x27;Warm&#x27;,400,&#x27;f&#x27;,1],[&#x27;عزّام&#x27;,&#x27;Azzam&#x27;,&#x27;resolve&#x27;,&#x27;Firm&#x27;,430,&#x27;m&#x27;,1]],
+ /* later: the live voices join their group; recorded ones keep the mark */
+ many:[[&#x27;وداد&#x27;,&#x27;Widad&#x27;,&#x27;affection&#x27;,&#x27;Warm&#x27;,400,&#x27;f&#x27;,1],[&#x27;نور&#x27;,&#x27;Noor&#x27;,&#x27;light&#x27;,&#x27;Bright&#x27;,360,&#x27;f&#x27;],[&#x27;إشراق&#x27;,&#x27;Ishraq&#x27;,&#x27;radiance&#x27;,&#x27;Bright&#x27;,380,&#x27;f&#x27;],[&#x27;عزّام&#x27;,&#x27;Azzam&#x27;,&#x27;resolve&#x27;,&#x27;Firm&#x27;,430,&#x27;m&#x27;,1],[&#x27;نسيم&#x27;,&#x27;Naseem&#x27;,&#x27;breeze&#x27;,&#x27;Breathy&#x27;,450,&#x27;m&#x27;],[&#x27;صافي&#x27;,&#x27;Safi&#x27;,&#x27;clear&#x27;,&#x27;Clear&#x27;,420,&#x27;m&#x27;]]};
+/* O.3d and O.3e use the two recorded voices, with a self-introduction each */
+VSETS.shape=VSETS.portrait=VSETS.portraitg=VSETS.two;
+const DESC=i=&gt;VAR===&#x27;portraitg&#x27;?(V[i][5]===&#x27;f&#x27;?&#x27;Female&#x27;:&#x27;Male&#x27;):V[i][3];
+const PORTRAIT=[&#x27;I read slowly, like a letter opened at night.&#x27;,&#x27;I read it the way it was first said: aloud, across a fire.&#x27;];
+const V=VSETS[VAR]||VSETS[&#x27;&#x27;];
+if(VAR===&#x27;two&#x27;||VAR===&#x27;many&#x27;||VAR===&#x27;portraitg&#x27;)ph.classList.add(&#x27;gendered&#x27;);
+if(VAR===&#x27;portraitg&#x27;)ph.classList.add(&#x27;portraitg&#x27;);
+if(VAR===&#x27;shape&#x27;)ph.classList.add(&#x27;shape&#x27;);
+const glyph=g=&gt;{const r=g===&#x27;f&#x27;?4.5:0;return `&lt;svg class=&quot;glyph&quot; viewBox=&quot;0 0 30 30&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;6&quot; y=&quot;6&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;${r}&quot;/&gt;&lt;rect x=&quot;6&quot; y=&quot;6&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;${r}&quot; transform=&quot;rotate(45 15 15)&quot;/&gt;&lt;/svg&gt;`};
+const play_ic=&#x27;&lt;svg width=&quot;9&quot; height=&quot;9&quot; viewBox=&quot;0 0 12 12&quot; fill=&quot;currentColor&quot;&gt;&lt;path d=&quot;M3 1.5v9l7.5-4.5z&quot;/&gt;&lt;/svg&gt;&#x27;;
+if(VAR===&#x27;shape&#x27;){
+ $(&#x27;#voices&#x27;).outerHTML=&#x27;&lt;div class=&quot;pair rv&quot; style=&quot;--i:4&quot; role=&quot;radiogroup&quot; aria-label=&quot;Reciters&quot; id=&quot;voices&quot;&gt;&#x27;+V.map((v,i)=&gt;`&lt;button class=&quot;vc plain&quot; role=&quot;radio&quot; data-v=&quot;${i}&quot; aria-checked=&quot;false&quot;&gt;${glyph(v[5])}&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;${v[0]}&lt;/span&gt;&lt;b&gt;${v[1]}&lt;/b&gt;&lt;small&gt;${v[3]} · “${v[2]}”&lt;/small&gt;&lt;span class=&quot;pl&quot;&gt;${play_ic}&lt;/span&gt;&lt;/button&gt;`).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;p class=&quot;pairnote rv&quot; style=&quot;--i:5&quot;&gt;Every poem is recorded in both voices.&lt;/p&gt;&#x27;;
+}else if(VAR===&#x27;portrait&#x27;||VAR===&#x27;portraitg&#x27;){
+ $(&#x27;#voices&#x27;).outerHTML=&#x27;&lt;div class=&quot;ports rv&quot; style=&quot;--i:4&quot; role=&quot;radiogroup&quot; aria-label=&quot;Reciters&quot; id=&quot;voices&quot;&gt;&#x27;+V.map((v,i)=&gt;`&lt;button class=&quot;vp&quot; role=&quot;radio&quot; data-v=&quot;${i}&quot; data-g=&quot;${v[5]}&quot; aria-checked=&quot;false&quot;&gt;&lt;span class=&quot;hd&quot;&gt;&lt;b&gt;${v[1].toUpperCase()}&lt;/b&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;${v[0]}&lt;/span&gt;&lt;small&gt;${DESC(i).toUpperCase()}&lt;/small&gt;&lt;/span&gt;&lt;q&gt;${PORTRAIT[i]}&lt;/q&gt;&lt;span class=&quot;bars&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/span&gt;&lt;/button&gt;`).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+}else if(VAR===&#x27;two&#x27;){
+ $(&#x27;#voices&#x27;).outerHTML=&#x27;&lt;div class=&quot;pair rv&quot; style=&quot;--i:4&quot; role=&quot;radiogroup&quot; aria-label=&quot;Reciters&quot; id=&quot;voices&quot;&gt;&#x27;+V.map((v,i)=&gt;`&lt;button class=&quot;vc&quot; role=&quot;radio&quot; data-v=&quot;${i}&quot; data-g=&quot;${v[5]}&quot; aria-checked=&quot;false&quot;&gt;&lt;span class=&quot;gk&quot;&gt;&lt;i&gt;&lt;/i&gt;${v[5]===&#x27;f&#x27;?&#x27;WOMAN · &lt;span lang=&quot;ar&quot;&gt;نسائي&lt;/span&gt;&#x27;:&#x27;MAN · &lt;span lang=&quot;ar&quot;&gt;رجالي&lt;/span&gt;&#x27;}&lt;/span&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;${v[0]}&lt;/span&gt;&lt;b&gt;${v[1]}&lt;/b&gt;&lt;small&gt;${v[3]} · “${v[2]}”&lt;/small&gt;&lt;span class=&quot;pl&quot;&gt;${play_ic}&lt;/span&gt;&lt;/button&gt;`).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;p class=&quot;pairnote rv&quot; style=&quot;--i:5&quot;&gt;Every poem is recorded in both voices.&lt;/p&gt;&#x27;;
+}else if(VAR===&#x27;many&#x27;){
+ const grp=(g,label,ar)=&gt;`&lt;div class=&quot;vg&quot; data-g=&quot;${g}&quot;&gt;&lt;span class=&quot;gk&quot;&gt;&lt;i&gt;&lt;/i&gt;${label} · &lt;span lang=&quot;ar&quot;&gt;${ar}&lt;/span&gt;&lt;em&gt;${V.filter(v=&gt;v[5]===g).length} VOICES&lt;/em&gt;&lt;/span&gt;&lt;div class=&quot;row3&quot;&gt;`+V.map((v,i)=&gt;v[5]!==g?&#x27;&#x27;:`&lt;button class=&quot;vm&quot; role=&quot;radio&quot; data-v=&quot;${i}&quot; aria-checked=&quot;false&quot;&gt;&lt;span class=&quot;disc&quot; lang=&quot;ar&quot;&gt;${v[0]}&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;&lt;b&gt;${v[1]}&lt;/b&gt;&lt;small&gt;${v[3]}&lt;/small&gt;${v[6]?&#x27;&lt;span class=&quot;rec&quot;&gt;RECORDED&lt;/span&gt;&#x27;:&#x27;&#x27;}&lt;/span&gt;&lt;/button&gt;`).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+ $(&#x27;#voices&#x27;).outerHTML=&#x27;&lt;div class=&quot;vgroups rv&quot; style=&quot;--i:4&quot; role=&quot;radiogroup&quot; aria-label=&quot;Reciters&quot; id=&quot;voices&quot;&gt;&#x27;+grp(&#x27;f&#x27;,&#x27;WOMEN&#x27;,&#x27;نساء&#x27;)+grp(&#x27;m&#x27;,&#x27;MEN&#x27;,&#x27;رجال&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+}else $(&#x27;#voices&#x27;).innerHTML=V.map((v,i)=&gt;`&lt;button class=&quot;vm&quot; role=&quot;radio&quot; data-v=&quot;${i}&quot; aria-checked=&quot;${i===0}&quot;&gt;&lt;span class=&quot;disc&quot; lang=&quot;ar&quot;&gt;${v[0]}&lt;/span&gt;&lt;b&gt;${v[1]}&lt;/b&gt;&lt;small&gt;${v[3]}&lt;/small&gt;&lt;/button&gt;`).join(&#x27;&#x27;)+&#x27;&lt;button class=&quot;vm more&quot;&gt;&lt;span class=&quot;disc&quot;&gt;+10&lt;/span&gt;&lt;b&gt;All 16&lt;/b&gt;&lt;small&gt;voices&lt;/small&gt;&lt;/button&gt;&#x27;;
+const VDEF=Math.max(0,V.findIndex(v=&gt;v[1]===&#x27;Azzam&#x27;));
+
+/* pages */
+const T={night:[&#x27;Night&#x27;,&#x27;ليل&#x27;,&#x27;#0A0A0D&#x27;,&#x27;#F2EEE6&#x27;,&#x27;#D4B36A&#x27;],parchment:[&#x27;Parchment&#x27;,&#x27;رَقّ&#x27;,&#x27;#EFE6D2&#x27;,&#x27;#2A2216&#x27;,&#x27;#6E4F14&#x27;],indigo:[&#x27;Indigo&#x27;,&#x27;نيل&#x27;,&#x27;#141A33&#x27;,&#x27;#EDE3CF&#x27;,&#x27;#E8CC8A&#x27;]};
+$(&#x27;#swatches&#x27;).innerHTML=Object.entries(T).map(([k,t])=&gt;`&lt;button class=&quot;sw&quot; role=&quot;radio&quot; data-t=&quot;${k}&quot; aria-checked=&quot;${k===&#x27;night&#x27;}&quot;&gt;&lt;span class=&quot;pg&quot; style=&quot;background:${t[2]};color:${t[3]}&quot;&gt;&lt;span class=&quot;chk&quot;&gt;&lt;svg width=&quot;10&quot; height=&quot;10&quot; viewBox=&quot;0 0 10 10&quot; fill=&quot;none&quot; stroke=&quot;${t[2]}&quot; stroke-width=&quot;1.8&quot;&gt;&lt;path d=&quot;m2 5 2 2 4-4&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span class=&quot;ruq&quot; lang=&quot;ar&quot; style=&quot;color:${t[4]}&quot;&gt;قفا نبك&lt;/span&gt;&lt;span class=&quot;ln&quot; lang=&quot;ar&quot;&gt;قِفا نَبكِ مِن ذِكرى&lt;br&gt;حَبيبٍ وَمَنزِلِ&lt;/span&gt;&lt;span class=&quot;en&quot;&gt;Stop, let us weep for a beloved and a dwelling&lt;/span&gt;&lt;span class=&quot;mk&quot; style=&quot;color:${t[4]}&quot;&gt;${mark(1.6)}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;sw-n&quot;&gt;&lt;b&gt;${t[0]}&lt;/b&gt;&lt;span lang=&quot;ar&quot;&gt;${t[1]}&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;`).join(&#x27;&#x27;);
+$$(&#x27;.sw .mk&#x27;).forEach(m=&gt;{const c=m.style.color;m.querySelectorAll(&#x27;.lit&#x27;).forEach(p=&gt;{p.style.strokeDashoffset=0;p.style.stroke=c});m.querySelector(&#x27;.dot&#x27;).style.fill=c;m.querySelectorAll(&#x27;.base&#x27;).forEach(b=&gt;b.remove())});
+
+/* ---------- navigation ---------- */
+function rings(){$$(&#x27;#pm .r&#x27;).forEach((g,i)=&gt;g.classList.toggle(&#x27;on&#x27;,S.max&gt;i+1));$(&#x27;#pm .dot&#x27;).style.fill=S.step&gt;=8?&#x27;var(--acc)&#x27;:&#x27;&#x27;}
+function go(n){
+ if(n===S.step)return; S.step=n;S.max=Math.max(S.max,n);S.tok++;
+ ph.dataset.step=n;
+ $$(&#x27;.scr&#x27;).forEach(s=&gt;s.classList.toggle(&#x27;on&#x27;,+s.dataset.s===n));
+ if(n===0)$(&#x27;.s0&#x27;).classList.remove(&#x27;leaving&#x27;);
+ $(&#x27;#skip&#x27;).textContent=n&gt;=5&amp;&amp;n&lt;=7?&#x27;Skip the tour&#x27;:&#x27;Skip&#x27;;
+ rings();summary();
+ if(n===5)loop(n,tour1);if(n===6)loop(n,tour2);if(n===7)loop(n,tour3);
+ if(n===3&amp;&amp;!DEMO)setTimeout(()=&gt;S.step===3&amp;&amp;play(),700);
+ if(DEMO)loop(n,DEMOS[n]||(async()=&gt;wait(9e9)));
+}
+function restart(sel){const e=$(sel);e.classList.remove(&#x27;on&#x27;,&#x27;ff&#x27;);void e.offsetWidth;e.classList.add(&#x27;on&#x27;)}
+function next(){const n=S.step;go(n&gt;=7?8:n+1)}
+async function loop(n,fn){const t=S.tok;while(S.step===n&amp;&amp;S.tok===t){await fn(()=&gt;S.step===n&amp;&amp;S.tok===t);await wait(30)}}
+$(&#x27;#back&#x27;).onclick=()=&gt;go(Math.max(0,S.step-1));
+$(&#x27;#skip&#x27;).onclick=()=&gt;go(S.step&gt;=5?8:S.step+1);
+$$(&#x27;.nx&#x27;).forEach(b=&gt;b.onclick=next);
+$(&#x27;.s0&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{if(!e.target.closest(&#x27;.cta&#x27;))$(&#x27;.s0&#x27;).classList.add(&#x27;ff&#x27;)});
+$(&#x27;#comein&#x27;).onclick=async()=&gt;{const s=$(&#x27;.s0&#x27;);s.classList.add(&#x27;ff&#x27;,&#x27;leaving&#x27;);await wait(440);go(1);setTimeout(()=&gt;!DEMO&amp;&amp;$(&#x27;#name&#x27;).focus(),400)};
+$(&#x27;#readnow&#x27;).onclick=()=&gt;go(9);
+const openSI=on=&gt;ph.classList.toggle(&#x27;signin&#x27;,on);
+$(&#x27;#signinlink&#x27;).onclick=e=&gt;{e.stopPropagation();$(&#x27;.s0&#x27;).classList.add(&#x27;ff&#x27;);openSI(true)};
+$(&#x27;#sinot&#x27;).onclick=()=&gt;openSI(false);$(&#x27;#siscrim&#x27;).onclick=()=&gt;openSI(false);
+$(&#x27;#replay&#x27;).onclick=()=&gt;{S.max=0;go(0);restart(&#x27;.s0&#x27;)};
+$$(&#x27;.sum button&#x27;).forEach(b=&gt;b.onclick=()=&gt;go(+b.dataset.go));
+
+/* ---------- name ---------- */
+const AR={nour:&#x27;نور&#x27;,noor:&#x27;نور&#x27;,layla:&#x27;ليلى&#x27;,leila:&#x27;ليلى&#x27;,laila:&#x27;ليلى&#x27;,sara:&#x27;سارة&#x27;,sarah:&#x27;سارة&#x27;,omar:&#x27;عمر&#x27;,umar:&#x27;عمر&#x27;,adam:&#x27;آدم&#x27;,yusuf:&#x27;يوسف&#x27;,yousef:&#x27;يوسف&#x27;,youssef:&#x27;يوسف&#x27;,maryam:&#x27;مريم&#x27;,mariam:&#x27;مريم&#x27;,ali:&#x27;علي&#x27;,sami:&#x27;سامي&#x27;,maya:&#x27;مايا&#x27;,rami:&#x27;رامي&#x27;,amira:&#x27;أميرة&#x27;,karim:&#x27;كريم&#x27;,kareem:&#x27;كريم&#x27;,zayn:&#x27;زين&#x27;,zain:&#x27;زين&#x27;,salma:&#x27;سلمى&#x27;,khalid:&#x27;خالد&#x27;,huda:&#x27;هدى&#x27;,rania:&#x27;رانيا&#x27;,tariq:&#x27;طارق&#x27;,nadia:&#x27;نادية&#x27;,fatima:&#x27;فاطمة&#x27;,ahmed:&#x27;أحمد&#x27;,ahmad:&#x27;أحمد&#x27;,hassan:&#x27;حسن&#x27;,lina:&#x27;لينا&#x27;,dina:&#x27;دينا&#x27;,hana:&#x27;هناء&#x27;,yasmin:&#x27;ياسمين&#x27;,jamal:&#x27;جمال&#x27;};
+const first=()=&gt;{const f=S.name.trim().split(/\s+/)[0]||&#x27;&#x27;;return f?f[0].toUpperCase()+f.slice(1):&#x27;&#x27;};
+function setName(v){
+ S.name=v;const f=first(),ar=AR[f.toLowerCase()];
+ $(&#x27;#arsug&#x27;).classList.toggle(&#x27;show&#x27;,!!ar);if(ar)$(&#x27;#arname&#x27;).textContent=ar;
+ $(&#x27;#archip&#x27;).setAttribute(&#x27;aria-pressed&#x27;,S.useAr);
+ const ga=f&amp;&amp;ar&amp;&amp;S.useAr?&#x27;مساء الخير يا &#x27;+ar:&#x27;مساء الخير&#x27;,ge=f?`Good evening, ${f}.`:&#x27;Good evening.&#x27;;
+ const A=$(&#x27;#gar&#x27;),E=$(&#x27;#gen&#x27;);
+ if(A.textContent!==ga){A.textContent=ga;bump(A)} if(E.textContent!==ge){E.textContent=ge;bump(E)}
+ const c=$(&#x27;#caret&#x27;);if(c){const m=document.createElement(&#x27;canvas&#x27;).getContext(&#x27;2d&#x27;);m.font=&quot;500 36px &#x27;Cormorant Garamond&#x27;&quot;;c.style.left=Math.min(330,m.measureText(v).width+2)+&#x27;px&#x27;}
+ summary();
+}
+function bump(e){e.classList.remove(&#x27;bump&#x27;);void e.offsetWidth;e.classList.add(&#x27;bump&#x27;)}
+$(&#x27;#name&#x27;).addEventListener(&#x27;input&#x27;,e=&gt;setName(e.target.value));
+$(&#x27;#name&#x27;).addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.key===&#x27;Enter&#x27;)next()});
+$(&#x27;#archip&#x27;).onclick=()=&gt;{S.useAr=!S.useAr;setName(S.name)};
+
+/* ---------- reading lens ---------- */
+const LD=[&#x27;The poem as it was written. For fluent readers.&#x27;,&#x27;English under every line. Most people read this way.&#x27;,&#x27;How it sounds in Latin letters, then what it means.&#x27;];
+function setLens(i){S.lens=i;ph.dataset.lens=i;$$(&#x27;.lens [role=radio]&#x27;).forEach(b=&gt;b.setAttribute(&#x27;aria-checked&#x27;,+b.dataset.l===i));$(&#x27;#lensdesc&#x27;).textContent=LD[i-1];bump($(&#x27;#lensdesc&#x27;));summary()}
+$$(&#x27;.lens [role=radio]&#x27;).forEach(b=&gt;b.onclick=()=&gt;setLens(+b.dataset.l));
+$(&#x27;.lens&#x27;).addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.key===&#x27;ArrowRight&#x27;)setLens(Math.min(3,S.lens+1));if(e.key===&#x27;ArrowLeft&#x27;)setLens(Math.max(1,S.lens-1))});
+function setVowels(on){S.vowels=on;ph.dataset.vowels=on?1:0;$(&#x27;#vowels&#x27;).setAttribute(&#x27;aria-checked&#x27;,on)}
+$(&#x27;#vowels&#x27;).onclick=()=&gt;setVowels(!S.vowels);
+
+/* ---------- reciter ---------- */
+async function play(){
+ const t=++S.ptok,w=$$(&#x27;#kv .w&#x27;),pace=V[S.voice][4];
+ w.forEach(x=&gt;x.classList.remove(&#x27;lit&#x27;,&#x27;now&#x27;));ph.classList.add(&#x27;playing&#x27;);
+ for(const x of w){if(t!==S.ptok)return;$$(&#x27;#kv .now&#x27;).forEach(y=&gt;{y.classList.remove(&#x27;now&#x27;);y.classList.add(&#x27;lit&#x27;)});x.classList.add(&#x27;now&#x27;);await wait(pace)}
+ if(t!==S.ptok)return;$$(&#x27;#kv .now&#x27;).forEach(y=&gt;{y.classList.remove(&#x27;now&#x27;);y.classList.add(&#x27;lit&#x27;)});ph.classList.remove(&#x27;playing&#x27;);
+ await wait(900);if(t===S.ptok)w.forEach(x=&gt;x.classList.remove(&#x27;lit&#x27;));
+}
+function stop(){S.ptok++;ph.classList.remove(&#x27;playing&#x27;);$$(&#x27;#kv .w&#x27;).forEach(x=&gt;x.classList.remove(&#x27;lit&#x27;,&#x27;now&#x27;))}
+function showVoice(i,now){S.voice=i;ph.dataset.g=V[i][5];$$(&#x27;[data-v]&#x27;).forEach(b=&gt;b.setAttribute(&#x27;aria-checked&#x27;,+b.dataset.v===i));const v=V[i];$(&#x27;#vname&#x27;).innerHTML=`&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;${v[0]}&lt;/span&gt;&lt;i&gt;${v[1]} · “${v[2]}”&lt;/i&gt;&lt;small&gt;${DESC(i).toUpperCase()} · ${now?&#x27;NOW READING&#x27;:&#x27;TAP TO HEAR&#x27;}&lt;/small&gt;`;summary()}
+async function setVoice(i){
+ const n=$(&#x27;#vname&#x27;);n.classList.add(&#x27;swap&#x27;);stop();await wait(180);
+ showVoice(i,true);n.classList.remove(&#x27;swap&#x27;);
+ return play();
+}
+showVoice(VDEF,false);
+$$(&#x27;[data-v]&#x27;).forEach(b=&gt;b.onclick=()=&gt;setVoice(+b.dataset.v));
+$(&#x27;#vring&#x27;).onclick=()=&gt;ph.classList.contains(&#x27;playing&#x27;)?stop():play();
+
+/* ---------- page ---------- */
+function setTheme(t,el){
+ if(S.theme===t)return;
+ const apply=()=&gt;{S.theme=t;ph.dataset.theme=t;$$(&#x27;.sw&#x27;).forEach(s=&gt;s.setAttribute(&#x27;aria-checked&#x27;,s.dataset.t===t));summary()};
+ if(document.startViewTransition&amp;&amp;!RM&amp;&amp;el){const r=el.getBoundingClientRect();H.style.setProperty(&#x27;--rx&#x27;,r.left+r.width/2+&#x27;px&#x27;);H.style.setProperty(&#x27;--ry&#x27;,r.top+r.height/3+&#x27;px&#x27;);document.startViewTransition(apply)}else apply();
+}
+$$(&#x27;.sw&#x27;).forEach(b=&gt;b.onclick=()=&gt;setTheme(b.dataset.t,b));
+$(&#x27;#auto&#x27;).onclick=e=&gt;{const on=e.currentTarget.getAttribute(&#x27;aria-checked&#x27;)!==&#x27;true&#x27;;e.currentTarget.setAttribute(&#x27;aria-checked&#x27;,on);if(on)setTheme(new Date().getHours()&gt;=18||new Date().getHours()&lt;6?&#x27;night&#x27;:&#x27;parchment&#x27;,$(&#x27;.sw[data-t=night]&#x27;))};
+
+/* ---------- threshold summary ---------- */
+function summary(){
+ const f=first(),ar=AR[f.toLowerCase()];
+ $(&#x27;#sm1&#x27;).innerHTML=f?`${f}${ar&amp;&amp;S.useAr?` &lt;span lang=&quot;ar&quot;&gt;${ar}&lt;/span&gt;`:&#x27;&#x27;}`:&#x27;&lt;span style=&quot;color:var(--muted)&quot;&gt;Not set&lt;/span&gt;&#x27;;
+ $(&#x27;#sm2&#x27;).textContent=[&#x27;Arabic only&#x27;,&#x27;With English&#x27;,&#x27;With sounds&#x27;][S.lens-1];
+ $(&#x27;#sm3&#x27;).innerHTML=`${V[S.voice][1]} &lt;span lang=&quot;ar&quot;&gt;${V[S.voice][0]}&lt;/span&gt;`;
+ $(&#x27;#sm4&#x27;).innerHTML=`${T[S.theme][0]} &lt;span lang=&quot;ar&quot;&gt;${T[S.theme][1]}&lt;/span&gt;`;
+ $(&#x27;#thar&#x27;).textContent=f&amp;&amp;ar&amp;&amp;S.useAr?&#x27;أهلاً يا &#x27;+ar:&#x27;أهلاً بك&#x27;;
+ $(&#x27;#then&#x27;).textContent=f?`Welcome, ${f}.`:&#x27;Welcome.&#x27;;
+ $(&#x27;#tgreet&#x27;).textContent=f?`Good evening, ${f}.`:&#x27;Good evening.&#x27;;
+}
+
+/* ---------- tours: the arch plays the feature while its row lights ---------- */
+function rowOn(sel,i){$$(sel+&#x27; .tr&#x27;).forEach((r,j)=&gt;r.classList.toggle(&#x27;on&#x27;,j===i))}
+function scene(a,i){$$(a+&#x27; .scene&#x27;).forEach(s=&gt;s.classList.toggle(&#x27;on&#x27;,+s.dataset.sc===i))}
+function pane(i){$$(&#x27;#t1 .gp&#x27;).forEach(p=&gt;p.classList.toggle(&#x27;on&#x27;,+p.dataset.p===i));$$(&#x27;#gtabs span&#x27;).forEach((t,j)=&gt;t.classList.toggle(&#x27;on&#x27;,j===i))}
+if(TOURS.includes(&#x27;understand&#x27;)){
+ ph.classList.add(&#x27;understand&#x27;);
+ $(&#x27;#t1 .gloss&#x27;).insertAdjacentHTML(&#x27;beforeend&#x27;,&#x27;&lt;div class=&quot;gp&quot; data-p=&quot;1&quot;&gt;&lt;span class=&quot;gk2&quot;&gt;INSIGHTS · &lt;span lang=&quot;ar&quot;&gt;إضاءات&lt;/span&gt;&lt;/span&gt;&lt;p&gt;Weeping at the abandoned camp was an old convention. Majnun makes it an obsession: he kisses the walls, not for the stones but for Layla.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;gp&quot; data-p=&quot;2&quot;&gt;&lt;span class=&quot;gk2&quot;&gt;THE POET · &lt;span lang=&quot;ar&quot;&gt;الشاعر&lt;/span&gt;&lt;/span&gt;&lt;div class=&quot;pn&quot;&gt;&lt;b&gt;Qays ibn al-Mulawwah&lt;/b&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot;&gt;قيس بن الملوّح&lt;/span&gt;&lt;/div&gt;&lt;p&gt;Called Majnun, “possessed”, for his love of Layla. Najd, 7th century. 9 poems in the Diwan.&lt;/p&gt;&lt;/div&gt;&#x27;);
+ const r=$$(&#x27;.s5 .tr&#x27;)[2];r.querySelector(&#x27;b&#x27;).innerHTML=&#x27;Understand &lt;span lang=&quot;ar&quot;&gt;افهم&lt;/span&gt;&#x27;;r.querySelector(&#x27;small&#x27;).textContent=&#x27;The word, the poem, the poet: go as deep as you like.&#x27;;
+ $(&#x27;.s5 .tt .h1&#x27;).textContent=&#x27;Hear it, read it, understand it.&#x27;;
+}
+async function tour1(ok){
+ const a=$(&#x27;#t1&#x27;),w=$$(&#x27;#t1 .w&#x27;);a.classList.remove(&#x27;read&#x27;,&#x27;glossing&#x27;);w.forEach(x=&gt;x.className=&#x27;w&#x27;);rowOn(&#x27;.s5&#x27;,0);await wait(500);
+ await tap($(&#x27;#lpill&#x27;));
+ for(const x of w){if(!ok())return;$$(&#x27;#t1 .now&#x27;).forEach(y=&gt;y.className=&#x27;w lit&#x27;);x.classList.add(&#x27;now&#x27;);await wait(330)}
+ $$(&#x27;#t1 .now&#x27;).forEach(y=&gt;y.className=&#x27;w lit&#x27;);await wait(300);if(!ok())return;
+ rowOn(&#x27;.s5&#x27;,1);a.classList.add(&#x27;read&#x27;);await wait(2000);if(!ok())return;
+ rowOn(&#x27;.s5&#x27;,2);w.forEach(x=&gt;x.className=&#x27;w&#x27;);pane(0);await tap($(&#x27;#gw&#x27;));$(&#x27;#gw&#x27;).classList.add(&#x27;tap&#x27;);a.classList.add(&#x27;glossing&#x27;);
+ if(TOURS.includes(&#x27;understand&#x27;)){await wait(2600);if(!ok())return;pane(1);await wait(3000);if(!ok())return;pane(2);await wait(3000)}else await wait(3400);
+ a.classList.remove(&#x27;glossing&#x27;);$(&#x27;#gw&#x27;).classList.remove(&#x27;tap&#x27;);await wait(500);
+}
+async function tour2(ok){
+ const a=$(&#x27;#t2&#x27;),n=$$(&#x27;#t2 .node&#x27;);a.classList.remove(&#x27;fan&#x27;);
+ rowOn(&#x27;.s6&#x27;,0);scene(&#x27;#t2&#x27;,0);await wait(3000);if(!ok())return;
+ rowOn(&#x27;.s6&#x27;,1);scene(&#x27;#t2&#x27;,1);n.forEach(x=&gt;x.classList.remove(&#x27;on&#x27;));$(&#x27;#jbar&#x27;).style.width=&#x27;0&#x27;;
+ for(let i=0;i&lt;3;i++){await wait(650);if(!ok())return;n[i].classList.add(&#x27;on&#x27;);$(&#x27;#jbar&#x27;).style.width=(i+1)/7*100+&#x27;%&#x27;;$(&#x27;#jcnt&#x27;).textContent=`HEAVEN ${i+1} OF 7`}
+ await wait(1100);if(!ok())return;
+ rowOn(&#x27;.s6&#x27;,2);scene(&#x27;#t2&#x27;,2);await wait(450);a.classList.add(&#x27;fan&#x27;);await wait(2600);
+}
+if(TOURS.includes(&#x27;app&#x27;))$(&#x27;#t3&#x27;).innerHTML=$(&#x27;#t3app&#x27;).innerHTML;
+/* O.7c keeps O.7&#x27;s scenes and swaps in only the app&#x27;s tab bar and resume strip */
+if(TOURS.includes(&#x27;appnav&#x27;)){const t=$(&#x27;#t3app&#x27;).content;$(&#x27;#tabs&#x27;).replaceWith(t.querySelector(&#x27;.appnav&#x27;).cloneNode(true));$(&#x27;#cs&#x27;).replaceWith(t.querySelector(&#x27;.cs-app&#x27;).cloneNode(true))}
+async function tour3(ok){
+ const tb=$$(&#x27;#tabs span&#x27;);const tab=i=&gt;tb.forEach((t,j)=&gt;t.classList.toggle(&#x27;on&#x27;,j===i));
+ rowOn(&#x27;.s7&#x27;,0);scene(&#x27;#t3&#x27;,0);tab(1);await wait(3000);if(!ok())return;
+ rowOn(&#x27;.s7&#x27;,1);scene(&#x27;#t3&#x27;,1);tab(2);$(&#x27;#kpnew&#x27;).classList.remove(&#x27;in&#x27;);await wait(600);$(&#x27;#kpnew&#x27;).classList.add(&#x27;in&#x27;);await wait(2400);if(!ok())return;
+ rowOn(&#x27;.s7&#x27;,2);scene(&#x27;#t3&#x27;,2);tab(0);$(&#x27;#cs&#x27;).classList.remove(&#x27;in&#x27;);await wait(700);$(&#x27;#cs&#x27;).classList.add(&#x27;in&#x27;);await wait(2600);
+}
+/* swipe between tour screens */
+$$(&#x27;.ts .arch&#x27;).forEach(a=&gt;{let x0=null;a.addEventListener(&#x27;pointerdown&#x27;,e=&gt;x0=e.clientX);a.addEventListener(&#x27;pointerup&#x27;,e=&gt;{if(x0===null)return;const d=e.clientX-x0;x0=null;if(d&lt;-40)next();if(d&gt;40&amp;&amp;S.step&gt;5)go(S.step-1)})});
+
+/* ---------- demo mode: each frame plays its own step ---------- */
+async function tap(el){
+ if(!el)return;const f=$(&#x27;#finger&#x27;),r=el.getBoundingClientRect(),p=ph.getBoundingClientRect();
+ f.style.left=(r.left-p.left+r.width/2)+&#x27;px&#x27;;f.style.top=(r.top-p.top+r.height/2)+&#x27;px&#x27;;
+ f.classList.remove(&#x27;go&#x27;);void f.offsetWidth;f.classList.add(&#x27;go&#x27;);el.classList.add(&#x27;pressed&#x27;);await wait(200);el.classList.remove(&#x27;pressed&#x27;);await wait(120);
+}
+async function typeName(s){const i=$(&#x27;#name&#x27;);i.value=&#x27;&#x27;;setName(&#x27;&#x27;);for(const c of s){i.value+=c;setName(i.value);await wait(160)}}
+const DEMOS={
+ 0:async ok=&gt;{restart(&#x27;.s0&#x27;);openSI(false);await wait(5600);if(!ok())return;if(TOURS.includes(&#x27;signin&#x27;)){await tap($(&#x27;#signinlink&#x27;));openSI(true);await wait(3600);if(!ok())return;await tap($(&#x27;#sinot&#x27;));openSI(false);await wait(900)}else{await tap($(&#x27;#comein&#x27;));await wait(1400)}},
+ 1:async ok=&gt;{await typeName(&#x27;&#x27;);await wait(900);await typeName(&#x27;Nour&#x27;);await wait(2200);if(!ok())return;await tap($(&#x27;#archip&#x27;));S.useAr=false;setName(&#x27;Nour&#x27;);await wait(1600);await tap($(&#x27;#archip&#x27;));S.useAr=true;setName(&#x27;Nour&#x27;);await wait(1800)},
+ 2:async ok=&gt;{const b=$$(&#x27;.lens button&#x27;);setLens(2);await wait(1800);await tap(b[2]);setLens(3);await wait(2200);if(!ok())return;await tap(b[0]);setLens(1);await wait(1900);await tap($(&#x27;#vowels&#x27;));setVowels(false);await wait(1900);if(!ok())return;await tap($(&#x27;#vowels&#x27;));setVowels(true);await wait(900);await tap(b[1]);setLens(2);await wait(1400)},
+ 3:async ok=&gt;{for(const i of (VAR===&#x27;two&#x27;||VAR===&#x27;shape&#x27;||VAR===&#x27;portrait&#x27;||VAR===&#x27;portraitg&#x27;?[0,1]:VAR===&#x27;many&#x27;?[0,3,1,4]:[0,1,2])){if(!ok())return;await tap($(`[data-v=&quot;${i}&quot;]`));await setVoice(i);await wait(500)}},
+ 4:async ok=&gt;{for(const t of [&#x27;parchment&#x27;,&#x27;indigo&#x27;,&#x27;night&#x27;]){if(!ok())return;const s=$(`.sw[data-t=${t}]`);await tap(s);setTheme(t,s);await wait(2300)}},
+ 8:async ok=&gt;{restart(&#x27;.s8&#x27;);await wait(3400);if(!ok())return;await tap($(&#x27;#readnow&#x27;));go(9)},
+ 9:async ok=&gt;{await wait(3600);if(ok())go(8)}
+};
+if(DEMO){
+ if(START&gt;=2){$(&#x27;#name&#x27;).value=&#x27;Nour&#x27;;setName(&#x27;Nour&#x27;)}
+ S.max=START;go(START);
+}else go(0);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe><!--/P7--></div><div class="tx"><span class="k">P7 · Threshold</span><h2>The mark completes, then the arch opens</h2><p>O.8 itself, embedded: the exact animation. The moment a setup ends and reading begins. The mark that tracked progress (P1) turns its last eighth into place and its dot lands with a ripple; the greeting rises; the primary action opens the brand's arch into the first poem. It turns "done" into an arrival, with no confetti or score.</p>
    <div class="seq">
     <div><b>1 · SETTLE</b><span>The mark turns −22.5° → 0 and scales .9 → 1 as it fades up.</span><em>1000 ms · hero ease</em></div>
     <div><b>2 · LAND</b><span>The dot pops (0 → 1.5 → 1) at 550 ms.</span><em>500 ms</em></div>
@@ -139,7 +1033,7 @@ svg .base{fill:none;stroke:#2A2722}
  </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2000,"height":1484}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2000,"height":1624}}'>
 class Component extends DCLogic {
 renderVals() {
 return {};

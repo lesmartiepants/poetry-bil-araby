@@ -2185,6 +2185,15 @@
       "w": 390,
       "x": 2350,
       "y": 1300
+    },
+    "OBTourAroundFeelRow.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.7e · Tour 3 of 3 · O.7d with one row of feelings",
+      "w": 390,
+      "x": 2820,
+      "y": 1300
     }
   },
   "createdOnFiles": {
@@ -2368,7 +2377,8 @@
     "fl_OBReciterSix",
     "fl_OBTourGloss",
     "fl_OBTourAroundApp",
-    "fl_OBTourAroundKeep2"
+    "fl_OBTourAroundKeep2",
+    "fl_OBTourAroundFeelRow"
   ],
   "notes": {
     "frN14": {
@@ -4172,6 +4182,14 @@
       "w": 390,
       "x": 2350,
       "y": 2184
+    },
+    "fl_OBTourAroundFeelRow": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "O.7d with one change in the Explore scene: the feelings are the app's own chips (4.1's Find by feeling: English, then the Arabic in gold) in a single row that drifts slowly left on a loop, faded at both edges, instead of two wrapped rows. Reduced motion holds the row still. Everything else is O.7d.",
+      "w": 390,
+      "x": 2820,
+      "y": 2184
     }
   },
   "order": [
@@ -4421,7 +4439,8 @@
     "OBReciterSix.dc.html",
     "OBTourGloss.dc.html",
     "OBTourAroundApp.dc.html",
-    "OBTourAroundKeep2.dc.html"
+    "OBTourAroundKeep2.dc.html",
+    "OBTourAroundFeelRow.dc.html"
   ],
   "pages": [
     {

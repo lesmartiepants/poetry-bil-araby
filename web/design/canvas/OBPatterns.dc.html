@@ -548,6 +548,12 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .era b{font-weight:400;font-size:11px}
 .era small{font-size:8px;letter-spacing:.14em;opacity:.7;margin-top:2px}
 @keyframes slide{to{transform:translateX(-200px)}}
+/* O.7e: the app&#x27;s feeling chips (base.css .chip) in one row that drifts slowly left */
+.feels.row1{display:block;margin:14px 0 0;padding:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+.feels.row1 .ftrack{display:flex;width:max-content;padding-left:22px;animation:feeldrift 26s linear infinite}
+.feels.row1 .chip{flex:none;height:34px;padding:0 12px;margin-right:8px;border-radius:17px;border:1px solid var(--bord);background:var(--surf2);display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text3);white-space:nowrap}
+.feels.row1 .chip [lang=ar]{border:0;padding:0;height:auto;background:none;border-radius:0;font-family:Amiri,serif;font-size:15px;line-height:1;color:var(--acc)}
+@keyframes feeldrift{to{transform:translateX(-50%)}}
 .feels{margin:12px 22px 0;display:flex;flex-wrap:wrap;gap:6px}
 .feels span{height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--bord);display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)}
 .feels span [lang=ar]{font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-size:11px;color:var(--muted)}
@@ -1002,6 +1008,7 @@ async function tour2(ok){
 if(TOURS.includes(&#x27;app&#x27;))$(&#x27;#t3&#x27;).innerHTML=$(&#x27;#t3app&#x27;).innerHTML;
 /* O.7d: the first kept poem is already there; the second slides in, then its heart stamps */
 if(TOURS.includes(&#x27;keep2&#x27;)){const r=$$(&#x27;#t3 .dw .kp&#x27;);r[0].classList.remove(&#x27;new&#x27;);r[0].removeAttribute(&#x27;id&#x27;);r[0].querySelector(&#x27;svg&#x27;).classList.remove(&#x27;stamp&#x27;);r[0].querySelector(&#x27;small&#x27;).textContent=&#x27;ABU FIRAS&#x27;;r[1].classList.add(&#x27;new&#x27;);r[1].id=&#x27;kpnew&#x27;;r[1].querySelector(&#x27;svg&#x27;).classList.add(&#x27;stamp&#x27;);r[1].querySelector(&#x27;small&#x27;).textContent=&#x27;MAJNUN LAYLA&#x27;;ph.classList.add(&#x27;keep2&#x27;)}
+if(TOURS.includes(&#x27;feelrow&#x27;)){const F=[[&#x27;Nostalgia&#x27;,&#x27;حنين&#x27;],[&#x27;Amorous&#x27;,&#x27;غزل&#x27;],[&#x27;Contemplation&#x27;,&#x27;تأمّل&#x27;],[&#x27;Grief&#x27;,&#x27;رثاء&#x27;],[&#x27;Pride&#x27;,&#x27;فخر&#x27;],[&#x27;Wisdom&#x27;,&#x27;حكمة&#x27;],[&#x27;Praise&#x27;,&#x27;مدح&#x27;]];const one=F.map(f=&gt;`&lt;span class=&quot;chip&quot;&gt;${f[0]}&lt;span lang=&quot;ar&quot;&gt;${f[1]}&lt;/span&gt;&lt;/span&gt;`).join(&#x27;&#x27;);const fe=$(&#x27;#t3 .feels&#x27;);fe.classList.add(&#x27;row1&#x27;);fe.innerHTML=`&lt;div class=&quot;ftrack&quot;&gt;${one}${one.replace(/class=&quot;chip&quot;/g,&#x27;class=&quot;chip&quot; aria-hidden=&quot;true&quot;&#x27;)}&lt;/div&gt;`}
 /* O.7c keeps O.7&#x27;s scenes and swaps in only the app&#x27;s tab bar and resume strip */
 if(TOURS.includes(&#x27;appnav&#x27;)){const t=$(&#x27;#t3app&#x27;).content;$(&#x27;#tabs&#x27;).replaceWith(t.querySelector(&#x27;.appnav&#x27;).cloneNode(true));$(&#x27;#cs&#x27;).replaceWith(t.querySelector(&#x27;.cs-app&#x27;).cloneNode(true))}
 async function tour3(ok){

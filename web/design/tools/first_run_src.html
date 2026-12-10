@@ -33,6 +33,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .btn:active,.pressed{transform:scale(.965)}
 .link{display:block;text-align:center;padding:14px 0 0;font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
 
+
+/* onboarding headers: one Arabic word, large, on its own edge; the English question is the header */
+.arw{margin:0 0 2px;font-family:'Reem Kufi',sans-serif;font-weight:500;font-size:38px;line-height:1.15;color:var(--acc);text-align:right;padding:2px 0}
+.scr.on .arw{animation:write .8s var(--e) .05s both}
+.tt .arw{font-size:32px;margin-bottom:0}
+.arw+.h1{margin-top:0}
 /* ---------- top bar: back · mark progress · skip ---------- */
 .top{position:absolute;left:0;right:0;top:14px;height:44px;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:0 12px;transition:opacity .28s var(--e)}
 .ph[data-step="0"] .top,.ph[data-step="8"] .top,.ph[data-step="9"] .top{opacity:0;pointer-events:none}
@@ -452,7 +458,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 
 <!-- O.1 name -->
 <section class="scr s1" data-s="1" aria-label="Your name">
- <p class="k rv" style="--i:0;margin:0">Your name · <span lang="ar">اسمك</span></p>
+ <p class="arw" lang="ar">اسمك</p>
  <h1 class="h1 rv" style="--i:1">What should the guide call you?</h1>
  <p class="sub rv" style="--i:2">Just a first name, if you like.</p>
  <div class="namefield rv" style="--i:3"><input id="name" autocomplete="given-name" placeholder="Your first name" aria-label="Your first name" maxlength="24"><span class="caret" id="caret"></span></div>
@@ -469,7 +475,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 
 <!-- O.2 reading lens -->
 <section class="scr s2" data-s="2" aria-label="How you read">
- <p class="k rv" style="--i:0;margin:0">How you read · <span lang="ar">كيف تقرأ</span></p>
+ <p class="arw" lang="ar">القراءة</p>
  <h1 class="h1 rv" style="--i:1">How would you like to read?</h1>
  <div class="stage rv" style="--i:2">
   <div class="hem"><div class="ar" lang="ar"><span class="vy">وَما حُبُّ الدِيارِ شَغَفنَ قَلبي</span><span class="vn">وما حب الديار شغفن قلبي</span></div><div class="ly ly-snd"><span>wa-mā ḥubbu d-diyāri shaghafna qalbī</span></div><div class="ly ly-en"><span>It is not love of the dwellings that took my heart,</span></div></div>
@@ -489,7 +495,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 
 <!-- O.3 reciter -->
 <section class="scr s3" data-s="3" aria-label="Your reciter">
- <p class="k rv" style="--i:0;margin:0">Your reciter · <span lang="ar">القارئ</span></p>
+ <p class="arw" lang="ar">القارئ</p>
  <h1 class="h1 rv" style="--i:1">Who should read to you?</h1>
  <button class="vring rv" style="--i:2" id="vring" aria-label="Play a sample">
   <svg viewBox="0 0 184 184" aria-hidden="true"><circle class="halo2" cx="92" cy="92" r="80"/><circle class="halo2 b" cx="92" cy="92" r="80"/><g class="spin"><rect class="st" x="27" y="27" width="130" height="130"/><g transform="rotate(45 92 92)"><rect class="st" x="27" y="27" width="130" height="130"/></g></g><g transform="rotate(22.5 92 92)"><rect class="st st2" x="40" y="40" width="104" height="104"/></g><g transform="rotate(67.5 92 92)"><rect class="st st2" x="40" y="40" width="104" height="104"/></g></svg>
@@ -508,7 +514,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 
 <!-- O.4 page -->
 <section class="scr s4" data-s="4" aria-label="Your page">
- <p class="k rv" style="--i:0;margin:0">Your page · <span lang="ar">الصفحة</span></p>
+ <p class="arw" lang="ar">الصفحة</p>
  <h1 class="h1 rv" style="--i:1">Choose your page.</h1>
  <p class="sub rv" style="--i:2">The colour of the paper you read on.</p>
  <div class="swatches rv" style="--i:3" role="radiogroup" aria-label="Page colour" id="swatches"></div>
@@ -530,7 +536,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
   <div class="lpill" id="lpill"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5v9l7.5-4.5z"/></svg>LISTEN</div>
   <div class="gloss"><div class="gh"><span class="ar" lang="ar">شَغَفنَ</span><i>shaghafna</i></div><div class="root"><span lang="ar">ش</span><span lang="ar">غ</span><span lang="ar">ف</span>&nbsp;ROOT</div><p>Reached the <i>shaghāf</i>, the thin lining around the heart. Love that gets under it.</p></div>
  </div>
- <div class="tt"><p class="k rv" style="--i:1;margin:0">In every poem · <span lang="ar">في كل قصيدة</span></p><h2 class="h1 rv" style="--i:2">Hear it, read it, open any word.</h2></div>
+ <div class="tt"><p class="arw" lang="ar">القصيدة</p><h2 class="h1 rv" style="--i:2">Hear it, read it, open any word.</h2></div>
  <div class="trows rv" style="--i:3">
   <div class="tr"><span class="ic">__I_LISTEN__</span><div><b>Listen <span lang="ar">استمع</span></b><small>Your reciter reads aloud, word by word.</small></div></div>
   <div class="tr"><span class="ic">__I_READ__</span><div><b>Read <span lang="ar">اقرأ</span></b><small>Arabic, English and sounds, as you set them.</small></div></div>
@@ -554,7 +560,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
    <div class="cv c2">__COVERPAT__<span class="kufi" lang="ar">جميلة فحسب</span><b>Simply beautiful</b><small>15 POEMS</small></div>
   </div></div>
  </div>
- <div class="tt"><p class="k rv" style="--i:1;margin:0">Chosen for you · <span lang="ar">اختيار الدليل</span></p><h2 class="h1 rv" style="--i:2">The guide chooses with you.</h2></div>
+ <div class="tt"><p class="arw" lang="ar">مختارات</p><h2 class="h1 rv" style="--i:2">The guide chooses with you.</h2></div>
  <div class="trows rv" style="--i:3">
   <div class="tr"><span class="ic">__I_TONIGHT__</span><div><b>Tonight’s poem <span lang="ar">قصيدة الليلة</span></b><small>One a night, the same for everyone.</small></div></div>
   <div class="tr"><span class="ic">__I_JOURNEY__</span><div><b>Journeys <span lang="ar">رحلات</span></b><small>A path of poems, read one step at a time.</small></div></div>
@@ -585,7 +591,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
    <div class="cs" id="cs"><div class="t"><small>CONTINUE · LINE 3 OF 9</small><span class="ruq" lang="ar">أمرُّ على الديار</span></div><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--acc)" stroke-width="1.6"><path d="m6 3 5 5-5 5"/></svg><div class="bar"><i></i></div></div></div>
   <div class="tabs" id="tabs"><span>__T_JOURNEY__JOURNEY</span><span>__T_EXPLORE__EXPLORE</span><span>__T_LIB__LIBRARY</span><span>__T_YOU__YOU</span></div>
  </div>
- <div class="tt"><p class="k rv" style="--i:1;margin:0">Your way around · <span lang="ar">طريقك</span></p><h2 class="h1 rv" style="--i:2">Wander, keep, come back.</h2></div>
+ <div class="tt"><p class="arw" lang="ar">طريقك</p><h2 class="h1 rv" style="--i:2">Wander, keep, come back.</h2></div>
  <div class="trows rv" style="--i:3">
   <div class="tr"><span class="ic">__I_EXPLORE__</span><div><b>Explore <span lang="ar">استكشف</span></b><small>Browse by era, place and feeling.</small></div></div>
   <div class="tr"><span class="ic">__I_DIWAN__</span><div><b>Your diwan <span lang="ar">ديوانك</span></b><small>Everything you keep, follow and save.</small></div></div>

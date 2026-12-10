@@ -104,7 +104,7 @@ for _i, _n in enumerate(["OBReciterSix", "OBReciterMany", "OBReciterPortrait", "
     _byname[_n].update(x=_i * 470, y=1300)
 FRAMES.append(dict(name="OBTourAroundKeep2", step=7, tours="appnav keep2", x=2350, y=1300,
     title="O.7d · Tour 3 of 3 · keeping the second poem",
-    note="O.7 with one change in the Your diwan scene: Abu Firas is already kept at the top; the second row, Majnun Layla, slides in (no Kept tonight label) and then its heart stamps (500 ms after the row lands), as if you'd just kept it. Everything else is O.7."))
+    note="O.7 with one change in the Your diwan scene: Abu Firas is already kept at the top; both rows are on the list from the start; only the second, Majnun Layla, gets its heart: it stamps in, as if you'd just kept it. Everything else is O.7."))
 _byname["OBTourAroundApp"]["note"] = "O.7 with every part of the arch taken from the App flow, not only the tab bar and strip: 4.1's era cards with their regional patterns, Your diwan laid out as 8.6 (poet, count, poems), and 9.11's resume strip. Same timing and animation as O.7."
 
 PATTERNS = json.load(open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "src", "design-system", "patterns.json"), encoding="utf-8"))

@@ -108,6 +108,10 @@ FRAMES.append(dict(name="OBTourAroundKeep2", step=7, tours="appnav keep2", x=235
 FRAMES.append(dict(name="OBTourAroundFeelRow", step=7, tours="appnav keep2 feelrow", x=2820, y=1300,
     title="O.7e · Tour 3 of 3 · O.7d with one row of feelings",
     note="O.7d with one change in the Explore scene: the feelings are the app's own chips (4.1's Find by feeling: English, then the Arabic in gold) in a single row that drifts slowly left on a loop, faded at both edges, instead of two wrapped rows. Reduced motion holds the row still. Everything else is O.7d."))
+# O.7 takes O.7e: the second poem's heart only, and one drifting row of feelings
+FRAMES[:] = [f for f in FRAMES if f["name"] != "OBTourAroundFeelRow"]
+_byname["OBTourAround"].update(tours="appnav keep2 feelrow", note="The tab bar inside the arch lights with each row. Explore: eras slide by, and the feelings drift past below in one row of the app's chips. Your diwan: Abu Firas and Majnun Layla are listed and Majnun Layla's heart stamps, as if just kept. Continue: the resume strip rises on Journey at line 3 of 9. The tab bar and resume strip are the app's own (9.11), lifted from the App flow at build time. Continue → O.8.")
+_byname["OBPrototype"]["tours"] = "understand appnav patterns keep2 feelrow"
 _byname["OBTourAroundApp"]["note"] = "O.7 with every part of the arch taken from the App flow, not only the tab bar and strip: 4.1's era cards with their regional patterns, Your diwan laid out as 8.6 (poet, count, poems), and 9.11's resume strip. Same timing and animation as O.7."
 
 PATTERNS = json.load(open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "src", "design-system", "patterns.json"), encoding="utf-8"))
@@ -129,7 +133,7 @@ def tile_svg(name, tone, uid, scale=0.7):
             f'<rect width="100%" height="100%" fill="{ground}"/><g transform="scale({scale})"><rect width="{pct}" height="{pct}" fill="url(#{uid}p0)"/></g>'
             f'<rect width="100%" height="100%" fill="url(#{uid}s)"/></svg>')
 
-REMOVED = ["OBTourChosenPatterns", "OBTourAroundAppNav", "OBReciterPair", "OBReciterShape", "OBReciterPortraitG", "OBTourUnderstand"]
+REMOVED = ["OBTourAroundFeelRow", "OBTourChosenPatterns", "OBTourAroundAppNav", "OBReciterPair", "OBReciterShape", "OBReciterPortraitG", "OBTourUnderstand"]
 
 
 def elem(s, i):

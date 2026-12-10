@@ -2185,15 +2185,6 @@
       "w": 390,
       "x": 2350,
       "y": 1300
-    },
-    "OBTourAroundFeelRow.dc.html": {
-      "h": 844,
-      "page": "first-run",
-      "radius": 44,
-      "title": "O.7e · Tour 3 of 3 · O.7d with one row of feelings",
-      "w": 390,
-      "x": 2820,
-      "y": 1300
     }
   },
   "createdOnFiles": {
@@ -2377,8 +2368,7 @@
     "fl_OBReciterSix",
     "fl_OBTourGloss",
     "fl_OBTourAroundApp",
-    "fl_OBTourAroundKeep2",
-    "fl_OBTourAroundFeelRow"
+    "fl_OBTourAroundKeep2"
   ],
   "notes": {
     "frN14": {
@@ -4097,7 +4087,7 @@
     "fl_OBTourAround": {
       "fill": "gray",
       "page": "first-run",
-      "text": "The tab bar inside the arch lights with each row: Explore (eras slide by, feelings below), Your diwan (a poem is kept and the heart stamps), Continue (the resume strip rises on Journey at line 3 of 9). The tab bar and the resume strip are the app's own (its active tab opens into a gold pill with its label; 9.11's strip), lifted from the App flow at build time. Continue → O.8.",
+      "text": "The tab bar inside the arch lights with each row. Explore: eras slide by, and the feelings drift past below in one row of the app's chips. Your diwan: Abu Firas and Majnun Layla are listed and Majnun Layla's heart stamps, as if just kept. Continue: the resume strip rises on Journey at line 3 of 9. The tab bar and resume strip are the app's own (9.11), lifted from the App flow at build time. Continue → O.8.",
       "w": 390,
       "x": 3760,
       "y": 884
@@ -4181,14 +4171,6 @@
       "text": "O.7 with one change in the Your diwan scene: Abu Firas is already kept at the top; both rows are on the list from the start; only the second, Majnun Layla, gets its heart: it stamps in, as if you'd just kept it. Everything else is O.7.",
       "w": 390,
       "x": 2350,
-      "y": 2184
-    },
-    "fl_OBTourAroundFeelRow": {
-      "fill": "gray",
-      "page": "first-run",
-      "text": "O.7d with one change in the Explore scene: the feelings are the app's own chips (4.1's Find by feeling: English, then the Arabic in gold) in a single row that drifts slowly left on a loop, faded at both edges, instead of two wrapped rows. Reduced motion holds the row still. Everything else is O.7d.",
-      "w": 390,
-      "x": 2820,
       "y": 2184
     }
   },
@@ -4439,8 +4421,7 @@
     "OBReciterSix.dc.html",
     "OBTourGloss.dc.html",
     "OBTourAroundApp.dc.html",
-    "OBTourAroundKeep2.dc.html",
-    "OBTourAroundFeelRow.dc.html"
+    "OBTourAroundKeep2.dc.html"
   ],
   "pages": [
     {

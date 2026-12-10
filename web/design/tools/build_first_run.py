@@ -90,7 +90,8 @@ _s.update(title="O.0b · Arrival · Sign in opens the drawer",
           note="From: O.0, Been here before? Sign in. The app's sign-in sheet (6.2) rises over the arrival instead of leaving it: Continue with Apple, Continue with Google, Not now. Worded for a returning reader: أهلاً بعودتك · Welcome back. Signing in skips the setup and opens Tonight with the account's saved choices; Not now or the scrim closes it, back on Come in. The frame loops the arrival, the drawer, and the dismissal.")
 _a = _byname["OBTourAround"]
 _a.update(tours="appnav", note="The tab bar inside the arch lights with each row: Explore (eras slide by, feelings below), Your diwan (a poem is kept and the heart stamps), Continue (the resume strip rises on Journey at line 3 of 9). The tab bar and the resume strip are the app's own (its active tab opens into a gold pill with its label; 9.11's strip), lifted from the App flow at build time. Continue → O.8.")
-_byname["OBPrototype"]["tours"] = "understand appnav"
+_byname["OBPrototype"]["tours"] = "understand appnav patterns"
+_byname["OBTourChosen"].update(tours="patterns", note="Tonight's poem with its reason line; Your first seven lighting heaven by heaven on its path; three collections fanning out, each cover carrying a pattern-library tile drawn as the app's Pattern component draws cards: Women who wrote the canon in Star and cross (pomegranate), Gibran to Darwish in ten-point Mamluk stars (cobalt), Simply beautiful in Lacería, Alhambra (verdigris). Heading: Let the guide show you the way. Swipe or Next → O.7; swipe right → O.5. Skip the tour → O.8.")
 _main = ["OBArrival", "OBArrivalSignin", "OBName", "OBReading", "OBReciter", "OBPage", "OBTourPoem",
          "OBTourChosen", "OBTourAround", "OBThreshold", "OBPrototype"]
 for _i, _n in enumerate(_main):
@@ -98,8 +99,8 @@ for _i, _n in enumerate(_main):
 FRAMES.append(dict(name="OBTourChosenPatterns", step=6, tours="patterns", x=0, y=1300,
     title="O.6b · Tour 2 of 3 · collections in the pattern library's tiles",
     note="O.6 with only the collection covers changed: each now carries a real tile from the pattern library, drawn the way the app's Pattern component draws a card (0.7 scale, ground fading to 92% at the foot so the title reads). Women who wrote the canon: Star and cross, pomegranate. Gibran to Darwish: ten-point stars, Mamluk, cobalt. Simply beautiful: Lacería, Alhambra, verdigris."))
-for _i, _n in enumerate(["OBTourChosenPatterns", "OBReciterSix", "OBReciterMany", "OBReciterPortrait", "OBTourGloss", "OBTourAroundApp"]):
-    _byname.setdefault(_n, FRAMES[-1] if _n == "OBTourChosenPatterns" else None)
+FRAMES[:] = [f for f in FRAMES if f["name"] != "OBTourChosenPatterns"]
+for _i, _n in enumerate(["OBReciterSix", "OBReciterMany", "OBReciterPortrait", "OBTourGloss", "OBTourAroundApp"]):
     _byname[_n].update(x=_i * 470, y=1300)
 _byname["OBTourAroundApp"]["note"] = "O.7 with every part of the arch taken from the App flow, not only the tab bar and strip: 4.1's era cards with their regional patterns, Your diwan laid out as 8.6 (poet, count, poems), and 9.11's resume strip. Same timing and animation as O.7."
 
@@ -122,7 +123,7 @@ def tile_svg(name, tone, uid, scale=0.7):
             f'<rect width="100%" height="100%" fill="{ground}"/><g transform="scale({scale})"><rect width="{pct}" height="{pct}" fill="url(#{uid}p0)"/></g>'
             f'<rect width="100%" height="100%" fill="url(#{uid}s)"/></svg>')
 
-REMOVED = ["OBTourAroundAppNav", "OBReciterPair", "OBReciterShape", "OBReciterPortraitG", "OBTourUnderstand"]
+REMOVED = ["OBTourChosenPatterns", "OBTourAroundAppNav", "OBReciterPair", "OBReciterShape", "OBReciterPortraitG", "OBTourUnderstand"]
 
 
 def elem(s, i):

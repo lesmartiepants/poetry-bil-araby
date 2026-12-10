@@ -2129,7 +2129,7 @@
       "radius": 44,
       "title": "O.3c · Your reciter · later, with more voices",
       "w": 390,
-      "x": 940,
+      "x": 470,
       "y": 1300
     },
     "OBReciterPortrait.dc.html": {
@@ -2138,7 +2138,7 @@
       "radius": 44,
       "title": "O.3e · Your reciter · a portrait you hear, no gender shown",
       "w": 390,
-      "x": 1410,
+      "x": 940,
       "y": 1300
     },
     "OBArrivalSignin.dc.html": {
@@ -2156,7 +2156,7 @@
       "radius": 44,
       "title": "O.3a · Your reciter · six voices (the first exploration)",
       "w": 390,
-      "x": 470,
+      "x": 0,
       "y": 1300
     },
     "OBTourGloss.dc.html": {
@@ -2165,7 +2165,7 @@
       "radius": 44,
       "title": "O.5a · Tour 1 of 3 · with Gloss (the first version)",
       "w": 390,
-      "x": 1880,
+      "x": 1410,
       "y": 1300
     },
     "OBTourAroundApp.dc.html": {
@@ -2174,16 +2174,7 @@
       "radius": 44,
       "title": "O.7b · Tour 3 of 3 · the arch filled with the App flow's parts",
       "w": 390,
-      "x": 2350,
-      "y": 1300
-    },
-    "OBTourChosenPatterns.dc.html": {
-      "h": 844,
-      "page": "first-run",
-      "radius": 44,
-      "title": "O.6b · Tour 2 of 3 · collections in the pattern library's tiles",
-      "w": 390,
-      "x": 0,
+      "x": 1880,
       "y": 1300
     }
   },
@@ -2367,8 +2358,7 @@
     "fl_OBArrivalSignin",
     "fl_OBReciterSix",
     "fl_OBTourGloss",
-    "fl_OBTourAroundApp",
-    "fl_OBTourChosenPatterns"
+    "fl_OBTourAroundApp"
   ],
   "notes": {
     "frN14": {
@@ -4079,7 +4069,7 @@
     "fl_OBTourChosen": {
       "fill": "gray",
       "page": "first-run",
-      "text": "Tonight's poem with its reason line; Your first seven lighting heaven by heaven on its path; three collections fanning out in their era colours. Heading: Let the guide show you the way. Swipe or Next → O.7; swipe right → O.5. Skip the tour → O.8.",
+      "text": "Tonight's poem with its reason line; Your first seven lighting heaven by heaven on its path; three collections fanning out, each cover carrying a pattern-library tile drawn as the app's Pattern component draws cards: Women who wrote the canon in Star and cross (pomegranate), Gibran to Darwish in ten-point Mamluk stars (cobalt), Simply beautiful in Lacería, Alhambra (verdigris). Heading: Let the guide show you the way. Swipe or Next → O.7; swipe right → O.5. Skip the tour → O.8.",
       "w": 390,
       "x": 3290,
       "y": 884
@@ -4122,7 +4112,7 @@
       "page": "first-run",
       "text": "The same screen once more voices are recorded. Voices are grouped as Women · نساء and Men · رجال, with a count per group. RECORDED marks the voices with stored audio; the others would play live. The name and the group's dot carry the colour; selection is gold.",
       "w": 390,
-      "x": 940,
+      "x": 470,
       "y": 2184
     },
     "fl_OBReciterPortrait": {
@@ -4130,7 +4120,7 @@
       "page": "first-run",
       "text": "O.3 without the gender treatment: names in the house colours and Warm / Firm as descriptors, so gender comes through only when you hear the voice.",
       "w": 390,
-      "x": 1410,
+      "x": 940,
       "y": 2184
     },
     "fl_OBArrivalSignin": {
@@ -4146,7 +4136,7 @@
       "page": "first-run",
       "text": "The first version of O.3: six featured voices as medallions, alternating women's and men's voices, with +10 for the full list. Only two voices are recorded today, so O.3 now offers those two; this stays for when more voices are recorded (see also O.3c).",
       "w": 390,
-      "x": 470,
+      "x": 0,
       "y": 2184
     },
     "fl_OBTourGloss": {
@@ -4154,7 +4144,7 @@
       "page": "first-run",
       "text": "The first version of O.5, before Understand: the third row is Gloss, the word's meaning and root only.",
       "w": 390,
-      "x": 1880,
+      "x": 1410,
       "y": 2184
     },
     "fl_OBTourAroundApp": {
@@ -4162,15 +4152,7 @@
       "page": "first-run",
       "text": "O.7 with every part of the arch taken from the App flow, not only the tab bar and strip: 4.1's era cards with their regional patterns, Your diwan laid out as 8.6 (poet, count, poems), and 9.11's resume strip. Same timing and animation as O.7.",
       "w": 390,
-      "x": 2350,
-      "y": 2184
-    },
-    "fl_OBTourChosenPatterns": {
-      "fill": "gray",
-      "page": "first-run",
-      "text": "O.6 with only the collection covers changed: each now carries a real tile from the pattern library, drawn the way the app's Pattern component draws a card (0.7 scale, ground fading to 92% at the foot so the title reads). Women who wrote the canon: Star and cross, pomegranate. Gibran to Darwish: ten-point stars, Mamluk, cobalt. Simply beautiful: Lacería, Alhambra, verdigris.",
-      "w": 390,
-      "x": 0,
+      "x": 1880,
       "y": 2184
     }
   },
@@ -4420,8 +4402,7 @@
     "OBArrivalSignin.dc.html",
     "OBReciterSix.dc.html",
     "OBTourGloss.dc.html",
-    "OBTourAroundApp.dc.html",
-    "OBTourChosenPatterns.dc.html"
+    "OBTourAroundApp.dc.html"
   ],
   "pages": [
     {

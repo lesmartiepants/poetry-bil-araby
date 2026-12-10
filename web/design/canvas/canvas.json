@@ -2158,6 +2158,24 @@
       "w": 390,
       "x": 2820,
       "y": 1300
+    },
+    "OBReciterPortraitG.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.3f · Your reciter · portrait, with gender shown",
+      "w": 390,
+      "x": 3290,
+      "y": 1300
+    },
+    "OBTourUnderstand.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.5b · Tour 1 of 3 · In every poem, with Understand",
+      "w": 390,
+      "x": 3760,
+      "y": 1300
     }
   },
   "createdOnFiles": {
@@ -2338,7 +2356,9 @@
     "fl_OBReciterPair",
     "fl_OBReciterMany",
     "fl_OBReciterShape",
-    "fl_OBReciterPortrait"
+    "fl_OBReciterPortrait",
+    "fl_OBReciterPortraitG",
+    "fl_OBTourUnderstand"
   ],
   "notes": {
     "frN14": {
@@ -4080,9 +4100,9 @@
     },
     "fr_title3": {
       "kind": "title1",
-      "maxW": 2000,
+      "maxW": 2800,
       "page": "first-run",
-      "text": "O.3 variants · showing who reads",
+      "text": "Variants · who reads (O.3b–f) and Understand (O.5b)",
       "w": 240,
       "x": 1410,
       "y": 1200
@@ -4117,6 +4137,22 @@
       "text": "Each voice introduces itself in one line, as a narrator would: Widad “I read slowly, like a letter opened at night.” Azzam “I read it the way it was first said: aloud, across a fire.” Gender comes through when you hear the voice, not from a label or a colour. While a voice plays, four gold bars move on its card. Cards are full width so the line can breathe. Copy is a draft; each line could be recorded in its own voice as the sample.",
       "w": 390,
       "x": 2820,
+      "y": 2184
+    },
+    "fl_OBReciterPortraitG": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "O.3e with the voice's gender stated: the Arabic name on each card and in the ring takes the reciter picker's colour (rose for Female, verdigris for Male), and the descriptor reads FEMALE / MALE instead of Warm / Firm. Selection stays gold; the star, ring and verse stay gold.",
+      "w": 390,
+      "x": 3290,
+      "y": 2184
+    },
+    "fl_OBTourUnderstand": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "Gloss becomes Understand · افهم, which covers three depths in one card: WORD (the gloss and its root), POEM (Insights · إضاءات, the guide's note on the poem) and POET (who wrote it, where and when). The demo taps شغفن, then steps through the three tabs. Heading: Hear it, read it, understand it.",
+      "w": 390,
+      "x": 3760,
       "y": 2184
     }
   },
@@ -4364,7 +4400,9 @@
     "OBReciterPair.dc.html",
     "OBReciterMany.dc.html",
     "OBReciterShape.dc.html",
-    "OBReciterPortrait.dc.html"
+    "OBReciterPortrait.dc.html",
+    "OBReciterPortraitG.dc.html",
+    "OBTourUnderstand.dc.html"
   ],
   "pages": [
     {

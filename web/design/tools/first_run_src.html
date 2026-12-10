@@ -91,7 +91,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 @keyframes word{from{opacity:0;transform:translateY(6px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 .av .en-v{display:block;margin-top:4px;font-size:19px;opacity:0}
 .av .who{display:block;margin-top:10px;font-size:10px;letter-spacing:.22em;color:var(--muted);opacity:0}
-.av .who [lang=ar]{font-family:'Reem Kufi',sans-serif;letter-spacing:0;font-size:13px}
+.av .who [lang=ar]{font-family:'Reem Kufi',sans-serif;letter-spacing:0;font-size:17px;word-spacing:.2em;color:var(--text3)}
 .s0.on .av .en-v{animation:up .6s var(--e) 3.55s both}
 .s0.on .av .who{animation:up .6s var(--e) 3.8s both}
 .promise{position:absolute;left:34px;right:34px;top:604px;text-align:center;font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.4;color:var(--text3);opacity:0}
@@ -167,10 +167,12 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .vring .st{fill:none;stroke:var(--accline);stroke-width:1;transform-origin:92px 92px}
 .vring .st2{stroke:var(--acc);stroke-width:1;opacity:.45}
 .vring .halo2{fill:none;stroke:var(--acc);stroke-width:.8;opacity:0;transform-origin:92px 92px}
-.ph.playing .vring .st{animation:breathe 1.15s ease-in-out infinite}
-.ph.playing .vring .st2{animation:breathe 1.15s ease-in-out .3s infinite}
-.ph.playing .vring .halo2{animation:ripple 2.3s ease-out infinite}
-.ph.playing .vring .halo2.b{animation-delay:1.15s}
+.vring svg{opacity:.7;transition:opacity .5s var(--e)}
+.ph.playing .vring svg{opacity:1}
+.vring .st{animation:breathe 2.6s ease-in-out infinite;will-change:transform}
+.vring .st2{animation-delay:-1.3s}
+.vring .halo2{animation:ripple 5.2s ease-out infinite}
+.vring .halo2.b{animation-delay:-2.6s}
 .vring .spin{animation:spin 40s linear infinite;transform-origin:92px 92px}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @keyframes ripple{0%{opacity:.55;transform:scale(.82)}100%{opacity:0;transform:scale(1.25)}}
@@ -182,11 +184,12 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .vname i{display:block;margin-top:2px;font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--text3)}
 .vname small{position:absolute;left:50%;top:calc(100% + 34px);transform:translateX(-50%);white-space:nowrap;display:block;font-size:9.5px;letter-spacing:.22em;color:var(--muted)}
 .kv{margin-top:30px;text-align:center}
-.kv .ar{font-size:22px;line-height:1.5}
+.kv .ar{font-size:22px;line-height:1.55}
+.kv .en-v+.ar{margin-top:10px}
 .kv .w{color:var(--faint);transition:color .18s,text-shadow .3s}
 .kv .w.lit{color:var(--text)}
 .kv .w.now{color:var(--acc);text-shadow:0 0 14px color-mix(in srgb,var(--acc) 45%,transparent)}
-.kv .en-v{display:block;font-size:14.5px;margin-top:-2px}
+.kv .en-v{display:block;font-size:14.5px;margin-top:3px}
 .voices{margin:16px -22px 0;padding:0 22px 4px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 22px;padding-top:5px;padding-bottom:6px;scrollbar-width:none}
 .voices::-webkit-scrollbar{display:none}
 .vm{flex:none;width:68px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -260,6 +263,23 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .ph.playing .vp[aria-checked=true] .bars i{animation:bar .9s ease-in-out infinite}
 .vp .bars i:nth-child(2){animation-delay:.15s!important}.vp .bars i:nth-child(3){animation-delay:.3s!important}.vp .bars i:nth-child(4){animation-delay:.45s!important}
 @keyframes bar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+
+
+/* O.5b · Understand: the word, the poem, the poet in one card */
+.gp{display:none}.gp.on{display:block;animation:bump .3s var(--e)}
+.gtabs{display:none;gap:6px;margin-bottom:9px}
+.understand .gtabs{display:flex}
+.gtabs span{height:20px;padding:0 9px;border-radius:10px;border:1px solid var(--bord);font-size:8.5px;letter-spacing:.18em;color:var(--muted);display:flex;align-items:center;transition:all .25s}
+.gtabs span.on{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.gp .gk2{font-size:9px;letter-spacing:.2em;color:var(--acc)}
+.gp .gk2 [lang=ar]{font-family:'Reem Kufi',sans-serif;letter-spacing:0;font-size:11px}
+.gp .pn{margin-top:4px;display:flex;justify-content:space-between;align-items:baseline}
+.gp .pn b{font-weight:400;font-size:13px}
+.gp .pn .kufi{font-size:15px;color:var(--acc)}
+/* O.3f · portrait with the name coloured by gender */
+.vp{--g:var(--vm)}.vp[data-g=f]{--g:var(--vf)}
+.portraitg .vp .hd .kufi,.portraitg .vp[aria-checked=true] .hd .kufi{color:var(--g)}
+.portraitg .vp .hd small{color:var(--g)}
 
 /* ---------- O.4 page ---------- */
 .swatches{margin-top:24px;display:flex;gap:12px}
@@ -449,10 +469,10 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
  <div class="wm"><span class="wm-ar" lang="ar">شعر بالعربي</span><span class="wm-en">poetry in Arabic</span></div>
  <div class="av">
   <div class="ar" lang="ar"><span class="w" style="--i:0">عَلى</span> <span class="w" style="--i:1">هَذِهِ</span> <span class="w" style="--i:2">الأَرضِ</span> <span class="w" style="--i:3">ما</span> <span class="w" style="--i:4">يَستَحِقُّ</span> <span class="w" style="--i:5">الحَياةْ</span></div>
-  <span class="en-v">On this earth is what makes life worth living.</span>
+  <span class="en-v">On this earth, there is that which is worthy of life.</span>
   <span class="who"><span lang="ar">محمود درويش</span> · MAHMOUD DARWISH</span>
  </div>
- <p class="promise">Fourteen centuries of Arabic poetry.<br>One poem a night, chosen for you.</p>
+ <p class="promise">Fourteen centuries of Arabic poetry.<br>Discover the Diwan, one poem a night.</p>
  <div class="cta"><button class="btn" id="comein">COME IN <span lang="ar">تفضّل</span></button><button class="link" style="width:100%">Been here before? Sign in</button></div>
 </section>
 
@@ -467,7 +487,6 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
   <span class="k">How the guide will greet you</span>
   <div class="g-ar" lang="ar" id="gar">مساء الخير</div>
   <div class="g-en" id="gen">Good evening.</div>
-  <div class="g-tn"><span>TONIGHT’S POEM IS READY</span><span lang="ar">قصيدة الليلة</span></div>
  </div>
  <div class="fill"></div>
  <button class="btn rv nx" style="--i:5">CONTINUE</button>
@@ -534,7 +553,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
    <div class="en-l"><span>It is not love of the dwellings that took my heart</span></div>
   </div>
   <div class="lpill" id="lpill"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5v9l7.5-4.5z"/></svg>LISTEN</div>
-  <div class="gloss"><div class="gh"><span class="ar" lang="ar">شَغَفنَ</span><i>shaghafna</i></div><div class="root"><span lang="ar">ش</span><span lang="ar">غ</span><span lang="ar">ف</span>&nbsp;ROOT</div><p>Reached the <i>shaghāf</i>, the thin lining around the heart. Love that gets under it.</p></div>
+  <div class="gloss"><div class="gtabs" id="gtabs"><span class="on">WORD</span><span>POEM</span><span>POET</span></div><div class="gp on" data-p="0"><div class="gh"><span class="ar" lang="ar">شَغَفنَ</span><i>shaghafna</i></div><div class="root"><span lang="ar">ش</span><span lang="ar">غ</span><span lang="ar">ف</span>&nbsp;ROOT</div><p>Reached the <i>shaghāf</i>, the thin lining around the heart. Love that gets under it.</p></div></div>
  </div>
  <div class="tt"><p class="arw" lang="ar">القصيدة</p><h2 class="h1 rv" style="--i:2">Hear it, read it, open any word.</h2></div>
  <div class="trows rv" style="--i:3">
@@ -560,7 +579,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
    <div class="cv c2">__COVERPAT__<span class="kufi" lang="ar">جميلة فحسب</span><b>Simply beautiful</b><small>15 POEMS</small></div>
   </div></div>
  </div>
- <div class="tt"><p class="arw" lang="ar">مختارات</p><h2 class="h1 rv" style="--i:2">The guide chooses with you.</h2></div>
+ <div class="tt"><p class="arw" lang="ar">مختارات</p><h2 class="h1 rv" style="--i:2">Let the guide show you the way.</h2></div>
  <div class="trows rv" style="--i:3">
   <div class="tr"><span class="ic">__I_TONIGHT__</span><div><b>Tonight’s poem <span lang="ar">قصيدة الليلة</span></b><small>One a night, the same for everyone.</small></div></div>
   <div class="tr"><span class="ic">__I_JOURNEY__</span><div><b>Journeys <span lang="ar">رحلات</span></b><small>A path of poems, read one step at a time.</small></div></div>
@@ -662,24 +681,26 @@ const VSETS={
  /* later: the live voices join their group; recorded ones keep the mark */
  many:[['وداد','Widad','affection','Warm',400,'f',1],['نور','Noor','light','Bright',360,'f'],['إشراق','Ishraq','radiance','Bright',380,'f'],['عزّام','Azzam','resolve','Firm',430,'m',1],['نسيم','Naseem','breeze','Breathy',450,'m'],['صافي','Safi','clear','Clear',420,'m']]};
 /* O.3d and O.3e use the two recorded voices, with a self-introduction each */
-VSETS.shape=VSETS.portrait=VSETS.two;
+VSETS.shape=VSETS.portrait=VSETS.portraitg=VSETS.two;
+const DESC=i=>VAR==='portraitg'?(V[i][5]==='f'?'Female':'Male'):V[i][3];
 const PORTRAIT=['I read slowly, like a letter opened at night.','I read it the way it was first said: aloud, across a fire.'];
 const V=VSETS[VAR]||VSETS[''];
-if(VAR==='two'||VAR==='many')ph.classList.add('gendered');
+if(VAR==='two'||VAR==='many'||VAR==='portraitg')ph.classList.add('gendered');
+if(VAR==='portraitg')ph.classList.add('portraitg');
 if(VAR==='shape')ph.classList.add('shape');
 const glyph=g=>{const r=g==='f'?4.5:0;return `<svg class="glyph" viewBox="0 0 30 30" aria-hidden="true"><rect x="6" y="6" width="18" height="18" rx="${r}"/><rect x="6" y="6" width="18" height="18" rx="${r}" transform="rotate(45 15 15)"/></svg>`};
 const play_ic='<svg width="9" height="9" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5v9l7.5-4.5z"/></svg>';
 if(VAR==='shape'){
  $('#voices').outerHTML='<div class="pair rv" style="--i:4" role="radiogroup" aria-label="Reciters" id="voices">'+V.map((v,i)=>`<button class="vc plain" role="radio" data-v="${i}" aria-checked="false">${glyph(v[5])}<span class="kufi" lang="ar">${v[0]}</span><b>${v[1]}</b><small>${v[3]} · “${v[2]}”</small><span class="pl">${play_ic}</span></button>`).join('')+'</div><p class="pairnote rv" style="--i:5">Every poem is recorded in both voices.</p>';
-}else if(VAR==='portrait'){
- $('#voices').outerHTML='<div class="ports rv" style="--i:4" role="radiogroup" aria-label="Reciters" id="voices">'+V.map((v,i)=>`<button class="vp" role="radio" data-v="${i}" aria-checked="false"><span class="hd"><b>${v[1].toUpperCase()}</b><span class="kufi" lang="ar">${v[0]}</span><small>${v[3].toUpperCase()}</small></span><q>${PORTRAIT[i]}</q><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>`).join('')+'</div>';
+}else if(VAR==='portrait'||VAR==='portraitg'){
+ $('#voices').outerHTML='<div class="ports rv" style="--i:4" role="radiogroup" aria-label="Reciters" id="voices">'+V.map((v,i)=>`<button class="vp" role="radio" data-v="${i}" data-g="${v[5]}" aria-checked="false"><span class="hd"><b>${v[1].toUpperCase()}</b><span class="kufi" lang="ar">${v[0]}</span><small>${DESC(i).toUpperCase()}</small></span><q>${PORTRAIT[i]}</q><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>`).join('')+'</div>';
 }else if(VAR==='two'){
  $('#voices').outerHTML='<div class="pair rv" style="--i:4" role="radiogroup" aria-label="Reciters" id="voices">'+V.map((v,i)=>`<button class="vc" role="radio" data-v="${i}" data-g="${v[5]}" aria-checked="false"><span class="gk"><i></i>${v[5]==='f'?'WOMAN · <span lang="ar">نسائي</span>':'MAN · <span lang="ar">رجالي</span>'}</span><span class="kufi" lang="ar">${v[0]}</span><b>${v[1]}</b><small>${v[3]} · “${v[2]}”</small><span class="pl">${play_ic}</span></button>`).join('')+'</div><p class="pairnote rv" style="--i:5">Every poem is recorded in both voices.</p>';
 }else if(VAR==='many'){
  const grp=(g,label,ar)=>`<div class="vg" data-g="${g}"><span class="gk"><i></i>${label} · <span lang="ar">${ar}</span><em>${V.filter(v=>v[5]===g).length} VOICES</em></span><div class="row3">`+V.map((v,i)=>v[5]!==g?'':`<button class="vm" role="radio" data-v="${i}" aria-checked="false"><span class="disc" lang="ar">${v[0]}</span><span class="t"><b>${v[1]}</b><small>${v[3]}</small>${v[6]?'<span class="rec">RECORDED</span>':''}</span></button>`).join('')+'</div></div>';
  $('#voices').outerHTML='<div class="vgroups rv" style="--i:4" role="radiogroup" aria-label="Reciters" id="voices">'+grp('f','WOMEN','نساء')+grp('m','MEN','رجال')+'</div>';
 }else $('#voices').innerHTML=V.map((v,i)=>`<button class="vm" role="radio" data-v="${i}" aria-checked="${i===0}"><span class="disc" lang="ar">${v[0]}</span><b>${v[1]}</b><small>${v[3]}</small></button>`).join('')+'<button class="vm more"><span class="disc">+10</span><b>All 16</b><small>voices</small></button>';
-const VDEF=VAR?V.findIndex(v=>v[1]==='Azzam'):0;
+const VDEF=Math.max(0,V.findIndex(v=>v[1]==='Azzam'));
 
 /* pages */
 const T={night:['Night','ليل','#0A0A0D','#F2EEE6','#D4B36A'],parchment:['Parchment','رَقّ','#EFE6D2','#2A2216','#6E4F14'],indigo:['Indigo','نيل','#141A33','#EDE3CF','#E8CC8A']};
@@ -746,7 +767,7 @@ async function play(){
  await wait(900);if(t===S.ptok)w.forEach(x=>x.classList.remove('lit'));
 }
 function stop(){S.ptok++;ph.classList.remove('playing');$$('#kv .w').forEach(x=>x.classList.remove('lit','now'))}
-function showVoice(i,now){S.voice=i;ph.dataset.g=V[i][5];$$('[data-v]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.v===i));const v=V[i];$('#vname').innerHTML=`<span class="kufi" lang="ar">${v[0]}</span><i>${v[1]} · “${v[2]}”</i><small>${v[3].toUpperCase()} · ${now?'NOW READING':'TAP TO HEAR'}</small>`;summary()}
+function showVoice(i,now){S.voice=i;ph.dataset.g=V[i][5];$$('[data-v]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.v===i));const v=V[i];$('#vname').innerHTML=`<span class="kufi" lang="ar">${v[0]}</span><i>${v[1]} · “${v[2]}”</i><small>${DESC(i).toUpperCase()} · ${now?'NOW READING':'TAP TO HEAR'}</small>`;summary()}
 async function setVoice(i){
  const n=$('#vname');n.classList.add('swap');stop();await wait(180);
  showVoice(i,true);n.classList.remove('swap');
@@ -780,13 +801,21 @@ function summary(){
 /* ---------- tours: the arch plays the feature while its row lights ---------- */
 function rowOn(sel,i){$$(sel+' .tr').forEach((r,j)=>r.classList.toggle('on',j===i))}
 function scene(a,i){$$(a+' .scene').forEach(s=>s.classList.toggle('on',+s.dataset.sc===i))}
+function pane(i){$$('#t1 .gp').forEach(p=>p.classList.toggle('on',+p.dataset.p===i));$$('#gtabs span').forEach((t,j)=>t.classList.toggle('on',j===i))}
+if(VAR==='understand'){
+ ph.classList.add('understand');
+ $('#t1 .gloss').insertAdjacentHTML('beforeend','<div class="gp" data-p="1"><span class="gk2">INSIGHTS · <span lang="ar">إضاءات</span></span><p>Weeping at the abandoned camp was an old convention. Majnun makes it an obsession: he kisses the walls, not for the stones but for Layla.</p></div><div class="gp" data-p="2"><span class="gk2">THE POET · <span lang="ar">الشاعر</span></span><div class="pn"><b>Qays ibn al-Mulawwah</b><span class="kufi" lang="ar">قيس بن الملوّح</span></div><p>Called Majnun, “possessed”, for his love of Layla. Najd, 7th century. 9 poems in the Diwan.</p></div>');
+ const r=$$('.s5 .tr')[2];r.querySelector('b').innerHTML='Understand <span lang="ar">افهم</span>';r.querySelector('small').textContent='The word, the poem, the poet: go as deep as you like.';
+ $('.s5 .tt .h1').textContent='Hear it, read it, understand it.';
+}
 async function tour1(ok){
  const a=$('#t1'),w=$$('#t1 .w');a.classList.remove('read','glossing');w.forEach(x=>x.className='w');rowOn('.s5',0);await wait(500);
  await tap($('#lpill'));
  for(const x of w){if(!ok())return;$$('#t1 .now').forEach(y=>y.className='w lit');x.classList.add('now');await wait(330)}
  $$('#t1 .now').forEach(y=>y.className='w lit');await wait(300);if(!ok())return;
  rowOn('.s5',1);a.classList.add('read');await wait(2000);if(!ok())return;
- rowOn('.s5',2);w.forEach(x=>x.className='w');await tap($('#gw'));$('#gw').classList.add('tap');a.classList.add('glossing');await wait(3400);
+ rowOn('.s5',2);w.forEach(x=>x.className='w');pane(0);await tap($('#gw'));$('#gw').classList.add('tap');a.classList.add('glossing');
+ if(VAR==='understand'){await wait(2600);if(!ok())return;pane(1);await wait(3000);if(!ok())return;pane(2);await wait(3000)}else await wait(3400);
  a.classList.remove('glossing');$('#gw').classList.remove('tap');await wait(500);
 }
 async function tour2(ok){
@@ -817,7 +846,7 @@ const DEMOS={
  0:async ok=>{restart('.s0');await wait(5600);if(!ok())return;await tap($('#comein'));await wait(1400)},
  1:async ok=>{await typeName('');await wait(900);await typeName('Nour');await wait(2200);if(!ok())return;await tap($('#archip'));S.useAr=false;setName('Nour');await wait(1600);await tap($('#archip'));S.useAr=true;setName('Nour');await wait(1800)},
  2:async ok=>{const b=$$('.lens button');setLens(2);await wait(1800);await tap(b[2]);setLens(3);await wait(2200);if(!ok())return;await tap(b[0]);setLens(1);await wait(1900);await tap($('#vowels'));setVowels(false);await wait(1900);if(!ok())return;await tap($('#vowels'));setVowels(true);await wait(900);await tap(b[1]);setLens(2);await wait(1400)},
- 3:async ok=>{for(const i of (VAR==='two'||VAR==='shape'||VAR==='portrait'?[0,1]:VAR==='many'?[0,3,1,4]:[0,1,2])){if(!ok())return;await tap($(`[data-v="${i}"]`));await setVoice(i);await wait(500)}},
+ 3:async ok=>{for(const i of (VAR==='two'||VAR==='shape'||VAR==='portrait'||VAR==='portraitg'?[0,1]:VAR==='many'?[0,3,1,4]:[0,1,2])){if(!ok())return;await tap($(`[data-v="${i}"]`));await setVoice(i);await wait(500)}},
  4:async ok=>{for(const t of ['parchment','indigo','night']){if(!ok())return;const s=$(`.sw[data-t=${t}]`);await tap(s);setTheme(t,s);await wait(2300)}},
  8:async ok=>{restart('.s8');await wait(3400);if(!ok())return;await tap($('#readnow'));go(9)},
  9:async ok=>{await wait(3600);if(ok())go(8)}

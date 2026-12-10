@@ -990,7 +990,7 @@ async function tour2(ok){
 }
 if(TOURS.includes(&#x27;app&#x27;))$(&#x27;#t3&#x27;).innerHTML=$(&#x27;#t3app&#x27;).innerHTML;
 /* O.7d: the first kept poem is already there; the second slides in, then its heart stamps */
-if(TOURS.includes(&#x27;keep2&#x27;)){const r=$$(&#x27;#t3 .dw .kp&#x27;);r[0].classList.remove(&#x27;new&#x27;);r[0].removeAttribute(&#x27;id&#x27;);r[0].querySelector(&#x27;svg&#x27;).classList.remove(&#x27;stamp&#x27;);r[0].querySelector(&#x27;small&#x27;).textContent=&#x27;ABU FIRAS&#x27;;r[1].classList.add(&#x27;new&#x27;);r[1].id=&#x27;kpnew&#x27;;r[1].querySelector(&#x27;svg&#x27;).classList.add(&#x27;stamp&#x27;);r[1].querySelector(&#x27;small&#x27;).textContent=&#x27;MAJNUN LAYLA · KEPT TONIGHT&#x27;;ph.classList.add(&#x27;keep2&#x27;)}
+if(TOURS.includes(&#x27;keep2&#x27;)){const r=$$(&#x27;#t3 .dw .kp&#x27;);r[0].classList.remove(&#x27;new&#x27;);r[0].removeAttribute(&#x27;id&#x27;);r[0].querySelector(&#x27;svg&#x27;).classList.remove(&#x27;stamp&#x27;);r[0].querySelector(&#x27;small&#x27;).textContent=&#x27;ABU FIRAS&#x27;;r[1].classList.add(&#x27;new&#x27;);r[1].id=&#x27;kpnew&#x27;;r[1].querySelector(&#x27;svg&#x27;).classList.add(&#x27;stamp&#x27;);r[1].querySelector(&#x27;small&#x27;).textContent=&#x27;MAJNUN LAYLA&#x27;;ph.classList.add(&#x27;keep2&#x27;)}
 /* O.7c keeps O.7&#x27;s scenes and swaps in only the app&#x27;s tab bar and resume strip */
 if(TOURS.includes(&#x27;appnav&#x27;)){const t=$(&#x27;#t3app&#x27;).content;$(&#x27;#tabs&#x27;).replaceWith(t.querySelector(&#x27;.appnav&#x27;).cloneNode(true));$(&#x27;#cs&#x27;).replaceWith(t.querySelector(&#x27;.cs-app&#x27;).cloneNode(true))}
 async function tour3(ok){

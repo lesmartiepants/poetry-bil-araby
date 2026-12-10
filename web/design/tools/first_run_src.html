@@ -897,7 +897,7 @@ async function tour2(ok){
 }
 if(TOURS.includes('app'))$('#t3').innerHTML=$('#t3app').innerHTML;
 /* O.7d: the first kept poem is already there; the second slides in, then its heart stamps */
-if(TOURS.includes('keep2')){const r=$$('#t3 .dw .kp');r[0].classList.remove('new');r[0].removeAttribute('id');r[0].querySelector('svg').classList.remove('stamp');r[0].querySelector('small').textContent='ABU FIRAS';r[1].classList.add('new');r[1].id='kpnew';r[1].querySelector('svg').classList.add('stamp');r[1].querySelector('small').textContent='MAJNUN LAYLA · KEPT TONIGHT';ph.classList.add('keep2')}
+if(TOURS.includes('keep2')){const r=$$('#t3 .dw .kp');r[0].classList.remove('new');r[0].removeAttribute('id');r[0].querySelector('svg').classList.remove('stamp');r[0].querySelector('small').textContent='ABU FIRAS';r[1].classList.add('new');r[1].id='kpnew';r[1].querySelector('svg').classList.add('stamp');r[1].querySelector('small').textContent='MAJNUN LAYLA';ph.classList.add('keep2')}
 /* O.7c keeps O.7's scenes and swaps in only the app's tab bar and resume strip */
 if(TOURS.includes('appnav')){const t=$('#t3app').content;$('#tabs').replaceWith(t.querySelector('.appnav').cloneNode(true));$('#cs').replaceWith(t.querySelector('.cs-app').cloneNode(true))}
 async function tour3(ok){

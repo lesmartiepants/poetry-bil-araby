@@ -2176,6 +2176,15 @@
       "w": 390,
       "x": 1880,
       "y": 1300
+    },
+    "OBTourAroundKeep2.dc.html": {
+      "h": 844,
+      "page": "first-run",
+      "radius": 44,
+      "title": "O.7d · Tour 3 of 3 · keeping the second poem",
+      "w": 390,
+      "x": 2350,
+      "y": 1300
     }
   },
   "createdOnFiles": {
@@ -2358,7 +2367,8 @@
     "fl_OBArrivalSignin",
     "fl_OBReciterSix",
     "fl_OBTourGloss",
-    "fl_OBTourAroundApp"
+    "fl_OBTourAroundApp",
+    "fl_OBTourAroundKeep2"
   ],
   "notes": {
     "frN14": {
@@ -4154,6 +4164,14 @@
       "w": 390,
       "x": 1880,
       "y": 2184
+    },
+    "fl_OBTourAroundKeep2": {
+      "fill": "gray",
+      "page": "first-run",
+      "text": "O.7 with one change in the Your diwan scene: Abu Firas is already kept at the top; the second row, Majnun Layla, slides in and then its heart stamps (500 ms after the row lands), as if you'd just kept it. Everything else is O.7.",
+      "w": 390,
+      "x": 2350,
+      "y": 2184
     }
   },
   "order": [
@@ -4402,7 +4420,8 @@
     "OBArrivalSignin.dc.html",
     "OBReciterSix.dc.html",
     "OBTourGloss.dc.html",
-    "OBTourAroundApp.dc.html"
+    "OBTourAroundApp.dc.html",
+    "OBTourAroundKeep2.dc.html"
   ],
   "pages": [
     {

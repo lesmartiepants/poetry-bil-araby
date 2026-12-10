@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tashkeel review</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #151716;
+        --surface: #202421;
+        --edge: #3d473f;
+        --ink: #eff1ec;
+        --muted: #b6c2b8;
+        --accent: #dceaa8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 70rem;
+        padding: 1rem;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 1.2rem;
+      }
+      h2 {
+        font-size: 1.35rem;
+      }
+      h3 {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      p + p {
+        margin-top: 0.4rem;
+      }
+      #context {
+        color: var(--muted);
+      }
+      .header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.3rem 1rem;
+        padding-bottom: 0.75rem;
+      }
+      #text {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--bg);
+        padding: 0.5rem 0;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.65rem;
+      }
+      .pane {
+        border: 1px solid var(--edge);
+        border-radius: 0.7rem;
+        background: var(--surface);
+        padding: 0.5rem 0.65rem;
+        min-width: 0;
+      }
+      .reading {
+        margin: 0.35rem 0 0;
+        max-height: 34vh;
+        overflow: auto;
+        overflow-wrap: anywhere;
+        font:
+          clamp(1.05rem, 2.4vw, 1.6rem)/2 'Amiri',
+          'Noto Naskh Arabic',
+          'Geeza Pro',
+          serif;
+      }
+      .english {
+        margin-top: 0.65rem;
+      }
+      #english-lines {
+        margin-top: 0.25rem;
+        max-height: 13vh;
+        overflow: auto;
+        font:
+          1rem/1.55 Georgia,
+          serif;
+      }
+      mark {
+        background: #485430;
+        color: #f4ffcc;
+      }
+      .recordings,
+      .controls {
+        margin: 0.7rem 0;
+      }
+      .review-word.is-speaking {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-radius: 0.12rem;
+      }
+      .audio-controls {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 0.25rem 0.5rem;
+        margin-top: 0.35rem;
+      }
+      .audio-controls input {
+        width: 100%;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+      .audio-controls output {
+        grid-column: 2;
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0.5rem 0;
+      }
+      button {
+        min-height: 44px;
+        border: 1px solid var(--edge);
+        border-radius: 0.55rem;
+        padding: 0.45rem 0.8rem;
+        cursor: pointer;
+        color: inherit;
+        background: var(--surface);
+        font: inherit;
+      }
+      button[aria-pressed='true'] {
+        background: var(--accent);
+        color: #182011;
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.45;
+      }
+      #saved {
+        color: var(--accent);
+        min-height: 1.6em;
+      }
+      summary {
+        cursor: pointer;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <h1>Tashkeel review</h1>
+      <p id="progress"></p>
+    </header>
+    <main hidden>
+      <h2 id="title" dir="auto"></h2>
+      <p id="context"></p>
+      <section id="text" aria-label="Poem text">
+        <div class="columns" id="variants"></div>
+        <div class="pane english" id="english" hidden>
+          <h3>English context</h3>
+          <div id="english-lines" tabindex="0"></div>
+        </div>
+      </section>
+      <section class="columns recordings" id="recordings" aria-label="Recordings" hidden></section>
+      <section class="controls" aria-label="Vote">
+        <p id="question"></p>
+        <div class="buttons" id="choices"></div>
+        <div class="row">
+          <p role="status" id="saved"></p>
+          <div class="buttons">
+            <button type="button" id="previous">Previous</button>
+            <button type="button" id="next">Next</button>
+          </div>
+        </div>
+      </section>
+      <details id="source" hidden>
+        <summary>Source text and editorial notes</summary>
+        <div class="reading" lang="ar" dir="rtl" id="source-lines" tabindex="0"></div>
+        <div id="issues"></div>
+      </details>
+    </main>
+    <p id="load-status" role="status">Loading review…</p>
+    <script type="module">
+      const byId = (name) => document.getElementById(name);
+      const node = (tag, text) => {
+        const element = document.createElement(tag);
+        if (text != null) element.textContent = text;
+        return element;
+      };
+      const segmenter = new Intl.Segmenter('ar', { granularity: 'grapheme' });
+      const clusters = (text) => [...segmenter.segment(text)].map(({ segment }) => segment);
+
+      // Compare whole graphemes so a vowel stays attached to its Arabic letter.
+      function compare(a, b) {
+        const left = clusters(a);
+        const right = clusters(b);
+        const l = left.map((value) => value.normalize('NFC'));
+        const r = right.map((value) => value.normalize('NFC'));
+        const counts = Array.from({ length: l.length + 1 }, () => new Uint16Array(r.length + 1));
+        for (let i = l.length - 1; i >= 0; i--) {
+          for (let j = r.length - 1; j >= 0; j--) {
+            counts[i][j] =
+              l[i] === r[j]
+                ? 1 + counts[i + 1][j + 1]
+                : Math.max(counts[i + 1][j], counts[i][j + 1]);
+          }
+        }
+        const same = [new Set(), new Set()];
+        for (let i = 0, j = 0; i < l.length && j < r.length; ) {
+          if (l[i] === r[j]) {
+            same[0].add(i++);
+            same[1].add(j++);
+          } else if (counts[i + 1][j] >= counts[i][j + 1]) i++;
+          else j++;
+        }
+        return [left, right].map((letters, side) => {
+          const p = node('p');
+          let run = '';
+          let changed = false;
+          let word;
+          function appendRun() {
+            if (run) word.append(changed ? node('mark', run) : document.createTextNode(run));
+            run = '';
+          }
+          letters.forEach((letter, i) => {
+            if (/^\s+$/u.test(letter)) {
+              appendRun();
+              p.append(document.createTextNode(letter));
+              word = null;
+              return;
+            }
+            if (!word) {
+              word = node('span');
+              word.className = 'review-word';
+              p.append(word);
+            }
+            const next = !same[side].has(i);
+            if (changed !== next) {
+              appendRun();
+              changed = next;
+            }
+            run += letter;
+          });
+          appendRun();
+          return p;
+        });
+      }
+
+      let items;
+      let votes;
+      let index;
+      let saving = false;
+      const current = () => items[index];
+      const targeted = () => current().group === 'targeted';
+
+      function choices() {
+        return targeted()
+          ? [
+              ['pass', 'Candidate equal or better (M)'],
+              ['worse', 'Candidate worse (N)'],
+            ]
+          : [
+              ['A', 'Prefer A (M)'],
+              ['B', 'Prefer B (N)'],
+              ['equal', 'Equal'],
+            ];
+      }
+
+      function mediaTime(seconds) {
+        const whole = Math.floor(seconds);
+        return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+      }
+
+      function recordingPane(variant, reading) {
+        const audio = node('audio');
+        audio.preload = 'metadata';
+        audio.src = variant.audio;
+        const play = node('button');
+        play.type = 'button';
+        const seek = node('input');
+        seek.type = 'range';
+        seek.min = '0';
+        seek.step = '0.1';
+        seek.setAttribute('aria-label', `Seek ${variant.label} recording`);
+        const time = node('output');
+        const words = [...reading.querySelectorAll('.review-word')];
+        const starts = variant.wordStarts?.flat() ?? [];
+        let active;
+        let animation;
+
+        function followPlayback() {
+          const selected = words[starts.findLastIndex((start) => start <= audio.currentTime)];
+          if (selected !== active) {
+            active?.classList.remove('is-speaking');
+            selected?.classList.add('is-speaking');
+            active = selected;
+          }
+        }
+        function followFrame() {
+          followPlayback();
+          if (!audio.paused && audio.isConnected) animation = requestAnimationFrame(followFrame);
+        }
+        if (starts.length) {
+          audio.addEventListener('play', followFrame);
+          audio.addEventListener('pause', () => cancelAnimationFrame(animation));
+          audio.addEventListener('seeked', followPlayback);
+        }
+
+        function update() {
+          play.textContent = audio.paused ? 'Play' : 'Pause';
+          play.setAttribute('aria-label', `${play.textContent} ${variant.label} recording`);
+          const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+          seek.max = String(duration);
+          seek.value = String(audio.currentTime);
+          seek.disabled = duration === 0;
+          time.textContent = `${mediaTime(audio.currentTime)} / ${duration ? mediaTime(duration) : '–'}`;
+        }
+
+        // Browser media controls can consume M/N before the review receives a key event.
+        play.addEventListener('click', async () => {
+          if (!audio.paused) return audio.pause();
+          document.querySelectorAll('audio').forEach((other) => {
+            if (other !== audio) other.pause();
+          });
+          try {
+            await audio.play();
+          } catch {
+            time.textContent = 'Playback unavailable';
+          }
+        });
+        seek.addEventListener('input', () => {
+          audio.currentTime = Number(seek.value);
+        });
+        ['play', 'pause', 'ended', 'loadedmetadata', 'timeupdate'].forEach((event) => {
+          audio.addEventListener(event, update);
+        });
+        update();
+        const controls = node('div');
+        controls.className = 'audio-controls';
+        controls.append(play, seek, time);
+        const pane = node('div');
+        pane.className = 'pane';
+        pane.append(node('h3', variant.label), audio, controls);
+        return pane;
+      }
+
+      function render() {
+        const item = current();
+        byId('progress').textContent =
+          `${Object.keys(votes).length} of ${items.length} reviewed · ${index + 1} of ${items.length}`;
+        byId('title').textContent = [item.title, item.poet].filter(Boolean).join(' · ');
+        byId('context').textContent = targeted() ? item.label : 'Blind comparison';
+        const panes = item.variants.map((variant) => {
+          const reading = node('div');
+          reading.className = 'reading';
+          reading.lang = 'ar';
+          reading.dir = 'rtl';
+          reading.tabIndex = 0;
+          const container = node('div');
+          container.className = 'pane';
+          container.append(node('h3', variant.label), reading);
+          return { container, reading };
+        });
+        const [left, right] = item.variants.map((variant) => variant.lines);
+        for (let line = 0; line < Math.max(left.length, right.length); line++) {
+          compare(left[line] ?? '', right[line] ?? '').forEach((p, side) =>
+            panes[side].reading.append(p)
+          );
+        }
+        byId('variants').replaceChildren(...panes.map((pane) => pane.container));
+        byId('english').hidden = !item.english.length;
+        byId('english-lines').replaceChildren(...item.english.map((line) => node('p', line)));
+        const recordings = item.variants.flatMap((variant, side) =>
+          variant.audio ? [recordingPane(variant, panes[side].reading)] : []
+        );
+        document.querySelectorAll('audio').forEach((old) => old.pause());
+        byId('recordings').hidden = !recordings.length;
+        byId('recordings').replaceChildren(...recordings);
+        byId('question').textContent = targeted()
+          ? 'Is the candidate equal or better?'
+          : 'Which version reads better?';
+        byId('choices').replaceChildren(
+          ...choices().map(([value, label]) => {
+            const button = node('button', label);
+            button.type = 'button';
+            button.setAttribute('aria-pressed', String(votes[item.key] === value));
+            button.addEventListener('click', () => vote(value));
+            return button;
+          })
+        );
+        byId('previous').disabled = index === 0;
+        byId('next').disabled = index === items.length - 1;
+        const source = item.source;
+        byId('source').open = false;
+        byId('source').hidden = !source;
+        byId('source-lines').replaceChildren(
+          ...(source?.lines ?? []).map((line) => node('p', line))
+        );
+        const notes = (source?.notes ?? []).map((note) =>
+          typeof note === 'string'
+            ? note
+            : [note.line ? `Line ${note.line}` : '', note.issue, note.token]
+                .filter(Boolean)
+                .join(' · ')
+        );
+        if (source?.rhyme.length) notes.push(`Rhyme lines ${source.rhyme.join(', ')}`);
+        byId('issues').replaceChildren(...notes.map((note) => node('p', note)));
+      }
+
+      function go(next) {
+        if (saving || next < 0 || next >= items.length || next === index) return;
+        index = next;
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      async function vote(choice) {
+        if (saving) return;
+        const { key } = current();
+        const status = byId('saved');
+        saving = true;
+        status.textContent = 'Saving…';
+        try {
+          const response = await fetch('/vote', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ key, choice }),
+          });
+          if (!response.ok) throw new Error('Vote could not be saved');
+          votes[key] = choice;
+          status.textContent = 'Vote saved';
+          saving = false;
+          const next = items.findIndex((item, i) => i > index && !votes[item.key]);
+          const remaining = next < 0 ? items.findIndex((item) => !votes[item.key]) : next;
+          if (remaining >= 0) go(remaining);
+          else render();
+        } catch {
+          status.textContent = 'Vote could not be saved. Select it again to retry.';
+        } finally {
+          saving = false;
+        }
+      }
+
+      byId('previous').addEventListener('click', () => go(index - 1));
+      byId('next').addEventListener('click', () => go(index + 1));
+      document.addEventListener('keydown', (event) => {
+        if (!items || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+        const key = event.key.toLowerCase();
+        if (key === 'm' || key === 'n') vote(choices()[key === 'm' ? 0 : 1][0]);
+        else if (event.target instanceof HTMLInputElement) return;
+        else if (key === 'arrowleft') go(index - 1);
+        else if (key === 'arrowright') go(index + 1);
+        else return;
+        event.preventDefault();
+      });
+
+      try {
+        const response = await fetch('/review.json');
+        if (!response.ok) throw new Error('Review could not be loaded');
+        ({ items, votes } = await response.json());
+        index = Math.max(
+          0,
+          items.findIndex((item) => !votes[item.key])
+        );
+        render();
+        document.querySelector('main').hidden = false;
+        byId('load-status').hidden = true;
+      } catch {
+        byId('load-status').textContent = 'Review could not be loaded.';
+      }
+    </script>
+  </body>
+</html>

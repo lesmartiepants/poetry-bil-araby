@@ -9,7 +9,7 @@ async function openSetup(page: Page) {
   await page.getByRole('button', { name: /Come in/i }).click();
 }
 
-test('O.1, O.2 and O.4 keep setup choices and preview them before saving', async ({ page }, testInfo) => {
+test('9.1–9.2 · O.1, O.2 and O.4 keep setup choices and preview them before saving', async ({ page }, testInfo) => {
   await page.clock.setFixedTime(new Date(2026, 11, 12, 10));
   await openSetup(page);
   const name = page.getByRole('textbox', { name: 'Your first name' });

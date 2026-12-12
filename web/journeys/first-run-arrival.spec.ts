@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('arrival settles after the sequence and tap fast-forwards without navigation', async ({ page }) => {
+test('9.1 arrival settles after the sequence and tap fast-forwards without navigation', async ({ page }) => {
   await page.goto('./');
   await expect(page).toHaveURL(/\/welcome$/);
   const arrival = page.locator('.welcome-arrival');

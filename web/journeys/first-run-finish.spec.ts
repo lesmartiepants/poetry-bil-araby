@@ -14,7 +14,7 @@ async function threshold(page: Page) {
 test.describe('First run · threshold, landing and replay', () => {
   test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }));
 
-  test('O.8 edits return directly to the threshold, then O.9 opens the editorial first poem', async ({ page }, testInfo) => {
+  test('9.3 · O.8 edits return directly to the threshold, then O.9 opens the editorial first poem', async ({ page }, testInfo) => {
     await threshold(page);
     await page.getByRole('button', { name: /Name.*Not set/i }).click();
     await page.getByRole('textbox').fill('Layla');

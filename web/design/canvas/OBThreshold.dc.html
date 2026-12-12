@@ -518,6 +518,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .ph[data-step="10"] .top,.ph[data-step="11"] .top,.ph[data-step="12"] .top{opacity:0;pointer-events:none}
 .replay{position:absolute;z-index:7;left:0;right:0;top:2px;padding:0;font-size:8.5px;display:none}
 .scr.app{padding:0}
+.still *,.still *::before,.still *::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important}
 .scr.app .root{position:absolute;inset:0;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Josefin Sans',sans-serif}
 .scr.app a{color:inherit}
 .appframe{position:absolute;left:0;top:0;width:390px;height:852px;border:0}
@@ -1722,8 +1723,8 @@ function go(n){
  if(n===0)$('.s0').classList.remove('leaving');
  $('#skip').textContent=n>=5&&n<=7?'Skip the tour':'Skip';
  rings();summary();
- if(n===5)loop(n,tour1);if(n===6)loop(n,tour2);if(n===7)loop(n,tour3);
- if(n===3&&!DEMO)setTimeout(()=>S.step===3&&play(),700);
+ if(!S.still){if(n===5)loop(n,tour1);if(n===6)loop(n,tour2);if(n===7)loop(n,tour3)}
+ if(n===3&&!DEMO&&!S.still)setTimeout(()=>S.step===3&&play(),700);
  if(DEMO&&!S.chain)loop(n,DEMOS[n]||(async()=>wait(9e9)));
 }
 function restart(sel){const e=$(sel);e.classList.remove('on','ff');void e.offsetWidth;e.classList.add('on')}
@@ -1909,7 +1910,23 @@ const DEMOS={
  4:async ok=>{for(const t of ['parchment','indigo','night']){if(!ok())return;const s=$(`.sw[data-t=${t}]`);await tap(s);setTheme(t,s);await wait(2300)}},
  8:async ok=>{restart('.s8');await wait(3400);if(!ok())return;await tap($('#readnow'));S.chain=true;const t=S.ctok=(S.ctok||0)+1;await ENDDEMO(()=>S.ctok===t);S.chain=false;if(S.ctok===t)go(8)}
 };
-if(DEMO){
+/* ---------- QA states: data-state freezes the flow at one resting state, motion off ---------- */
+const STATES={
+ '0.1':()=>{go(0);$('.s0').classList.add('ff')},
+ '0.2':()=>{go(0);$('.s0').classList.add('ff');openSI(true)},
+ '1.1':()=>{go(1);$('#name').value='Layla';setName('Layla')},
+ '2.1':()=>{go(2);setLens(3)},
+ '3.1':()=>{go(3);showVoice(0,true);ph.classList.add('playing');const w=$$('#kv .w');w.forEach((x,i)=>x.classList.toggle('lit',i<3));if(w[3])w[3].classList.add('now')},
+ '4.1':()=>{go(4);setTheme('parchment')},
+ '5.1':()=>{go(5);rowOn('.s5',2);$('#t1').classList.add('glossing');$('#gw').classList.add('tap');pane(1)},
+ '6.1':()=>{go(6);rowOn('.s6',2);scene('#t2',2);$('#t2').classList.add('fan')},
+ '7.1':()=>{go(7);rowOn('.s7',2);scene('#t3',2);$$('#tabs span').forEach((t,j)=>t.classList.toggle('on',j===0));const c=$('#cs');if(c)c.classList.add('in')},
+ '8.1':()=>{go(8)},
+ '9.1':()=>{go(9)},
+};
+
+if(H.dataset.state&&STATES[H.dataset.state]){S.still=true;ph.classList.add('still');$('#name').value='Layla';setName('Layla');S.max=9;STATES[H.dataset.state]();$('#replay').style.display='none'}
+else if(DEMO){
  if(START>=2){$('#name').value='Nour';setName('Nour')}
  S.max=START;go(START);
 }else{if(START>=8){$('#name').value='Layla';setName('Layla');S.max=START}go(START)}

@@ -628,6 +628,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .ph[data-step=&quot;10&quot;] .top,.ph[data-step=&quot;11&quot;] .top,.ph[data-step=&quot;12&quot;] .top{opacity:0;pointer-events:none}
 .replay{position:absolute;z-index:7;left:0;right:0;top:2px;padding:0;font-size:8.5px;display:none}
 .scr.app{padding:0}
+.still *,.still *::before,.still *::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important}
 .scr.app .root{position:absolute;inset:0;overflow:hidden;background:var(--bg);color:var(--text);font-family:&#x27;Josefin Sans&#x27;,sans-serif}
 .scr.app a{color:inherit}
 .appframe{position:absolute;left:0;top:0;width:390px;height:852px;border:0}
@@ -1826,8 +1827,8 @@ function go(n){
  if(n===0)$(&#x27;.s0&#x27;).classList.remove(&#x27;leaving&#x27;);
  $(&#x27;#skip&#x27;).textContent=n&gt;=5&amp;&amp;n&lt;=7?&#x27;Skip the tour&#x27;:&#x27;Skip&#x27;;
  rings();summary();
- if(n===5)loop(n,tour1);if(n===6)loop(n,tour2);if(n===7)loop(n,tour3);
- if(n===3&amp;&amp;!DEMO)setTimeout(()=&gt;S.step===3&amp;&amp;play(),700);
+ if(!S.still){if(n===5)loop(n,tour1);if(n===6)loop(n,tour2);if(n===7)loop(n,tour3)}
+ if(n===3&amp;&amp;!DEMO&amp;&amp;!S.still)setTimeout(()=&gt;S.step===3&amp;&amp;play(),700);
  if(DEMO&amp;&amp;!S.chain)loop(n,DEMOS[n]||(async()=&gt;wait(9e9)));
 }
 function restart(sel){const e=$(sel);e.classList.remove(&#x27;on&#x27;,&#x27;ff&#x27;);void e.offsetWidth;e.classList.add(&#x27;on&#x27;)}
@@ -2013,7 +2014,23 @@ const DEMOS={
  4:async ok=&gt;{for(const t of [&#x27;parchment&#x27;,&#x27;indigo&#x27;,&#x27;night&#x27;]){if(!ok())return;const s=$(`.sw[data-t=${t}]`);await tap(s);setTheme(t,s);await wait(2300)}},
  8:async ok=&gt;{restart(&#x27;.s8&#x27;);await wait(3400);if(!ok())return;await tap($(&#x27;#readnow&#x27;));S.chain=true;const t=S.ctok=(S.ctok||0)+1;await ENDDEMO(()=&gt;S.ctok===t);S.chain=false;if(S.ctok===t)go(8)}
 };
-if(DEMO){
+/* ---------- QA states: data-state freezes the flow at one resting state, motion off ---------- */
+const STATES={
+ &#x27;0.1&#x27;:()=&gt;{go(0);$(&#x27;.s0&#x27;).classList.add(&#x27;ff&#x27;)},
+ &#x27;0.2&#x27;:()=&gt;{go(0);$(&#x27;.s0&#x27;).classList.add(&#x27;ff&#x27;);openSI(true)},
+ &#x27;1.1&#x27;:()=&gt;{go(1);$(&#x27;#name&#x27;).value=&#x27;Layla&#x27;;setName(&#x27;Layla&#x27;)},
+ &#x27;2.1&#x27;:()=&gt;{go(2);setLens(3)},
+ &#x27;3.1&#x27;:()=&gt;{go(3);showVoice(0,true);ph.classList.add(&#x27;playing&#x27;);const w=$$(&#x27;#kv .w&#x27;);w.forEach((x,i)=&gt;x.classList.toggle(&#x27;lit&#x27;,i&lt;3));if(w[3])w[3].classList.add(&#x27;now&#x27;)},
+ &#x27;4.1&#x27;:()=&gt;{go(4);setTheme(&#x27;parchment&#x27;)},
+ &#x27;5.1&#x27;:()=&gt;{go(5);rowOn(&#x27;.s5&#x27;,2);$(&#x27;#t1&#x27;).classList.add(&#x27;glossing&#x27;);$(&#x27;#gw&#x27;).classList.add(&#x27;tap&#x27;);pane(1)},
+ &#x27;6.1&#x27;:()=&gt;{go(6);rowOn(&#x27;.s6&#x27;,2);scene(&#x27;#t2&#x27;,2);$(&#x27;#t2&#x27;).classList.add(&#x27;fan&#x27;)},
+ &#x27;7.1&#x27;:()=&gt;{go(7);rowOn(&#x27;.s7&#x27;,2);scene(&#x27;#t3&#x27;,2);$$(&#x27;#tabs span&#x27;).forEach((t,j)=&gt;t.classList.toggle(&#x27;on&#x27;,j===0));const c=$(&#x27;#cs&#x27;);if(c)c.classList.add(&#x27;in&#x27;)},
+ &#x27;8.1&#x27;:()=&gt;{go(8)},
+ &#x27;9.1&#x27;:()=&gt;{go(9)},
+};
+
+if(H.dataset.state&amp;&amp;STATES[H.dataset.state]){S.still=true;ph.classList.add(&#x27;still&#x27;);$(&#x27;#name&#x27;).value=&#x27;Layla&#x27;;setName(&#x27;Layla&#x27;);S.max=9;STATES[H.dataset.state]();$(&#x27;#replay&#x27;).style.display=&#x27;none&#x27;}
+else if(DEMO){
  if(START&gt;=2){$(&#x27;#name&#x27;).value=&#x27;Nour&#x27;;setName(&#x27;Nour&#x27;)}
  S.max=START;go(START);
 }else{if(START&gt;=8){$(&#x27;#name&#x27;).value=&#x27;Layla&#x27;;setName(&#x27;Layla&#x27;);S.max=START}go(START)}

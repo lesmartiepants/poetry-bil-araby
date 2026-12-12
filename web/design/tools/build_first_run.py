@@ -135,7 +135,7 @@ def tile_svg(name, tone, uid, scale=0.7):
 
 
 # ---- O.10 · into the first poem: three ways to leave the threshold
-_byname["OBThreshold"].update(tours="endB", note="From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the first-visit landing (O.10b): the greeting, the arch with the first verses and Enter, and two exits. The frame loops through it into Pathways and the poem. Pattern P7.")
+_byname["OBThreshold"].update(tours="endB", note="From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the first-visit landing (O.9): the greeting, the arch with the first verses and Enter, and two exits. The frame loops through it into Pathways and the poem. Pattern P7.")
 _byname["OBPrototype"]["tours"] += " endB"
 _O10 = [
  ("A", "Tonight, greeted (for reference)",
@@ -154,15 +154,32 @@ ARCHIVE_Y = 23000
 ARCHIVE_GROUPS = [
     ("Reciter variants (not chosen)", ["OBReciterSix", "OBReciterMany", "OBReciterPortrait"]),
     ("Tour variants (not chosen)", ["OBTourGloss", "OBTourAroundApp", "OBTourAroundKeep2"]),
-    ("Into the first poem · alternative endings (not chosen)", ["OBEndA", "OBEndAClick"]),
+    ("Into the first poem · alternative endings (not chosen)", ["OBEndA", "OBEndAClick", "OBEndBClick"]),
 ]
 _byname = {f["name"]: f for f in FRAMES}
 for _g, (_t, _ns) in enumerate(ARCHIVE_GROUPS):
     for _i, _n in enumerate(_ns):
         _byname[_n].update(page="archive", x=_i * 470, y=ARCHIVE_Y + _g * 1300 + 100)
-# the selected ending has its own row under the main flow
-for _n, _x in (("OBEndB", 0), ("OBEndBClick", 470)):
-    _byname[_n].update(x=_x, y=1480)
+# the selected landing is the next step after O.8: it joins the main row as O.9, the prototype becomes O.10
+MAIN = ["OBArrival", "OBArrivalSignin", "OBName", "OBReading", "OBReciter", "OBPage", "OBTourPoem",
+        "OBTourChosen", "OBTourAround", "OBThreshold", "OBEndB", "OBPrototype"]
+for _i, _n in enumerate(MAIN):
+    _byname[_n].update(x=_i * 470, y=0)
+_byname["OBEndB"].update(title="O.9 · First-visit landing · a new screen, reached only from onboarding",
+    note="From: O.8, Read tonight's poem. A new screen, reached only from onboarding and shown once; everything after it is the app as it is. The greeting by name, the arch with tonight's first verses, Enter, and two exits: Other paths (Pathways, 9.5) and Look around (Explore, 4.1). No nav on this one screen; every exit lands on a screen that has it. Enter opens the app's reader (2.1), Journey tab active; back returns here. Tonight's poem is not a journey step, so no heaven count; that changes only if the first run hands over to step 1 of Your first seven instead. This frame loops it from the threshold.")
+_byname["OBPrototype"]["title"] = "O.10 · Prototype · click through the whole first run"
+_byname["OBEndA"]["title"] = "Ending A · Tonight, greeted (not chosen)"
+_byname["OBEndAClick"]["title"] = "Ending A · prototype from the threshold"
+_byname["OBEndBClick"]["title"] = "O.9 · prototype from the threshold (O.10 covers it)"
+
+# QA states: one board under the main row, one copy of the prototype, each state under its step
+QA_STATES = [("0.1", "OBArrival", "Arrival settled"), ("0.2", "OBArrivalSignin", "Sign-in drawer open"),
+             ("1.1", "OBName", "Greeting in both scripts"), ("2.1", "OBReading", "Lens at + Sounds"),
+             ("3.1", "OBReciter", "A voice playing"), ("4.1", "OBPage", "Parchment applied"),
+             ("5.1", "OBTourPoem", "Understand, Poem tab"), ("6.1", "OBTourChosen", "Collections fanned"),
+             ("7.1", "OBTourAround", "Resume strip up"), ("8.1", "OBThreshold", "Threshold settled"),
+             ("9.1", "OBEndB", "Landing settled")]
+STATES_Y = 1340
 
 REMOVED = ["OBEndC", "OBEndCClick", "OBTourAroundFeelRow", "OBTourChosenPatterns", "OBTourAroundAppNav", "OBReciterPair", "OBReciterShape", "OBReciterPortraitG", "OBTourUnderstand"]
 
@@ -302,19 +319,46 @@ def build():
     notes = {
         "fr_title": {"kind": "title1", "maxW": 4600, "page": PAGE, "text": "First run at /new · proposal", "w": 240, "x": 0, "y": -300},
         "fr_brief": {"fill": "blue", "page": PAGE, "w": 860, "x": 0, "y": -200,
-                     "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.9 is clickable. Proposes replacing 9.1–9.3."},
-        "fr_title2": {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "New patterns", "w": 240, "x": 0, "y": 2800},
-        "fr_title4": {"kind": "title1", "maxW": 2800, "page": PAGE, "text": "Into the first poem (O.10)", "w": 240, "x": 0, "y": 1200},
-        "fr_brief4": {"fill": "blue", "page": PAGE, "w": 1330, "x": 0, "y": 1300,
-                      "text": "What happens after Read tonight's poem. Selected: O.10b, the arch furnished. The first-visit landing keeps the arch, the welcome by name and no nav, and adds clear exits (Other paths, Look around), each into a screen that has the nav. Tonight's poem is not a journey step here, so the landing and the reader carry no heaven count; that changes only if the first run hands over to step 1 of Your first seven instead. O.8 and O.9 use it. O.10a, landing on the app's own Tonight greeted by name, is in the Archive tab under First run · Into the first poem · alternative endings, with the reciter and tour variants beside it. O.10b has a looping frame and a clickable one that starts at the threshold."},
+                     "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.10 is clickable. The strip under the row freezes each step at its resting state, labelled for QA. Proposes replacing 9.1–9.3."},
+        "fr_title2": {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "New patterns", "w": 240, "x": 0, "y": 2560},
     }
     for f in FRAMES:
         c["boards"][f["name"] + ".dc.html"] = {"h": 844, "page": f.get("page", PAGE), "radius": 44, "title": f["title"], "w": 390, "x": f["x"], "y": f["y"]}
         notes["fl_" + f["name"]] = {"fill": "gray", "page": f.get("page", PAGE), "text": f["note"], "w": 390, "x": f["x"], "y": f["y"] + 884}
-    c["boards"]["OBPatterns.dc.html"] = {"h": 1624, "page": PAGE, "title": "First run · new patterns: P1–P7", "w": 2000, "x": 0, "y": 3100}
+    c["boards"]["OBPatterns.dc.html"] = {"h": 1624, "page": PAGE, "title": "First run · new patterns: P1–P7", "w": 2000, "x": 0, "y": 2860}
     for g, (t, _ns) in enumerate(ARCHIVE_GROUPS):
         notes[f"fr_arch{g}"] = {"kind": "title1", "maxW": 2400, "page": "archive", "text": "First run · " + t, "w": 240, "x": 0, "y": ARCHIVE_Y + g * 1300}
-    c["notes"].pop("fr_title3", None)
+    for k in ("fr_title3", "fr_title4", "fr_brief4"):
+        c["notes"].pop(k, None)
+    c["noteOrder"] = [k for k in c["noteOrder"] if k not in ("fr_title4", "fr_brief4")]
+    # the QA states strip
+    proto = pages["OBPrototype"].replace('<script src="./support.js"></script>', "")
+    proto = re.sub(r'<script type="text/x-dc".*?</script>', "", proto, flags=re.S)
+    xs = {f["name"]: f["x"] for f in FRAMES}
+    width = max(xs.values()) + 390
+    cells = "".join(f'<figure style="left:{xs[n]}px"><figcaption><b>O.{k}</b> {html_mod.escape(t)}</figcaption>'
+                    f'<iframe data-state="{k}" title="O.{k} · {html_mod.escape(t)}"></iframe></figure>' for k, n, t in QA_STATES)
+    strip = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>First run · QA states</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&display=swap">
+<style>html,body{{margin:0;background:#0A0A0D;color:#F2EEE6;font-family:'Josefin Sans',sans-serif}}
+.bd{{position:relative;width:{width}px;height:900px}}
+figure{{position:absolute;top:0;margin:0;width:390px}}
+figcaption{{height:40px;display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.06em;color:#A8A296}}
+figcaption b{{font-weight:600;color:#D4B36A;letter-spacing:.1em}}
+iframe{{display:block;width:390px;height:844px;border:0;border-radius:44px;background:#0A0A0D}}</style></head>
+<body><div class="bd">{cells}</div>
+<script type="application/json" id="proto">{json.dumps(proto).replace("</", "<\\/")}</script>
+<script>
+/* one copy of the O.10 prototype, opened once per state, frozen there */
+const src=JSON.parse(document.getElementById('proto').textContent);
+document.querySelectorAll('iframe[data-state]').forEach(f=>{{f.srcdoc=src.replace('data-demo="0"','data-demo="0" data-state="'+f.dataset.state+'"')}});
+</script></body></html>
+"""
+    open(os.path.join(CANVAS, "OBStates.dc.html"), "w", encoding="utf-8").write(strip)
+    c["boards"]["OBStates.dc.html"] = {"h": 900, "page": PAGE, "title": "First run · QA states, each under its step", "w": width, "x": 0, "y": STATES_Y}
+    if "OBStates.dc.html" not in c["order"]:
+        c["order"].append("OBStates.dc.html")
     c["noteOrder"] = [k for k in c["noteOrder"] if k != "fr_title3"]
     c["notes"].update(notes)
     for k in [f["name"] + ".dc.html" for f in FRAMES] + ["OBPatterns.dc.html"]:

@@ -2110,9 +2110,9 @@
       "h": 844,
       "page": "first-run",
       "radius": 44,
-      "title": "O.9 · Prototype · click through the whole first run",
+      "title": "O.10 · Prototype · click through the whole first run",
       "w": 390,
-      "x": 4700,
+      "x": 5170,
       "y": 0
     },
     "OBPatterns.dc.html": {
@@ -2121,7 +2121,7 @@
       "title": "First run · new patterns: P1–P7",
       "w": 2000,
       "x": 0,
-      "y": 3100
+      "y": 2860
     },
     "OBReciterMany.dc.html": {
       "h": 844,
@@ -2190,7 +2190,7 @@
       "h": 844,
       "page": "archive",
       "radius": 44,
-      "title": "O.10a · Into the first poem · Tonight, greeted (for reference)",
+      "title": "Ending A · Tonight, greeted (not chosen)",
       "w": 390,
       "x": 0,
       "y": 25700
@@ -2199,7 +2199,7 @@
       "h": 844,
       "page": "archive",
       "radius": 44,
-      "title": "O.10a · prototype · click from the threshold",
+      "title": "Ending A · prototype from the threshold",
       "w": 390,
       "x": 470,
       "y": 25700
@@ -2208,19 +2208,27 @@
       "h": 844,
       "page": "first-run",
       "radius": 44,
-      "title": "O.10b · Into the first poem · The arch, furnished (selected)",
+      "title": "O.9 · First-visit landing · a new screen, reached only from onboarding",
       "w": 390,
-      "x": 0,
-      "y": 1480
+      "x": 4700,
+      "y": 0
     },
     "OBEndBClick.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "archive",
       "radius": 44,
-      "title": "O.10b · prototype · click from the threshold",
+      "title": "O.9 · prototype from the threshold (O.10 covers it)",
       "w": 390,
-      "x": 470,
-      "y": 1480
+      "x": 940,
+      "y": 25700
+    },
+    "OBStates.dc.html": {
+      "h": 900,
+      "page": "first-run",
+      "title": "First run · QA states, each under its step",
+      "w": 5560,
+      "x": 0,
+      "y": 1340
     }
   },
   "createdOnFiles": {
@@ -2404,8 +2412,6 @@
     "fl_OBTourGloss",
     "fl_OBTourAroundApp",
     "fl_OBTourAroundKeep2",
-    "fr_title4",
-    "fr_brief4",
     "fl_OBEndA",
     "fl_OBEndAClick",
     "fl_OBEndB",
@@ -4061,7 +4067,7 @@
       "w": 860,
       "x": 0,
       "y": -200,
-      "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.9 is clickable. Proposes replacing 9.1–9.3."
+      "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.10 is clickable. The strip under the row freezes each step at its resting state, labelled for QA. Proposes replacing 9.1–9.3."
     },
     "fr_title2": {
       "kind": "title1",
@@ -4070,7 +4076,7 @@
       "text": "New patterns",
       "w": 240,
       "x": 0,
-      "y": 2800
+      "y": 2560
     },
     "fl_OBArrival": {
       "fill": "gray",
@@ -4139,7 +4145,7 @@
     "fl_OBThreshold": {
       "fill": "gray",
       "page": "first-run",
-      "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the first-visit landing (O.10b): the greeting, the arch with the first verses and Enter, and two exits. The frame loops through it into Pathways and the poem. Pattern P7.",
+      "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the first-visit landing (O.9): the greeting, the arch with the first verses and Enter, and two exits. The frame loops through it into Pathways and the poem. Pattern P7.",
       "w": 390,
       "x": 4230,
       "y": 884
@@ -4149,7 +4155,7 @@
       "page": "first-run",
       "text": "Open full size and use it: type a name (try Layla, Omar or Sara), drag through the lens, play the two voices, change the page, swipe the tour, then Read tonight's poem. Sign in on the first screen opens the drawer. Replay the first run starts again. Built from tools/first_run_src.html with tools/build_first_run.py.",
       "w": 390,
-      "x": 4700,
+      "x": 5170,
       "y": 884
     },
     "fl_OBReciterMany": {
@@ -4208,23 +4214,6 @@
       "x": 940,
       "y": 25284
     },
-    "fr_title4": {
-      "kind": "title1",
-      "maxW": 2800,
-      "page": "first-run",
-      "text": "Into the first poem (O.10)",
-      "w": 240,
-      "x": 0,
-      "y": 1200
-    },
-    "fr_brief4": {
-      "fill": "blue",
-      "page": "first-run",
-      "w": 1330,
-      "x": 0,
-      "y": 1300,
-      "text": "What happens after Read tonight's poem. Selected: O.10b, the arch furnished. The first-visit landing keeps the arch, the welcome by name and no nav, and adds clear exits (Other paths, Look around), each into a screen that has the nav. Tonight's poem is not a journey step here, so the landing and the reader carry no heaven count; that changes only if the first run hands over to step 1 of Your first seven instead. O.8 and O.9 use it. O.10a, landing on the app's own Tonight greeted by name, is in the Archive tab under First run · Into the first poem · alternative endings, with the reciter and tour variants beside it. O.10b has a looping frame and a clickable one that starts at the threshold."
-    },
     "fl_OBEndA": {
       "fill": "gray",
       "page": "archive",
@@ -4244,18 +4233,18 @@
     "fl_OBEndB": {
       "fill": "gray",
       "page": "first-run",
-      "text": "A new screen, reached only from onboarding and shown once. Everything after it is the app as it is. Keep the landing as it was (greeting, the arch with the first verses, Enter, no nav) and answer what it lacked on the page itself: two exits, Other paths and Look around, both into the app (Pathways here). No nav on this one screen: every exit lands somewhere that has it. Costs: still a stop before the poem, and a screen that exists once. This frame loops it from the threshold.",
+      "text": "From: O.8, Read tonight's poem. A new screen, reached only from onboarding and shown once; everything after it is the app as it is. The greeting by name, the arch with tonight's first verses, Enter, and two exits: Other paths (Pathways, 9.5) and Look around (Explore, 4.1). No nav on this one screen; every exit lands on a screen that has it. Enter opens the app's reader (2.1), Journey tab active; back returns here. Tonight's poem is not a journey step, so no heaven count; that changes only if the first run hands over to step 1 of Your first seven instead. This frame loops it from the threshold.",
       "w": 390,
-      "x": 0,
-      "y": 2364
+      "x": 4700,
+      "y": 884
     },
     "fl_OBEndBClick": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "archive",
       "text": "Starts at O.8 with Layla's choices. Read tonight's poem, then try the way out: Enter (the app's reader, 2.1), Other paths (Pathways) and Look around (Explore, 4.1). ↺ at the top restarts the first run.",
       "w": 390,
-      "x": 470,
-      "y": 2364
+      "x": 940,
+      "y": 26584
     },
     "fr_arch0": {
       "kind": "title1",
@@ -4536,7 +4525,8 @@
     "OBEndA.dc.html",
     "OBEndAClick.dc.html",
     "OBEndB.dc.html",
-    "OBEndBClick.dc.html"
+    "OBEndBClick.dc.html",
+    "OBStates.dc.html"
   ],
   "pages": [
     {

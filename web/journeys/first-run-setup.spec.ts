@@ -28,13 +28,13 @@ test('O.1, O.2 and O.4 keep setup choices and preview them before saving', async
 
   const lens = page.getByRole('radiogroup', { name: 'Reading lens' });
   const verse = page.locator('.welcome-setup__verse');
-  const firstLineTop = () => verse.locator('p').first().evaluate((line) => line.getBoundingClientRect().top);
+  const firstLineTop = () => verse.locator('.welcome-setup__verse-ink').first().evaluate((line) => line.getBoundingClientRect().top);
   const englishTop = await firstLineTop();
   await lens.getByRole('radio', { name: /English/ }).focus();
   await page.keyboard.press('ArrowLeft');
   await expect(lens.getByRole('radio', { name: /^Arabic/i })).toBeChecked();
   await expect(verse.locator('.welcome-setup__layer > [aria-hidden="false"]')).toHaveCount(0);
-  expect(await firstLineTop()).toBeGreaterThan(englishTop);
+  await expect.poll(firstLineTop).toBeGreaterThan(englishTop);
   await lens.getByRole('radio', { name: /English/ }).tap();
   await expect(verse.locator('.welcome-setup__layer > [aria-hidden="false"]')).toHaveCount(2);
   await lens.getByRole('radio', { name: /Sounds/ }).tap();
@@ -42,7 +42,7 @@ test('O.1, O.2 and O.4 keep setup choices and preview them before saving', async
   await page.getByRole('switch', { name: 'Vowel marks' }).click();
   await expect(page.getByRole('switch', { name: 'Vowel marks' })).not.toBeChecked();
   await expect(verse.locator('.welcome-setup__verse-ink').first()).toHaveText('وما حب الديار شغفن قلبي');
-  expect(await firstLineTop()).toBeLessThan(englishTop);
+  await expect.poll(firstLineTop).toBeLessThan(englishTop);
   await page.screenshot({ path: testInfo.outputPath('O.2d-sounds.png') });
 
   await page.getByRole('button', { name: 'Back' }).click();

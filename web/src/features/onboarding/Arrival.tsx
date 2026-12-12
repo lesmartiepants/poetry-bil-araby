@@ -74,7 +74,7 @@ export function Arrival({ onComeIn, onSignIn, signedIn, settle }: {
         <button type="button" className="btn btn--primary btn--block" disabled={!ready || leaving} onClick={comeIn}>
           Come in <span lang="ar" dir="rtl">تفضّل</span>
         </button>
-        {!signedIn && <button type="button" className="welcome-arrival__signin" disabled={!ready || leaving} onClick={onSignIn}>Been here before? Sign in</button>}
+        {!signedIn && <button type="button" className="welcome-arrival__signin" disabled={!ready || leaving} onClick={onSignIn}>Been here before? <span>Sign in</span></button>}
       </div>
     </section>
   );

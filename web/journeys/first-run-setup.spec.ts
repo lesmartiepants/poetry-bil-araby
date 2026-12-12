@@ -208,13 +208,19 @@ test('name greeting loads the two sources locally and keeps unknown names generi
   await expect(page.getByRole('heading', { name: 'Welcome, Talyn.' })).toBeVisible();
 });
 
-test('reciter, page choices, and the first poem button fit on a short phone', async ({ page }) => {
+test('reading, reciter, page choices, and the first poem button fit on a short phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await openSetup(page);
   const skip = page.getByRole('button', { name: 'Skip', exact: true });
   await skip.click();
-  await skip.click();
   const next = page.getByRole('button', { name: 'Continue', exact: true });
+  const lens = page.getByRole('radiogroup', { name: 'Reading lens' });
+  for (const mode of [/^Arabic/, /English/, /Sounds/]) {
+    await lens.getByRole('radio', { name: mode }).click();
+    await expect(next).toBeInViewport({ ratio: 1 });
+  }
+  await expect(lens.locator('button [lang="ar"]').first()).toBeHidden();
+  await next.click();
   await expect(next).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.welcome-setup__ring')).toHaveCSS('width', '98px');
   await expect(page.locator('.welcome-setup__reciter-verse [data-word]')).toHaveCount(8);
@@ -230,6 +236,9 @@ test('reciter, page choices, and the first poem button fit on a short phone', as
   await next.click();
 
   await page.getByRole('button', { name: 'Skip the tour' }).click();
-  await expect(page.getByRole('button', { name: 'Read the first poem' })).toBeInViewport({ ratio: 1 });
+  const read = page.getByRole('button', { name: 'Read the first poem' });
+  await expect(read).toBeInViewport({ ratio: 1 });
+  const bounds = (await read.boundingBox())!;
+  expect(bounds.y + bounds.height).toBeCloseTo(568 - 30, 0);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });

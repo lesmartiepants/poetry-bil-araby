@@ -39,6 +39,7 @@ test('returning-reader sign-in dismisses safely and success goes to Tonight', as
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   const signIn = page.getByRole('button', { name: /Been here before/i });
+  await expect(signIn.getByText('Sign in', { exact: true })).toHaveCSS('text-decoration-line', 'underline');
   await signIn.click();
   const dialog = page.getByRole('dialog', { name: 'Sign in' });
   await expect(dialog.getByText('Welcome back')).toBeVisible();

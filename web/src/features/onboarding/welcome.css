@@ -165,6 +165,10 @@
   letter-spacing: normal;
   text-transform: none;
 }
+.welcome-arrival__signin span {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
 .welcome-arrival__settle { position: absolute; top: 8px; inset-inline-end: 12px; opacity: 0; }
 .welcome-arrival__settle:focus-visible { opacity: 1; }
 .welcome-arrival[data-settled='true'] :is(h1, .welcome-arrival__lattice, .welcome-arrival__verse *, .welcome-arrival__promise, .welcome-arrival__actions, .welcome-settling-mark svg, .welcome-settling-mark circle) { animation: none; }

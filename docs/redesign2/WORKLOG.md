@@ -51,7 +51,7 @@ The local `.env` (gitignored) was rebuilt on 2026-11-28 from Render, Vercel, the
   - `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_SECRET_KEY`;
   - `SUPABASE_PERSONAL_ACCESS_TOKEN` and `SUPABASE_ACCESS_TOKEN` (CLAUDE.md uses the first).
 - [ ] **`SUPABASE_ANON_KEY`** (from the Supabase CLI): the repo never reads it, and it differs from Vercel's `VITE_SUPABASE_ANON_KEY`. Ask whether the anon key was regenerated.
-- [ ] **`VITE_GEMINI_API_KEY`**: no browser code reads it any more (checked 2026-12-12: no `src/` or `web/` reference; AI goes through the server's `/api/ai`), so no bundle carries it. Remove it from Vercel at cut-over (user confirms). Local batch scripts still accept it as a fallback for `GEMINI_API_KEY`; the pipelines PR drops that.
+- [x] **`VITE_GEMINI_API_KEY`**: removed from Vercel (Production, Preview, Development) on 2026-12-12 with the CLI, at the user's request. No browser code reads it any more (checked 2026-12-12: no `src/` or `web/` reference; AI goes through the server's `/api/ai`), so no bundle carries it. Remove it from Vercel at cut-over (user confirms). Local batch scripts still accept it as a fallback for `GEMINI_API_KEY`; the pipelines PR drops that.
 - [ ] **Unused keys from Vercel's Supabase integration**, which the repo never reads: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `POSTGRES_HOST`, `POSTGRES_DATABASE`, `POSTGRES_USER`. Vercel also holds `POSTGRES_PASSWORD`, `POSTGRES_URL*`, `POSTGRES_PRISMA_URL` and `SUPABASE_JWT_SECRET`, which were not copied locally. Remove them from Vercel, or disconnect the integration.
 - [ ] **`STAGING_DATABASE_URL`** and the Render staging service (`poetry-bil-araby-staging`): keep them only if staging is still used.
 - [ ] **`RENDER_API_KEY`**: this is the Render CLI session token, and it leaked once in an agent transcript on 2026-11-28. The user should revoke it and run `render login`, then refresh `.env`.
@@ -121,3 +121,12 @@ Gate:
 - [ ] Independent QA agent sign-off on the preview.
 - [ ] **[USER]** remove `VITE_GEMINI_API_KEY` from Vercel; sign in with Google on the preview at `/` and at `/old/` on a real phone.
 - [ ] After release: prod smoke green; `cutover-check.mjs` on production matches the preview; again after 24 h. Rollback trigger: any baseline URL broken, sign-in failing, or smoke red → revert (keep the kill switch).
+
+### PR 1 follow-ups (2026-12-12)
+
+- [x] Phone sign-in [USER]: at `/old`, Google returns to `/old` and the session is shared with `/`. At `/`, sign-in works, but from the welcome screen it lands on You, not Tonight → #883 (not a cut-over blocker).
+- [x] QA fixes (a74c2dc2): missing `/assets/*` and `/old/assets/*` 404; old worker and manifest scope `/old` (Service-Worker-Allowed); debug link base-aware.
+- [x] Back-button trap kept out of PR #882: fixed on `fix/back-button-sheet-history` (6e3ca3c3), but it touches the shared sheet history → #885.
+- [x] New-app developer log parity with the old app → #884.
+- [ ] Gemini spending cap reached (insights fail in both apps). Tabled by the user; raising the cap restores it.
+- [ ] Redeploy the preview, rerun `cutover-check`, scoped Sonnet QA pass.

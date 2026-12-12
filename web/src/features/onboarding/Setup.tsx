@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { PageColour, UnderArabic } from '@core/types';
 import { stripMarks } from '@core/logic/arabic';
@@ -101,15 +101,38 @@ function ReadingLayer({ text, visible, sounds }: { text: string; visible: boolea
 
 function ReadingStep({ choices, onChange }: StepProps) {
   const lensIndex = LENSES.findIndex(({ value }) => value === choices.under);
+
+  const verse = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const stage = verse.current!;
+    const lines = Array.from(stage.querySelectorAll<HTMLElement>('.welcome-setup__hemistich'));
+    const slots = lines.map((line) => line.querySelector<HTMLElement>('.welcome-setup__verse-slot')!);
+    const ink = lines.map((line) => line.querySelector<HTMLElement>('.welcome-setup__verse-ink')!);
+
+    const alignInk = () => {
+      const origin = stage.getBoundingClientRect().top + stage.clientTop;
+      const positions = slots.map((slot) => slot.getBoundingClientRect().top - origin);
+      ink.forEach((line, index) => {
+        // Move the rendered glyphs together instead of laying them out at each fractional baseline.
+        line.style.transform = `translate3d(0, ${positions[index]}px, 0)`;
+      });
+    };
+    const observer = new ResizeObserver(alignInk);
+    observer.observe(stage);
+    lines.forEach((line) => observer.observe(line));
+    alignInk();
+    return () => observer.disconnect();
+  }, []);
   return (
     <>
       <Heading ar="القراءة">How would you like to read?</Heading>
-      <div className="welcome-setup__verse" aria-label="Reading preview">
+      <div ref={verse} className="welcome-setup__verse" aria-label="Reading preview">
         {READING_LINES.map((line) => (
           <div key={line.ar} className="welcome-setup__hemistich">
-            <p lang="ar" dir="rtl">
-              <span data-visible={choices.vowelMarks} aria-hidden={!choices.vowelMarks}>{line.ar}</span>
-              <span data-visible={!choices.vowelMarks} aria-hidden={choices.vowelMarks}>{stripMarks(line.ar)}</span>
+            <div className="welcome-setup__verse-slot" lang="ar" dir="rtl" aria-hidden="true">{line.ar}</div>
+            <p className="welcome-setup__verse-ink" lang="ar" dir="rtl">
+              {choices.vowelMarks ? line.ar : stripMarks(line.ar)}
             </p>
             <ReadingLayer text={line.sounds} visible={choices.under === 'sounds'} sounds />
             <ReadingLayer text={line.en} visible={choices.under !== 'nothing'} />

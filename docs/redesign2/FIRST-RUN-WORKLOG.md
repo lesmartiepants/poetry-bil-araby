@@ -49,3 +49,9 @@ The [design inventory](FIRST-RUN-INVENTORY.md) links the reference stills and mo
 - The greeting and threshold use established overrides, then the bundled arabnamer name pairs, then CMUdict pronunciations rendered into Arabic. A name missing from both keeps the generic Arabic greeting and remains in the English greeting. Names are never sent in lookup requests.
 - Come in prefetches the small name-pairs asset. CMUdict loads only for unresolved Latin input after a short typing pause. Both assets are cached for the session. Upstream revisions and license notices are in `web/public/names/SOURCES.txt`.
 - TODO for implementation: evaluate the full offline arabnamer model for names absent from both sources. Benchmark spelling quality and mobile cold start before choosing a runtime. See the inline TODO in `arabicName.ts`.
+
+## WebKit vowel-mark motion fix
+
+- Reproduced the stretched ḍamma above the shadda in حُبُّ while closing the reading layers in headed WebKit. Kept each Arabic line on its own composited surface while its layout slot moves with the lens.
+- The vowel-marks switch now swaps a single text run, so the letter strokes stay fully visible. The lens, layer fold, and switch thumb still animate.
+- Regular-speed playback comparing both fixes is in `web/qa/out/first-run/reading-comparison/reading-before-after.mp4`. The five focused headed Chromium setup tests passed.

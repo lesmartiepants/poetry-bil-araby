@@ -2242,48 +2242,48 @@
     },
     "OBSheetRefa.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "understand",
       "radius": 44,
       "title": "U.0a · Today · the word sheet (reference)",
       "w": 390,
       "x": 0,
-      "y": 4800
+      "y": 0
     },
     "OBSheetRefb.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "understand",
       "radius": 44,
       "title": "U.0b · Today · the Insights sheet (reference)",
       "w": 390,
       "x": 470,
-      "y": 4800
+      "y": 0
     },
     "OBSheetTabs.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "understand",
       "radius": 44,
       "title": "U.1 · Tabs: Word · Poem · Poet · one sheet, three tabs (#873)",
       "w": 390,
       "x": 940,
-      "y": 4800
+      "y": 0
     },
     "OBSheetScroll.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "understand",
       "radius": 44,
       "title": "U.2 · One scroll, word first · no tabs",
       "w": 390,
       "x": 1410,
-      "y": 4800
+      "y": 0
     },
     "OBSheetPeek.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "understand",
       "radius": 44,
       "title": "U.3 · Word card, then deeper · recommended",
       "w": 390,
       "x": 1880,
-      "y": 4800
+      "y": 0
     },
     "OBStates.dc.html": {
       "h": 900,
@@ -4363,60 +4363,60 @@
     },
     "fl_OBSheetRefa": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "understand",
       "text": "The app as it is: two sheets. App flow · FRWordGloss.",
       "w": 390,
       "x": 0,
-      "y": 5684
+      "y": 884
     },
     "fl_OBSheetRefb": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "understand",
       "text": "The app as it is: two sheets. App flow · NInsights.",
       "w": 390,
       "x": 470,
-      "y": 5684
+      "y": 884
     },
     "fl_OBSheetTabs": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "understand",
       "text": "The #873 proposal and what O.5 shows. One sheet, opened from a word (on Word) or from Insights (on Poem); the tabs swap the body. Familiar, and the poem and the poet are one tap away. Cost: a full sheet and a tab bar for every word tap, the most frequent tap in the reader.",
       "w": 390,
       "x": 940,
-      "y": 5684
+      "y": 884
     },
     "fl_OBSheetScroll": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "understand",
       "text": "One continuous sheet: the word, then This poem, then The poet, each under a small kicker. Nothing to choose; reading on is the way deeper. Opened from Insights it scrolls to This poem. Cost: the word sheet gets long, and the poet is a long way down.",
       "w": 390,
       "x": 1410,
-      "y": 5684
+      "y": 884
     },
     "fl_OBSheetPeek": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "understand",
       "text": "A half sheet with just the word: Arabic, sounds, meaning, play. Two doors below: This poem and The poet; either one lifts the sheet to full height on that section (U.2's body). Insights opens it straight at This poem. The word tap stays fast, and depth is one tap further on. Recommended. If chosen, O.5's card shows the word card and its two doors instead of tabs.",
       "w": 390,
       "x": 1880,
-      "y": 5684
+      "y": 884
     },
     "fr_title5": {
       "kind": "title1",
       "maxW": 2400,
-      "page": "first-run",
-      "text": "Understand sheet · options (#873)",
+      "page": "understand",
+      "text": "Understand sheet · options (#873) · parked, to return to",
       "w": 240,
       "x": 0,
-      "y": 4560
+      "y": -300
     },
     "fr_brief5": {
       "fill": "blue",
-      "page": "first-run",
+      "page": "understand",
       "w": 1330,
       "x": 0,
-      "y": 4660,
-      "text": "Today the reader has two sheets: a word sheet (U.0a) and Insights, with Meaning and Poet (U.0b). #873 merges them into one Understand sheet; O.5 advertises it. Three ways to do it, all on the same word (الديار) of the tour's poem. Recommended: U.3, the word card with two doors."
+      "y": -200,
+      "text": "Today the reader has two sheets: a word sheet (U.0a) and Insights, with Meaning and Poet (U.0b). #873 merges them into one Understand sheet; O.5 advertises it. Three ways to do it, all on the same word (الديار) of the tour's poem. Recommended: U.3, the word card with two doors. Parked 2026-12-11 on branch design/understand-sheet, to return to: pick one, then update O.5 on the First run tab to match."
     }
   },
   "order": [
@@ -4696,6 +4696,10 @@
     {
       "id": "first-run",
       "name": "First run · proposal"
+    },
+    {
+      "id": "understand",
+      "name": "Understand sheet · options"
     },
     {
       "id": "archive",

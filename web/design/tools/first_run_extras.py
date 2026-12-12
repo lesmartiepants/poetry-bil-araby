@@ -7,6 +7,8 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CANVAS = os.path.join(HERE, "..", "canvas")
+# the Understand sheet options have their own canvas tab (work parked for later; see #873)
+SHEET_PAGE = "understand"
 
 FONTS = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700'
          '&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Josefin+Sans:wght@300;400;600&display=swap">')
@@ -139,7 +141,7 @@ def extras():
     ref = [("FRWordGloss", "U.0a · Today · the word sheet (reference)"), ("NInsights", "U.0b · Today · the Insights sheet (reference)")]
     for i, (src, t) in enumerate(ref):
         s = open(os.path.join(CANVAS, src + ".dc.html"), encoding="utf-8").read()
-        out.append(("OBSheetRef" + "ab"[i], t, s, "The app as it is: two sheets. App flow · " + src + ".", i * 470, 4800))
+        out.append(("OBSheetRef" + "ab"[i], t, s, "The app as it is: two sheets. App flow · " + src + ".", i * 470, 0, SHEET_PAGE))
     for i, (n, t, body, note) in enumerate(sheets()):
-        out.append((n, t, doc(t, body), note, (2 + i) * 470, 4800))
+        out.append((n, t, doc(t, body), note, (2 + i) * 470, 0, SHEET_PAGE))
     return out

@@ -8,7 +8,7 @@ and the patterns board on the "First run · proposal" canvas page.
 Usage: python3 web/design/tools/build_first_run.py && python3 web/design/tools/build_viewer.py
 """
 import html as html_mod, json, os, re
-from first_run_extras import extras
+from first_run_extras import extras, SHEET_PAGE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CANVAS = os.path.join(os.path.dirname(HERE), "canvas")
@@ -349,15 +349,19 @@ def build():
         c["boards"][f["name"] + ".dc.html"] = {"h": 844, "page": f.get("page", PAGE), "radius": 44, "title": f["title"], "w": 390, "x": f["x"], "y": f["y"]}
         notes["fl_" + f["name"]] = {"fill": "gray", "page": f.get("page", PAGE), "text": f["note"], "w": 390, "x": f["x"], "y": f["y"] + 884}
     # replay from You (O.11) at the end of the main row; the Understand sheet options in their own section
-    for n, t, h, note, x, y in EXTRA:
+    if not any(p["id"] == SHEET_PAGE for p in c["pages"]):
+        i = next(i for i, p in enumerate(c["pages"]) if p["id"] == PAGE)
+        c["pages"].insert(i + 1, {"id": SHEET_PAGE, "name": "Understand sheet · options"})
+    for n, t, h, note, x, y, *pg in EXTRA:
+        pg = pg[0] if pg else PAGE
         open(os.path.join(CANVAS, n + ".dc.html"), "w", encoding="utf-8").write(h)
-        c["boards"][n + ".dc.html"] = {"h": 844, "page": PAGE, "radius": 44, "title": t, "w": 390, "x": x, "y": y}
-        notes["fl_" + n] = {"fill": "gray", "page": PAGE, "text": note, "w": 390, "x": x, "y": y + 884}
+        c["boards"][n + ".dc.html"] = {"h": 844, "page": pg, "radius": 44, "title": t, "w": 390, "x": x, "y": y}
+        notes["fl_" + n] = {"fill": "gray", "page": pg, "text": note, "w": 390, "x": x, "y": y + 884}
         if n + ".dc.html" not in c["order"]:
             c["order"].append(n + ".dc.html")
-    notes["fr_title5"] = {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "Understand sheet · options (#873)", "w": 240, "x": 0, "y": 4560}
-    notes["fr_brief5"] = {"fill": "blue", "page": PAGE, "w": 1330, "x": 0, "y": 4660,
-                          "text": "Today the reader has two sheets: a word sheet (U.0a) and Insights, with Meaning and Poet (U.0b). #873 merges them into one Understand sheet; O.5 advertises it. Three ways to do it, all on the same word (الديار) of the tour's poem. Recommended: U.3, the word card with two doors."}
+    notes["fr_title5"] = {"kind": "title1", "maxW": 2400, "page": SHEET_PAGE, "text": "Understand sheet · options (#873) · parked, to return to", "w": 240, "x": 0, "y": -300}
+    notes["fr_brief5"] = {"fill": "blue", "page": SHEET_PAGE, "w": 1330, "x": 0, "y": -200,
+                          "text": "Today the reader has two sheets: a word sheet (U.0a) and Insights, with Meaning and Poet (U.0b). #873 merges them into one Understand sheet; O.5 advertises it. Three ways to do it, all on the same word (الديار) of the tour's poem. Recommended: U.3, the word card with two doors. Parked 2026-12-11 on branch design/understand-sheet, to return to: pick one, then update O.5 on the First run tab to match."}
     c["boards"]["OBPatterns.dc.html"] = {"h": 1624, "page": PAGE, "title": "First run · new patterns: P1–P7", "w": 2000, "x": 0, "y": 2860}
     for g, (t, _ns) in enumerate(ARCHIVE_GROUPS):
         notes[f"fr_arch{g}"] = {"kind": "title1", "maxW": 2400, "page": "archive", "text": "First run · " + t, "w": 240, "x": 0, "y": ARCHIVE_Y + g * 1300}

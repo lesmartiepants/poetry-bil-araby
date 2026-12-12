@@ -55,3 +55,10 @@ The [design inventory](FIRST-RUN-INVENTORY.md) links the reference stills and mo
 - Reproduced the stretched ḍamma above the shadda in حُبُّ while closing the reading layers in headed WebKit. Kept each Arabic line on its own composited surface while its layout slot moves with the lens.
 - The vowel-marks switch now swaps a single text run, so the letter strokes stay fully visible. The lens, layer fold, and switch thumb still animate.
 - Regular-speed playback comparing both fixes is in `web/qa/out/first-run/reading-comparison/reading-before-after.mp4`. The five focused headed Chromium setup tests passed.
+
+## Shared reading controls
+
+- The A2 tab bar settles the icon before the resizing pill and reveals the label in place. The Aa and First Run lens shares the indicator and keeps all three bilingual labels stationary. In both controls, only the outgoing and incoming selections change foreground contrast.
+- Reader and First Run share the folding verse preview. Reader, You, Developer mode and First Run use the same switch. The tour uses the app's tab visuals, feeling chip labels and Continue strip titles. The Continue medallion artwork is tracked in #877.
+- The Parchment reciter palette follows the original First Run reference. The welcome lattice and easing use the existing theme and motion tokens.
+- Headed WebKit checks cover the tab animation, rapid retargeting, keyboard selection, verse expansion, switch dimensions, all three page palettes and reduced motion at 360 px.

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { Bookmark, Chevron, Close, Compass, Heart, Mark, Person, Play } from '@ds/icons';
+import { Chevron, Close, Compass, Heart, Mark, Play } from '@ds/icons';
 import { Pattern, type PatternName, type Tone } from '@ds/Pattern';
+import { ContinueStripTitles, FeelingChipLabel } from '@components/index';
+import { MainTabs } from '@components/mainTabs';
 import './tour.css';
 
 type Card = 5 | 6 | 7;
@@ -307,15 +309,8 @@ const kept = [
   { poet: 'Abu Firas', title: 'أراك عصيّ الدمع' },
   { poet: 'Majnun Layla', title: 'أمرُّ على الديار' },
 ];
-const tabs = [
-  { title: 'Journey', icon: ({ size }: { size?: number }) => <Mark size={size} /> },
-  { title: 'Explore', icon: Compass },
-  { title: 'Library', icon: Bookmark },
-  { title: 'You', icon: Person },
-];
-
 function AroundScenes({ beat }: { beat: Beat }) {
-  const tab = [1, 2, 0][beat.row];
+  const tab = (['explore', 'library', 'journey'] as const)[beat.row];
   return (
     <>
       <Scene active={beat.row === 0}>
@@ -330,7 +325,7 @@ function AroundScenes({ beat }: { beat: Beat }) {
           </div>
           <div className="welcome-tour__feelings"><div>
             {[...feelings, ...feelings].map(([label, arabic], index) => (
-              <span key={index}>{label} <span lang="ar" dir="rtl">{arabic}</span></span>
+              <span key={index} className="chip"><FeelingChipLabel english={label} arabic={arabic} /></span>
             ))}
           </div></div>
         </div>
@@ -354,17 +349,14 @@ function AroundScenes({ beat }: { beat: Beat }) {
         <div className="welcome-tour__resume-strip" data-visible={beat.name === 'strip'}>
           <span className="welcome-tour__resume-mark"><Mark size={19} /></span>
           <div className="welcome-tour__resume-label">
-            <small>Continue · Line 3 of 9</small>
-            <span><b lang="ar" dir="rtl">أمرُّ على الديار</b><i>I pass by the dwellings</i></span>
+            <ContinueStripTitles cue="Continue · Line 3 of 9" arabic="أمرُّ على الديار" english="I pass by the dwellings" />
           </div>
           <span className="welcome-tour__resume-close"><Close size={12} /></span>
           <span className="welcome-tour__resume-chevron"><Chevron size={13} /></span>
         </div>
       </Scene>
-      <div className="welcome-tour__tabs">
-        {tabs.map(({ title, icon: Icon }, index) => (
-          <span key={title} data-active={tab === index}><Icon size={20} /><b>{title}</b></span>
-        ))}
+      <div className="welcome-tour__tabs" aria-hidden>
+        <MainTabs selected={tab} />
       </div>
     </>
   );

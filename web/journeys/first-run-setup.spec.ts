@@ -27,21 +27,21 @@ test('9.1–9.2 · O.1, O.2 and O.4 keep setup choices and preview them before s
   await name.press('Enter');
 
   const lens = page.getByRole('radiogroup', { name: 'Reading lens' });
-  const verse = page.locator('.welcome-setup__verse');
-  const firstLineTop = () => verse.locator('.welcome-setup__verse-ink').first().evaluate((line) => line.getBoundingClientRect().top);
+  const verse = page.locator('.reading-preview');
+  const firstLineTop = () => verse.locator('.reading-preview__ink').first().evaluate((line) => line.getBoundingClientRect().top);
   const englishTop = await firstLineTop();
   await lens.getByRole('radio', { name: /English/ }).focus();
   await page.keyboard.press('ArrowLeft');
   await expect(lens.getByRole('radio', { name: /^Arabic/i })).toBeChecked();
-  await expect(verse.locator('.welcome-setup__layer > [aria-hidden="false"]')).toHaveCount(0);
+  await expect(verse.locator('.reading-preview__layer > [aria-hidden="false"]')).toHaveCount(0);
   await expect.poll(firstLineTop).toBeGreaterThan(englishTop);
   await lens.getByRole('radio', { name: /English/ }).tap();
-  await expect(verse.locator('.welcome-setup__layer > [aria-hidden="false"]')).toHaveCount(2);
+  await expect(verse.locator('.reading-preview__layer > [aria-hidden="false"]')).toHaveCount(2);
   await lens.getByRole('radio', { name: /Sounds/ }).tap();
-  await expect(verse.locator('.welcome-setup__layer > [aria-hidden="false"]')).toHaveCount(4);
+  await expect(verse.locator('.reading-preview__layer > [aria-hidden="false"]')).toHaveCount(4);
   await page.getByRole('switch', { name: 'Vowel marks' }).click();
   await expect(page.getByRole('switch', { name: 'Vowel marks' })).not.toBeChecked();
-  await expect(verse.locator('.welcome-setup__verse-ink').first()).toHaveText('وما حب الديار شغفن قلبي');
+  await expect(verse.locator('.reading-preview__ink').first()).toHaveText('وما حب الديار شغفن قلبي');
   await expect.poll(firstLineTop).toBeLessThan(englishTop);
   await page.screenshot({ path: testInfo.outputPath('O.2d-sounds.png') });
 
@@ -122,11 +122,11 @@ test('reading layers expand and recenter the verse inside a fixed preview', asyn
   }
   await name.press('Enter');
   const lens = page.getByRole('radiogroup', { name: 'Reading lens' });
-  const sound = page.locator('.welcome-setup__layer--sounds').first();
-  const english = page.locator('.welcome-setup__layer:not(.welcome-setup__layer--sounds)').first();
-  const thumb = lens.locator('.welcome-setup__lens-thumb');
+  const sound = page.locator('.reading-preview__layer--sounds').first();
+  const english = page.locator('.reading-preview__layer:not(.reading-preview__layer--sounds)').first();
+  const thumb = lens.locator('.selection__thumb');
   await expect(lens.getByRole('radio', { name: /English/ })).toBeChecked();
-  const verse = page.locator('.welcome-setup__verse');
+  const verse = page.locator('.reading-preview');
   const panel = () => verse.evaluate((el) => {
     const panel = el as HTMLElement;
     return { top: panel.offsetTop, width: panel.offsetWidth, height: panel.offsetHeight };
@@ -134,15 +134,15 @@ test('reading layers expand and recenter the verse inside a fixed preview', asyn
   const preview = await panel();
   await expect.poll(() => sound.evaluate((el) => el.getBoundingClientRect().height)).toBe(0);
   const englishOffset = () => english.evaluate((el) => el.getBoundingClientRect().top -
-    el.closest('.welcome-setup__hemistich')!.querySelector('.welcome-setup__verse-slot')!.getBoundingClientRect().bottom);
+    el.closest('.reading-preview__line')!.querySelector('.reading-preview__slot')!.getBoundingClientRect().bottom);
   const englishBase = await englishOffset();
   await lens.getByRole('radio', { name: /Sounds/ }).evaluate((button) => {
     (button as HTMLButtonElement).click();
   });
   const [folded, midway, opened] = await verse.evaluate((el) => {
     // During the browser's actual transition, measure the same layer at three times.
-    const first = el.querySelector('.welcome-setup__layer--sounds')!;
-    const line = el.querySelector('.welcome-setup__verse-slot')!;
+    const first = el.querySelector('.reading-preview__layer--sounds')!;
+    const line = el.querySelector('.reading-preview__slot')!;
     const folds = el.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSTransition &&
       animation.transitionProperty === 'grid-template-rows');
     if (folds.length !== 2) throw new Error('Both sounds layers should have a height transition');
@@ -158,13 +158,13 @@ test('reading layers expand and recenter the verse inside a fixed preview', asyn
   expect(midway.lineTop).toBeLessThan(folded.lineTop);
   expect(opened.lineTop).toBeLessThan(midway.lineTop);
   expect(await panel()).toEqual(preview);
-  const inkOffset = () => verse.locator('.welcome-setup__verse-ink').first().evaluate((el) =>
-    el.getBoundingClientRect().top - el.closest('.welcome-setup__hemistich')!
-      .querySelector('.welcome-setup__verse-slot')!.getBoundingClientRect().top);
+  const inkOffset = () => verse.locator('.reading-preview__ink').first().evaluate((el) =>
+    el.getBoundingClientRect().top - el.closest('.reading-preview__line')!
+      .querySelector('.reading-preview__slot')!.getBoundingClientRect().top);
   await expect.poll(inkOffset).toBeCloseTo(0, 1);
   expect(await englishOffset()).toBeGreaterThan(englishBase);
   await expect.poll(() => thumb.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeGreaterThan(150);
-  const ink = verse.locator('.welcome-setup__verse-ink').first();
+  const ink = verse.locator('.reading-preview__ink').first();
   await page.getByRole('switch', { name: 'Vowel marks' }).click();
   await expect(ink).toHaveText('وما حب الديار شغفن قلبي');
   await expect(ink).toHaveCSS('opacity', '1');

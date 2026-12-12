@@ -103,8 +103,6 @@
   z-index: 41;
 }
 .reciter-popover {
-  --voice-male: #7fb8a4;
-  --voice-female: #c98a8a;
   position: absolute;
   right: 0;
   bottom: calc(100% + 12px);
@@ -135,10 +133,6 @@
   background: var(--c-surface-2);
   transform: rotate(45deg);
   pointer-events: none;
-}
-[data-page='parchment'] .reciter-popover {
-  --voice-male: #2f6b5a;
-  --voice-female: #4a1620;
 }
 @keyframes reciter-open {
   from {
@@ -184,10 +178,10 @@
   letter-spacing: 0;
 }
 .reciter-popover__group--male {
-  color: var(--voice-male);
+  color: var(--c-voice-male);
 }
 .reciter-popover__group--female {
-  color: var(--voice-female);
+  color: var(--c-voice-female);
 }
 .reciter-choice {
   width: 100%;

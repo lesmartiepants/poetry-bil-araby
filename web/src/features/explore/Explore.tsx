@@ -6,7 +6,7 @@ import { isAvailable } from '@core/sources';
 import { Header, LoadNote, FullAreaError, Pending, SectionLabel, TitleRow } from '@ds/primitives';
 import { useGoBack } from '@components/navigation';
 import { Bookmark, Chevron, Search } from '@ds/icons';
-import { BrandLogo, CollectionCard, ContinueStrip, eraArt, PoemRow, PoemTile, PoetAvatar } from '@components/index';
+import { FeelingChipLabel, BrandLogo, CollectionCard, ContinueStrip, eraArt, PoemRow, PoemTile, PoetAvatar } from '@components/index';
 import { Pattern } from '@ds/Pattern';
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { PoemFilter } from '@core/api/contract';
@@ -93,7 +93,7 @@ export function ExploreHub() {
           </ExploreCarousel>
         )}
         <ExploreCarousel label="FIND BY FEELING" href="/explore/feelings">
-          {feelings?.map((f) => <Link key={f.key} href={`/explore/feeling/${f.key}`} className="chip">{f.en}<span lang="ar" className="ar">{f.ar}</span></Link>)}
+          {feelings?.map((f) => <Link key={f.key} href={`/explore/feeling/${f.key}`} className="chip"><FeelingChipLabel english={f.en} arabic={f.ar} /></Link>)}
         </ExploreCarousel>
         <SectionLabel>BY DIFFICULTY</SectionLabel>
         <div className="chips">{bands?.map((b) => <Link key={b.key} href={`/explore/difficulty/${b.key}`} className="chip">{b.en}<span lang="ar" className="ar">{b.ar}</span></Link>)}</div>

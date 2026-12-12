@@ -163,7 +163,8 @@
 .reader--actions-open :is(.reader-actions, .reader__fold, .player, .tabbar) {
   pointer-events: none;
 }
-.reader--actions-open :is(.reader-actions, .reader__fold, .player, .tabbar) > :is(button, a) {
+.reader--actions-open :is(.reader-actions, .reader__fold, .player) > :is(button, a),
+.reader--actions-open .tabbar--reader-visible .tabbar__tab {
   pointer-events: auto;
 }
 [data-page='indigo'] .reader-actions-scrim,

@@ -4,6 +4,7 @@ import { Link, useLocation, useSearch } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
+import { ReadingLens, ReadingPreview } from '@components/reading';
 import { useResolvedPage } from '@components/pagePreference';
 import { transliterate } from '@core/logic/transliterate';
 import { glossTranslation, glossTransliteration } from '@core/logic/gloss';
@@ -483,8 +484,8 @@ export function AppearanceControls({ preview }: { preview?: boolean }) {
   const under = (
     <>
       <p className="t-eyebrow">SHOW UNDER THE ARABIC</p>
-      <Segmented label="Show under the Arabic" value={p.under} onChange={(under) => set.mutate({ under })}
-        options={[{ value: 'english', label: 'ENGLISH' }, { value: 'sounds', label: 'SOUNDS' }, { value: 'nothing', label: 'NOTHING' }]} />
+      <ReadingPreview under={p.under} vowelMarks={p.vowelMarks} compact />
+      <ReadingLens label="Show under the Arabic" value={p.under} onChange={(under) => set.mutate({ under })} />
     </>
   );
   const font = <><p className="t-eyebrow">ARABIC FONT</p><Segmented label="Arabic font" tall value={p.font} onChange={(font) => set.mutate({ font })} options={fonts} /></>;

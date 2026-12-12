@@ -2121,25 +2121,25 @@
       "title": "First run · new patterns: P1–P7",
       "w": 2000,
       "x": 0,
-      "y": 4420
+      "y": 3100
     },
     "OBReciterMany.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "archive",
       "radius": 44,
       "title": "O.3c · Your reciter · later, with more voices",
       "w": 390,
       "x": 470,
-      "y": 1300
+      "y": 23100
     },
     "OBReciterPortrait.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "archive",
       "radius": 44,
       "title": "O.3e · Your reciter · a portrait you hear, no gender shown",
       "w": 390,
       "x": 940,
-      "y": 1300
+      "y": 23100
     },
     "OBArrivalSignin.dc.html": {
       "h": 844,
@@ -2152,57 +2152,57 @@
     },
     "OBReciterSix.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "archive",
       "radius": 44,
       "title": "O.3a · Your reciter · six voices (the first exploration)",
       "w": 390,
       "x": 0,
-      "y": 1300
+      "y": 23100
     },
     "OBTourGloss.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "archive",
       "radius": 44,
       "title": "O.5a · Tour 1 of 3 · with Gloss (the first version)",
       "w": 390,
-      "x": 1410,
-      "y": 1300
+      "x": 0,
+      "y": 24400
     },
     "OBTourAroundApp.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "archive",
       "radius": 44,
       "title": "O.7b · Tour 3 of 3 · the arch filled with the App flow's parts",
       "w": 390,
-      "x": 1880,
-      "y": 1300
+      "x": 470,
+      "y": 24400
     },
     "OBTourAroundKeep2.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "archive",
       "radius": 44,
       "title": "O.7d · Tour 3 of 3 · keeping the second poem",
       "w": 390,
-      "x": 2350,
-      "y": 1300
+      "x": 940,
+      "y": 24400
     },
     "OBEndA.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "archive",
       "radius": 44,
       "title": "O.10a · Into the first poem · Tonight, greeted (for reference)",
       "w": 390,
       "x": 0,
-      "y": 2780
+      "y": 25700
     },
     "OBEndAClick.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "archive",
       "radius": 44,
       "title": "O.10a · prototype · click from the threshold",
       "w": 390,
       "x": 470,
-      "y": 2780
+      "y": 25700
     },
     "OBEndB.dc.html": {
       "h": 844,
@@ -2210,8 +2210,8 @@
       "radius": 44,
       "title": "O.10b · Into the first poem · The arch, furnished (selected)",
       "w": 390,
-      "x": 940,
-      "y": 2780
+      "x": 0,
+      "y": 1480
     },
     "OBEndBClick.dc.html": {
       "h": 844,
@@ -2219,8 +2219,8 @@
       "radius": 44,
       "title": "O.10b · prototype · click from the threshold",
       "w": 390,
-      "x": 1410,
-      "y": 2780
+      "x": 470,
+      "y": 1480
     }
   },
   "createdOnFiles": {
@@ -2397,7 +2397,6 @@
     "fl_OBTourAround",
     "fl_OBThreshold",
     "fl_OBPrototype",
-    "fr_title3",
     "fl_OBReciterMany",
     "fl_OBReciterPortrait",
     "fl_OBArrivalSignin",
@@ -2410,7 +2409,10 @@
     "fl_OBEndA",
     "fl_OBEndAClick",
     "fl_OBEndB",
-    "fl_OBEndBClick"
+    "fl_OBEndBClick",
+    "fr_arch0",
+    "fr_arch1",
+    "fr_arch2"
   ],
   "notes": {
     "frN14": {
@@ -4068,7 +4070,7 @@
       "text": "New patterns",
       "w": 240,
       "x": 0,
-      "y": 4120
+      "y": 2800
     },
     "fl_OBArrival": {
       "fill": "gray",
@@ -4150,30 +4152,21 @@
       "x": 4700,
       "y": 884
     },
-    "fr_title3": {
-      "kind": "title1",
-      "maxW": 2800,
-      "page": "first-run",
-      "text": "Variants and earlier versions",
-      "w": 240,
-      "x": 0,
-      "y": 1200
-    },
     "fl_OBReciterMany": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "archive",
       "text": "The same screen once more voices are recorded. Voices are grouped as Women · نساء and Men · رجال, with a count per group. RECORDED marks the voices with stored audio; the others would play live. The name and the group's dot carry the colour; selection is gold.",
       "w": 390,
       "x": 470,
-      "y": 2184
+      "y": 23984
     },
     "fl_OBReciterPortrait": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "archive",
       "text": "O.3 without the gender treatment: names in the house colours and Warm / Firm as descriptors, so gender comes through only when you hear the voice.",
       "w": 390,
       "x": 940,
-      "y": 2184
+      "y": 23984
     },
     "fl_OBArrivalSignin": {
       "fill": "gray",
@@ -4185,35 +4178,35 @@
     },
     "fl_OBReciterSix": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "archive",
       "text": "The first version of O.3: six featured voices as medallions, alternating women's and men's voices, with +10 for the full list. Only two voices are recorded today, so O.3 now offers those two; this stays for when more voices are recorded (see also O.3c).",
       "w": 390,
       "x": 0,
-      "y": 2184
+      "y": 23984
     },
     "fl_OBTourGloss": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "archive",
       "text": "The first version of O.5, before Understand: the third row is Gloss, the word's meaning and root only.",
       "w": 390,
-      "x": 1410,
-      "y": 2184
+      "x": 0,
+      "y": 25284
     },
     "fl_OBTourAroundApp": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "archive",
       "text": "O.7 with every part of the arch taken from the App flow, not only the tab bar and strip: 4.1's era cards with their regional patterns, Your diwan laid out as 8.6 (poet, count, poems), and 9.11's resume strip. Same timing and animation as O.7.",
       "w": 390,
-      "x": 1880,
-      "y": 2184
+      "x": 470,
+      "y": 25284
     },
     "fl_OBTourAroundKeep2": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "archive",
       "text": "O.7 with one change in the Your diwan scene: Abu Firas is already kept at the top; both rows are on the list from the start; only the second, Majnun Layla, gets its heart: it stamps in, as if you'd just kept it. Everything else is O.7.",
       "w": 390,
-      "x": 2350,
-      "y": 2184
+      "x": 940,
+      "y": 25284
     },
     "fr_title4": {
       "kind": "title1",
@@ -4222,47 +4215,74 @@
       "text": "Into the first poem (O.10)",
       "w": 240,
       "x": 0,
-      "y": 2500
+      "y": 1200
     },
     "fr_brief4": {
       "fill": "blue",
       "page": "first-run",
       "w": 1330,
       "x": 0,
-      "y": 2600,
-      "text": "What happens after Read tonight's poem. Selected: O.10b, the arch furnished. The first-visit landing keeps the arch, the welcome by name and no nav, and adds clear exits (Other paths, Look around), each into a screen that has the nav. Tonight's poem is not a journey step here, so the landing and the reader carry no heaven count; that changes only if the first run hands over to step 1 of Your first seven instead. O.8 and O.9 use it. O.10a, landing on the app's own Tonight greeted by name, is kept for reference. Each has a looping frame and a clickable one that starts at the threshold."
+      "y": 1300,
+      "text": "What happens after Read tonight's poem. Selected: O.10b, the arch furnished. The first-visit landing keeps the arch, the welcome by name and no nav, and adds clear exits (Other paths, Look around), each into a screen that has the nav. Tonight's poem is not a journey step here, so the landing and the reader carry no heaven count; that changes only if the first run hands over to step 1 of Your first seven instead. O.8 and O.9 use it. O.10a, landing on the app's own Tonight greeted by name, is in the Archive tab under First run · Into the first poem · alternative endings, with the reciter and tour variants beside it. O.10b has a looping frame and a clickable one that starts at the threshold."
     },
     "fl_OBEndA": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "archive",
       "text": "Land on the app's own Tonight (9.4), changed only for the first visit. The threshold's arch shrinks into Tonight's door as the hero fades in, and the nav rises after it. Good evening, Layla. takes the logo's place for four seconds, then yields to it. The eyebrow becomes the journey: seven stars, the first one lit, tap for Pathways. The Tonight's poem / Pathways toggle is the alternate path. Costs: a second tap to reach the poem, and the ceremony ends in a busy screen. This frame loops it from the threshold.",
       "w": 390,
       "x": 0,
-      "y": 3664
+      "y": 26584
     },
     "fl_OBEndAClick": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "archive",
       "text": "Starts at O.8 with Layla's choices. Read tonight's poem, then try the way out: the toggle, the stars and the door. ↺ at the top restarts the first run.",
       "w": 390,
       "x": 470,
-      "y": 3664
+      "y": 26584
     },
     "fl_OBEndB": {
       "fill": "gray",
       "page": "first-run",
       "text": "A new screen, reached only from onboarding and shown once. Everything after it is the app as it is. Keep the landing as it was (greeting, the arch with the first verses, Enter, no nav) and answer what it lacked on the page itself: two exits, Other paths and Look around, both into the app (Pathways here). No nav on this one screen: every exit lands somewhere that has it. Costs: still a stop before the poem, and a screen that exists once. This frame loops it from the threshold.",
       "w": 390,
-      "x": 940,
-      "y": 3664
+      "x": 0,
+      "y": 2364
     },
     "fl_OBEndBClick": {
       "fill": "gray",
       "page": "first-run",
       "text": "Starts at O.8 with Layla's choices. Read tonight's poem, then try the way out: Enter (the app's reader, 2.1), Other paths (Pathways) and Look around (Explore, 4.1). ↺ at the top restarts the first run.",
       "w": 390,
-      "x": 1410,
-      "y": 3664
+      "x": 470,
+      "y": 2364
+    },
+    "fr_arch0": {
+      "kind": "title1",
+      "maxW": 2400,
+      "page": "archive",
+      "text": "First run · Reciter variants (not chosen)",
+      "w": 240,
+      "x": 0,
+      "y": 23000
+    },
+    "fr_arch1": {
+      "kind": "title1",
+      "maxW": 2400,
+      "page": "archive",
+      "text": "First run · Tour variants (not chosen)",
+      "w": 240,
+      "x": 0,
+      "y": 24300
+    },
+    "fr_arch2": {
+      "kind": "title1",
+      "maxW": 2400,
+      "page": "archive",
+      "text": "First run · Into the first poem · alternative endings (not chosen)",
+      "w": 240,
+      "x": 0,
+      "y": 25600
     }
   },
   "order": [

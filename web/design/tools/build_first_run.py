@@ -149,6 +149,21 @@ for _i, (_k, _t, _n) in enumerate(_O10):
     FRAMES.append(dict(name=f"OBEnd{_k}Click", step=8, demo=0, variant="portraitg", tours=f"end{_k}", x=_i * 940 + 470, y=2780,
         title=f"O.10{_k.lower()} · prototype · click from the threshold",
         note=f"Starts at O.8 with Layla's choices. Read tonight's poem, then try the way out: {'the toggle, the stars and the door' if _k == 'A' else 'Enter (the app\'s reader, 2.1), Other paths (Pathways) and Look around (Explore, 4.1)'}. ↺ at the top restarts the first run."))
+# ---- archive: the frames not chosen move to the Archive tab, grouped by feature
+ARCHIVE_Y = 23000
+ARCHIVE_GROUPS = [
+    ("Reciter variants (not chosen)", ["OBReciterSix", "OBReciterMany", "OBReciterPortrait"]),
+    ("Tour variants (not chosen)", ["OBTourGloss", "OBTourAroundApp", "OBTourAroundKeep2"]),
+    ("Into the first poem · alternative endings (not chosen)", ["OBEndA", "OBEndAClick"]),
+]
+_byname = {f["name"]: f for f in FRAMES}
+for _g, (_t, _ns) in enumerate(ARCHIVE_GROUPS):
+    for _i, _n in enumerate(_ns):
+        _byname[_n].update(page="archive", x=_i * 470, y=ARCHIVE_Y + _g * 1300 + 100)
+# the selected ending has its own row under the main flow
+for _n, _x in (("OBEndB", 0), ("OBEndBClick", 470)):
+    _byname[_n].update(x=_x, y=1480)
+
 REMOVED = ["OBEndC", "OBEndCClick", "OBTourAroundFeelRow", "OBTourChosenPatterns", "OBTourAroundAppNav", "OBReciterPair", "OBReciterShape", "OBReciterPortraitG", "OBTourUnderstand"]
 
 
@@ -288,16 +303,19 @@ def build():
         "fr_title": {"kind": "title1", "maxW": 4600, "page": PAGE, "text": "First run at /new · proposal", "w": 240, "x": 0, "y": -300},
         "fr_brief": {"fill": "blue", "page": PAGE, "w": 860, "x": 0, "y": -200,
                      "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.9 is clickable. Proposes replacing 9.1–9.3."},
-        "fr_title3": {"kind": "title1", "maxW": 2800, "page": PAGE, "text": "Variants and earlier versions", "w": 240, "x": 0, "y": 1200},
-        "fr_title2": {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "New patterns", "w": 240, "x": 0, "y": 4120},
-        "fr_title4": {"kind": "title1", "maxW": 2800, "page": PAGE, "text": "Into the first poem (O.10)", "w": 240, "x": 0, "y": 2500},
-        "fr_brief4": {"fill": "blue", "page": PAGE, "w": 1330, "x": 0, "y": 2600,
-                      "text": "What happens after Read tonight's poem. Selected: O.10b, the arch furnished. The first-visit landing keeps the arch, the welcome by name and no nav, and adds clear exits (Other paths, Look around), each into a screen that has the nav. Tonight's poem is not a journey step here, so the landing and the reader carry no heaven count; that changes only if the first run hands over to step 1 of Your first seven instead. O.8 and O.9 use it. O.10a, landing on the app's own Tonight greeted by name, is kept for reference. Each has a looping frame and a clickable one that starts at the threshold."},
+        "fr_title2": {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "New patterns", "w": 240, "x": 0, "y": 2800},
+        "fr_title4": {"kind": "title1", "maxW": 2800, "page": PAGE, "text": "Into the first poem (O.10)", "w": 240, "x": 0, "y": 1200},
+        "fr_brief4": {"fill": "blue", "page": PAGE, "w": 1330, "x": 0, "y": 1300,
+                      "text": "What happens after Read tonight's poem. Selected: O.10b, the arch furnished. The first-visit landing keeps the arch, the welcome by name and no nav, and adds clear exits (Other paths, Look around), each into a screen that has the nav. Tonight's poem is not a journey step here, so the landing and the reader carry no heaven count; that changes only if the first run hands over to step 1 of Your first seven instead. O.8 and O.9 use it. O.10a, landing on the app's own Tonight greeted by name, is in the Archive tab under First run · Into the first poem · alternative endings, with the reciter and tour variants beside it. O.10b has a looping frame and a clickable one that starts at the threshold."},
     }
     for f in FRAMES:
-        c["boards"][f["name"] + ".dc.html"] = {"h": 844, "page": PAGE, "radius": 44, "title": f["title"], "w": 390, "x": f["x"], "y": f["y"]}
-        notes["fl_" + f["name"]] = {"fill": "gray", "page": PAGE, "text": f["note"], "w": 390, "x": f["x"], "y": f["y"] + 884}
-    c["boards"]["OBPatterns.dc.html"] = {"h": 1624, "page": PAGE, "title": "First run · new patterns: P1–P7", "w": 2000, "x": 0, "y": 4420}
+        c["boards"][f["name"] + ".dc.html"] = {"h": 844, "page": f.get("page", PAGE), "radius": 44, "title": f["title"], "w": 390, "x": f["x"], "y": f["y"]}
+        notes["fl_" + f["name"]] = {"fill": "gray", "page": f.get("page", PAGE), "text": f["note"], "w": 390, "x": f["x"], "y": f["y"] + 884}
+    c["boards"]["OBPatterns.dc.html"] = {"h": 1624, "page": PAGE, "title": "First run · new patterns: P1–P7", "w": 2000, "x": 0, "y": 3100}
+    for g, (t, _ns) in enumerate(ARCHIVE_GROUPS):
+        notes[f"fr_arch{g}"] = {"kind": "title1", "maxW": 2400, "page": "archive", "text": "First run · " + t, "w": 240, "x": 0, "y": ARCHIVE_Y + g * 1300}
+    c["notes"].pop("fr_title3", None)
+    c["noteOrder"] = [k for k in c["noteOrder"] if k != "fr_title3"]
     c["notes"].update(notes)
     for k in [f["name"] + ".dc.html" for f in FRAMES] + ["OBPatterns.dc.html"]:
         if k not in c["order"]:

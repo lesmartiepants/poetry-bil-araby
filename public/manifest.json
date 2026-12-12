@@ -2,7 +2,7 @@
   "name": "بالعربي | Poetry Bil-Araby",
   "short_name": "بالعربي",
   "description": "Discover classical and modern Arabic poetry with AI-powered insights",
-  "start_url": "./",
+  "start_url": "/old",
   "display": "standalone",
   "background_color": "#0c0c0e",
   "theme_color": "#0c0c0e",
@@ -36,5 +36,5 @@
   "categories": ["education", "entertainment", "books"],
   "lang": "en",
   "dir": "ltr",
-  "scope": "./"
+  "scope": "/old"
 }

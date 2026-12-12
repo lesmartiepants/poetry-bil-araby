@@ -35,6 +35,10 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/old"
         }
       ]
     },
@@ -91,11 +95,11 @@
       "destination": "/old/index.html"
     },
     {
-      "source": "/old/(.*)",
+      "source": "/old/((?!assets/).*)",
       "destination": "/old/index.html"
     },
     {
-      "source": "/((?!design-review|api/|old/).*)",
+      "source": "/((?!design-review|api/|old/|assets/).*)",
       "destination": "/index.html"
     }
   ]

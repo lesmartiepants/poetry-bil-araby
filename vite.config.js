@@ -41,6 +41,9 @@ export default defineConfig({
     emitVersionJson(),
     VitePWA({
       registerType: 'autoUpdate',
+      // trailingSlash is off, so the landing page is /old (no slash): widen the scope to cover it.
+      // vercel.json sends Service-Worker-Allowed: /old with /old/sw.js to permit this.
+      scope: '/old',
       includeAssets: ['favicon.svg'],
       manifest: false, // We use our own manifest.json in public/
       workbox: {

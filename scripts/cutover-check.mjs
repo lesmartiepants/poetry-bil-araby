@@ -122,6 +122,11 @@ if (opt('expect') === 'web-primary') {
     const target = loc ? new URL(loc, base + '/') : null;
     check(!target || target.origin === new URL(base).origin, `${evil} redirects off-site to ${loc}`);
   }
+  // A tab left open across a deploy asks for old hashed chunks: they must 404, not come back as the app page.
+  for (const missing of ['/assets/missing-chunk.js', '/old/assets/missing-chunk.js']) {
+    const res = await fetch(base + missing, { redirect: 'manual', headers: headers() });
+    check(res.status === 404, `${missing} should be 404 (got ${res.status})`);
+  }
   check(landed['/old/']?.shell === 'old', `/old/ should land on the old app (landed ${landed['/old/']?.to} ${landed['/old/']?.shell})`);
   for (const p of ['/privacy.html', '/terms.html', '/manifest.json', '/favicon.svg', '/link-preview.png']) {
     check(byPath[p].status === 200, `${p} should answer 200 (got ${byPath[p].status})`);

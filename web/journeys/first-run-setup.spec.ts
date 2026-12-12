@@ -82,14 +82,14 @@ test('O.3 previews the real voice clips, stops them, and recovers from a failed 
 
   const ring = page.locator('.welcome-setup__ring');
   const widad = page.getByRole('radio', { name: /Widad/i });
-  const azzam = page.getByRole('radio', { name: /Azzam/i });
-  await expect(azzam).toBeChecked();
+  const zayd = page.getByRole('radio', { name: /Zayd/i });
+  await expect(zayd).toBeChecked();
   await expect(ring).toHaveAttribute('data-playing', 'false');
   const downloaded = page.waitForResponse((response) => response.url().endsWith('/voices/onboarding/Orus.m4a'));
   await ring.click();
   expect((await downloaded).ok()).toBeTruthy();
   await expect(page.locator('[data-word="current"]')).toHaveCount(1);
-  await page.screenshot({ path: testInfo.outputPath('O.3b-azzam.png') });
+  await page.screenshot({ path: testInfo.outputPath('O.3b-zayd.png') });
 
   await widad.tap();
   await expect(widad).toBeChecked();
@@ -100,7 +100,7 @@ test('O.3 previews the real voice clips, stops them, and recovers from a failed 
   await expect(page.locator('[data-word="current"]')).toHaveCount(0);
 
   await page.route('**/voices/onboarding/Orus.m4a', (route) => route.abort());
-  await azzam.click();
+  await zayd.click();
   await expect(page.getByRole('alert')).toContainText('The sample couldn’t play.');
   await page.unroute('**/voices/onboarding/Orus.m4a');
   await page.getByRole('button', { name: 'Try again' }).click();

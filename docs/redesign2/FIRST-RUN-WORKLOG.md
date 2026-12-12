@@ -62,3 +62,10 @@ The [design inventory](FIRST-RUN-INVENTORY.md) links the reference stills and mo
 - Reader and First Run share the folding verse preview. Reader, You, Developer mode and First Run use the same switch. The tour uses the app's tab visuals, feeling chip labels and Continue strip titles. The Continue medallion artwork is tracked in #877.
 - The Parchment reciter palette follows the original First Run reference. The welcome lattice and easing use the existing theme and motion tokens.
 - Headed WebKit checks cover the tab animation, rapid retargeting, keyboard selection, verse expansion, switch dimensions, all three page palettes and reduced motion at 360 px.
+
+## First Run preview feedback
+
+- The welcome now introduces the verse first, the author and introduction second, then the brand and actions. Come in is available after 820 ms, and its Arabic label uses normal letter spacing.
+- Zayd · زيد replaces Azzam in First Run and the threshold. The selected voice ID and stored Orus clip carry forward.
+- Page changes expand a feathered radial mask from the center of the chosen swatch. Each tour finishes the selected scene and continues on its own. The arch measures the remaining height so the primary action fits on a 320 × 568 phone.
+- All 13 First Run journeys passed in headed Chromium. Separate headed WebKit and Chromium checks covered ink interpolation, the new reciter label and all three tour actions at 320 × 568.

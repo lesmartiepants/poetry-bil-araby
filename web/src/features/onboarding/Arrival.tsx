@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { MARK_RING_PAIRS } from '@ds/icons';
 
-const verse = ['عَلى', 'هَذِهِ', 'الأَرضِ', 'ما', 'يَستَحِقُّ', 'الحَياةْ'];
+const actionDelay = 820;
 
 export function WelcomeMark({ filled = 4, arrival = false }: { filled?: number; arrival?: boolean }) {
   return (
@@ -33,7 +33,7 @@ export function Arrival({ onComeIn, onSignIn, signedIn, settle }: {
   const leave = useRef<number>();
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setShowActions(true), 4500);
+    const timer = window.setTimeout(() => setShowActions(true), actionDelay);
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(leave.current);
@@ -51,7 +51,7 @@ export function Arrival({ onComeIn, onSignIn, signedIn, settle }: {
   };
   const ready = fast || settle || showActions;
   return (
-    <section className="welcome-arrival" data-settled={fast || settle} data-leaving={leaving} onClick={() => setFast(true)}>
+    <section className="welcome-arrival" data-settled={fast || settle} data-leaving={leaving} style={{ '--welcome-actions-delay': `${actionDelay}ms` } as CSSProperties} onClick={() => setFast(true)}>
       <svg className="welcome-arrival__lattice" aria-hidden="true" width="100%" height="100%">
         <defs>
           <pattern id={id} width="64" height="64" patternUnits="userSpaceOnUse">
@@ -66,9 +66,7 @@ export function Arrival({ onComeIn, onSignIn, signedIn, settle }: {
         <h1><span lang="ar" dir="rtl">شعر بالعربي</span><span>poetry in Arabic</span></h1>
       </div>
       <blockquote className="welcome-arrival__verse">
-        <p lang="ar" dir="rtl">{verse.map((word, index) => (
-          <span key={word} style={{ '--word': index } as CSSProperties}>{word}{' '}</span>
-        ))}</p>
+        <p lang="ar" dir="rtl">عَلى هَذِهِ الأَرضِ ما يَستَحِقُّ الحَياةْ</p>
         <p>On this earth is that which is worthy of life.</p>
         <cite><span lang="ar" dir="rtl">محمود درويش</span> · Mahmoud Darwish</cite>
       </blockquote>

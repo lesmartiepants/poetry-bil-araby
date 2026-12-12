@@ -481,14 +481,23 @@
 
 .welcome-setup__switch--automatic { margin-top: 22px; }
 
+@property --welcome-ink-radius {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 :root[data-welcome-page-reveal]::view-transition-old(root),
 :root[data-welcome-page-reveal]::view-transition-new(root) { mix-blend-mode: normal; }
 :root[data-welcome-page-reveal]::view-transition-old(root) { animation: none; }
 :root[data-welcome-page-reveal]::view-transition-new(root) {
-  animation: setup-page-reveal 420ms var(--motion-ease) both;
+  mask-image: radial-gradient(circle at var(--welcome-reveal-x) var(--welcome-reveal-y),
+    black max(0px, calc(var(--welcome-ink-radius) - 38px)),
+    transparent var(--welcome-ink-radius));
+  animation: setup-page-reveal 560ms cubic-bezier(.34, .25, .22, 1) both;
 }
 
 @keyframes setup-page-reveal {
-  from { clip-path: circle(0 at var(--welcome-reveal-x) var(--welcome-reveal-y)); }
-  to { clip-path: circle(150vmax at var(--welcome-reveal-x) var(--welcome-reveal-y)); }
+  from { --welcome-ink-radius: 0px; }
+  to { --welcome-ink-radius: var(--welcome-reveal-edge); }
 }

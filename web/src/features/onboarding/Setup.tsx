@@ -6,7 +6,7 @@ import { Switch } from '@ds/primitives';
 import { moveRadioChoice } from '@ds/selection';
 import { ReadingLens, ReadingPreview } from '@components/reading';
 import { stopPreview } from '@components/voicePreview';
-import { resolvePage, type WelcomeChoices } from './model';
+import { resolvePage, welcomeReciterNames, type WelcomeChoices } from './model';
 import { useArabicName } from './arabicName';
 import './setup.css';
 
@@ -82,8 +82,8 @@ const RECITER_LINES = [
 // The final couplet of catalog excerpt 89740, clipped from its two stored recitations.
 // Subtract each file's trim offset (73.64 s for Orus, 89.14 s for Sulafat) from its stored word starts.
 const RECITERS = [
-  { id: 'Sulafat', en: 'Widad', ar: 'وداد', meaning: 'affection', gender: 'Female', quote: 'I read slowly, like a letter opened at night.', cues: [0.22, 0.86, 1.58, 2.62, 4.14, 4.94, 5.90, 7.02] },
-  { id: 'Orus', en: 'Azzam', ar: 'عزّام', meaning: 'resolve', gender: 'Male', quote: 'I read it the way it was first said: aloud, across a fire.', cues: [0.12, 0.60, 1.16, 1.80, 3.00, 3.80, 4.44, 5.48] },
+  { id: 'Sulafat', ...welcomeReciterNames.Sulafat, meaning: 'affection', gender: 'Female', quote: 'I read slowly, like a letter opened at night.', cues: [0.22, 0.86, 1.58, 2.62, 4.14, 4.94, 5.90, 7.02] },
+  { id: 'Orus', ...welcomeReciterNames.Orus, meaning: 'growth', gender: 'Male', quote: 'I read it the way it was first said: aloud, across a fire.', cues: [0.12, 0.60, 1.16, 1.80, 3.00, 3.80, 4.44, 5.48] },
 ] as const;
 
 type Voice = (typeof RECITERS)[number];
@@ -245,8 +245,12 @@ function PageStep({ choices, onChange }: StepProps) {
     }
     const root = document.documentElement;
     const rect = swatch.getBoundingClientRect();
-    root.style.setProperty('--welcome-reveal-x', `${rect.left + rect.width / 2}px`);
-    root.style.setProperty('--welcome-reveal-y', `${rect.top + rect.height / 3}px`);
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const edge = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.style.setProperty('--welcome-reveal-x', `${x}px`);
+    root.style.setProperty('--welcome-reveal-y', `${y}px`);
+    root.style.setProperty('--welcome-reveal-edge', `${edge + 38}px`);
     root.dataset.welcomePageReveal = '';
     const active = document.startViewTransition(() => {
       if (transition.current === active) flushSync(() => onChange(pending.current));
@@ -258,6 +262,7 @@ function PageStep({ choices, onChange }: StepProps) {
       delete root.dataset.welcomePageReveal;
       root.style.removeProperty('--welcome-reveal-x');
       root.style.removeProperty('--welcome-reveal-y');
+      root.style.removeProperty('--welcome-reveal-edge');
     }).catch(() => {});
   }
 

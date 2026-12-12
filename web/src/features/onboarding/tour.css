@@ -9,13 +9,21 @@
 .welcome-tour__arch {
   position: relative;
   flex: none;
-  height: 318px;
+  height: var(--tour-height, clamp(130px, calc(100dvh - 372px), 318px));
   overflow: hidden;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   border: 1px solid var(--c-border);
   border-radius: 50% 50% 18px 18px / 150px 150px 18px 18px;
   background: var(--c-surface);
+}
+
+.welcome-tour__stage {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: calc(100% / var(--tour-scale, 1));
+  height: 316px;
+  transform: translate(-50%, -50%) scale(var(--tour-scale, 1));
 }
 
 .welcome-tour__arch::after {
@@ -375,6 +383,18 @@
 }
 .welcome-tour__tabs .main-tabs svg { width: 19px; height: 19px; }
 .welcome-tour__tabs .main-tabs :is(.main-tabs__item,.selection__pinned) { font-size: 10.5px; }
+
+@media (max-height: 720px) {
+  .first-run__body:has(.welcome-tour) { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  .welcome-tour__heading { margin-top: 12px; }
+  .welcome-tour__heading p { font-size: 28px; }
+  .welcome-tour__heading h1 { font-size: 25px; }
+  .welcome-tour__rows { margin-top: 6px; }
+  .welcome-tour__row { min-height: 46px; padding-block: 5px; }
+  .welcome-tour__footer { padding-top: 8px; }
+  .welcome-tour__pager { margin-bottom: 10px; }
+  .welcome-tour__footer > button { min-height: 48px; }
+}
 
 @media (max-width: 360px) {
   .welcome-tour__arch { border-top-left-radius: 50% 132px; border-top-right-radius: 50% 132px; }

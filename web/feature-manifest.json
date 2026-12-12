@@ -748,7 +748,8 @@
       "name": "First run, Tonight and journeys",
       "version": "V3.1",
       "journeys": [
-        "09-12-guide.spec.ts › 9.1–9.4 a new reader goes from Welcome to how they read, then Tonight greets them, then the poem"
+        "first-run-arrival.spec.ts › 9.1 arrival settles after the sequence and tap fast-forwards without navigation",
+        "first-run-setup.spec.ts › 9.1–9.2 · O.1, O.2 and O.4 keep setup choices and preview them before saving"
       ]
     },
     {
@@ -756,7 +757,7 @@
       "name": "First run, Tonight and journeys",
       "version": "V3.1",
       "journeys": [
-        "09-12-guide.spec.ts › 9.1–9.4 a new reader goes from Welcome to how they read, then Tonight greets them, then the poem"
+        "first-run-setup.spec.ts › 9.1–9.2 · O.1, O.2 and O.4 keep setup choices and preview them before saving"
       ]
     },
     {
@@ -764,7 +765,7 @@
       "name": "First run, Tonight and journeys",
       "version": "V3.1",
       "journeys": [
-        "09-12-guide.spec.ts › 9.1–9.4 a new reader goes from Welcome to how they read, then Tonight greets them, then the poem"
+        "first-run-finish.spec.ts › 9.3 · O.8 edits return directly to the threshold, then O.9 opens the editorial first poem"
       ]
     },
     {
@@ -772,7 +773,6 @@
       "name": "First run, Tonight and journeys",
       "version": "V3.1",
       "journeys": [
-        "09-12-guide.spec.ts › 9.1–9.4 a new reader goes from Welcome to how they read, then Tonight greets them, then the poem",
         "live.spec.ts › 9.4 Tonight is the same pick for everyone and names its journey step",
         "prod.spec.ts › 9.4 Tonight shows one poem with its reason"
       ]

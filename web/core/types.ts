@@ -108,6 +108,7 @@ export interface Voice {
 
 export interface Prefs {
   page: PageColour;
+  autoPage?: boolean;
   font: ArabicFont;
   textSize: 1 | 2 | 3 | 4 | 5;
   vowelMarks: boolean;

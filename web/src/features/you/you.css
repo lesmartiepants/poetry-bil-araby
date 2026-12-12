@@ -123,3 +123,30 @@
   background: var(--c-accent);
   color: #17140d;
 }
+
+/* O.11 · Return to the welcome with the reader’s current settings. */
+.you-replay {
+  text-align: center;
+  padding-bottom: 10px;
+}
+
+.you-welcome-row .group-row__main > span {
+  display: block;
+}
+
+.you-replay h2 {
+  margin: 12px 0 0;
+  font: 500 28px var(--font-serif);
+}
+
+.you-replay p {
+  margin: 10px auto 24px;
+  max-width: 34ch;
+  color: var(--c-muted);
+  font: 17px/1.4 var(--font-serif);
+}
+
+.you-replay .link-btn {
+  min-height: 44px;
+  margin-top: 4px;
+}

@@ -32,6 +32,11 @@
   gap: 10px;
   text-align: center;
 }
+.signin__welcome-ar {
+  margin: 0;
+  color: var(--c-accent);
+  font: 600 24px/1.35 var(--font-kufi);
+}
 .signin__title {
   margin: 0;
   font-family: var(--font-serif);

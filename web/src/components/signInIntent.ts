@@ -14,15 +14,16 @@ interface SignInIntent {
   returnTo: string;
   startedAt: number;
   then?: SignInAction;
+  welcome?: boolean;
 }
 
 export function authReturnUrl() {
   return window.location.origin;
 }
 
-export function rememberSignIn(then?: SignInAction) {
+export function rememberSignIn(then?: SignInAction, welcome?: boolean) {
   const { pathname, search, hash } = window.location;
-  const intent: SignInIntent = { returnTo: pathname + search + hash, startedAt: Date.now(), then };
+  const intent: SignInIntent = { returnTo: pathname + search + hash, startedAt: Date.now(), then, welcome };
   sessionStorage.setItem(key, JSON.stringify(intent));
 }
 
@@ -41,6 +42,8 @@ export function readSignIn(): SignInIntent | null {
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     if (url.origin !== window.location.origin ||
         (url.pathname !== base && !url.pathname.startsWith(base + '/'))) return null;
+    if (intent.welcome !== undefined && typeof intent.welcome !== 'boolean') return null;
+    if (intent.welcome && (intent.then || (url.pathname !== base + '/welcome' && url.hash !== '#/welcome'))) return null;
     const action = intent.then;
     if (action && !(
       (action.type === 'keep' && typeof action.poemId === 'string' && /^\d+$/.test(action.poemId)) ||

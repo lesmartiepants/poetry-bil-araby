@@ -9,7 +9,7 @@ export type Overlay =
   | SignInAction
   | { type: 'keep-lists'; poemId: string }
   | { type: 'share'; poemId: string }
-  | { type: 'signin'; then?: SignInAction; error?: string }
+  | { type: 'signin'; then?: SignInAction; error?: string; welcome?: boolean }
   | null;
 
 export interface ToastSpec {

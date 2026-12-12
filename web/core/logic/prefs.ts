@@ -1,8 +1,9 @@
-import { RECITATION_SOURCES, type Prefs, type RecitationSource } from '../types';
+import { RECITATION_SOURCES, type PageColour, type Prefs, type RecitationSource } from '../types';
 import { DEFAULT_VOICE, VOICES } from '../voices';
 
 export const DEFAULT_PREFS: Prefs = {
   page: 'night',
+  autoPage: false,
   font: 'amiri',
   textSize: 3,
   vowelMarks: true,
@@ -31,4 +32,10 @@ export function mergePrefs(defaults: Prefs, mine: Partial<Prefs> | null | undefi
   }
   if (mine.displayName) out.displayName = mine.displayName;
   return out;
+}
+
+export function resolvePage(choices: Pick<Prefs, 'page' | 'autoPage'>, now = new Date()): PageColour {
+  if (!choices.autoPage) return choices.page;
+  const hour = now.getHours();
+  return hour >= 6 && hour < 18 ? 'parchment' : 'night';
 }

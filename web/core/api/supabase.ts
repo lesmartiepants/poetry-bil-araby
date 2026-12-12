@@ -61,14 +61,14 @@ export function makeSupabaseApi(sb: SupabaseClient, opts: { redirectTo?: () => s
           return next;
         }
         const { displayName, ...prefs } = next;
-        check(await sb.from('user_settings').upsert({ user_id: id, prefs, ...(displayName ? { display_name: displayName } : {}) }, { onConflict: 'user_id' }), 'settings');
+        check(await sb.from('user_settings').upsert({ user_id: id, prefs, ...('displayName' in patch ? { display_name: displayName ?? null } : {}) }, { onConflict: 'user_id' }), 'settings');
         return next;
       },
       async account() {
         const u = (await sb.auth.getSession()).data.session?.user;
         if (!u) return { signedIn: false };
         const provider = u.app_metadata?.provider === 'google' ? 'google' : 'apple';
-        return { signedIn: true, provider, name: (u.user_metadata?.full_name as string | undefined) ?? undefined };
+        return { signedIn: true, id: u.id, provider, name: (u.user_metadata?.full_name as string | undefined) ?? undefined };
       },
       async signIn(provider) {
         const r = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: opts.redirectTo?.() } });

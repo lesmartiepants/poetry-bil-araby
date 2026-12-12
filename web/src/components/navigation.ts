@@ -152,7 +152,7 @@ export function useTabMemory() {
   useEffect(() => {
     const here = appLocation(new URL(location.href));
     const t = activeTab(here.path, here.search);
-    if (!t || here.path === '/welcome') return;
+    if (!t || here.path.startsWith('/welcome')) return;
     const stored = `${here.path}${quiet(here.search)}`;
     const prev = read(t);
     write(t, prev.loc === stored ? prev : { loc: stored, y: 0 });
@@ -164,7 +164,7 @@ export function useTabMemory() {
       if (restoring) return;
       const here = appLocation(new URL(location.href));
       const t = activeTab(here.path, here.search);
-      if (t && here.path !== '/welcome') write(t, { ...read(t), y: Math.round(scrollY) });
+      if (t && !here.path.startsWith('/welcome')) write(t, { ...read(t), y: Math.round(scrollY) });
     };
     const onScroll = () => { if (timer === undefined) timer = window.setTimeout(save, 120); };
     addEventListener('scroll', onScroll, { passive: true });

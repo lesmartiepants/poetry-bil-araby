@@ -73,7 +73,7 @@ export function YouHub({ developerSettings, onReplay }: { developerSettings?: Re
                 <button type="button" className="group-row you-welcome-row" onClick={() => setReplayOpen(true)}>
                   <span className="group-row__main">
                     <span className="group-row__title">Restart Onboarding</span>
-                    <span className="group-row__sub">The first run, from the door to the first poem</span>
+                    <span className="group-row__sub">First time setup and app tour</span>
                   </span>
                   <Chevron />
                 </button>
@@ -117,14 +117,14 @@ export function YouHub({ developerSettings, onReplay }: { developerSettings?: Re
         {!guide && <p className="t-note mt-12">Your voice is the last one you picked while listening. The guide’s settings arrive with the guide.</p>}
       </main>
       {replayOpen && onReplay && (
-        <Sheet label="Restart Onboarding" onClose={() => setReplayOpen(false)}>
+        <Sheet label="App tour and core settings" onClose={() => setReplayOpen(false)}>
           <div className="you-replay">
-            <h2>Restart Onboarding?</h2>
-            <p>The four choices start from your settings now. Change any or skip. Your diwan stays as it is. It ends on the first poem.</p>
+            <h2>App tour and core settings</h2>
+            <p>Learn how to read, listen, and discover poems. Review your name, reading style, reciter, and page theme along the way. Your current choices are already filled in.</p>
             <button type="button" className="btn btn--primary btn--block" onClick={() => {
               setReplayOpen(false);
               onReplay();
-            }}>Restart</button>
+            }}>Start setup and tour</button>
             <button type="button" className="link-btn" onClick={() => setReplayOpen(false)}>Not now</button>
           </div>
         </Sheet>

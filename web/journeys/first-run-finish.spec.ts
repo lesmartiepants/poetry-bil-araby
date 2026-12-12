@@ -63,8 +63,9 @@ test.describe('First run · threshold, landing and replay', () => {
     await page.reload();
     const guide = page.locator('.you-label').filter({ hasText: /^YOUR GUIDE$/ }).locator('+ .card');
     await expect(guide.locator('.group-row').first()).toContainText('Restart Onboarding');
+    await expect(guide.getByText('First time setup and app tour', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /Restart Onboarding/i }).click();
-    const confirmation = page.getByRole('dialog', { name: 'Restart Onboarding' });
+    const confirmation = page.getByRole('dialog', { name: 'App tour and core settings' });
     await page.screenshot({ path: testInfo.outputPath('O.11b-replay.png') });
     await confirmation.getByRole('button', { name: 'Not now' }).click();
     await expect(confirmation).toHaveCount(0);
@@ -72,7 +73,7 @@ test.describe('First run · threshold, landing and replay', () => {
     await expect(page.getByRole('button', { name: /Restart Onboarding/i })).toBeFocused();
 
     await page.getByRole('button', { name: /Restart Onboarding/i }).click();
-    await confirmation.getByRole('button', { name: 'Restart', exact: true }).click();
+    await confirmation.getByRole('button', { name: 'Start setup and tour', exact: true }).click();
     await page.getByRole('button', { name: /Come in/i }).click();
     await expect(page.getByRole('textbox')).toHaveValue('Layla');
     await page.goBack();
@@ -82,7 +83,7 @@ test.describe('First run · threshold, landing and replay', () => {
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('mock.prefs') ?? '{}').displayName)).toBe('Layla');
 
     await page.getByRole('button', { name: /Restart Onboarding/i }).click();
-    await confirmation.getByRole('button', { name: 'Restart', exact: true }).click();
+    await confirmation.getByRole('button', { name: 'Start setup and tour', exact: true }).click();
     await page.getByRole('button', { name: /Come in/i }).click();
     await page.getByRole('button', { name: 'Skip', exact: true }).click();
     await page.getByRole('radio', { name: /^Arabic/i }).click();

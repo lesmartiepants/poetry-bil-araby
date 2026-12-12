@@ -15,7 +15,7 @@ import { readJSON, writeJSON } from '@core/storage';
 import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch, WalkthroughHint } from '@ds/primitives';
 import { TAB_ROOTS, endProgrammaticScroll, isProgrammaticScroll, markProgrammaticScroll, readerOwner, restoreScroll, useGoBack } from '@components/navigation';
 import { forgetListening, forgetUnless, readReaderScroll, recallListening, rememberListening, saveReaderScroll } from '@components/listenMemory';
-import { Back, Chevron, Close, Heart, Lamp, Mark, Play, Share, Spinner, Stop } from '@ds/icons';
+import { Back, Chevron, Close, Heart, Lamp, Mark, Play, Share, Spinner, Stop, Voice } from '@ds/icons';
 import { DoorCard, Verse } from '@components/index';
 import { rememberPlace, slotTab } from '@components/continueReading';
 import { useOverlay } from '@components/overlays';
@@ -45,7 +45,7 @@ function rememberHintEngagement(key: string) {
 
 export interface PlayerSlotProps {
   poem: Poem; visible: boolean; voiceOpen: boolean;
-  onToggleVoice: () => void; onCloseVoice: () => void; onPlayback: () => void;
+  onCloseVoice: () => void; onPlayback: () => void;
 }
 
 type JourneyEndProps = { slug: string; step: number; atEnd: boolean };
@@ -343,6 +343,8 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
     share: () => open({ type: 'share', poemId: poem.id }),
     aa: () => setSheet('aa'),
   };
+  // The reciter now opens from the mark, so the menu names the voice the player would use.
+  const voiceName = ownsPlayback && pb.status !== 'idle' ? pb.voice : (prefs?.voice ?? defaultVoice);
 
   return (
     <div ref={reader} className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}${actionsOpen ? ' reader--actions-open' : ''}${voiceOpen ? ' reader--voice-open' : ''}`} data-testid="reader">
@@ -370,8 +372,12 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
       </div>
       {endNavigation(showEndNavigation, actionsOpen || voiceOpen)}
 
-      <Player poem={poem} visible={showMark} voiceOpen={voiceOpen} onPlayback={actions.listen}
-        onToggleVoice={() => setSheet(voiceOpen ? 'none' : 'voice')} onCloseVoice={closeControls} />
+      <Player poem={poem} visible={showMark} voiceOpen={voiceOpen} onPlayback={actions.listen} onCloseVoice={closeControls} />
+      {/* The heart mirrors Play: it comes out of the mark whenever the player is up (2.2). */}
+      {showMark && (
+        <button type="button" className={`reader__heart${kept ? ' reader__heart--kept' : ''}`} aria-label={kept ? 'Kept. Tap to remove' : 'Keep'}
+          aria-pressed={kept} onClick={actions.keep}><Heart size={22} filled={kept} /></button>
+      )}
       {showMark ? (
         <div className="reader__fold">
           <button ref={markButton} className="reader__mark" aria-label={actionsOpen ? 'Close actions' : 'Actions'}
@@ -384,7 +390,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
         <Dock {...actions} kept={kept} hintVisible={canShowInsightsHint && insightsHint === 'visible'} onDismissHint={dismissInsightsHint} />
       )}
 
-      {actionsOpen && <UnfoldingDock {...actions} kept={kept} onClose={closeControls} />}
+      {actionsOpen && <UnfoldingDock {...actions} voiceName={voiceName} voice={() => setSheet('voice')} onClose={closeControls} />}
       {sheet === 'aa' && <AaSheet onClose={() => setSheet('none')} />}
       {sheet === 'insights' && <InsightsSheet poem={poem} initialTab={initialInsightsTab} onClose={() => setSheet('none')} />}
       {gloss && <GlossSheet poem={poem} at={gloss} speakWord={speakWord} onClose={() => setGloss(null)} />}
@@ -441,12 +447,15 @@ function Dock({ listen, insights, keep, share, kept, hintVisible, onDismissHint 
   );
 }
 
-function UnfoldingDock({ insights, keep, share, aa, kept, onClose }: Omit<Actions, 'listen'> & { onClose: () => void }) {
-  const items = [
+/** The mark's menu. Keep has its own heart beside the mark, and Voice moved here from the player's caret. */
+function UnfoldingDock({ insights, share, aa, voice, voiceName, onClose }: Omit<Actions, 'listen' | 'keep' | 'kept'> & {
+  voice: () => void; voiceName: string; onClose: () => void;
+}) {
+  const items: { label: string; name?: string; icon: ReactNode; action: () => void }[] = [
     { label: 'Insights', icon: <Lamp />, action: insights },
-    { label: 'Keep', name: kept ? 'Kept. Tap to remove' : 'Keep', icon: <Heart filled={kept} />, action: keep },
+    { label: 'Voice', name: `Voice, ${voiceName}`, icon: <Voice />, action: voice },
     { label: 'Share', icon: <Share />, action: share },
-    { label: 'Text', icon: <span className="reader-actions__aa" aria-hidden>Aa</span>, action: aa },
+    { label: 'Style', icon: <span className="reader-actions__aa" aria-hidden>Aa</span>, action: aa },
   ];
   return (
     <>

@@ -2248,6 +2248,96 @@
       "x": 2100,
       "y": 2860
     },
+    "OBStoryboardArrival.dc.html": {
+      "page": "first-run",
+      "title": "Storyboard · O.0 / O.0b · Arrival and sign-in",
+      "x": 0,
+      "y": 4900,
+      "w": 1658,
+      "h": 1980,
+      "scrollPreview": true
+    },
+    "OBStoryboardName.dc.html": {
+      "page": "first-run",
+      "title": "Storyboard · O.1 · Your name",
+      "x": 1718,
+      "y": 4900,
+      "w": 842,
+      "h": 1980,
+      "scrollPreview": true
+    },
+    "OBStoryboardReading.dc.html": {
+      "page": "first-run",
+      "title": "Storyboard · O.2 · How you read",
+      "x": 2620,
+      "y": 4900,
+      "w": 1658,
+      "h": 1980,
+      "scrollPreview": true
+    },
+    "OBStoryboardReciter.dc.html": {
+      "page": "first-run",
+      "title": "Storyboard · O.3 · Your reciter",
+      "x": 4338,
+      "y": 4900,
+      "w": 1658,
+      "h": 1980,
+      "scrollPreview": true
+    },
+    "OBStoryboardPage.dc.html": {
+      "page": "first-run",
+      "title": "Storyboard · O.4 · Your page",
+      "x": 0,
+      "y": 7030,
+      "w": 1658,
+      "h": 1980,
+      "scrollPreview": true
+    },
+    "OBStoryboardPoemTour.dc.html": {
+      "page": "first-run",
+      "title": "Storyboard · O.5 · In every poem",
+      "x": 1718,
+      "y": 7030,
+      "w": 2474,
+      "h": 1980,
+      "scrollPreview": true
+    },
+    "OBStoryboardChosenTour.dc.html": {
+      "page": "first-run",
+      "title": "Storyboard · O.6 · Chosen for you",
+      "x": 4252,
+      "y": 7030,
+      "w": 2066,
+      "h": 1980,
+      "scrollPreview": true
+    },
+    "OBStoryboardAroundTour.dc.html": {
+      "page": "first-run",
+      "title": "Storyboard · O.7 · Your way around",
+      "x": 0,
+      "y": 9160,
+      "w": 2066,
+      "h": 1980,
+      "scrollPreview": true
+    },
+    "OBStoryboardLanding.dc.html": {
+      "page": "first-run",
+      "title": "Storyboard · O.8 / O.9 · Threshold and first poem",
+      "x": 2126,
+      "y": 9160,
+      "w": 842,
+      "h": 1980,
+      "scrollPreview": true
+    },
+    "OBStoryboardReplay.dc.html": {
+      "page": "first-run",
+      "title": "Storyboard · O.11 / O.11b · See the welcome again",
+      "x": 3028,
+      "y": 9160,
+      "w": 842,
+      "h": 1980,
+      "scrollPreview": true
+    },
     "OBStates.dc.html": {
       "h": 900,
       "page": "first-run",
@@ -2446,7 +2536,8 @@
     "fr_arch1",
     "fr_arch2",
     "fl_OBYouReplay",
-    "fl_OBYouReplayConfirm"
+    "fl_OBYouReplayConfirm",
+    "fr_storyboard"
   ],
   "notes": {
     "frN14": {
@@ -4095,7 +4186,7 @@
       "w": 860,
       "x": 0,
       "y": -200,
-      "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.10 is clickable. The strip under the row freezes each step at its resting state, labelled for QA. Proposes replacing 9.1–9.3."
+      "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.10 is clickable. The QA strip freezes key resting states. The storyboard below New patterns expands the tour scenes and setup choices into labelled stills, with motion beneath. Proposes replacing 9.1–9.3."
     },
     "fr_title2": {
       "kind": "title1",
@@ -4117,7 +4208,7 @@
     "fl_OBName": {
       "fill": "gray",
       "page": "first-run",
-      "text": "From: O.0. A page-like input (Cormorant 36, underline, no box). The greeting card below assembles as you type, in both languages. For a short list of known names the Arabic spelling is offered as a chip, pressed by default; tap to keep the greeting English-only. Optional: Skip (top right) or Continue with nothing typed both go to O.2.",
+      "text": "From: O.0. A page-like input (Cormorant 36, underline, no box). The greeting card below assembles as you type, in both languages. Latin-script input automatically gets an Arabic rendering, shown in the Arabic greeting as you type. Optional: Skip (top right) or Continue with nothing typed both go to O.2.",
       "w": 390,
       "x": 940,
       "y": 884
@@ -4316,6 +4407,14 @@
       "w": 390,
       "x": 6110,
       "y": 884
+    },
+    "fr_storyboard": {
+      "kind": "title1",
+      "maxW": 4000,
+      "page": "first-run",
+      "text": "First run storyboard · stills and motion",
+      "x": 0,
+      "y": 4730
     }
   },
   "order": [
@@ -4573,6 +4672,16 @@
     "OBYouReplay.dc.html",
     "OBYouReplayConfirm.dc.html",
     "OBMarkMotion.dc.html",
+    "OBStoryboardArrival.dc.html",
+    "OBStoryboardName.dc.html",
+    "OBStoryboardReading.dc.html",
+    "OBStoryboardReciter.dc.html",
+    "OBStoryboardPage.dc.html",
+    "OBStoryboardPoemTour.dc.html",
+    "OBStoryboardChosenTour.dc.html",
+    "OBStoryboardAroundTour.dc.html",
+    "OBStoryboardLanding.dc.html",
+    "OBStoryboardReplay.dc.html",
     "OBStates.dc.html"
   ],
   "pages": [

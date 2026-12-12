@@ -115,16 +115,6 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .namefield .caret{position:absolute;bottom:14px;width:1.5px;height:30px;background:var(--acc);animation:blink 1s steps(1) infinite;display:none}
 [data-demo="1"] .namefield .caret{display:block}
 @keyframes blink{50%{opacity:0}}
-.arsug{margin-top:12px;display:flex;align-items:center;gap:10px;min-height:44px;opacity:0;transform:translateY(-4px);transition:opacity .28s var(--e),transform .28s var(--e)}
-.arsug.show{opacity:1;transform:none}
-.arsug .chip{height:40px;padding:0 14px 0 12px;border-radius:20px;border:1px solid var(--accline);display:flex;align-items:center;gap:8px;transition:background .2s,border-color .2s}
-.arsug .chip[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
-.arsug .chip .kufi{font-size:22px;color:var(--acc);line-height:1}
-.arsug .tick{width:16px;height:16px;border-radius:8px;border:1.5px solid var(--accline);display:flex;align-items:center;justify-content:center}
-.arsug .chip[aria-pressed=true] .tick{background:var(--acc);border-color:var(--acc)}
-.arsug .tick svg{opacity:0}
-.arsug .chip[aria-pressed=true] .tick svg{opacity:1}
-.arsug small{font-size:12px;line-height:1.35;color:var(--muted)}
 .greet{margin-top:22px;border-radius:18px;border:1px solid var(--bord);background:var(--surf);padding:16px 18px 14px}
 .greet .k{color:var(--muted);font-size:10px}
 .greet .g-ar{margin-top:12px;font-family:'Reem Kufi',sans-serif;font-weight:500;font-size:26px;color:var(--acc);text-align:right;min-height:34px}
@@ -613,7 +603,6 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
  <h1 class="h1 rv" style="--i:1">What should the guide call you?</h1>
  <p class="sub rv" style="--i:2">Just a first name, if you like.</p>
  <div class="namefield rv" style="--i:3"><input id="name" autocomplete="given-name" placeholder="Your first name" aria-label="Your first name" maxlength="24"><span class="caret" id="caret"></span></div>
- <div class="arsug" id="arsug"><button class="chip" id="archip" aria-pressed="true"><span class="tick"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="var(--onacc)" stroke-width="1.6"><path d="m2 5 2 2 4-4"/></svg></span><span class="kufi" lang="ar" id="arname"></span></button><small>Your name in Arabic,<br>for the greeting. Keep it?</small></div>
  <div class="greet rv" style="--i:4">
   <span class="k">How the guide will greet you</span>
   <div class="g-ar" lang="ar" id="gar">مساء الخير</div>
@@ -1673,7 +1662,7 @@ const H=document.documentElement,ph=$('#ph');
 const DEMO=H.dataset.demo==='1',START=+H.dataset.step||0;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const S={step:-1,max:0,name:'',useAr:true,lens:2,vowels:true,voice:0,theme:'night',tok:0,ptok:0};
+const S={step:-1,max:0,name:'',lens:2,vowels:true,voice:0,theme:'night',tok:0,ptok:0};
 
 /* the mark, built once: four ring pairs and the dot */
 const P=[["M21.82,21.82L98.18,21.82L98.18,98.18L21.82,98.18Z","M60,6L114,60L60,114L6,60Z",1.4],["M43.93,21.2L98.8,43.93L76.07,98.8L21.2,76.07Z","M76.07,21.2L98.8,76.07L43.93,98.8L21.2,43.93Z",1.8],["M38.79,38.79L81.21,38.79L81.21,81.21L38.79,81.21Z","M60,30L90,60L60,90L30,60Z",2.2],["M53.11,43.37L76.63,53.11L66.89,76.63L43.37,66.89Z","M66.89,43.37L76.63,66.89L53.11,76.63L43.37,53.11Z",2.6]];
@@ -1744,13 +1733,18 @@ $('#replay').onclick=()=>{S.max=0;go(0);restart('.s0')};
 $$('.sum button').forEach(b=>b.onclick=()=>go(+b.dataset.go));
 
 /* ---------- name ---------- */
-const AR={nour:'نور',noor:'نور',layla:'ليلى',leila:'ليلى',laila:'ليلى',sara:'سارة',sarah:'سارة',omar:'عمر',umar:'عمر',adam:'آدم',yusuf:'يوسف',yousef:'يوسف',youssef:'يوسف',maryam:'مريم',mariam:'مريم',ali:'علي',sami:'سامي',maya:'مايا',rami:'رامي',amira:'أميرة',karim:'كريم',kareem:'كريم',zayn:'زين',zain:'زين',salma:'سلمى',khalid:'خالد',huda:'هدى',rania:'رانيا',tariq:'طارق',nadia:'نادية',fatima:'فاطمة',ahmed:'أحمد',ahmad:'أحمد',hassan:'حسن',lina:'لينا',dina:'دينا',hana:'هناء',yasmin:'ياسمين',jamal:'جمال'};
-const first=()=>{const f=S.name.trim().split(/\s+/)[0]||'';return f?f[0].toUpperCase()+f.slice(1):''};
+const AR={nour:'نور',noor:'نور',layla:'ليلى',leila:'ليلى',laila:'ليلى',sara:'سارة',sarah:'سارة',omar:'عمر',umar:'عمر',adam:'آدم',yusuf:'يوسف',yousef:'يوسف',youssef:'يوسف',maryam:'مريم',mariam:'مريم',ali:'علي',sami:'سامي',maya:'مايا',rami:'رامي',amira:'أميرة',karim:'كريم',kareem:'كريم',zayn:'زين',zain:'زين',salma:'سلمى',khalid:'خالد',huda:'هدى',rania:'رانيا',tariq:'طارق',nadia:'نادية',fatima:'فاطمة',ahmed:'أحمد',ahmad:'أحمد',hassan:'حسن',lina:'لينا',dina:'دينا',hana:'هناء',yasmin:'ياسمين',jamal:'جمال',john:'جون',emily:'إميلي',emma:'إيما',alex:'أليكس',james:'جيمس',morgan:'مورغان'};
+const first=()=>S.name.trim().split(/\s+/)[0]||'';
+// Lightweight rendering for the design prototype. Keep common names editorially spelled.
+const sounds={sh:'ش',ch:'تش',kh:'خ',gh:'غ',th:'ث',dh:'ذ',ph:'ف',oo:'و',ee:'ي',ou:'و',a:'ا',b:'ب',c:'ك',d:'د',e:'ي',f:'ف',g:'ج',h:'ه',i:'ي',j:'ج',k:'ك',l:'ل',m:'م',n:'ن',o:'و',p:'ب',q:'ق',r:'ر',s:'س',t:'ت',u:'و',v:'ف',w:'و',x:'كس',y:'ي',z:'ز'};
+function arabicName(name){
+ const key=name.normalize('NFKD').replace(/\p{Mark}/gu,'').toLowerCase();
+ if(Object.hasOwn(AR,key))return AR[key];
+ return (key.match(/sh|ch|kh|gh|th|dh|ph|oo|ee|ou|[a-z]|\p{Script=Arabic}/gu)||[]).map(letter=>sounds[letter]||letter).join('');
+}
 function setName(v){
- S.name=v;const f=first(),ar=AR[f.toLowerCase()];
- $('#arsug').classList.toggle('show',!!ar);if(ar)$('#arname').textContent=ar;
- $('#archip').setAttribute('aria-pressed',S.useAr);
- const ga=f&&ar&&S.useAr?'مساء الخير يا '+ar:'مساء الخير',ge=f?`Good evening, ${f}.`:'Good evening.';
+ S.name=v;const f=first(),ar=arabicName(f);
+ const ga=ar?'مساء الخير يا '+ar:'مساء الخير',ge=f?`Good evening, ${f}.`:'Good evening.';
  const A=$('#gar'),E=$('#gen');
  if(A.textContent!==ga){A.textContent=ga;bump(A)} if(E.textContent!==ge){E.textContent=ge;bump(E)}
  const c=$('#caret');if(c){const m=document.createElement('canvas').getContext('2d');m.font="500 36px 'Cormorant Garamond'";c.style.left=Math.min(330,m.measureText(v).width+2)+'px'}
@@ -1759,7 +1753,6 @@ function setName(v){
 function bump(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 $('#name').addEventListener('input',e=>setName(e.target.value));
 $('#name').addEventListener('keydown',e=>{if(e.key==='Enter')next()});
-$('#archip').onclick=()=>{S.useAr=!S.useAr;setName(S.name)};
 
 /* ---------- reading lens ---------- */
 const LD=['The poem as it was written. For fluent readers.','English under every line. Most people read this way.','How it sounds in Latin letters, then what it means.'];
@@ -1799,17 +1792,27 @@ $('#auto').onclick=e=>{const on=e.currentTarget.getAttribute('aria-checked')!=='
 
 /* ---------- threshold summary ---------- */
 function summary(){
- const f=first(),ar=AR[f.toLowerCase()];
- $('#sm1').innerHTML=f?`${f}${ar&&S.useAr?` <span lang="ar">${ar}</span>`:''}`:'<span style="color:var(--muted)">Not set</span>';
+ const f=first(),ar=arabicName(f);
+ const name=$('#sm1'), label=document.createElement('span');
+ name.textContent=f;
+ if(ar){label.lang='ar';label.textContent=ar;name.append(label)}
+ else if(!f){label.style.color='var(--muted)';label.textContent='Not set';name.append(label)}
  $('#sm2').textContent=['Arabic only','With English','With sounds'][S.lens-1];
  $('#sm3').innerHTML=`${V[S.voice][1]} <span lang="ar">${V[S.voice][0]}</span>`;
  $('#sm4').innerHTML=`${T[S.theme][0]} <span lang="ar">${T[S.theme][1]}</span>`;
- $('#thar').textContent=f&&ar&&S.useAr?'أهلاً يا '+ar:'أهلاً بك';
+ $('#thar').textContent=ar?'أهلاً يا '+ar:'أهلاً بك';
  $('#then').textContent=f?`Welcome, ${f}.`:'Welcome.';
  const gm=f?`Good evening, ${f}.`:'Good evening.';[$('#tgreet'),$('#rgreet'),...$$('.tg')].forEach(e=>{if(e)e.textContent=gm});
 }
 
 /* ---------- tours: the arch plays the feature while its row lights ---------- */
+function journeyScene(count){
+ const nodes=$$('#t2 .node');
+ nodes.forEach((node,i)=>node.classList.toggle('on',i<count));
+ $('#jbar').style.width=count/7*100+'%';
+ $('#jcnt').textContent=`HEAVEN ${count} OF 7`;
+}
+function tourTab(i){$$('#tabs span').forEach((tab,j)=>tab.classList.toggle('on',j===i))}
 function rowOn(sel,i){$$(sel+' .tr').forEach((r,j)=>r.classList.toggle('on',j===i))}
 function scene(a,i){$$(a+' .scene').forEach(s=>s.classList.toggle('on',+s.dataset.sc===i))}
 function pane(i){$$('#t1 .gp').forEach(p=>p.classList.toggle('on',+p.dataset.p===i));$$('#gtabs span').forEach((t,j)=>t.classList.toggle('on',j===i))}
@@ -1830,10 +1833,10 @@ async function tour1(ok){
  a.classList.remove('glossing');$('#gw').classList.remove('tap');await wait(500);
 }
 async function tour2(ok){
- const a=$('#t2'),n=$$('#t2 .node');a.classList.remove('fan');
+ const a=$('#t2');a.classList.remove('fan');
  rowOn('.s6',0);scene('#t2',0);await wait(3000);if(!ok())return;
- rowOn('.s6',1);scene('#t2',1);n.forEach(x=>x.classList.remove('on'));$('#jbar').style.width='0';
- for(let i=0;i<3;i++){await wait(650);if(!ok())return;n[i].classList.add('on');$('#jbar').style.width=(i+1)/7*100+'%';$('#jcnt').textContent=`HEAVEN ${i+1} OF 7`}
+ rowOn('.s6',1);scene('#t2',1);journeyScene(0);
+ for(let i=0;i<3;i++){await wait(650);if(!ok())return;journeyScene(i+1)}
  await wait(1100);if(!ok())return;
  rowOn('.s6',2);scene('#t2',2);await wait(450);a.classList.add('fan');await wait(2600);
 }
@@ -1844,10 +1847,9 @@ if(TOURS.includes('feelrow')){const F=[['Nostalgia','حنين'],['Amorous','غز
 /* O.7c keeps O.7's scenes and swaps in only the app's tab bar and resume strip */
 if(TOURS.includes('appnav')){const t=$('#t3app').content;$('#tabs').replaceWith(t.querySelector('.appnav').cloneNode(true));$('#cs').replaceWith(t.querySelector('.cs-app').cloneNode(true))}
 async function tour3(ok){
- const tb=$$('#tabs span');const tab=i=>tb.forEach((t,j)=>t.classList.toggle('on',j===i));
- rowOn('.s7',0);scene('#t3',0);tab(1);await wait(3000);if(!ok())return;
- rowOn('.s7',1);scene('#t3',1);tab(2);$('#kpnew').classList.remove('in');await wait(600);$('#kpnew').classList.add('in');await wait(2400);if(!ok())return;
- rowOn('.s7',2);scene('#t3',2);tab(0);$('#cs').classList.remove('in');await wait(700);$('#cs').classList.add('in');await wait(2600);
+ rowOn('.s7',0);scene('#t3',0);tourTab(1);await wait(3000);if(!ok())return;
+ rowOn('.s7',1);scene('#t3',1);tourTab(2);$('#kpnew').classList.remove('in');await wait(600);$('#kpnew').classList.add('in');await wait(2400);if(!ok())return;
+ rowOn('.s7',2);scene('#t3',2);tourTab(0);$('#cs').classList.remove('in');await wait(700);$('#cs').classList.add('in');await wait(2600);
 }
 
 /* ---------- O.10 · into the first poem: A tonight greeted, B the arch furnished, C straight into the poem ---------- */
@@ -1906,8 +1908,8 @@ async function tap(el){
 async function typeName(s){const i=$('#name');i.value='';setName('');for(const c of s){i.value+=c;setName(i.value);await wait(160)}}
 const DEMOS={
  0:async ok=>{restart('.s0');openSI(false);await wait(5600);if(!ok())return;if(TOURS.includes('signin')){await tap($('#signinlink'));openSI(true);await wait(3600);if(!ok())return;await tap($('#sinot'));openSI(false);await wait(900)}else{await tap($('#comein'));await wait(1400)}},
- 1:async ok=>{await typeName('');await wait(900);await typeName('Nour');await wait(2200);if(!ok())return;await tap($('#archip'));S.useAr=false;setName('Nour');await wait(1600);await tap($('#archip'));S.useAr=true;setName('Nour');await wait(1800)},
- 2:async ok=>{const b=$$('.lens button');setLens(2);await wait(1800);await tap(b[2]);setLens(3);await wait(2200);if(!ok())return;await tap(b[0]);setLens(1);await wait(1900);await tap($('#vowels'));setVowels(false);await wait(1900);if(!ok())return;await tap($('#vowels'));setVowels(true);await wait(900);await tap(b[1]);setLens(2);await wait(1400)},
+ 1:async ok=>{await typeName('');await wait(900);if(!ok())return;await typeName('Layla');await wait(4300)},
+ 2:async ok=>{const b=$$('.lens button');setLens(2);await wait(1300);if(!ok())return;await tap(b[0]);setLens(1);await wait(1500);if(!ok())return;await tap(b[1]);setLens(2);await wait(1500);if(!ok())return;await tap(b[2]);setLens(3);await wait(1900);if(!ok())return;await tap($('#vowels'));setVowels(false);await wait(1700);if(!ok())return;await tap($('#vowels'));setVowels(true);await wait(900)},
  3:async ok=>{for(const i of (VAR==='two'||VAR==='shape'||VAR==='portrait'||VAR==='portraitg'?[0,1]:VAR==='many'?[0,3,1,4]:[0,1,2])){if(!ok())return;await tap($(`[data-v="${i}"]`));await setVoice(i);await wait(500)}},
  4:async ok=>{for(const t of ['parchment','indigo','night']){if(!ok())return;const s=$(`.sw[data-t=${t}]`);await tap(s);setTheme(t,s);await wait(2300)}},
  8:async ok=>{restart('.s8');await wait(3400);if(!ok())return;await tap($('#readnow'));S.chain=true;const t=S.ctok=(S.ctok||0)+1;await ENDDEMO(()=>S.ctok===t);S.chain=false;if(S.ctok===t)go(8)}
@@ -1927,7 +1929,86 @@ const STATES={
  '9.1':()=>{go(9)},
 };
 
-if(H.dataset.state&&STATES[H.dataset.state]){S.still=true;ph.classList.add('still');$('#name').value='Layla';setName('Layla');S.max=9;STATES[H.dataset.state]();$('#replay').style.display='none'}
+// Storyboard stills share the same scenes as the live prototype.
+const storyStatic = {
+ '0c':[0], '0b-open':[0,()=>openSI(true)],
+ '1a':[1], '1b':[1,()=>{const input=$('#name');input.value='Layla';setName(input.value)}],
+ '2a':[2,()=>setLens(1)], '2b':[2], '2c':[2,()=>setLens(3)],
+ '2d':[2,()=>{setLens(3);setVowels(false)}],
+ '3a':[3], '3b':[3,()=>freezeVoice(1)], '3c':[3,()=>freezeVoice(0)], '3d':[3,()=>showVoice(0,false)],
+ '4a':[4], '4b':[4,()=>setTheme('parchment')], '4c':[4,()=>setTheme('indigo')],
+ '4d':[4,()=>{setTheme('parchment');$('#auto').setAttribute('aria-checked','true')}],
+ '5a':[5,()=>freezePoem(0)], '5b':[5,()=>freezePoem(0,undefined,true)],
+ '5c':[5,()=>freezePoem(1)], '5d':[5,()=>freezePoem(2,0)],
+ '5e':[5,()=>freezePoem(2,1)], '5f':[5,()=>freezePoem(2,2)],
+ '6a':[6,()=>freezeChosen(0)], '6b':[6,()=>freezeChosen(1,0)],
+ '6c':[6,()=>freezeChosen(1,3)], '6d':[6,()=>freezeChosen(2)],
+ '6e':[6,()=>freezeChosen(2,0,true)],
+ '7a':[7,()=>freezeAround(0)], '7b':[7,()=>freezeAround(1)],
+ '7c':[7,()=>freezeAround(1,true)], '7d':[7,()=>freezeAround(2)],
+ '7e':[7,()=>freezeAround(2,true)], '8a':[8], '9a':[9],
+};
+function freezeVoice(voice){
+ showVoice(voice,true);ph.classList.add('playing');freezeWords('#kv');
+}
+function freezeWords(selector){
+ const words=$$(selector+' .w');
+ words.slice(0,3).forEach(word=>word.classList.add('lit'));
+ words[3].classList.add('now');
+}
+function freezePoem(row,panel,reading=false){
+ rowOn('.s5',row);
+ if(reading)freezeWords('#t1');
+ if(row>0)$('#t1').classList.add('read');
+ if(panel!==undefined){
+  $('#t1').classList.add('glossing');$('#gw').classList.add('tap');pane(panel);
+ }
+}
+function freezeChosen(row,count=0,fan=false){
+ rowOn('.s6',row);scene('#t2',row);journeyScene(count);
+ if(fan)$('#t2').classList.add('fan');
+}
+function freezeAround(row,settled=false){
+ rowOn('.s7',row);scene('#t3',row);tourTab([1,2,0][row]);
+ if(settled)$(row===1?'#kpnew':'#cs').classList.add('in');
+}
+function freezeStory(id){
+ S.still=true;
+ if(id==='0a'||id==='0b'){
+  go(0);
+  const at=id==='0a'?630:2680;
+  document.getAnimations().forEach(animation=>{animation.pause();animation.currentTime=at});
+  return;
+ }
+ ph.classList.add('still');
+ const [step,apply]=storyStatic[id];
+ if(step>=2)setName('Layla');
+ go(step);
+ apply?.();
+ $('#replay').style.display='none';
+}
+const storyMotion=H.dataset.storyMotion;
+async function playStoryHandoff(){
+ S.still=true;
+ if(storyMotion==='arrival'){
+  go(0);await wait(5200);
+  await tap($('#comein'));await $('#comein').onclick();
+  await wait(1800);go(0);restart('.s0');
+ }else{
+  setName('Layla');go(8);await wait(2700);
+  await tap($('#readnow'));arriveGo(9);$('#replay').style.display='none';
+  await wait(2700);go(8);restart('.s8');
+ }
+ if(!RM)setTimeout(playStoryHandoff,50);
+}
+
+
+if(H.dataset.storyStill)freezeStory(H.dataset.storyStill);
+else if(storyMotion){
+ if(RM)freezeStory(storyMotion==='arrival'?'0c':'9a');
+ else playStoryHandoff();
+}
+else if(H.dataset.state&&STATES[H.dataset.state]){S.still=true;ph.classList.add('still');$('#name').value='Layla';setName('Layla');S.max=9;STATES[H.dataset.state]();$('#replay').style.display='none'}
 else if(DEMO){
  if(START>=2){$('#name').value='Nour';setName('Nour')}
  S.max=START;go(START);

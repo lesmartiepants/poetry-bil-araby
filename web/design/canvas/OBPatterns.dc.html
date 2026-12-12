@@ -107,7 +107,7 @@ svg .base{fill:none;stroke:#2A2722}
   <div class="cell"><div class="vis p3"><svg viewBox="0 0 150 150"><circle class="hl" cx="75" cy="75" r="64"/><circle class="hl b" cx="75" cy="75" r="64"/><rect class="st" x="22" y="22" width="106" height="106"/><g transform="rotate(45 75 75)"><rect class="st" x="22" y="22" width="106" height="106"/></g><g transform="rotate(22.5 75 75)"><rect class="st st2" x="33" y="33" width="84" height="84"/></g><g transform="rotate(67.5 75 75)"><rect class="st st2" x="33" y="33" width="84" height="84"/></g></svg><div class="nm"><b lang="ar">نور</b><i>Noor · “light”</i></div></div><div class="tx"><span class="k">P3 · Voice ring</span><h2>The star breathes while it reads</h2><p>A voice is shown as its Arabic name inside the mark's eight-point star, which breathes with the recitation. Voices get meanings, not model names.</p><dl><dt>ANATOMY</dt><dd>184 px star (two squares, slow 40 s turn) + inner star + two ripples. Name in Kufi 42, meaning in Cormorant.</dd><dt>MOTION</dt><dd>One continuous 2.6 s breath that never restarts; playing only brightens the ring (70% → 100%). Words light in step with the voice.</dd><dt>A11Y</dt><dd>The ring is a play/stop button; medallions are a radiogroup.</dd><dt>REUSE</dt><dd>Reciter (12.6), the Listen player's idle state.</dd></dl></div></div>
   <div class="cell"><div class="vis p4"><div class="pg a" lang="ar">ليل</div><div class="pg b" lang="ar">رَقّ</div><div class="pg c" lang="ar">نيل</div></div><div class="tx"><span class="k">P4 · Page reveal</span><h2>The new page floods in</h2><p>Changing the page colour spreads it as a circle from the finger, as if ink soaked the paper. The only place the whole screen moves at once.</p><dl><dt>ANATOMY</dt><dd>View Transition on the root; clip-path circle from the tapped swatch's upper third.</dd><dt>MOTION</dt><dd>420 ms, the hero ease. Old page holds still underneath.</dd><dt>A11Y</dt><dd>Reduced motion: the page cuts. Swatches are a radiogroup.</dd><dt>REUSE</dt><dd>You · Appearance (12.x), Match my device at dusk.</dd></dl></div></div>
   <div class="cell"><div class="vis p5"><div class="arch"></div><div class="ln on" style="top:130px"></div><div class="ln" style="top:146px;width:60%"></div><div class="ln" style="top:162px;width:45%"></div></div><div class="tx"><span class="k">P5 · Arch window</span><h2>Show it moving, then name it</h2><p>A live demo framed in the brand's arch, with three rows beneath. The row that matches what's playing lights; the rest sit at half strength.</p><dl><dt>ANATOMY</dt><dd>318 px arch, double hairline like a mihrab. Rows: 36 px icon disc, name + Arabic, one line.</dd><dt>MOTION</dt><dd>Scenes cross-fade 350 ms; each demo loops about 9 s. Swipe between screens.</dd><dt>A11Y</dt><dd>Demos are decorative; the rows carry the meaning.</dd><dt>REUSE</dt><dd>What's new, empty states (an empty diwan shows Keep in action).</dd></dl></div></div>
-  <div class="cell"><div class="vis p6"><div class="c"><span class="k">HOW THE GUIDE WILL GREET YOU</span><div class="ar">مساء الخير يا <span class="nm">نور</span></div><div class="en">Good evening, <span class="nm">Nour</span>.</div></div></div><div class="tx"><span class="k">P6 · Greeting in two scripts</span><h2>Your name, written both ways</h2><p>The payoff for giving a name is shown while you type: the greeting assembles in Arabic and English. Known names are offered in Arabic script as a pressed chip you can turn off.</p><dl><dt>ANATOMY</dt><dd>Flat card: kicker, Kufi line (right), Cormorant line (left), tonight rule.</dd><dt>MOTION</dt><dd>Each change rises 4 px and fades in, 300 ms.</dd><dt>VOICE</dt><dd>مساء الخير / Good evening. Never “Hi there”.</dd><dt>REUSE</dt><dd>Tonight's eyebrow (9.4), You header.</dd></dl></div></div>
+  <div class="cell"><div class="vis p6"><div class="c"><span class="k">HOW THE GUIDE WILL GREET YOU</span><div class="ar">مساء الخير يا <span class="nm">نور</span></div><div class="en">Good evening, <span class="nm">Nour</span>.</div></div></div><div class="tx"><span class="k">P6 · Greeting in two scripts</span><h2>Your name, written both ways</h2><p>The payoff for giving a name is shown while you type: the greeting assembles in Arabic and English. Latin-script names are automatically rendered in Arabic.</p><dl><dt>ANATOMY</dt><dd>Flat card: kicker, Kufi line (right), Cormorant line (left), tonight rule.</dd><dt>MOTION</dt><dd>Each change rises 4 px and fades in, 300 ms.</dd><dt>VOICE</dt><dd>مساء الخير / Good evening. Never “Hi there”.</dd><dt>REUSE</dt><dd>Tonight's eyebrow (9.4), You header.</dd></dl></div></div>
   <div class="cell wide"><div class="vis p7"><!--P7--><iframe class="p7f" title="O.8 threshold, looping" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot; data-step=&quot;8&quot; data-demo=&quot;1&quot; data-variant=&quot;&quot; data-tour=&quot;endB&quot;&gt;
 &lt;head&gt;
@@ -225,16 +225,6 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .namefield .caret{position:absolute;bottom:14px;width:1.5px;height:30px;background:var(--acc);animation:blink 1s steps(1) infinite;display:none}
 [data-demo=&quot;1&quot;] .namefield .caret{display:block}
 @keyframes blink{50%{opacity:0}}
-.arsug{margin-top:12px;display:flex;align-items:center;gap:10px;min-height:44px;opacity:0;transform:translateY(-4px);transition:opacity .28s var(--e),transform .28s var(--e)}
-.arsug.show{opacity:1;transform:none}
-.arsug .chip{height:40px;padding:0 14px 0 12px;border-radius:20px;border:1px solid var(--accline);display:flex;align-items:center;gap:8px;transition:background .2s,border-color .2s}
-.arsug .chip[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
-.arsug .chip .kufi{font-size:22px;color:var(--acc);line-height:1}
-.arsug .tick{width:16px;height:16px;border-radius:8px;border:1.5px solid var(--accline);display:flex;align-items:center;justify-content:center}
-.arsug .chip[aria-pressed=true] .tick{background:var(--acc);border-color:var(--acc)}
-.arsug .tick svg{opacity:0}
-.arsug .chip[aria-pressed=true] .tick svg{opacity:1}
-.arsug small{font-size:12px;line-height:1.35;color:var(--muted)}
 .greet{margin-top:22px;border-radius:18px;border:1px solid var(--bord);background:var(--surf);padding:16px 18px 14px}
 .greet .k{color:var(--muted);font-size:10px}
 .greet .g-ar{margin-top:12px;font-family:&#x27;Reem Kufi&#x27;,sans-serif;font-weight:500;font-size:26px;color:var(--acc);text-align:right;min-height:34px}
@@ -723,7 +713,6 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
  &lt;h1 class=&quot;h1 rv&quot; style=&quot;--i:1&quot;&gt;What should the guide call you?&lt;/h1&gt;
  &lt;p class=&quot;sub rv&quot; style=&quot;--i:2&quot;&gt;Just a first name, if you like.&lt;/p&gt;
  &lt;div class=&quot;namefield rv&quot; style=&quot;--i:3&quot;&gt;&lt;input id=&quot;name&quot; autocomplete=&quot;given-name&quot; placeholder=&quot;Your first name&quot; aria-label=&quot;Your first name&quot; maxlength=&quot;24&quot;&gt;&lt;span class=&quot;caret&quot; id=&quot;caret&quot;&gt;&lt;/span&gt;&lt;/div&gt;
- &lt;div class=&quot;arsug&quot; id=&quot;arsug&quot;&gt;&lt;button class=&quot;chip&quot; id=&quot;archip&quot; aria-pressed=&quot;true&quot;&gt;&lt;span class=&quot;tick&quot;&gt;&lt;svg width=&quot;10&quot; height=&quot;10&quot; viewBox=&quot;0 0 10 10&quot; fill=&quot;none&quot; stroke=&quot;var(--onacc)&quot; stroke-width=&quot;1.6&quot;&gt;&lt;path d=&quot;m2 5 2 2 4-4&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span class=&quot;kufi&quot; lang=&quot;ar&quot; id=&quot;arname&quot;&gt;&lt;/span&gt;&lt;/button&gt;&lt;small&gt;Your name in Arabic,&lt;br&gt;for the greeting. Keep it?&lt;/small&gt;&lt;/div&gt;
  &lt;div class=&quot;greet rv&quot; style=&quot;--i:4&quot;&gt;
   &lt;span class=&quot;k&quot;&gt;How the guide will greet you&lt;/span&gt;
   &lt;div class=&quot;g-ar&quot; lang=&quot;ar&quot; id=&quot;gar&quot;&gt;مساء الخير&lt;/div&gt;
@@ -1777,7 +1766,7 @@ const H=document.documentElement,ph=$(&#x27;#ph&#x27;);
 const DEMO=H.dataset.demo===&#x27;1&#x27;,START=+H.dataset.step||0;
 const RM=matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches;
 const wait=ms=&gt;new Promise(r=&gt;setTimeout(r,ms));
-const S={step:-1,max:0,name:&#x27;&#x27;,useAr:true,lens:2,vowels:true,voice:0,theme:&#x27;night&#x27;,tok:0,ptok:0};
+const S={step:-1,max:0,name:&#x27;&#x27;,lens:2,vowels:true,voice:0,theme:&#x27;night&#x27;,tok:0,ptok:0};
 
 /* the mark, built once: four ring pairs and the dot */
 const P=[[&quot;M21.82,21.82L98.18,21.82L98.18,98.18L21.82,98.18Z&quot;,&quot;M60,6L114,60L60,114L6,60Z&quot;,1.4],[&quot;M43.93,21.2L98.8,43.93L76.07,98.8L21.2,76.07Z&quot;,&quot;M76.07,21.2L98.8,76.07L43.93,98.8L21.2,43.93Z&quot;,1.8],[&quot;M38.79,38.79L81.21,38.79L81.21,81.21L38.79,81.21Z&quot;,&quot;M60,30L90,60L60,90L30,60Z&quot;,2.2],[&quot;M53.11,43.37L76.63,53.11L66.89,76.63L43.37,66.89Z&quot;,&quot;M66.89,43.37L76.63,66.89L53.11,76.63L43.37,53.11Z&quot;,2.6]];
@@ -1848,13 +1837,18 @@ $(&#x27;#replay&#x27;).onclick=()=&gt;{S.max=0;go(0);restart(&#x27;.s0&#x27;)};
 $$(&#x27;.sum button&#x27;).forEach(b=&gt;b.onclick=()=&gt;go(+b.dataset.go));
 
 /* ---------- name ---------- */
-const AR={nour:&#x27;نور&#x27;,noor:&#x27;نور&#x27;,layla:&#x27;ليلى&#x27;,leila:&#x27;ليلى&#x27;,laila:&#x27;ليلى&#x27;,sara:&#x27;سارة&#x27;,sarah:&#x27;سارة&#x27;,omar:&#x27;عمر&#x27;,umar:&#x27;عمر&#x27;,adam:&#x27;آدم&#x27;,yusuf:&#x27;يوسف&#x27;,yousef:&#x27;يوسف&#x27;,youssef:&#x27;يوسف&#x27;,maryam:&#x27;مريم&#x27;,mariam:&#x27;مريم&#x27;,ali:&#x27;علي&#x27;,sami:&#x27;سامي&#x27;,maya:&#x27;مايا&#x27;,rami:&#x27;رامي&#x27;,amira:&#x27;أميرة&#x27;,karim:&#x27;كريم&#x27;,kareem:&#x27;كريم&#x27;,zayn:&#x27;زين&#x27;,zain:&#x27;زين&#x27;,salma:&#x27;سلمى&#x27;,khalid:&#x27;خالد&#x27;,huda:&#x27;هدى&#x27;,rania:&#x27;رانيا&#x27;,tariq:&#x27;طارق&#x27;,nadia:&#x27;نادية&#x27;,fatima:&#x27;فاطمة&#x27;,ahmed:&#x27;أحمد&#x27;,ahmad:&#x27;أحمد&#x27;,hassan:&#x27;حسن&#x27;,lina:&#x27;لينا&#x27;,dina:&#x27;دينا&#x27;,hana:&#x27;هناء&#x27;,yasmin:&#x27;ياسمين&#x27;,jamal:&#x27;جمال&#x27;};
-const first=()=&gt;{const f=S.name.trim().split(/\s+/)[0]||&#x27;&#x27;;return f?f[0].toUpperCase()+f.slice(1):&#x27;&#x27;};
+const AR={nour:&#x27;نور&#x27;,noor:&#x27;نور&#x27;,layla:&#x27;ليلى&#x27;,leila:&#x27;ليلى&#x27;,laila:&#x27;ليلى&#x27;,sara:&#x27;سارة&#x27;,sarah:&#x27;سارة&#x27;,omar:&#x27;عمر&#x27;,umar:&#x27;عمر&#x27;,adam:&#x27;آدم&#x27;,yusuf:&#x27;يوسف&#x27;,yousef:&#x27;يوسف&#x27;,youssef:&#x27;يوسف&#x27;,maryam:&#x27;مريم&#x27;,mariam:&#x27;مريم&#x27;,ali:&#x27;علي&#x27;,sami:&#x27;سامي&#x27;,maya:&#x27;مايا&#x27;,rami:&#x27;رامي&#x27;,amira:&#x27;أميرة&#x27;,karim:&#x27;كريم&#x27;,kareem:&#x27;كريم&#x27;,zayn:&#x27;زين&#x27;,zain:&#x27;زين&#x27;,salma:&#x27;سلمى&#x27;,khalid:&#x27;خالد&#x27;,huda:&#x27;هدى&#x27;,rania:&#x27;رانيا&#x27;,tariq:&#x27;طارق&#x27;,nadia:&#x27;نادية&#x27;,fatima:&#x27;فاطمة&#x27;,ahmed:&#x27;أحمد&#x27;,ahmad:&#x27;أحمد&#x27;,hassan:&#x27;حسن&#x27;,lina:&#x27;لينا&#x27;,dina:&#x27;دينا&#x27;,hana:&#x27;هناء&#x27;,yasmin:&#x27;ياسمين&#x27;,jamal:&#x27;جمال&#x27;,john:&#x27;جون&#x27;,emily:&#x27;إميلي&#x27;,emma:&#x27;إيما&#x27;,alex:&#x27;أليكس&#x27;,james:&#x27;جيمس&#x27;,morgan:&#x27;مورغان&#x27;};
+const first=()=&gt;S.name.trim().split(/\s+/)[0]||&#x27;&#x27;;
+// Lightweight rendering for the design prototype. Keep common names editorially spelled.
+const sounds={sh:&#x27;ش&#x27;,ch:&#x27;تش&#x27;,kh:&#x27;خ&#x27;,gh:&#x27;غ&#x27;,th:&#x27;ث&#x27;,dh:&#x27;ذ&#x27;,ph:&#x27;ف&#x27;,oo:&#x27;و&#x27;,ee:&#x27;ي&#x27;,ou:&#x27;و&#x27;,a:&#x27;ا&#x27;,b:&#x27;ب&#x27;,c:&#x27;ك&#x27;,d:&#x27;د&#x27;,e:&#x27;ي&#x27;,f:&#x27;ف&#x27;,g:&#x27;ج&#x27;,h:&#x27;ه&#x27;,i:&#x27;ي&#x27;,j:&#x27;ج&#x27;,k:&#x27;ك&#x27;,l:&#x27;ل&#x27;,m:&#x27;م&#x27;,n:&#x27;ن&#x27;,o:&#x27;و&#x27;,p:&#x27;ب&#x27;,q:&#x27;ق&#x27;,r:&#x27;ر&#x27;,s:&#x27;س&#x27;,t:&#x27;ت&#x27;,u:&#x27;و&#x27;,v:&#x27;ف&#x27;,w:&#x27;و&#x27;,x:&#x27;كس&#x27;,y:&#x27;ي&#x27;,z:&#x27;ز&#x27;};
+function arabicName(name){
+ const key=name.normalize(&#x27;NFKD&#x27;).replace(/\p{Mark}/gu,&#x27;&#x27;).toLowerCase();
+ if(Object.hasOwn(AR,key))return AR[key];
+ return (key.match(/sh|ch|kh|gh|th|dh|ph|oo|ee|ou|[a-z]|\p{Script=Arabic}/gu)||[]).map(letter=&gt;sounds[letter]||letter).join(&#x27;&#x27;);
+}
 function setName(v){
- S.name=v;const f=first(),ar=AR[f.toLowerCase()];
- $(&#x27;#arsug&#x27;).classList.toggle(&#x27;show&#x27;,!!ar);if(ar)$(&#x27;#arname&#x27;).textContent=ar;
- $(&#x27;#archip&#x27;).setAttribute(&#x27;aria-pressed&#x27;,S.useAr);
- const ga=f&amp;&amp;ar&amp;&amp;S.useAr?&#x27;مساء الخير يا &#x27;+ar:&#x27;مساء الخير&#x27;,ge=f?`Good evening, ${f}.`:&#x27;Good evening.&#x27;;
+ S.name=v;const f=first(),ar=arabicName(f);
+ const ga=ar?&#x27;مساء الخير يا &#x27;+ar:&#x27;مساء الخير&#x27;,ge=f?`Good evening, ${f}.`:&#x27;Good evening.&#x27;;
  const A=$(&#x27;#gar&#x27;),E=$(&#x27;#gen&#x27;);
  if(A.textContent!==ga){A.textContent=ga;bump(A)} if(E.textContent!==ge){E.textContent=ge;bump(E)}
  const c=$(&#x27;#caret&#x27;);if(c){const m=document.createElement(&#x27;canvas&#x27;).getContext(&#x27;2d&#x27;);m.font=&quot;500 36px &#x27;Cormorant Garamond&#x27;&quot;;c.style.left=Math.min(330,m.measureText(v).width+2)+&#x27;px&#x27;}
@@ -1863,7 +1857,6 @@ function setName(v){
 function bump(e){e.classList.remove(&#x27;bump&#x27;);void e.offsetWidth;e.classList.add(&#x27;bump&#x27;)}
 $(&#x27;#name&#x27;).addEventListener(&#x27;input&#x27;,e=&gt;setName(e.target.value));
 $(&#x27;#name&#x27;).addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.key===&#x27;Enter&#x27;)next()});
-$(&#x27;#archip&#x27;).onclick=()=&gt;{S.useAr=!S.useAr;setName(S.name)};
 
 /* ---------- reading lens ---------- */
 const LD=[&#x27;The poem as it was written. For fluent readers.&#x27;,&#x27;English under every line. Most people read this way.&#x27;,&#x27;How it sounds in Latin letters, then what it means.&#x27;];
@@ -1903,17 +1896,27 @@ $(&#x27;#auto&#x27;).onclick=e=&gt;{const on=e.currentTarget.getAttribute(&#x27;
 
 /* ---------- threshold summary ---------- */
 function summary(){
- const f=first(),ar=AR[f.toLowerCase()];
- $(&#x27;#sm1&#x27;).innerHTML=f?`${f}${ar&amp;&amp;S.useAr?` &lt;span lang=&quot;ar&quot;&gt;${ar}&lt;/span&gt;`:&#x27;&#x27;}`:&#x27;&lt;span style=&quot;color:var(--muted)&quot;&gt;Not set&lt;/span&gt;&#x27;;
+ const f=first(),ar=arabicName(f);
+ const name=$(&#x27;#sm1&#x27;), label=document.createElement(&#x27;span&#x27;);
+ name.textContent=f;
+ if(ar){label.lang=&#x27;ar&#x27;;label.textContent=ar;name.append(label)}
+ else if(!f){label.style.color=&#x27;var(--muted)&#x27;;label.textContent=&#x27;Not set&#x27;;name.append(label)}
  $(&#x27;#sm2&#x27;).textContent=[&#x27;Arabic only&#x27;,&#x27;With English&#x27;,&#x27;With sounds&#x27;][S.lens-1];
  $(&#x27;#sm3&#x27;).innerHTML=`${V[S.voice][1]} &lt;span lang=&quot;ar&quot;&gt;${V[S.voice][0]}&lt;/span&gt;`;
  $(&#x27;#sm4&#x27;).innerHTML=`${T[S.theme][0]} &lt;span lang=&quot;ar&quot;&gt;${T[S.theme][1]}&lt;/span&gt;`;
- $(&#x27;#thar&#x27;).textContent=f&amp;&amp;ar&amp;&amp;S.useAr?&#x27;أهلاً يا &#x27;+ar:&#x27;أهلاً بك&#x27;;
+ $(&#x27;#thar&#x27;).textContent=ar?&#x27;أهلاً يا &#x27;+ar:&#x27;أهلاً بك&#x27;;
  $(&#x27;#then&#x27;).textContent=f?`Welcome, ${f}.`:&#x27;Welcome.&#x27;;
  const gm=f?`Good evening, ${f}.`:&#x27;Good evening.&#x27;;[$(&#x27;#tgreet&#x27;),$(&#x27;#rgreet&#x27;),...$$(&#x27;.tg&#x27;)].forEach(e=&gt;{if(e)e.textContent=gm});
 }
 
 /* ---------- tours: the arch plays the feature while its row lights ---------- */
+function journeyScene(count){
+ const nodes=$$(&#x27;#t2 .node&#x27;);
+ nodes.forEach((node,i)=&gt;node.classList.toggle(&#x27;on&#x27;,i&lt;count));
+ $(&#x27;#jbar&#x27;).style.width=count/7*100+&#x27;%&#x27;;
+ $(&#x27;#jcnt&#x27;).textContent=`HEAVEN ${count} OF 7`;
+}
+function tourTab(i){$$(&#x27;#tabs span&#x27;).forEach((tab,j)=&gt;tab.classList.toggle(&#x27;on&#x27;,j===i))}
 function rowOn(sel,i){$$(sel+&#x27; .tr&#x27;).forEach((r,j)=&gt;r.classList.toggle(&#x27;on&#x27;,j===i))}
 function scene(a,i){$$(a+&#x27; .scene&#x27;).forEach(s=&gt;s.classList.toggle(&#x27;on&#x27;,+s.dataset.sc===i))}
 function pane(i){$$(&#x27;#t1 .gp&#x27;).forEach(p=&gt;p.classList.toggle(&#x27;on&#x27;,+p.dataset.p===i));$$(&#x27;#gtabs span&#x27;).forEach((t,j)=&gt;t.classList.toggle(&#x27;on&#x27;,j===i))}
@@ -1934,10 +1937,10 @@ async function tour1(ok){
  a.classList.remove(&#x27;glossing&#x27;);$(&#x27;#gw&#x27;).classList.remove(&#x27;tap&#x27;);await wait(500);
 }
 async function tour2(ok){
- const a=$(&#x27;#t2&#x27;),n=$$(&#x27;#t2 .node&#x27;);a.classList.remove(&#x27;fan&#x27;);
+ const a=$(&#x27;#t2&#x27;);a.classList.remove(&#x27;fan&#x27;);
  rowOn(&#x27;.s6&#x27;,0);scene(&#x27;#t2&#x27;,0);await wait(3000);if(!ok())return;
- rowOn(&#x27;.s6&#x27;,1);scene(&#x27;#t2&#x27;,1);n.forEach(x=&gt;x.classList.remove(&#x27;on&#x27;));$(&#x27;#jbar&#x27;).style.width=&#x27;0&#x27;;
- for(let i=0;i&lt;3;i++){await wait(650);if(!ok())return;n[i].classList.add(&#x27;on&#x27;);$(&#x27;#jbar&#x27;).style.width=(i+1)/7*100+&#x27;%&#x27;;$(&#x27;#jcnt&#x27;).textContent=`HEAVEN ${i+1} OF 7`}
+ rowOn(&#x27;.s6&#x27;,1);scene(&#x27;#t2&#x27;,1);journeyScene(0);
+ for(let i=0;i&lt;3;i++){await wait(650);if(!ok())return;journeyScene(i+1)}
  await wait(1100);if(!ok())return;
  rowOn(&#x27;.s6&#x27;,2);scene(&#x27;#t2&#x27;,2);await wait(450);a.classList.add(&#x27;fan&#x27;);await wait(2600);
 }
@@ -1948,10 +1951,9 @@ if(TOURS.includes(&#x27;feelrow&#x27;)){const F=[[&#x27;Nostalgia&#x27;,&#x27;ح
 /* O.7c keeps O.7&#x27;s scenes and swaps in only the app&#x27;s tab bar and resume strip */
 if(TOURS.includes(&#x27;appnav&#x27;)){const t=$(&#x27;#t3app&#x27;).content;$(&#x27;#tabs&#x27;).replaceWith(t.querySelector(&#x27;.appnav&#x27;).cloneNode(true));$(&#x27;#cs&#x27;).replaceWith(t.querySelector(&#x27;.cs-app&#x27;).cloneNode(true))}
 async function tour3(ok){
- const tb=$$(&#x27;#tabs span&#x27;);const tab=i=&gt;tb.forEach((t,j)=&gt;t.classList.toggle(&#x27;on&#x27;,j===i));
- rowOn(&#x27;.s7&#x27;,0);scene(&#x27;#t3&#x27;,0);tab(1);await wait(3000);if(!ok())return;
- rowOn(&#x27;.s7&#x27;,1);scene(&#x27;#t3&#x27;,1);tab(2);$(&#x27;#kpnew&#x27;).classList.remove(&#x27;in&#x27;);await wait(600);$(&#x27;#kpnew&#x27;).classList.add(&#x27;in&#x27;);await wait(2400);if(!ok())return;
- rowOn(&#x27;.s7&#x27;,2);scene(&#x27;#t3&#x27;,2);tab(0);$(&#x27;#cs&#x27;).classList.remove(&#x27;in&#x27;);await wait(700);$(&#x27;#cs&#x27;).classList.add(&#x27;in&#x27;);await wait(2600);
+ rowOn(&#x27;.s7&#x27;,0);scene(&#x27;#t3&#x27;,0);tourTab(1);await wait(3000);if(!ok())return;
+ rowOn(&#x27;.s7&#x27;,1);scene(&#x27;#t3&#x27;,1);tourTab(2);$(&#x27;#kpnew&#x27;).classList.remove(&#x27;in&#x27;);await wait(600);$(&#x27;#kpnew&#x27;).classList.add(&#x27;in&#x27;);await wait(2400);if(!ok())return;
+ rowOn(&#x27;.s7&#x27;,2);scene(&#x27;#t3&#x27;,2);tourTab(0);$(&#x27;#cs&#x27;).classList.remove(&#x27;in&#x27;);await wait(700);$(&#x27;#cs&#x27;).classList.add(&#x27;in&#x27;);await wait(2600);
 }
 
 /* ---------- O.10 · into the first poem: A tonight greeted, B the arch furnished, C straight into the poem ---------- */
@@ -2010,8 +2012,8 @@ async function tap(el){
 async function typeName(s){const i=$(&#x27;#name&#x27;);i.value=&#x27;&#x27;;setName(&#x27;&#x27;);for(const c of s){i.value+=c;setName(i.value);await wait(160)}}
 const DEMOS={
  0:async ok=&gt;{restart(&#x27;.s0&#x27;);openSI(false);await wait(5600);if(!ok())return;if(TOURS.includes(&#x27;signin&#x27;)){await tap($(&#x27;#signinlink&#x27;));openSI(true);await wait(3600);if(!ok())return;await tap($(&#x27;#sinot&#x27;));openSI(false);await wait(900)}else{await tap($(&#x27;#comein&#x27;));await wait(1400)}},
- 1:async ok=&gt;{await typeName(&#x27;&#x27;);await wait(900);await typeName(&#x27;Nour&#x27;);await wait(2200);if(!ok())return;await tap($(&#x27;#archip&#x27;));S.useAr=false;setName(&#x27;Nour&#x27;);await wait(1600);await tap($(&#x27;#archip&#x27;));S.useAr=true;setName(&#x27;Nour&#x27;);await wait(1800)},
- 2:async ok=&gt;{const b=$$(&#x27;.lens button&#x27;);setLens(2);await wait(1800);await tap(b[2]);setLens(3);await wait(2200);if(!ok())return;await tap(b[0]);setLens(1);await wait(1900);await tap($(&#x27;#vowels&#x27;));setVowels(false);await wait(1900);if(!ok())return;await tap($(&#x27;#vowels&#x27;));setVowels(true);await wait(900);await tap(b[1]);setLens(2);await wait(1400)},
+ 1:async ok=&gt;{await typeName(&#x27;&#x27;);await wait(900);if(!ok())return;await typeName(&#x27;Layla&#x27;);await wait(4300)},
+ 2:async ok=&gt;{const b=$$(&#x27;.lens button&#x27;);setLens(2);await wait(1300);if(!ok())return;await tap(b[0]);setLens(1);await wait(1500);if(!ok())return;await tap(b[1]);setLens(2);await wait(1500);if(!ok())return;await tap(b[2]);setLens(3);await wait(1900);if(!ok())return;await tap($(&#x27;#vowels&#x27;));setVowels(false);await wait(1700);if(!ok())return;await tap($(&#x27;#vowels&#x27;));setVowels(true);await wait(900)},
  3:async ok=&gt;{for(const i of (VAR===&#x27;two&#x27;||VAR===&#x27;shape&#x27;||VAR===&#x27;portrait&#x27;||VAR===&#x27;portraitg&#x27;?[0,1]:VAR===&#x27;many&#x27;?[0,3,1,4]:[0,1,2])){if(!ok())return;await tap($(`[data-v=&quot;${i}&quot;]`));await setVoice(i);await wait(500)}},
  4:async ok=&gt;{for(const t of [&#x27;parchment&#x27;,&#x27;indigo&#x27;,&#x27;night&#x27;]){if(!ok())return;const s=$(`.sw[data-t=${t}]`);await tap(s);setTheme(t,s);await wait(2300)}},
  8:async ok=&gt;{restart(&#x27;.s8&#x27;);await wait(3400);if(!ok())return;await tap($(&#x27;#readnow&#x27;));S.chain=true;const t=S.ctok=(S.ctok||0)+1;await ENDDEMO(()=&gt;S.ctok===t);S.chain=false;if(S.ctok===t)go(8)}
@@ -2031,7 +2033,86 @@ const STATES={
  &#x27;9.1&#x27;:()=&gt;{go(9)},
 };
 
-if(H.dataset.state&amp;&amp;STATES[H.dataset.state]){S.still=true;ph.classList.add(&#x27;still&#x27;);$(&#x27;#name&#x27;).value=&#x27;Layla&#x27;;setName(&#x27;Layla&#x27;);S.max=9;STATES[H.dataset.state]();$(&#x27;#replay&#x27;).style.display=&#x27;none&#x27;}
+// Storyboard stills share the same scenes as the live prototype.
+const storyStatic = {
+ &#x27;0c&#x27;:[0], &#x27;0b-open&#x27;:[0,()=&gt;openSI(true)],
+ &#x27;1a&#x27;:[1], &#x27;1b&#x27;:[1,()=&gt;{const input=$(&#x27;#name&#x27;);input.value=&#x27;Layla&#x27;;setName(input.value)}],
+ &#x27;2a&#x27;:[2,()=&gt;setLens(1)], &#x27;2b&#x27;:[2], &#x27;2c&#x27;:[2,()=&gt;setLens(3)],
+ &#x27;2d&#x27;:[2,()=&gt;{setLens(3);setVowels(false)}],
+ &#x27;3a&#x27;:[3], &#x27;3b&#x27;:[3,()=&gt;freezeVoice(1)], &#x27;3c&#x27;:[3,()=&gt;freezeVoice(0)], &#x27;3d&#x27;:[3,()=&gt;showVoice(0,false)],
+ &#x27;4a&#x27;:[4], &#x27;4b&#x27;:[4,()=&gt;setTheme(&#x27;parchment&#x27;)], &#x27;4c&#x27;:[4,()=&gt;setTheme(&#x27;indigo&#x27;)],
+ &#x27;4d&#x27;:[4,()=&gt;{setTheme(&#x27;parchment&#x27;);$(&#x27;#auto&#x27;).setAttribute(&#x27;aria-checked&#x27;,&#x27;true&#x27;)}],
+ &#x27;5a&#x27;:[5,()=&gt;freezePoem(0)], &#x27;5b&#x27;:[5,()=&gt;freezePoem(0,undefined,true)],
+ &#x27;5c&#x27;:[5,()=&gt;freezePoem(1)], &#x27;5d&#x27;:[5,()=&gt;freezePoem(2,0)],
+ &#x27;5e&#x27;:[5,()=&gt;freezePoem(2,1)], &#x27;5f&#x27;:[5,()=&gt;freezePoem(2,2)],
+ &#x27;6a&#x27;:[6,()=&gt;freezeChosen(0)], &#x27;6b&#x27;:[6,()=&gt;freezeChosen(1,0)],
+ &#x27;6c&#x27;:[6,()=&gt;freezeChosen(1,3)], &#x27;6d&#x27;:[6,()=&gt;freezeChosen(2)],
+ &#x27;6e&#x27;:[6,()=&gt;freezeChosen(2,0,true)],
+ &#x27;7a&#x27;:[7,()=&gt;freezeAround(0)], &#x27;7b&#x27;:[7,()=&gt;freezeAround(1)],
+ &#x27;7c&#x27;:[7,()=&gt;freezeAround(1,true)], &#x27;7d&#x27;:[7,()=&gt;freezeAround(2)],
+ &#x27;7e&#x27;:[7,()=&gt;freezeAround(2,true)], &#x27;8a&#x27;:[8], &#x27;9a&#x27;:[9],
+};
+function freezeVoice(voice){
+ showVoice(voice,true);ph.classList.add(&#x27;playing&#x27;);freezeWords(&#x27;#kv&#x27;);
+}
+function freezeWords(selector){
+ const words=$$(selector+&#x27; .w&#x27;);
+ words.slice(0,3).forEach(word=&gt;word.classList.add(&#x27;lit&#x27;));
+ words[3].classList.add(&#x27;now&#x27;);
+}
+function freezePoem(row,panel,reading=false){
+ rowOn(&#x27;.s5&#x27;,row);
+ if(reading)freezeWords(&#x27;#t1&#x27;);
+ if(row&gt;0)$(&#x27;#t1&#x27;).classList.add(&#x27;read&#x27;);
+ if(panel!==undefined){
+  $(&#x27;#t1&#x27;).classList.add(&#x27;glossing&#x27;);$(&#x27;#gw&#x27;).classList.add(&#x27;tap&#x27;);pane(panel);
+ }
+}
+function freezeChosen(row,count=0,fan=false){
+ rowOn(&#x27;.s6&#x27;,row);scene(&#x27;#t2&#x27;,row);journeyScene(count);
+ if(fan)$(&#x27;#t2&#x27;).classList.add(&#x27;fan&#x27;);
+}
+function freezeAround(row,settled=false){
+ rowOn(&#x27;.s7&#x27;,row);scene(&#x27;#t3&#x27;,row);tourTab([1,2,0][row]);
+ if(settled)$(row===1?&#x27;#kpnew&#x27;:&#x27;#cs&#x27;).classList.add(&#x27;in&#x27;);
+}
+function freezeStory(id){
+ S.still=true;
+ if(id===&#x27;0a&#x27;||id===&#x27;0b&#x27;){
+  go(0);
+  const at=id===&#x27;0a&#x27;?630:2680;
+  document.getAnimations().forEach(animation=&gt;{animation.pause();animation.currentTime=at});
+  return;
+ }
+ ph.classList.add(&#x27;still&#x27;);
+ const [step,apply]=storyStatic[id];
+ if(step&gt;=2)setName(&#x27;Layla&#x27;);
+ go(step);
+ apply?.();
+ $(&#x27;#replay&#x27;).style.display=&#x27;none&#x27;;
+}
+const storyMotion=H.dataset.storyMotion;
+async function playStoryHandoff(){
+ S.still=true;
+ if(storyMotion===&#x27;arrival&#x27;){
+  go(0);await wait(5200);
+  await tap($(&#x27;#comein&#x27;));await $(&#x27;#comein&#x27;).onclick();
+  await wait(1800);go(0);restart(&#x27;.s0&#x27;);
+ }else{
+  setName(&#x27;Layla&#x27;);go(8);await wait(2700);
+  await tap($(&#x27;#readnow&#x27;));arriveGo(9);$(&#x27;#replay&#x27;).style.display=&#x27;none&#x27;;
+  await wait(2700);go(8);restart(&#x27;.s8&#x27;);
+ }
+ if(!RM)setTimeout(playStoryHandoff,50);
+}
+
+
+if(H.dataset.storyStill)freezeStory(H.dataset.storyStill);
+else if(storyMotion){
+ if(RM)freezeStory(storyMotion===&#x27;arrival&#x27;?&#x27;0c&#x27;:&#x27;9a&#x27;);
+ else playStoryHandoff();
+}
+else if(H.dataset.state&amp;&amp;STATES[H.dataset.state]){S.still=true;ph.classList.add(&#x27;still&#x27;);$(&#x27;#name&#x27;).value=&#x27;Layla&#x27;;setName(&#x27;Layla&#x27;);S.max=9;STATES[H.dataset.state]();$(&#x27;#replay&#x27;).style.display=&#x27;none&#x27;}
 else if(DEMO){
  if(START&gt;=2){$(&#x27;#name&#x27;).value=&#x27;Nour&#x27;;setName(&#x27;Nour&#x27;)}
  S.max=START;go(START);

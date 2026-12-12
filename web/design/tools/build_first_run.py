@@ -9,6 +9,7 @@ Usage: python3 web/design/tools/build_first_run.py && python3 web/design/tools/b
 """
 import html as html_mod, json, os, re
 from first_run_extras import extras, mark_motion
+from first_run_storyboard import build_storyboard
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CANVAS = os.path.join(os.path.dirname(HERE), "canvas")
@@ -49,7 +50,7 @@ FRAMES = [
     dict(name="OBArrival", step=0, x=0, y=0, title="O.0 · Arrival · the mark draws itself",
          note="First open of /new. Nothing asked yet: the Seven heavens draws ring by ring, the dot lands, شعر بالعربي writes in from the right, then Darwish's line arrives word by word. Come in · تفضّل appears after about 4 s. A tap anywhere fast-forwards the animation, never skips the screen. Come in → the mark flies to the top and its rings empty (O.1). Been here before? Sign in → the sign-in drawer (O.0b)."),
     dict(name="OBName", step=1, x=470, y=0, title="O.1 · Your name · the guide's greeting",
-         note="From: O.0. A page-like input (Cormorant 36, underline, no box). The greeting card below assembles as you type, in both languages. For a short list of known names the Arabic spelling is offered as a chip, pressed by default; tap to keep the greeting English-only. Optional: Skip (top right) or Continue with nothing typed both go to O.2."),
+         note="From: O.0. A page-like input (Cormorant 36, underline, no box). The greeting card below assembles as you type, in both languages. Latin-script input automatically gets an Arabic rendering, shown in the Arabic greeting as you type. Optional: Skip (top right) or Continue with nothing typed both go to O.2."),
     dict(name="OBReading", step=2, x=940, y=0, title="O.2 · How you read · the reading lens",
          note="From: O.1. One verse, three layers. The lens (a three-stop segmented slider) adds and removes layers in place: Arabic · + English · + Sounds. + English is preselected. The verse never moves. Vowel marks strip or restore the tashkeel on the same verse. Saved to You · Translation and sounds (12.7) and Aa. Continue → O.3. Ring 1 (name) is lit."),
     dict(name="OBReciter", step=3, variant="portraitg", x=1410, y=0, title="O.3 · Your reciter · the two recorded voices",
@@ -331,7 +332,8 @@ def build():
         i = next(i for i, p in enumerate(c["pages"]) if p["id"] == "bottom")
         c["pages"].insert(i + 1, {"id": PAGE, "name": "First run · proposal"})
     EXTRA = extras()
-    live = {f["name"] for f in FRAMES} | {e[0] for e in EXTRA} | {"OBMarkMotion"}
+    storyboards = dict(build_storyboard(CANVAS, {**pages, **{n: h for n, _, h, *_ in EXTRA}}))
+    live = {name[:-8] for name in storyboards} | {f["name"] for f in FRAMES} | {e[0] for e in EXTRA} | {"OBMarkMotion"}
     for k in [k for k, b in c["boards"].items() if b.get("page") == PAGE and k.startswith("OB")
               and k != "OBPatterns.dc.html" and k[:-8] not in live]:
         del c["boards"][k]
@@ -342,9 +344,15 @@ def build():
     notes = {
         "fr_title": {"kind": "title1", "maxW": 4600, "page": PAGE, "text": "First run at /new · proposal", "w": 240, "x": 0, "y": -300},
         "fr_brief": {"fill": "blue", "page": PAGE, "w": 860, "x": 0, "y": -200,
-                     "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.10 is clickable. The strip under the row freezes each step at its resting state, labelled for QA. Proposes replacing 9.1–9.3."},
+                     "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.10 is clickable. The QA strip freezes key resting states. The storyboard below New patterns expands the tour scenes and setup choices into labelled stills, with motion beneath. Proposes replacing 9.1–9.3."},
         "fr_title2": {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "New patterns", "w": 240, "x": 0, "y": 2560},
     }
+    notes["fr_storyboard"] = {"kind": "title1", "maxW": 4000, "page": PAGE,
+                              "text": "First run storyboard · stills and motion", "x": 0, "y": 4730}
+    c["boards"].update(storyboards)
+    for board in storyboards:
+        if board not in c["order"]:
+            c["order"].append(board)
     for f in FRAMES:
         c["boards"][f["name"] + ".dc.html"] = {"h": 844, "page": f.get("page", PAGE), "radius": 44, "title": f["title"], "w": 390, "x": f["x"], "y": f["y"]}
         notes["fl_" + f["name"]] = {"fill": "gray", "page": f.get("page", PAGE), "text": f["note"], "w": 390, "x": f["x"], "y": f["y"] + 884}

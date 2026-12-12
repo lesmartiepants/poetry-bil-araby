@@ -1,20 +1,19 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { MARK_RING_PAIRS } from '@ds/icons';
+import { Mark, MARK_RING_PAIRS } from '@ds/icons';
 
-const actionDelay = 820;
+const actionDelay = 1320;
 
-export function WelcomeMark({ filled = 4, arrival = false }: { filled?: number; arrival?: boolean }) {
+export function WelcomeMark({ filled }: { filled: number }) {
   return (
     <svg className="first-run-mark" viewBox="0 0 120 120" aria-hidden="true">
       {MARK_RING_PAIRS.map(([square, diamond, width], index) => (
-        <g key={square} style={{ '--ring': index } as CSSProperties}>
-          {!arrival && <path className="first-run-mark__guide" d={square + ' ' + diamond} strokeWidth={width * 2} />}
-          {(arrival || index < filled) && [square, diamond].map((path) => (
-            <path className="first-run-mark__line" key={path} pathLength={1} d={path} strokeWidth={width * (arrival ? 0.7 : 2)} />
+        <g key={square}>
+          <path className="first-run-mark__guide" d={square + ' ' + diamond} strokeWidth={width * 2} />
+          {index < filled && [square, diamond].map(path => (
+            <path className="first-run-mark__line" key={path} pathLength={1} d={path} strokeWidth={width * 2} />
           ))}
         </g>
       ))}
-      {arrival && <circle className="first-run-mark__halo" cx={60} cy={60} r={8} />}
       <circle className="first-run-mark__dot" cx={60} cy={60} r={5} />
     </svg>
   );
@@ -62,7 +61,7 @@ export function Arrival({ onComeIn, onSignIn, signedIn, settle }: {
       </svg>
       { !ready && <button type="button" className="welcome-arrival__settle" onClick={() => setFast(true)}>Show welcome actions</button> }
       <div className="welcome-arrival__brand">
-        <div className="welcome-arrival__mark"><WelcomeMark arrival /></div>
+        <div className="welcome-arrival__mark welcome-settling-mark"><Mark size={112} weight={0.7} /></div>
         <h1><span lang="ar" dir="rtl">شعر بالعربي</span><span>poetry in Arabic</span></h1>
       </div>
       <blockquote className="welcome-arrival__verse">

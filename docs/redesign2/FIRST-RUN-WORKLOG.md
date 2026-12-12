@@ -65,7 +65,7 @@ The [design inventory](FIRST-RUN-INVENTORY.md) links the reference stills and mo
 
 ## First Run preview feedback
 
-- The welcome now introduces the verse first, the author and introduction second, then the brand and actions. Come in is available after 820 ms, and its Arabic label uses normal letter spacing.
+- The welcome uses the finished mark settle from M.2 Threshold, followed by the wordmark, both lines of poetry, the attribution, and the remaining copy and actions. Come in is available after 1.32 s, and its Arabic label uses normal letter spacing.
 - Zayd · زيد replaces Azzam in First Run and the threshold. The selected voice ID and stored Orus clip carry forward.
 - Page changes expand a feathered radial mask from the center of the chosen swatch. Each tour finishes the selected scene and continues on its own. The arch measures the remaining height so the primary action fits on a 320 × 568 phone.
 - All 13 First Run journeys passed in headed Chromium. Separate headed WebKit and Chromium checks covered ink interpolation, the new reciter label and all three tour actions at 320 × 568.

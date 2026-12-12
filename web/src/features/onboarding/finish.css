@@ -11,35 +11,9 @@
 }
 
 .welcome-threshold__mark {
-  position: relative;
   width: 128px;
   height: 128px;
   margin-inline: auto;
-  color: var(--c-accent);
-}
-
-.welcome-threshold__mark svg {
-  animation: welcome-mark-settle 1s var(--motion-ease) both;
-}
-
-.welcome-threshold__mark circle {
-  transform-origin: center;
-  transform-box: fill-box;
-  animation: welcome-mark-dot 500ms .55s var(--motion-ease) both;
-}
-
-.welcome-threshold__mark::after {
-  content: '';
-  position: absolute;
-  inset: 50%;
-  width: 10px;
-  height: 10px;
-  translate: -50% -50%;
-  border-radius: 50%;
-  border: 1px solid currentColor;
-  opacity: 0;
-  pointer-events: none;
-  animation: welcome-mark-halo 1.4s .65s ease-out both;
 }
 
 .welcome-threshold__greeting {
@@ -298,22 +272,6 @@
   color: var(--c-accent);
   font-family: var(--font-kufi);
   letter-spacing: 0;
-}
-
-@keyframes welcome-mark-settle {
-  from { opacity: .4; transform: rotate(-22.5deg) scale(.9); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes welcome-mark-dot {
-  from { transform: scale(0); }
-  65% { transform: scale(1.5); }
-  to { transform: scale(1); }
-}
-
-@keyframes welcome-mark-halo {
-  from { opacity: .7; scale: 1; }
-  to { opacity: 0; scale: 9; }
 }
 
 @keyframes welcome-finish-rise {

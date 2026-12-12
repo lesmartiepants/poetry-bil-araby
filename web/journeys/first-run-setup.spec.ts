@@ -108,3 +108,44 @@ test('O.3 previews the real voice clips, stops them, and recovers from a failed 
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(ring).toHaveAttribute('data-playing', 'false');
 });
+
+test('reading layers visibly unfold under stationary Arabic and follow the sliding lens', async ({ page }) => {
+  await openSetup(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const name = page.getByRole('textbox');
+  for (const [latin, arabic] of [['Siraj', 'سراج'], ['Sean', 'شون'], ['Pine', 'باين'], ['Mace', 'ميس'], ['Blake-Rose', 'بليك-روز']]) {
+    await name.fill(latin);
+    await expect(page.locator('.welcome-setup__greeting [lang="ar"] bdi')).toHaveText(arabic);
+    await expect(page.locator('.welcome-setup__greeting-en bdi')).toHaveText(latin);
+  }
+  await name.press('Enter');
+  const lens = page.getByRole('radiogroup', { name: 'Reading lens' });
+  const arabic = page.locator('.welcome-setup__hemistich p').first();
+  const sound = page.locator('.welcome-setup__layer--sounds').first();
+  const english = page.locator('.welcome-setup__layer:not(.welcome-setup__layer--sounds)').first();
+  const thumb = lens.locator('.welcome-setup__lens-thumb');
+  await expect(lens.getByRole('radio', { name: /English/ })).toBeChecked();
+  const top = await arabic.evaluate((line) => line.getBoundingClientRect().top);
+  await expect.poll(() => sound.evaluate((el) => el.getBoundingClientRect().height)).toBe(0);
+  const englishTop = await english.evaluate((line) => line.getBoundingClientRect().top);
+  await lens.getByRole('radio', { name: /Sounds/ }).evaluate((button) => {
+    (button as HTMLButtonElement).click();
+  });
+  const [folded, midway, opened] = await sound.evaluate((el) => {
+    // During the browser's actual transition, measure the same layer at three times.
+    const fold = el.getAnimations().find((animation) => animation instanceof CSSTransition &&
+      animation.transitionProperty === 'grid-template-rows');
+    if (!fold) throw new Error('The sounds layer has no height transition');
+    fold.pause();
+    return [0, 100, 300].map((time) => {
+      fold.currentTime = time;
+      return el.getBoundingClientRect().height;
+    });
+  });
+  expect(folded).toBe(0);
+  expect(midway).toBeGreaterThan(folded);
+  expect(midway).toBeLessThan(opened);
+  expect(await arabic.evaluate((line) => line.getBoundingClientRect().top)).toBe(top);
+  expect(await english.evaluate((line) => line.getBoundingClientRect().top)).toBeGreaterThan(englishTop);
+  await expect.poll(() => thumb.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeGreaterThan(150);
+});

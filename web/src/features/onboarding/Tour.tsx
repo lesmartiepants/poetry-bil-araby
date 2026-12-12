@@ -84,29 +84,52 @@ const timelines: Record<Card, Beat[]> = {
   ],
 };
 
+const motionQuery = '(prefers-reduced-motion: reduce)';
+const stills = {
+  5: ['listen-end', 'read', 'word'],
+  6: ['tonight', 'journey', 'fan'],
+  7: ['explore', 'heart', 'strip'],
+};
+
+function rowBeat(card: Card, row: number, reducedMotion: boolean) {
+  return timelines[card].findIndex((item) => item.row === row && (!reducedMotion ||
+    (item.name === stills[card][row] && (item.name !== 'journey' || item.nodes === 3))));
+}
+
 function TourCard({ card, onNext, onBack }: Omit<TourProps, 'onSkip'>) {
-  const [beatIndex, setBeatIndex] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [playback, setPlayback] = useState({ index: 0, manual: false });
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(motionQuery).matches);
   const timeline = timelines[card];
-  const beat = timeline[beatIndex];
+  const beat = timeline[playback.index];
   const pointer = useRef<{ id: number; x: number; y: number }>();
   const { title, arabic, rows } = cards[card];
 
   useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const media = window.matchMedia(motionQuery);
     const reset = () => {
       setReducedMotion(media.matches);
-      setBeatIndex(0);
+      if (media.matches) setPlayback((current) => current.manual
+        ? { index: rowBeat(card, timeline[current.index].row, true), manual: true }
+        : { index: 0, manual: false });
     };
     media.addEventListener('change', reset);
     return () => media.removeEventListener('change', reset);
-  }, []);
+  }, [card, timeline]);
 
   useEffect(() => {
     if (reducedMotion) return;
-    const timer = window.setTimeout(() => setBeatIndex((index) => (index + 1) % timeline.length), beat.duration);
+    const next = (playback.index + 1) % timeline.length;
+    // A reader-selected scene runs its own motion, then holds until they choose another.
+    if (playback.manual && (timeline[next].row !== beat.row || timeline[next].name === 'close')) return;
+    const timer = window.setTimeout(() => setPlayback({ index: next, manual: playback.manual }), beat.duration);
     return () => window.clearTimeout(timer);
-  }, [beatIndex, beat.duration, reducedMotion, timeline.length]);
+  }, [beat, playback, reducedMotion, timeline]);
+
+  const selectRow = (row: number) => {
+    const reduced = window.matchMedia(motionQuery).matches;
+    setReducedMotion(reduced);
+    setPlayback({ index: rowBeat(card, row, reduced), manual: true });
+  };
 
   const startSwipe = (event: PointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || event.button !== 0) return;
@@ -140,8 +163,11 @@ function TourCard({ card, onNext, onBack }: Omit<TourProps, 'onSkip'>) {
       <ul className="welcome-tour__rows">
         {rows.map(({ label, arabic, icon: Icon, description }, index) => (
           <li key={label} data-active={beat.row === index}>
-            <span className="welcome-tour__icon"><Icon size={18} /></span>
-            <div><span>{label} <span lang="ar" dir="rtl">{arabic}</span></span><small>{description}</small></div>
+            <button type="button" className="welcome-tour__row" aria-label={`Preview ${label}`}
+              aria-pressed={beat.row === index} onClick={() => selectRow(index)}>
+              <span className="welcome-tour__icon"><Icon size={18} /></span>
+              <span><span>{label} <span lang="ar" dir="rtl">{arabic}</span></span><small>{description}</small></span>
+            </button>
           </li>
         ))}
       </ul>
@@ -296,8 +322,8 @@ function AroundScenes({ beat }: { beat: Beat }) {
         <div className="welcome-tour__explore">
           <span className="welcome-tour__eyebrow">Explore · <span lang="ar" dir="rtl">استكشف</span></span>
           <div className="welcome-tour__eras">
-            {eras.map(({ arabic, title, years, colour }) => (
-              <div key={title} style={{ backgroundColor: `var(--era-${colour})` }}>
+            {[...eras, ...eras].map(({ arabic, title, years, colour }, index) => (
+              <div key={index} style={{ backgroundColor: `var(--era-${colour})` }}>
                 <span lang="ar" dir="rtl">{arabic}</span><b>{title}</b><small>{years}</small>
               </div>
             ))}

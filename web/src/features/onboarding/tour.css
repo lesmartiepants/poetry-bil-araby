@@ -52,8 +52,13 @@
 .welcome-tour__heading h1:focus { outline: none; }
 .welcome-tour__rows { margin: 10px 0 0; padding: 0; list-style: none; }
 
-.welcome-tour__rows li {
+.welcome-tour__row {
   display: flex;
+  width: 100%;
+  border: 0;
+  padding-inline: 0;
+  background: transparent;
+  text-align: start;
   align-items: center;
   gap: 12px;
   min-height: 53px;
@@ -63,7 +68,7 @@
   transition: color 300ms var(--motion-ease);
 }
 
-.welcome-tour__rows li[data-active='true'] { color: var(--c-text); }
+.welcome-tour__row[aria-pressed='true'] { color: var(--c-text); }
 .welcome-tour__rows li [lang='ar'] {
   margin-inline-start: 4px;
   color: var(--c-accent);
@@ -260,9 +265,9 @@
 
 /* O.7 · Decorative previews using the app's fonts, colors, and icons */
 .welcome-tour__explore { position: absolute; inset: 56px 0 auto; text-align: center; }
-.welcome-tour__eras { display: flex; width: max-content; gap: 8px; margin: 17px 0 0 22px; }
-.welcome-tour__arch[data-beat='explore'] .welcome-tour__eras { animation: tour-eras 7s ease-in-out infinite alternate; }
-@keyframes tour-eras { to { transform: translateX(-200px); } }
+.welcome-tour__eras { display: flex; width: max-content; margin: 17px 0 0 22px; }
+.welcome-tour__arch[data-beat='explore'] .welcome-tour__eras { animation: tour-eras 21s linear infinite; }
+@keyframes tour-eras { to { transform: translateX(-50%); } }
 .welcome-tour__eras > div {
   display: flex;
   flex: none;
@@ -270,6 +275,7 @@
   justify-content: end;
   width: 112px;
   height: 92px;
+  margin-right: 8px;
   padding: 10px;
   border-radius: 12px;
   color: var(--brand-ivory);
@@ -281,7 +287,7 @@
 .welcome-tour__feelings { margin: 14px 0 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
 .welcome-tour__feelings > div { display: flex; width: max-content; margin-left: 22px; }
 .welcome-tour__arch[data-beat='explore'] .welcome-tour__feelings > div { animation: tour-feelings 26s linear infinite; }
-@keyframes tour-feelings { to { transform: translateX(-50%); } }
+@keyframes tour-feelings { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 .welcome-tour__feelings > div > span {
   display: flex;
   align-items: center;

@@ -78,7 +78,7 @@ test.describe('First Run tour', () => {
     await expect(page).toHaveURL(/\/welcome$/);
     expect(await readLibraryState()).toEqual(libraryBeforeTour);
 
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect(arch).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Read the first poem' })).toBeVisible();
   });
@@ -105,4 +105,48 @@ test.describe('First Run tour', () => {
     await expect(arch).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Read the first poem' })).toBeVisible();
   });
+});
+
+test('interactive tour rows select their own demo in motion and reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await enterTour(page);
+  const arch = page.locator('.welcome-tour__arch');
+  const preview = (name: string) => page.getByRole('button', { name: `Preview ${name}`, exact: true });
+  await preview('Read').click();
+  await expect(arch).toHaveAttribute('data-beat', 'read');
+  await page.clock.runFor(8000);
+  await expect(preview('Read')).toHaveAttribute('aria-pressed', 'true');
+  await preview('Understand').click();
+  await page.clock.runFor(400);
+  await expect(arch.locator('[data-panel="word"]')).toBeVisible();
+  await page.clock.runFor(10000);
+  await expect(arch.locator('[data-panel="poet"]')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await preview('Collections').focus();
+  await page.keyboard.press('Enter');
+  await expect(arch).toHaveAttribute('data-beat', 'fan');
+  await preview('Journeys').click();
+  await expect(arch.locator('[data-filled="true"]')).toHaveCount(3);
+
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await preview('Your diwan').click();
+  await expect(arch).toHaveAttribute('data-beat', 'heart');
+  await preview('Continue').click();
+  await expect(arch).toHaveAttribute('data-beat', 'strip');
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await preview('Explore').click();
+  await expect(arch).toHaveAttribute('data-beat', 'explore');
+  expect(await arch.evaluate((element) => {
+    const movement = (selector: string) => {
+      const animation = element.querySelector(selector)?.getAnimations()[0];
+      if (!animation) throw new Error('Expected marquee animation');
+      const frames = (animation.effect as KeyframeEffect).getKeyframes();
+      return frames.map((frame) => frame.transform ?? 'none');
+    };
+    return [movement('.welcome-tour__eras'), movement('.welcome-tour__feelings > div')];
+  })).toEqual([['none', 'translateX(-50%)'], ['translateX(-50%)', 'translateX(0px)']]);
 });

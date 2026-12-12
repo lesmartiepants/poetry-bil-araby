@@ -5,36 +5,8 @@ import { stripMarks } from '@core/logic/arabic';
 import { Mark } from '@ds/icons';
 import { stopPreview } from '@components/voicePreview';
 import { resolvePage, type WelcomeChoices } from './model';
+import { arabicName } from './arabicName';
 import './setup.css';
-
-const NAME_SPELLINGS: Record<string, string> = {
-  nour: 'نور', noor: 'نور', layla: 'ليلى', leila: 'ليلى', laila: 'ليلى',
-  sara: 'سارة', sarah: 'سارة', omar: 'عمر', umar: 'عمر', adam: 'آدم',
-  yusuf: 'يوسف', yousef: 'يوسف', youssef: 'يوسف', maryam: 'مريم', mariam: 'مريم',
-  ali: 'علي', sami: 'سامي', maya: 'مايا', rami: 'رامي', amira: 'أميرة',
-  karim: 'كريم', kareem: 'كريم', zayn: 'زين', zain: 'زين', salma: 'سلمى',
-  khalid: 'خالد', huda: 'هدى', rania: 'رانيا', tariq: 'طارق', nadia: 'نادية',
-  fatima: 'فاطمة', ahmed: 'أحمد', ahmad: 'أحمد', hassan: 'حسن', lina: 'لينا',
-  dina: 'دينا', hana: 'هناء', yasmin: 'ياسمين', jamal: 'جمال',
-  john: 'جون', emily: 'إميلي', emma: 'إيما', alex: 'أليكس', james: 'جيمس', morgan: 'مورغان',
-};
-
-const LATIN_SOUNDS: Record<string, string> = {
-  sh: 'ش', ch: 'تش', kh: 'خ', gh: 'غ', th: 'ث', dh: 'ذ', ph: 'ف',
-  oo: 'و', ee: 'ي', ou: 'و', a: 'ا', b: 'ب', c: 'ك', d: 'د', e: 'ي',
-  f: 'ف', g: 'ج', h: 'ه', i: 'ي', j: 'ج', k: 'ك', l: 'ل', m: 'م', n: 'ن',
-  o: 'و', p: 'ب', q: 'ق', r: 'ر', s: 'س', t: 'ت', u: 'و', v: 'ف', w: 'و', x: 'كس',
-  y: 'ي', z: 'ز',
-};
-
-export function arabicName(name: string) {
-  return name.trim().split(/\s+/u).map((word) => {
-    if (/\p{Script=Arabic}/u.test(word)) return word;
-    const key = word.normalize('NFKD').replace(/\p{Mark}/gu, '').toLowerCase();
-    if (Object.hasOwn(NAME_SPELLINGS, key)) return NAME_SPELLINGS[key];
-    return key.replace(/sh|ch|kh|gh|th|dh|ph|oo|ee|ou|[a-z]/gu, (sound) => LATIN_SOUNDS[sound]);
-  }).join(' ');
-}
 
 type SetupProps = {
   step: 1 | 2 | 3 | 4;
@@ -121,7 +93,7 @@ const READING_LINES = [
 
 function ReadingLayer({ text, visible, sounds }: { text: string; visible: boolean; sounds?: boolean }) {
   return (
-    <div className={sounds ? 'welcome-setup__layer welcome-setup__layer--sounds' : 'welcome-setup__layer'} data-text={text}>
+    <div className={sounds ? 'welcome-setup__layer welcome-setup__layer--sounds' : 'welcome-setup__layer'}>
       <div data-visible={visible} aria-hidden={!visible}><span>{text}</span></div>
     </div>
   );
@@ -139,8 +111,16 @@ function ReadingStep({ choices, onChange }: StepProps) {
               <span data-visible={choices.vowelMarks} aria-hidden={!choices.vowelMarks}>{line.ar}</span>
               <span data-visible={!choices.vowelMarks} aria-hidden={choices.vowelMarks}>{stripMarks(line.ar)}</span>
             </p>
-            <ReadingLayer text={line.sounds} visible={choices.under === 'sounds'} sounds />
-            <ReadingLayer text={line.en} visible={choices.under !== 'nothing'} />
+            <div className="welcome-setup__layers">
+              {/* Keep both Arabic lines fixed while the visible layers open underneath them. */}
+              <div className="welcome-setup__layer-space" aria-hidden>
+                <span>{line.sounds}</span><span>{line.en}</span>
+              </div>
+              <div className="welcome-setup__layer-stack">
+                <ReadingLayer text={line.sounds} visible={choices.under === 'sounds'} sounds />
+                <ReadingLayer text={line.en} visible={choices.under !== 'nothing'} />
+              </div>
+            </div>
           </div>
         ))}
       </div>

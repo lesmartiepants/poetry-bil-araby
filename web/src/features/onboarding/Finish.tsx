@@ -8,7 +8,7 @@ import { useResolvedPage } from '@components/pagePreference';
 import { Mark } from '@ds/icons';
 import { Skeleton } from '@ds/primitives';
 import type { WelcomeChoices } from './model';
-import { arabicName } from './Setup';
+import { arabicName } from './arabicName';
 import './finish.css';
 
 const firstJourney = 'twelve-poems-centuries-of-arabic-verse';

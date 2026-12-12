@@ -30,3 +30,10 @@ The [design inventory](FIRST-RUN-INVENTORY.md) links the reference stills and mo
 - [Vercel preview at f803811](https://poetry-bil-araby-7gjk5wc72-huggingpants-projects.vercel.app/new/). In headed Chrome, traversed the complete welcome with saved choices, inspected the staged motion, confirmed the live editorial question and 12-step count, opened its Journey reader, used Back and both alternate exits, and replayed with the saved name. Both deployed clips started and progressed as media, and the Sulafat clip stopped on exit. Local owner checks also covered WebKit, reduced motion and short viewports. No subjective listening check was performed.
 - Typecheck, lint, application build, 97 unit tests, and eight focused First Run Playwright tests passed. The broader Playwright run passed 132 of 133. The existing read-along test timed out waiting for a highlighted word under parallel load and passed when rerun alone.
 - In the canvas, the validated Arrival, O.1–O.9 and replay boards and storyboards are in **App flow**. The old 9.1–9.3 boards are in Archive. O.0b and its split storyboard remain in **First run · proposal**. The QA and prototype boards remain in First Run for reference.
+
+## Setup and tour refinements
+
+- The name preview and threshold share English sound rules and established Arabic spellings. The fallback approximates unfamiliar pronunciations.
+- The reading preview holds both Arabic baselines steady. English sits directly under the Arabic in its own mode and slides below the sounds layer as it opens.
+- Each tour row is selectable. Its demo plays and holds on that row until the reader picks another. Explore's era cards sweep left while the feelings sweep right.
+- Six headed Chromium setup and tour checks passed, including intermediate reading-layer height, keyboard selection, manual scene holds, opposite track directions, and reduced motion.

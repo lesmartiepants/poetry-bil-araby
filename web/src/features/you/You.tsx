@@ -5,12 +5,13 @@ import { api } from '@core/api';
 import { qk, useAccount, useFeelings, useInvalidate, usePrefs, useSetPrefs } from '@core/hooks';
 import { isAvailable } from '@core/sources';
 import { FEMALE_VOICES, MALE_VOICES } from '@core/voices';
-import { GroupCard, Header, LoadNote, Segmented, Skeleton, Slider, Switch, TitleRow } from '@ds/primitives';
+import { GroupCard, Header, LoadNote, Segmented, Sheet, Skeleton, Slider, Switch, TitleRow } from '@ds/primitives';
 import { useGoBack } from '@components/navigation';
+import { useResolvedPage } from '@components/pagePreference';
 import { Check, Chevron, Pause, Play } from '@ds/icons';
 import { BrandLogo, RowLink } from '@components/index';
 import './you.css';
-import { stopPreview, togglePreview, usePreviewing } from './voicePreview';
+import { stopPreview, togglePreview, usePreviewing } from '@components/voicePreview';
 import { useOverlay } from '@components/overlays';
 import { SIGN_IN_PROVIDERS } from '@components/signInIntent';
 
@@ -47,13 +48,15 @@ function AccountCard() {
 
 const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
 
-export function YouHub({ developerSettings }: { developerSettings?: ReactNode }) {
+export function YouHub({ developerSettings, onReplay }: { developerSettings?: ReactNode; onReplay?: () => void }) {
   const pq = usePrefs();
   const p = pq.data;
+  const page = useResolvedPage(p);
   const set = useSetPrefs();
   const fq = useFeelings();
   const feelings = fq.data;
   const guide = isAvailable('profile', 'journey');
+  const [replayOpen, setReplayOpen] = useState(false);
   const SIZES = ['Small', 'Medium', 'Large', 'Larger', 'Largest'];
   const leaning = (x: number) => (x < 0.2 ? 'Classical' : x < 0.45 ? 'Mostly classical, some modern' : x <= 0.55 ? 'Classical and modern' : x <= 0.8 ? 'Mostly modern, some classical' : 'Modern');
   const moves = p?.feelings.map((k) => feelings?.find((f) => f.key === k)?.en ?? k).join(', ');
@@ -83,9 +86,21 @@ export function YouHub({ developerSettings }: { developerSettings?: ReactNode })
         )}
         <p className="you-label">READING</p>
         <GroupCard>
-          <RowLink href="/you/appearance" title="Appearance" sub={p ? `${cap(p.page)} · ${SIZES[p.textSize - 1]} text · Vowel marks ${p.vowelMarks ? 'on' : 'off'}` : ''} />
+          <RowLink href="/you/appearance" title="Appearance" sub={p ? `${cap(page)}${p.autoPage ? ' · Auto' : ''} · ${SIZES[p.textSize - 1]} text · Vowel marks ${p.vowelMarks ? 'on' : 'off'}` : ''} />
           {guide && <RowLink href="/you/translation" title="Translation and sounds" sub={p ? { english: 'English under the Arabic', sounds: 'Sounds under the Arabic', nothing: 'Arabic only' }[p.under] : ''} />}
         </GroupCard>
+        {onReplay && <>
+          <p className="you-label">THE WELCOME</p>
+          <GroupCard>
+            <button type="button" className="group-row you-welcome-row" onClick={() => setReplayOpen(true)}>
+              <span className="group-row__main">
+                <span className="group-row__title">See the welcome again</span>
+                <span className="group-row__sub">The first run, from the door to the first poem</span>
+              </span>
+              <Chevron />
+            </button>
+          </GroupCard>
+        </>}
         <p className="you-label">ACCOUNT</p>
         <AccountCard />
         {developerSettings && (
@@ -96,6 +111,19 @@ export function YouHub({ developerSettings }: { developerSettings?: ReactNode })
         )}
         {!guide && <p className="t-note mt-12">Your voice is the last one you picked while listening. The guide’s settings arrive with the guide.</p>}
       </main>
+      {replayOpen && onReplay && (
+        <Sheet label="See the welcome again" onClose={() => setReplayOpen(false)}>
+          <div className="you-replay">
+            <h2>See the welcome again?</h2>
+            <p>The four choices start from your settings now. Change any or skip. Your diwan stays as it is. It ends on the first poem.</p>
+            <button type="button" className="btn btn--primary btn--block" onClick={() => {
+              setReplayOpen(false);
+              onReplay();
+            }}>See it again</button>
+            <button type="button" className="link-btn" onClick={() => setReplayOpen(false)}>Not now</button>
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }

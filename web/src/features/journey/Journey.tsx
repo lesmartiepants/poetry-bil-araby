@@ -1,9 +1,9 @@
 // Area 9 · Journey and first run (9.1–9.10).
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, Redirect, useLocation, useSearch } from 'wouter';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { api } from '@core/api';
-import { qk, useCollection, useCollections, useDoors, useEras, useLastRead, usePoem, usePrefs, useProgress, useSetPrefs, useSetProgress, useTonight } from '@core/hooks';
+import { qk, useCollection, useCollections, useDoors, useEras, useLastRead, usePoem, usePrefs, useProgress, useSetProgress, useTonight } from '@core/hooks';
 import type { Collection } from '@core/types';
 import { Header, Pending, Segmented } from '@ds/primitives';
 import { useGoBack } from '@components/navigation';
@@ -326,76 +326,6 @@ function JourneyCompletion({ j }: { j: Collection }) {
           ))}
         </>
       )}
-    </div>
-  );
-}
-
-
-const READ_OPTS = [
-  { under: 'nothing', en: 'Arabic only', desc: 'The poem as it was written.', ar: 'عربي فقط' },
-  { under: 'english', en: 'With translation', desc: 'English under every line.', ar: 'مع الترجمة' },
-  { under: 'sounds', en: 'With sounds', desc: 'How it sounds in Latin letters, plus the English.', ar: 'مع النطق' },
-] as const;
-
-export function WelcomeFlow({ onDone }: { onDone: (firstPoemSlug: string) => void }) {
-  const tonight = useTonight().data;
-  const [step, setStep] = useState(0);
-  const [name, setName] = useState('');
-  const set = useSetPrefs();
-  const [under, setUnder] = useState<'nothing' | 'english' | 'sounds'>('english');
-  const dots = (
-    <div className="welcome__dots" aria-label={`Step ${step + 1} of 2`}>{[0, 1].map((i) => <span key={i} className={i === step ? 'is-on' : ''} />)}</div>
-  );
-  if (step === 0) {
-    const next = () => { if (name.trim()) set.mutate({ displayName: name.trim() }); setStep(1); };
-    return (
-      <div className="screen screen--bare journey welcome welcome--hello">
-        <div className="welcome__mark"><Mark size={88} colour="var(--c-accent)" /></div>
-        <div className="welcome__hello">
-          <p lang="ar" className="welcome__ar">أهلاً بك</p>
-          <h1 className="welcome__en">Welcome</h1>
-          <p className="welcome__lede">A poem a night, chosen for you, from fourteen centuries of Arabic verse.</p>
-        </div>
-        <label className="welcome__name">
-          <span className="t-eyebrow">WHAT SHOULD THE GUIDE CALL YOU?</span>
-          <input className="welcome__input" aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && next()} />
-          <span className="welcome__help">Just a first name. Optional.</span>
-        </label>
-        <div style={{ flex: 1 }} />
-        {dots}
-        <button className="btn btn--primary btn--block welcome__go" onClick={next}>Continue</button>
-        <button className="welcome__skip" onClick={() => setStep(1)}>SKIP</button>
-      </div>
-    );
-  }
-  const who = name.trim() ? `${name.trim().toUpperCase()}, ` : '';
-  return (
-    <div className="screen screen--bare journey welcome welcome--read">
-      <div className="welcome__mark-sm"><Mark size={40} colour="var(--c-accent)" /></div>
-      <div className="welcome__read-head">
-        <p className="t-eyebrow t-eyebrow--accent">{who ? `${who}HOW WOULD YOU LIKE TO READ?` : 'HOW WOULD YOU LIKE TO READ?'}</p>
-        <div className="welcome__read-title"><h1>Your reading</h1><span lang="ar">كيف تقرأ</span></div>
-      </div>
-      <div role="radiogroup" aria-label="Your reading" className="stack gap-10 welcome__opts">
-        {READ_OPTS.map((o) => (
-          <button key={o.under} role="radio" aria-checked={under === o.under} className={`read-opt${under === o.under ? ' read-opt--on' : ''}`} onClick={() => setUnder(o.under)}>
-            <span className="read-opt__head">
-              <span className="read-opt__dot" aria-hidden />
-              <span className="read-opt__label"><span className="read-opt__name">{o.en}</span><span className="read-opt__desc">{o.desc}</span></span>
-              <span lang="ar" className="read-opt__ar">{o.ar}</span>
-            </span>
-            <span className="read-opt__sample">
-              <span lang="ar" dir="rtl" className="read-opt__verse">قِفا نَبكِ مِن ذِكرى حَبيبٍ ومَنزِلِ</span>
-              {o.under === 'sounds' && <span className="read-opt__sounds">qifā nabki min dhikrā ḥabībin wa-manzili</span>}
-              {o.under !== 'nothing' && <span className="read-opt__en">Stop, let us weep for a beloved and a dwelling</span>}
-            </span>
-          </button>
-        ))}
-      </div>
-      <p className="welcome__later">Change it anytime in You · Translation and sounds.</p>
-      <div style={{ flex: 1 }} />
-      {dots}
-      <button className="btn btn--primary btn--block welcome__go" onClick={() => { set.mutate({ under }); onDone(tonight?.poem.slug ?? ''); }}>BEGIN WITH TONIGHT’S POEM</button>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { Link, useLocation, useSearch } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, NotFoundError } from '@core/api';
 import { qk, useDoors, useExplanation, useGloss, useInvalidate, useKeeps, usePoem, usePrefs, useSetPrefs } from '@core/hooks';
+import { useResolvedPage } from '@components/pagePreference';
 import { transliterate } from '@core/logic/transliterate';
 import { glossTranslation, glossTransliteration } from '@core/logic/gloss';
 import { words } from '@core/logic/arabic';
@@ -471,6 +472,7 @@ function UnfoldingDock({ insights, keep, share, aa, kept, onClose }: Omit<Action
 export function AppearanceControls({ preview }: { preview?: boolean }) {
   const p = usePrefs().data;
   const set = useSetPrefs();
+  const pageColour = useResolvedPage(p);
   if (!p) return <Skeleton />;
   const fonts = [
     { value: 'amiri' as const, label: <><span lang="ar" style={{ fontFamily: 'var(--font-amiri)', fontSize: 22, lineHeight: 1 }}>ليلى</span><span>AMIRI</span></> },
@@ -507,7 +509,7 @@ export function AppearanceControls({ preview }: { preview?: boolean }) {
       <p className="t-eyebrow">PAGE</p>
       <div role="radiogroup" aria-label="Page" className="page-tiles">
         {([['night', 'ليل', 'NIGHT'], ['parchment', 'رَقّ', 'PARCHMENT'], ['indigo', 'نيل', 'INDIGO']] as const).map(([v, ar, en]) => (
-          <button key={v} role="radio" aria-checked={p.page === v} className={`page-tile page-tile--${v}`} onClick={() => set.mutate({ page: v })}>
+          <button key={v} role="radio" aria-checked={pageColour === v} className={`page-tile page-tile--${v}`} onClick={() => set.mutate({ page: v, autoPage: false })}>
             <span lang="ar" className="page-tile__ar">{ar}</span><span className="page-tile__en">{en}</span>
           </button>
         ))}

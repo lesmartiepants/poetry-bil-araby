@@ -54,23 +54,26 @@ export function KeepFlow({ poemId }: { poemId: string }) {
 }
 
 /** 6.2 Sign in on save. */
-export function SignInSheet({ then, error: initialError }: { then?: SignInAction; error?: string }) {
+export function SignInSheet({ then, error: initialError, onWelcome }: { then?: SignInAction; error?: string; onWelcome?: () => void }) {
   const { open, close } = useOverlay();
   const inv = useInvalidate();
   const [error, setError] = useState(initialError);
   const [pending, setPending] = useState(false);
-  const title = then?.type === 'keep' ? 'Keep this poem everywhere'
+  const title = onWelcome ? 'Welcome back' : then?.type === 'keep' ? 'Keep this poem everywhere'
     : then?.type === 'follow' ? 'Follow this poet everywhere' : 'Sign in to your diwan';
   const go = async (provider: 'apple' | 'google') => {
     setError(undefined);
     setPending(true);
     const oauth = sourceOf('profile') === 'live';
     try {
-      if (oauth) rememberSignIn(then);
+      if (oauth) rememberSignIn(then, Boolean(onWelcome));
       await api.profile.signIn(provider);
       if (oauth) return; // The callback resumes the action in a fresh page.
       await inv(qk.account);
-      if (then) open(then); else close();
+      if (then) open(then); else {
+        onWelcome?.();
+        close();
+      }
     } catch {
       if (oauth) forgetSignIn();
       setError('Sign-in didn’t open. Try again.');
@@ -81,8 +84,9 @@ export function SignInSheet({ then, error: initialError }: { then?: SignInAction
     <Sheet label="Sign in" onClose={close}>
       <div className="signin__head">
         <Mark size={48} colour="var(--c-accent)" />
+        {onWelcome && <p className="signin__welcome-ar" lang="ar" dir="rtl">أهلاً بعودتك</p>}
         <h2 className="signin__title">{title}</h2>
-        <p className="signin__body">Your diwan follows you to every device. Sign in once, with {SIGN_IN_PROVIDERS}.</p>
+        <p className="signin__body">{onWelcome ? 'Your diwan, your journeys and your settings come with you.' : <>Your diwan follows you to every device. Sign in once, with {SIGN_IN_PROVIDERS}.</>}</p>
       </div>
       {error && <p className="signin__body" role="alert">{error}</p>}
       {APPLE_SIGN_IN && <button className="signin__btn signin__btn--apple" disabled={pending} onClick={() => go('apple')}>Continue with Apple</button>}

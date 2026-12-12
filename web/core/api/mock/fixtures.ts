@@ -19,6 +19,8 @@ export const POETS: Poet[] = [
     bio: 'The Iraqi poet who broke the old metres open. “Rain Song” made free verse the voice of modern Arabic.' },
   { slug: 'gibran', nameAr: 'جبران خليل جبران', nameEn: 'Gibran', eraKey: 'modern', region: 'Levant', years: '1883–1931', initial: 'ج', poemCount: 15,
     bio: 'Poet and painter of the Mahjar. “The Processions” sets the city against the forest and its reed flute.' },
+  { slug: 'mahmoud-darwish', nameAr: 'محمود درويش', nameEn: 'Mahmoud Darwish', eraKey: 'modern', region: 'Palestine', years: '1941–2008', initial: 'م', poemCount: 1,
+    bio: 'Darwish wrote of the ordinary details that make a home and the distances that exile brings.' },
 ];
 
 const L = (ar: string, en: string) => ({ ar, en });
@@ -82,6 +84,22 @@ export const POEMS: Poem[] = [
       L('أَو شُرفَتانِ راحَ يَنأى عَنهُما القَمَر', 'or two balconies the moon is drifting away from.'),
     ],
   },
+  {
+    id: '83956', slug: 'palestine-what-deserves-life', titleAr: 'فلسطين: ما يستحق الحياة', titleEn: 'Palestine: What Deserves Life', firstLineAr: 'على هذه الأرض ما يستحق الحياة',
+    poetSlug: 'mahmoud-darwish', poetAr: 'محمود درويش', poetEn: 'Mahmoud Darwish', eraKey: 'modern', feelingKeys: ['home', 'wonder'], band: 'gentle', readingMinutes: 1,
+    lines: [
+      L('عَلَى هَذِهِ الْأَرْضِ مَا يَسْتَحِقُّ الْحَيَاةْ:', 'On this earth, there is that which makes life worth living:'),
+      L('تَرَدُّدُ إِبْرِيلَ، رَائِحَةُ الْخُبْزِ فِي الْفَجْرِ،', 'April’s hesitation, the scent of bread at dawn,'),
+    ],
+  },
+  {
+    id: '27143', slug: 'beyond-the-stars', titleAr: 'إذا غامرت في شرف مروم', titleEn: 'Beyond the Stars', firstLineAr: 'إذا غامرت في شرف مروم',
+    poetSlug: 'al-mutanabbi', poetAr: 'المتنبي', poetEn: 'Al-Mutanabbi', eraKey: 'abbasid', feelingKeys: ['pride'], band: 'measured', readingMinutes: 1,
+    lines: [
+      L('إِذا غامَرتَ في شَرَفٍ مَرومِ', 'When you venture after an honor worth seeking,'),
+      L('فَلا تَقنَعْ بِما دونَ النُجومِ', 'be satisfied with nothing below the stars.'),
+    ],
+  },
 ];
 
 export const FEELINGS: Feeling[] = [
@@ -115,6 +133,14 @@ export const COLLECTIONS: Collection[] = [
   { slug: 'home', kind: 'journey', titleEn: 'Home', titleAr: 'الوطن', subtitle: 'The desert camp to Palestine', subtitleAr: 'من مخيّم الصحراء إلى فلسطين', intro: 'Five poems about the places we leave and carry.', stepEn: 'Home', stepAr: 'وطن', colour: '#2F6B5A', pattern: 'ogee', poemIds: ['1001', '87201', '1003', '1004', '1005'] },
   { slug: 'women-who-wrote-the-canon', kind: 'collection', titleEn: 'Women who wrote the canon', titleAr: 'نساء كتبن الديوان', subtitle: 'The canon, as written by the women in it', subtitleAr: 'الديوان كما كتبته نساؤه', intro: 'From Al-Khansa to Wallada, the women Arabic poetry was built on.', stepEn: 'Poem', stepAr: 'قصيدة', colour: '#4A1620', pattern: 'laceria', poemIds: ['1002', '87201', '1004'] },
   { slug: 'start-here-gibran-to-darwish', kind: 'collection', titleEn: 'Start here: Gibran to Darwish', titleAr: 'من جبران إلى درويش', subtitle: 'The modern turn', subtitleAr: 'المنعطف الحديث', intro: 'Nine modern poems that read easily in translation.', stepEn: 'Poem', stepAr: 'قصيدة', colour: '#22406E', pattern: 'starcross', poemIds: ['1005', '87201', '1003'] },
+  {
+    slug: 'twelve-poems-centuries-of-arabic-verse', kind: 'journey',
+    titleEn: 'Twelve Poems, Centuries of Arabic Verse', titleAr: 'اثنتا عشرة قصيدة عبر قرون من الشعر العربي',
+    intro: 'Questions of grief, desire, home, and what we owe each other.',
+    stepEn: 'Question', stepAr: 'سؤال', colour: '#22406E',
+    themes: ['What makes life worth living?', 'How high should we aspire?'],
+    poemIds: ['83956', '27143'],
+  },
 ];
 
 export const FEATURED_NOTE = 'The greatest elegist in Arabic. 7th c.';

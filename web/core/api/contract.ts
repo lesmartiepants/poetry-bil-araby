@@ -55,7 +55,7 @@ export interface ExploreApi {
 export interface ProfileApi {
   get(): Promise<Prefs>;
   set(patch: Partial<Prefs>): Promise<Prefs>;
-  account(): Promise<{ signedIn: boolean; provider?: 'apple' | 'google'; name?: string }>;
+  account(): Promise<{ signedIn: boolean; id?: string; provider?: 'apple' | 'google'; name?: string }>;
   signIn(provider: 'apple' | 'google'): Promise<void>;
   signOut(): Promise<void>;
 }

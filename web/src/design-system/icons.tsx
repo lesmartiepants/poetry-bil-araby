@@ -41,20 +41,23 @@ export const Bug = ({ size = 21, ...p }: P) => (
   </svg>
 );
 
+export const MARK_RING_PAIRS = [
+  ["M21.82 21.82 L98.18 21.82 L98.18 98.18 L21.82 98.18 Z", "M60 6 L114 60 L60 114 L6 60 Z", 2],
+  ["M43.93 21.2 L98.8 43.93 L76.07 98.8 L21.2 76.07 Z", "M76.07 21.2 L98.8 76.07 L43.93 98.8 L21.2 43.93 Z", 2.6],
+  ["M38.79 38.79 L81.21 38.79 L81.21 81.21 L38.79 81.21 Z", "M60 30 L90 60 L60 90 L30 60 Z", 3.2],
+  ["M53.11 43.37 L76.63 53.11 L66.89 76.63 L43.37 66.89 Z", "M66.89 43.37 L76.63 66.89 L53.11 76.63 L43.37 53.11 Z", 3.8],
+] as const;
+
 /** The eight-point brand mark (khatam), drawn as nested squares. */
 export function Mark({ size = 28, colour = 'currentColor', weight = 1 }: { size?: number; colour?: string; weight?: number }) {
-  const w = (n: number) => n * weight;
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden>
       <g fill="none" stroke={colour}>
-        <path d="M21.82 21.82 L98.18 21.82 L98.18 98.18 L21.82 98.18 Z" strokeWidth={w(2)} />
-        <path d="M60 6 L114 60 L60 114 L6 60 Z" strokeWidth={w(2)} />
-        <path d="M43.93 21.2 L98.8 43.93 L76.07 98.8 L21.2 76.07 Z" strokeWidth={w(2.6)} />
-        <path d="M76.07 21.2 L98.8 76.07 L43.93 98.8 L21.2 43.93 Z" strokeWidth={w(2.6)} />
-        <path d="M38.79 38.79 L81.21 38.79 L81.21 81.21 L38.79 81.21 Z" strokeWidth={w(3.2)} />
-        <path d="M60 30 L90 60 L60 90 L30 60 Z" strokeWidth={w(3.2)} />
-        <path d="M53.11 43.37 L76.63 53.11 L66.89 76.63 L43.37 66.89 Z" strokeWidth={w(3.8)} />
-        <path d="M66.89 43.37 L76.63 66.89 L53.11 76.63 L43.37 53.11 Z" strokeWidth={w(3.8)} />
+        {MARK_RING_PAIRS.map(([square, diamond, width]) => (
+          <g key={square} strokeWidth={width * weight}>
+            <path d={square} /><path d={diamond} />
+          </g>
+        ))}
       </g>
       <circle cx="60" cy="60" r="5" fill={colour} />
     </svg>

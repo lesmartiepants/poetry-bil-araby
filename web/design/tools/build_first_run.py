@@ -135,20 +135,20 @@ def tile_svg(name, tone, uid, scale=0.7):
 
 
 # ---- O.10 · into the first poem: three ways to leave the threshold
-_byname["OBThreshold"].update(tours="endB", note="From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the first-visit landing (O.10b): the greeting, the arch with the first verses and Enter, the journey's seven stars, and two exits. The frame loops through it into Pathways and the poem. Pattern P7.")
+_byname["OBThreshold"].update(tours="endB", note="From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the first-visit landing (O.10b): the greeting, the arch with the first verses and Enter, and two exits. The frame loops through it into Pathways and the poem. Pattern P7.")
 _byname["OBPrototype"]["tours"] += " endB"
 _O10 = [
  ("A", "Tonight, greeted (for reference)",
   "Land on the app's own Tonight (9.4), changed only for the first visit. The threshold's arch shrinks into Tonight's door as the hero fades in, and the nav rises after it. Good evening, Layla. takes the logo's place for four seconds, then yields to it. The eyebrow becomes the journey: seven stars, the first one lit, tap for Pathways. The Tonight's poem / Pathways toggle is the alternate path. Costs: a second tap to reach the poem, and the ceremony ends in a busy screen."),
  ("B", "The arch, furnished (selected)",
-  "Keep the landing as it was (greeting, the arch with the first verses, Enter, no nav) and answer what it lacked on the page itself: the seven stars of Your first seven under the arch, and two exits, Other paths and Look around, both into the app (Pathways here). No nav on this one screen: every exit lands somewhere that has it. Costs: still a stop before the poem, and a screen that exists once."),
+  "A new screen, reached only from onboarding and shown once. Everything after it is the app as it is. Keep the landing as it was (greeting, the arch with the first verses, Enter, no nav) and answer what it lacked on the page itself: two exits, Other paths and Look around, both into the app (Pathways here). No nav on this one screen: every exit lands somewhere that has it. Costs: still a stop before the poem, and a screen that exists once."),
 ]
 for _i, (_k, _t, _n) in enumerate(_O10):
     FRAMES.append(dict(name=f"OBEnd{_k}", step=8, variant="portraitg", tours=f"end{_k}", x=_i * 940, y=2780,
         title=f"O.10{_k.lower()} · Into the first poem · {_t}", note=_n + " This frame loops it from the threshold."))
     FRAMES.append(dict(name=f"OBEnd{_k}Click", step=8, demo=0, variant="portraitg", tours=f"end{_k}", x=_i * 940 + 470, y=2780,
         title=f"O.10{_k.lower()} · prototype · click from the threshold",
-        note=f"Starts at O.8 with Layla's choices. Read tonight's poem, then try the way out: {'the toggle, the stars and the door' if _k == 'A' else 'the stars, Other paths, Look around and Enter'}. ↺ at the top restarts the first run."))
+        note=f"Starts at O.8 with Layla's choices. Read tonight's poem, then try the way out: {'the toggle, the stars and the door' if _k == 'A' else 'Enter (the app\'s reader, 2.1), Other paths (Pathways) and Look around (Explore, 4.1)'}. ↺ at the top restarts the first run."))
 REMOVED = ["OBEndC", "OBEndCClick", "OBTourAroundFeelRow", "OBTourChosenPatterns", "OBTourAroundAppNav", "OBReciterPair", "OBReciterShape", "OBReciterPortraitG", "OBTourUnderstand"]
 
 
@@ -178,9 +178,14 @@ def app_parts():
     avatar = elem(lib, lib.rindex("<svg", 0, k))
     cs = open(os.path.join(CANVAS, "ContinueStripJourney.dc.html"), encoding="utf-8").read()
     cont = elem(cs, cs.index('<section aria-label="Continue reading"'))
-    tonight = app_screen("NTonight", "t94", keep_hero=True, edits=[("HEAVEN 3 OF YOUR FIRST SEVEN", "HEAVEN 1 OF YOUR FIRST SEVEN")])
-    paths = app_screen("NDoors", "t95", edits=[("2 / 7", "0 / 7"), ("FROM YOUR LAST POEM · ELEGY FOR SAKHR", "OTHER WAYS IN"), ("Tonight's poem is heaven 3.", "Tonight's poem is heaven 1."), ("Tonight&#39;s poem is heaven 3.", "Tonight&#39;s poem is heaven 1.")])
-    return {"__APP_ERAROW__": eras, "__APP_NAV__": navhtml, "__APP_AVATAR__": avatar, "__APP_CONT__": cont,
+    tonight = app_screen("NTonight", "t94", keep_hero=True, edits=[("CHOSEN FOR YOU · HEAVEN 3 OF YOUR FIRST SEVEN", "CHOSEN FOR TONIGHT")])
+    paths = app_screen("NDoors", "t95", edits=[("2 / 7", "0 / 7"), ("FROM YOUR LAST POEM · ELEGY FOR SAKHR", "OTHER WAYS IN"), ("Pride, longing, grief, defiance, the divine, song, home. Tonight's poem is heaven 3.", "Pride, longing, grief, defiance, the divine, song, home."), ("Tonight&#39;s poem is heaven 3.", "Tonight&#39;s poem is heaven 1.")])
+    reader = embed("ReaderControlsLanding", [('data-tab="explore" aria-label="Explore" aria-current="location"', 'data-tab="explore" aria-label="Explore"'),
+                                             ('data-tab="journey" aria-label="Journey"', 'data-tab="journey" aria-label="Journey" aria-current="location"'),
+                                             ('</svg> Explore</span>', '</svg></span>'),
+                                             ('</svg></span>\n        <span class="preview-tab" data-tab="explore"', '</svg> Journey</span>\n        <span class="preview-tab" data-tab="explore"')])
+    explore = embed("NExplore")
+    return {"__APP_READER__": reader, "__APP_EXPLORE__": explore, "__APP_ERAROW__": eras, "__APP_NAV__": navhtml, "__APP_AVATAR__": avatar, "__APP_CONT__": cont,
             "__APP_TONIGHT__": tonight, "__APP_PATHWAYS__": paths}
 
 
@@ -188,6 +193,17 @@ def app_parts():
 COLORMAP = {"#0A0A0D": "var(--bg)", "#F2EEE6": "var(--text)", "#E4DED2": "var(--text3)", "#D4B36A": "var(--acc)",
             "#E8CC8A": "var(--acchi)", "#A8A296": "var(--muted)", "#8F8778": "var(--faint)", "#16151B": "var(--surf2)",
             "#111015": "var(--surf)", "#2E2A22": "var(--bord)", "#2A2722": "var(--bord)", "#17140D": "var(--onacc)", "#8A7442": "var(--accline)"}
+
+
+def embed(name, edits=()):
+    """A whole App flow frame as an iframe, as the viewer serves it (support.js and the x-dc logic stripped)."""
+    s = open(os.path.join(CANVAS, name + ".dc.html"), encoding="utf-8").read()
+    for a, b in edits:
+        assert s.count(a) == 1, (name, a)
+        s = s.replace(a, b)
+    s = s.replace('<script src="./support.js"></script>', "")
+    s = re.sub(r'<script type="text/x-dc".*?</script>', "", s, flags=re.S)
+    return f'<iframe class="appframe" title="{name}" srcdoc="{html_mod.escape(s, quote=True)}"></iframe>'
 
 
 def themify(h):
@@ -223,7 +239,7 @@ def page(src, f):
             html = html.replace("__COVERPAT__", tile_svg(name, tone, f"cv{n}"), 1)
     html = html.replace("__COVERPAT__", COVERPAT)
     if f["step"] < 8 and f.get("demo", 1):  # only frames that reach the end carry the app's Tonight and Pathways
-        html = re.sub(r'<template id="tApp(9|11)">.*?</template>\n?', "", html, flags=re.S)
+        html = re.sub(r'<template id="(tApp9|tApp11|tReader|tExplore)">.*?</template>\n?', "", html, flags=re.S)
     if "app" not in f.get("tours", ""):  # only O.7b carries the App flow's parts
         html = re.sub(r'<template id="t3app">.*?</template>\n?', "", html, flags=re.S)
     return html
@@ -236,7 +252,7 @@ def build():
     src = src.replace("__NODES__", NODES)
     for k, v in app_parts().items():
         src = src.replace(k, v)
-    assert "__" not in src.replace("__TITLE__", "").replace("__COVERPAT__", ""), "unfilled placeholder"
+    assert not set(re.findall(r"__[A-Z0-9_]+__", src)) - {"__TITLE__", "__COVERPAT__"}, "unfilled placeholder"
     pages = {}
     for f in FRAMES:
         pages[f["name"]] = page(src, f)
@@ -276,7 +292,7 @@ def build():
         "fr_title2": {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "New patterns", "w": 240, "x": 0, "y": 4120},
         "fr_title4": {"kind": "title1", "maxW": 2800, "page": PAGE, "text": "Into the first poem (O.10)", "w": 240, "x": 0, "y": 2500},
         "fr_brief4": {"fill": "blue", "page": PAGE, "w": 1330, "x": 0, "y": 2600,
-                      "text": "What happens after Read tonight's poem. Selected: O.10b, the arch furnished. The first-visit landing keeps the arch, the welcome by name and no nav, and adds what the app's Tonight gives: the journey (seven stars under the arch) and clear exits (Other paths, Look around), each into a screen that has the nav. O.8 and O.9 use it. O.10a, landing on the app's own Tonight greeted by name, is kept for reference. Each has a looping frame and a clickable one that starts at the threshold."},
+                      "text": "What happens after Read tonight's poem. Selected: O.10b, the arch furnished. The first-visit landing keeps the arch, the welcome by name and no nav, and adds clear exits (Other paths, Look around), each into a screen that has the nav. Tonight's poem is not a journey step here, so the landing and the reader carry no heaven count; that changes only if the first run hands over to step 1 of Your first seven instead. O.8 and O.9 use it. O.10a, landing on the app's own Tonight greeted by name, is kept for reference. Each has a looping frame and a clickable one that starts at the threshold."},
     }
     for f in FRAMES:
         c["boards"][f["name"] + ".dc.html"] = {"h": 844, "page": PAGE, "radius": 44, "title": f["title"], "w": 390, "x": f["x"], "y": f["y"]}

@@ -4137,7 +4137,7 @@
     "fl_OBThreshold": {
       "fill": "gray",
       "page": "first-run",
-      "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the first-visit landing (O.10b): the greeting, the arch with the first verses and Enter, the journey's seven stars, and two exits. The frame loops through it into Pathways and the poem. Pattern P7.",
+      "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the first-visit landing (O.10b): the greeting, the arch with the first verses and Enter, and two exits. The frame loops through it into Pathways and the poem. Pattern P7.",
       "w": 390,
       "x": 4230,
       "y": 884
@@ -4230,7 +4230,7 @@
       "w": 1330,
       "x": 0,
       "y": 2600,
-      "text": "What happens after Read tonight's poem. Selected: O.10b, the arch furnished. The first-visit landing keeps the arch, the welcome by name and no nav, and adds what the app's Tonight gives: the journey (seven stars under the arch) and clear exits (Other paths, Look around), each into a screen that has the nav. O.8 and O.9 use it. O.10a, landing on the app's own Tonight greeted by name, is kept for reference. Each has a looping frame and a clickable one that starts at the threshold."
+      "text": "What happens after Read tonight's poem. Selected: O.10b, the arch furnished. The first-visit landing keeps the arch, the welcome by name and no nav, and adds clear exits (Other paths, Look around), each into a screen that has the nav. Tonight's poem is not a journey step here, so the landing and the reader carry no heaven count; that changes only if the first run hands over to step 1 of Your first seven instead. O.8 and O.9 use it. O.10a, landing on the app's own Tonight greeted by name, is kept for reference. Each has a looping frame and a clickable one that starts at the threshold."
     },
     "fl_OBEndA": {
       "fill": "gray",
@@ -4251,7 +4251,7 @@
     "fl_OBEndB": {
       "fill": "gray",
       "page": "first-run",
-      "text": "Keep the landing as it was (greeting, the arch with the first verses, Enter, no nav) and answer what it lacked on the page itself: the seven stars of Your first seven under the arch, and two exits, Other paths and Look around, both into the app (Pathways here). No nav on this one screen: every exit lands somewhere that has it. Costs: still a stop before the poem, and a screen that exists once. This frame loops it from the threshold.",
+      "text": "A new screen, reached only from onboarding and shown once. Everything after it is the app as it is. Keep the landing as it was (greeting, the arch with the first verses, Enter, no nav) and answer what it lacked on the page itself: two exits, Other paths and Look around, both into the app (Pathways here). No nav on this one screen: every exit lands somewhere that has it. Costs: still a stop before the poem, and a screen that exists once. This frame loops it from the threshold.",
       "w": 390,
       "x": 940,
       "y": 3664
@@ -4259,7 +4259,7 @@
     "fl_OBEndBClick": {
       "fill": "gray",
       "page": "first-run",
-      "text": "Starts at O.8 with Layla's choices. Read tonight's poem, then try the way out: the stars, Other paths, Look around and Enter. ↺ at the top restarts the first run.",
+      "text": "Starts at O.8 with Layla's choices. Read tonight's poem, then try the way out: Enter (the app's reader, 2.1), Other paths (Pathways) and Look around (Explore, 4.1). ↺ at the top restarts the first run.",
       "w": 390,
       "x": 1410,
       "y": 3664

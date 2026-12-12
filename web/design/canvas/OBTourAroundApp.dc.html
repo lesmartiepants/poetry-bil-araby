@@ -507,7 +507,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .s9 .hd .kufi{font-weight:700;font-size:20px;color:var(--text)}
 .s9 .hd span{font-weight:200;font-size:13px;color:var(--text)}
 .s9 .gm{margin-top:22px;font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500}
-.s9 .arch{height:440px;margin-top:14px;display:flex;flex-direction:column;align-items:center;padding:88px 20px 20px;text-align:center}
+.s9 .arch{height:440px;margin-top:14px;display:flex;flex-direction:column;align-items:center;padding:96px 20px 20px;text-align:center}
 .s9 .arch .k{font-size:9.5px}
 .s9 .arch .ruq{margin-top:12px;font-family:'Aref Ruqaa',serif;font-weight:700;font-size:32px;color:var(--acc)}
 .s9 .arch .p{font-size:9.5px;letter-spacing:.2em;color:var(--muted);margin-top:4px}
@@ -520,6 +520,8 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .scr.app{padding:0}
 .scr.app .root{position:absolute;inset:0;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Josefin Sans',sans-serif}
 .scr.app a{color:inherit}
+.appframe{position:absolute;left:0;top:0;width:390px;height:852px;border:0}
+.ph[data-step="13"] .top{opacity:0;pointer-events:none}
 .st7{width:11px;height:11px;fill:none;stroke:var(--faint);stroke-width:2;flex:none}
 .st7.on{stroke:var(--acc);fill:var(--acc)}
 .st7.now{stroke:var(--acc)}
@@ -766,29 +768,17 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 <section class="scr s9" data-s="9" aria-label="Tonight's poem">
  <div class="hd"><span>poetry</span> <span class="kufi" lang="ar">بالعربي</span></div>
  <div class="gm" id="tgreet">Good evening.</div>
- <div class="arch"><span class="k">Your first seven · Heaven 1 of 7</span><div class="ruq" lang="ar">أمرُّ على الديار</div><div class="p">QAYS IBN AL-MULAWWAH · MAJNUN LAYLA</div>
+ <div class="arch"><div class="ruq" lang="ar">أمرُّ على الديار</div><div class="p">QAYS IBN AL-MULAWWAH · MAJNUN LAYLA</div>
   <div class="ar" lang="ar">أَمُرُّ عَلى الدِيارِ دِيارِ لَيلى</div><span class="en-v">I pass by the dwellings, Layla’s dwellings,</span>
   <div class="ar" lang="ar" style="margin-top:4px">أُقَبِّلُ ذا الجِدارَ وَذا الجِدارا</div><span class="en-v">and kiss this wall, and then that wall.</span>
   <button class="btn" id="benter">ENTER</button></div>
- <button class="bstrip" id="bstrip"><span class="rstars"></span>HEAVEN 1 OF YOUR FIRST SEVEN</button>
  <div class="fill"></div>
  <div class="bexits"><button id="bpaths">OTHER PATHS<span lang="ar">طرق</span></button><button id="blook">LOOK AROUND<span lang="ar">تجوّل</span></button></div>
 </section>
 
-<!-- the reader: tonight's poem -->
-<section class="scr s10" data-s="10" aria-label="Tonight's poem, reading">
- <div class="rd-top"><button class="ic" id="rdback" aria-label="Back to tonight"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-  <div class="rib"><span class="rib-g" id="rgreet">Good evening.</span><span class="rib-j"><span class="rstars"></span><b>HEAVEN 1 OF 7</b></span></div><span class="aa">Aa</span></div>
- <div class="rd-h"><div class="ruq rv" style="--i:1" lang="ar">أمرُّ على الديار</div><div class="p rv" style="--i:2">MAJNUN LAYLA · <span lang="ar">قيس بن الملوّح</span></div></div>
- <div class="rd-v">
-  <div class="rv" style="--i:3"><div class="ar" lang="ar">أَمُرُّ عَلى الدِيارِ دِيارِ لَيلى</div><span class="en-v">I pass by the dwellings, Layla’s dwellings,</span></div>
-  <div class="rv" style="--i:4"><div class="ar" lang="ar">أُقَبِّلُ ذا الجِدارَ وَذا الجِدارا</div><span class="en-v">and kiss this wall, and then that wall.</span></div>
-  <div class="rv" style="--i:5"><div class="ar" lang="ar">وَما حُبُّ الدِيارِ شَغَفنَ قَلبي</div><span class="en-v">It is not love of the dwellings that has taken my heart,</span></div>
-  <div class="rv" style="--i:6"><div class="ar" lang="ar">وَلَكِن حُبُّ مَن سَكَنَ الدِيارا</div><span class="en-v">but love of the one who lived in them.</span></div>
- </div>
- <div class="fill"></div>
- <div class="rd-end rv" style="--i:7"><small>NEXT IN YOUR FIRST SEVEN</small><button class="rd-next">Heaven 2 · Grief <span lang="ar">رثاء</span> · Al-Khansa</button><button class="link" id="rdpaths">Other paths</button></div>
-</section>
+<!-- the reader and Explore: the App flow's 2.1 and 4.1, embedded whole at build time -->
+<section class="scr s10 app" data-s="10" aria-label="Tonight's poem, reading"><div class="root"></div></section>
+<section class="scr s13 app" data-s="13" aria-label="Explore"><div class="root"></div></section>
 <!-- the app's own screens, filled from the App flow at build time -->
 <section class="scr s11" data-s="11" aria-label="Pathways"></section>
 <section class="scr s12" data-s="12" aria-label="Tonight's poem"></section>
@@ -873,7 +863,7 @@ $$('.sw .mk').forEach(m=>{const c=m.style.color;m.querySelectorAll('.lit').forEa
 /* ---------- navigation ---------- */
 function rings(){$$('#pm .r').forEach((g,i)=>g.classList.toggle('on',S.max>i+1));$('#pm .dot').style.fill=S.step>=8?'var(--acc)':''}
 function go(n){
- if(n===S.step)return; S.step=n;S.max=Math.max(S.max,n);S.tok++;
+ if(n===S.step)return; if(n===10)S.from10=S.step; S.step=n;S.max=Math.max(S.max,n);S.tok++;
  ph.dataset.step=n;$('#replay').style.display=!DEMO&&n>=9?'block':'none';
  $$('.scr').forEach(s=>s.classList.toggle('on',+s.dataset.s===n));
  if(n===0)$('.s0').classList.remove('leaving');
@@ -1011,10 +1001,11 @@ const tpl=id=>{const t=$('#'+id);return t?t.innerHTML:''};
 function appScreen(sel,html){const s=$(sel);if(!html||!s)return;s.classList.add('app');s.innerHTML='<div class="root">'+html+'</div>'}
 const STARS=n=>'<span class="stars" aria-hidden="true">'+[...Array(7)].map((_,i)=>`<svg class="st7${i<n?' on':''}${i===n?' now':''}" viewBox="0 0 30 30"><rect x="8" y="8" width="14" height="14"/><rect x="8" y="8" width="14" height="14" transform="rotate(45 15 15)"/></svg>`).join('')+'</span>';
 appScreen('.s12',tpl('tApp9'));appScreen('.s11',tpl('tApp11'));
+$$('.s10 .root,.s13 .root').forEach((r,i)=>{const h=tpl(i?'tExplore':'tReader');if(h)r.innerHTML=h});
 if(END==='A'){
  appScreen('.s9',tpl('tApp9'));
  const h=$('.s9 header');if(h)h.insertAdjacentHTML('beforeend','<span class="tg"></span>');
- const e=$$('.s9 p').find(p=>/HEAVEN 1 OF YOUR FIRST SEVEN/.test(p.textContent));
+ const e=$$('.s9 p').find(p=>/CHOSEN FOR TONIGHT/.test(p.textContent));
  if(e)e.innerHTML=`<button class="jstrip" id="ajstrip">${STARS(0)}<span>HEAVEN 1 OF 7</span></button>`;
 }
 $$('.rstars').forEach(e=>e.innerHTML=STARS(0));
@@ -1025,9 +1016,16 @@ $$('.scr.app').forEach(s=>{
  const d=$('a[aria-label="Enter the poem"]',s);if(d)d.onclick=e=>{e.preventDefault();go(10)};
 });
 const toPaths=()=>go(11);
-['#ajstrip','#bpaths','#blook','#bstrip','#rdpaths'].forEach(id=>{const e=$(id);if(e)e.onclick=toPaths});
+['#ajstrip','#bpaths','#bstrip'].forEach(id=>{const e=$(id);if(e)e.onclick=toPaths});
+const bl=$('#blook');if(bl)bl.onclick=()=>go(13);
+/* clicks inside the embedded app screens: back returns where you came from, the tabs work */
+function wireFrame(sel,map){const f=$(sel+' iframe');if(!f)return;const w=()=>{const d=f.contentDocument;if(!d||d.__wired)return;d.__wired=1;
+ /* match by where the click lands: some app controls are drawn with pointer-events:none */
+ d.addEventListener('click',ev=>{for(const [q,fn] of map)for(const e of d.querySelectorAll(q)){const r=e.getBoundingClientRect();if(r.width&&ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){ev.preventDefault();ev.stopPropagation();fn();return}}},true)};
+ f.addEventListener('load',w);if(f.contentDocument&&f.contentDocument.readyState==='complete')w()}
+wireFrame('.s10',[['.preview-reader-back',()=>go(S.from10||TON)],['[data-tab="journey"]',()=>go(TON)],['[data-tab="explore"]',()=>go(13)]]);
+wireFrame('.s13',[['a[aria-label="Journey"]',()=>go(TON)]]);
 const be=$('#benter');if(be)be.onclick=()=>go(10);
-$('#rdback').onclick=()=>go(END==='A'?9:12);
 function arriveGo(n){
  go(n);const s=$('.s'+n);s.classList.add('arrive');
  if(n===10){ph.classList.add('rd-first');setTimeout(()=>ph.classList.remove('rd-first'),2900)}
@@ -1037,7 +1035,7 @@ $('#readnow').onclick=()=>arriveGo(END==='C'?10:9);
 async function ENDDEMO(ok){
  const tab=(sel,i)=>$$(sel+' [role=tab]')[i],door=sel=>$(sel+' a[aria-label="Enter the poem"]');
  if(END==='A'){arriveGo(9);await wait(5600);if(!ok())return;await tap(tab('.s9',1));go(11);await wait(2600);if(!ok())return;await tap(tab('.s11',0));go(9);await wait(1100);await tap(door('.s9'));go(10);await wait(3200)}
- else if(END==='B'){arriveGo(9);await wait(3800);if(!ok())return;await tap($('#bpaths'));go(11);await wait(2600);if(!ok())return;await tap(tab('.s11',0));go(12);await wait(1100);await tap(door('.s12'));go(10);await wait(3200)}
+ else if(END==='B'){arriveGo(9);await wait(3800);if(!ok())return;await tap($('#benter'));go(10);await wait(3600);if(!ok())return;go(9);await wait(1400);if(!ok())return;await tap($('#blook'));go(13);await wait(2800)}
  else{arriveGo(10);await wait(4800);if(!ok())return;await tap($('#rdback'));go(12);await wait(2400);if(!ok())return;await tap(tab('.s12',1));go(11);await wait(2600)}
 }
 /* swipe between tour screens */

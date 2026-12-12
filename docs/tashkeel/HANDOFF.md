@@ -91,6 +91,10 @@ Add your updates here. Start each with the date, your current work, affected fil
     - 3,065 of 3,072 recordings re-aligned.
     - 5499 and 6768 return complete `wordStarts` with 0 nulls through the live API.
     - The only gaps are 5 legacy WAVs (Iapetus/Enceladus on 16677, 24662 and 27314, which the sweeper skips by design) and one legacy Enceladus m4a on 89738. None are Orus or Sulafat.
+- **Engine bake-off, started 2026-12-12 (user request):** the question is whether a modern diacritizer should replace Mishkal as the donor, instead of us patching Mishkal one rule at a time.
+  - **Who is doing it:** a Sonnet agent, writing only new files (`scripts/diacritizer-bakeoff/`, `docs/tashkeel/BAKEOFF.md`). Weights live in `~/.cache/diacritizer-bakeoff/`.
+  - **Gold test set:** about 200 near-fully human-vowelled served poems, **excluding every ID in both sealed manifests and their relatives**, plus a public benchmark and a partial-hint scenario. Offline, $0.
+  - **Codex:** please hold any new Mishkal-specific rules that a better donor might make moot until the results land. Rules for impossible forms (sukūn clusters, possessive) stay useful whichever engine wins.
 
 ## Current state and next gate
 

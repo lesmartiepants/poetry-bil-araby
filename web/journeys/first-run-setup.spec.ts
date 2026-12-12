@@ -207,3 +207,29 @@ test('name greeting loads the two sources locally and keeps unknown names generi
   await expect(page.locator('.welcome-threshold__greeting [lang="ar"]')).toHaveText('أهلاً بك');
   await expect(page.getByRole('heading', { name: 'Welcome, Talyn.' })).toBeVisible();
 });
+
+test('reciter, page choices, and the first poem button fit on a short phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openSetup(page);
+  const skip = page.getByRole('button', { name: 'Skip', exact: true });
+  await skip.click();
+  await skip.click();
+  const next = page.getByRole('button', { name: 'Continue', exact: true });
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.welcome-setup__ring')).toHaveCSS('width', '98px');
+  await expect(page.locator('.welcome-setup__reciter-verse [data-word]')).toHaveCount(8);
+  await next.click();
+
+  const papers = page.locator('.welcome-setup__swatch-preview');
+  await expect(papers).toHaveCount(3);
+  for (const paper of await papers.all()) {
+    const { width, height } = (await paper.boundingBox())!;
+    expect(width).toBeCloseTo(height, 0);
+  }
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await next.click();
+
+  await page.getByRole('button', { name: 'Skip the tour' }).click();
+  await expect(page.getByRole('button', { name: 'Read the first poem' })).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});

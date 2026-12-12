@@ -69,3 +69,4 @@ The [design inventory](FIRST-RUN-INVENTORY.md) links the reference stills and mo
 - Zayd · زيد replaces Azzam in First Run and the threshold. The selected voice ID and stored Orus clip carry forward.
 - Page changes expand a feathered radial mask from the center of the chosen swatch. Each tour finishes the selected scene and continues on its own. The arch measures the remaining height so the primary action fits on a 320 × 568 phone.
 - All 13 First Run journeys passed in headed Chromium. Separate headed WebKit and Chromium checks covered ink interpolation, the new reciter label and all three tour actions at 320 × 568.
+- Compact viewports use smaller welcome branding and reciter artwork, shorter reciter copy, square page swatches, and a tighter threshold with a smaller mark. Headed WebKit and Chromium checks confirmed that the primary actions fit at 320 × 568 and 375 × 667 and that the regular dimensions are preserved at 390 × 844.

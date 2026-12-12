@@ -283,3 +283,12 @@
   from { clip-path: inset(30% 22% 26% round 160px 160px 18px 18px); }
   to { clip-path: inset(0 round 0); }
 }
+
+@media (max-height: 760px), (max-width: 360px) {
+  .welcome-threshold { padding-top: clamp(28px, 7dvh, 52px); }
+  .welcome-threshold__mark { width: clamp(68px, 13dvh, 96px); height: auto; aspect-ratio: 1; }
+  .welcome-threshold__mark svg { display: block; width: 100%; height: 100%; }
+  .welcome-threshold__greeting { margin-top: clamp(12px, 2.4dvh, 20px); }
+  .welcome-threshold__label { margin-top: clamp(14px, 2.6dvh, 22px); }
+  .welcome-threshold__actions { margin-top: 0; padding-top: clamp(14px, 2.8dvh, 22px); }
+}

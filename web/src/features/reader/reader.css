@@ -102,6 +102,29 @@
   z-index: 25;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
+/* The heart mirrors the player: same size, height and inset, on the left (2.2). */
+.reader__heart {
+  position: fixed;
+  left: max(calc(12px + env(safe-area-inset-left)), calc((100% - 430px) / 2 + 12px));
+  bottom: 50px;
+  translate: 0 var(--reader-tab-lift, 0px);
+  transition: translate 310ms var(--motion-ease), color var(--motion-base), border-color var(--motion-base);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--c-border-sheet);
+  background: var(--c-nav);
+  color: var(--c-muted);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  z-index: 25;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+}
+.reader__heart--kept {
+  color: var(--brand-pomegranate-light);
+  border-color: color-mix(in srgb, var(--brand-pomegranate-light) 40%, transparent);
+}
 .reader__mark[aria-expanded='true'] {
   border-color: var(--c-accent-deep);
 }
@@ -559,4 +582,9 @@
 .gloss__here b {
   font-weight: 400;
   color: var(--c-text);
+}
+/* The keep toast floats above the heart, mark and Play, also when the tab bar lifts them (2.2).
+   110px is the toast's resting height; the controls lift by the tab bar's height and gap less their own 30px offset. */
+html:has(.reader--end-navigation .reader__fold) .toast {
+  bottom: calc(110px - 30px + var(--tabbar-bottom) + var(--tabbar-height) + 8px);
 }

@@ -49,7 +49,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await page.getByRole('button', { name: 'Actions' }).click();
     await expect(tabs).toHaveClass(shown);
     const menu = page.getByRole('group', { name: 'Poem actions' });
-    await expect(menu.getByRole('button', { name: 'Text', exact: true })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Style', exact: true })).toBeVisible();
     await expect(menu.getByRole('button', { name: 'Listen' })).toHaveCount(0);
     await page.waitForTimeout(500); // the dock and the bar settle
     const bar = (await tabs.boundingBox())!;

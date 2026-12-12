@@ -1,10 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import type { PageColour, UnderArabic } from '@core/types';
-import { stripMarks } from '@core/logic/arabic';
+import type { PageColour } from '@core/types';
 import { Mark } from '@ds/icons';
+import { Switch } from '@ds/primitives';
+import { moveRadioChoice } from '@ds/selection';
+import { ReadingLens, ReadingPreview } from '@components/reading';
 import { stopPreview } from '@components/voicePreview';
-import { resolvePage, type WelcomeChoices } from './model';
+import { resolvePage, welcomeReciterNames, type WelcomeChoices } from './model';
 import { useArabicName } from './arabicName';
 import './setup.css';
 
@@ -25,10 +27,6 @@ function Heading({ ar, children, note }: { ar: string; children: ReactNode; note
       {note && <p className="welcome-setup__subtitle">{note}</p>}
     </header>
   );
-}
-
-function SetupSwitch({ on, onChange, label }: { on: boolean; onChange: (value: boolean) => void; label: string }) {
-  return <button type="button" role="switch" aria-checked={on} aria-label={label} className="welcome-setup__toggle" onClick={() => onChange(!on)} />;
 }
 
 function NameStep({ choices, onChange }: StepProps) {
@@ -62,95 +60,15 @@ function NameStep({ choices, onChange }: StepProps) {
   );
 }
 
-/** Keep focus and selection together when a keyboard user moves through a choice group. */
-function moveChoice(event: KeyboardEvent<HTMLDivElement>) {
-  const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
-  const focused = (event.target as HTMLElement).closest('[role="radio"]');
-  if (!keys.includes(event.key) || !focused) return;
-  const radios = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="radio"]')];
-  const current = radios.indexOf(focused as HTMLButtonElement);
-  let next = 0;
-  if (event.key === 'End') next = radios.length - 1;
-  else if (event.key !== 'Home') {
-    const direction = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1;
-    next = (current + direction + radios.length) % radios.length;
-  }
-  event.preventDefault();
-  radios[next]?.focus();
-  radios[next]?.click();
-}
-
-const LENSES: { value: UnderArabic; en: string; ar: string; description: string }[] = [
-  { value: 'nothing', en: 'Arabic', ar: 'عربي', description: 'The poem as it was written. For fluent readers.' },
-  { value: 'english', en: '+ English', ar: 'مع الترجمة', description: 'English under every line. Most people read this way.' },
-  { value: 'sounds', en: '+ Sounds', ar: 'مع النطق', description: 'How it sounds in Latin letters, then what it means.' },
-];
-
-const READING_LINES = [
-  { ar: 'وَما حُبُّ الدِيارِ شَغَفنَ قَلبي', sounds: 'wa-mā ḥubbu d-diyāri shaghafna qalbī', en: 'It is not love of the dwellings that took my heart,' },
-  { ar: 'وَلَكِن حُبُّ مَن سَكَنَ الدِيارا', sounds: 'wa-lākin ḥubbu man sakana d-diyārā', en: 'but love of the one who lived in them.' },
-];
-
-function ReadingLayer({ text, visible, sounds }: { text: string; visible: boolean; sounds?: boolean }) {
-  return (
-    <div className={sounds ? 'welcome-setup__layer welcome-setup__layer--sounds' : 'welcome-setup__layer'}>
-      <div data-visible={visible} aria-hidden={!visible}><span>{text}</span></div>
-    </div>
-  );
-}
-
 function ReadingStep({ choices, onChange }: StepProps) {
-  const lensIndex = LENSES.findIndex(({ value }) => value === choices.under);
-
-  const verse = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const stage = verse.current!;
-    const lines = Array.from(stage.querySelectorAll<HTMLElement>('.welcome-setup__hemistich'));
-    const slots = lines.map((line) => line.querySelector<HTMLElement>('.welcome-setup__verse-slot')!);
-    const ink = lines.map((line) => line.querySelector<HTMLElement>('.welcome-setup__verse-ink')!);
-
-    const alignInk = () => {
-      const origin = stage.getBoundingClientRect().top + stage.clientTop;
-      const positions = slots.map((slot) => slot.getBoundingClientRect().top - origin);
-      ink.forEach((line, index) => {
-        // Move the rendered glyphs together instead of laying them out at each fractional baseline.
-        line.style.transform = `translate3d(0, ${positions[index]}px, 0)`;
-      });
-    };
-    const observer = new ResizeObserver(alignInk);
-    observer.observe(stage);
-    lines.forEach((line) => observer.observe(line));
-    alignInk();
-    return () => observer.disconnect();
-  }, []);
   return (
     <>
       <Heading ar="القراءة">How would you like to read?</Heading>
-      <div ref={verse} className="welcome-setup__verse" aria-label="Reading preview">
-        {READING_LINES.map((line) => (
-          <div key={line.ar} className="welcome-setup__hemistich">
-            <div className="welcome-setup__verse-slot" lang="ar" dir="rtl" aria-hidden="true">{line.ar}</div>
-            <p className="welcome-setup__verse-ink" lang="ar" dir="rtl">
-              {choices.vowelMarks ? line.ar : stripMarks(line.ar)}
-            </p>
-            <ReadingLayer text={line.sounds} visible={choices.under === 'sounds'} sounds />
-            <ReadingLayer text={line.en} visible={choices.under !== 'nothing'} />
-          </div>
-        ))}
-      </div>
-      <div className="welcome-setup__lens" role="radiogroup" aria-label="Reading lens" data-lens={lensIndex} onKeyDown={moveChoice}>
-        <span className="welcome-setup__lens-thumb" aria-hidden />
-        {LENSES.map(({ value, en, ar }) => (
-          <button type="button" key={value} role="radio" aria-checked={choices.under === value} tabIndex={choices.under === value ? 0 : -1} onClick={() => onChange({ under: value })}>
-            <span>{en}</span><span lang="ar" dir="rtl">{ar}</span>
-          </button>
-        ))}
-      </div>
-      <p className="welcome-setup__lens-description" key={choices.under}>{LENSES[lensIndex]?.description}</p>
+      <ReadingPreview under={choices.under} vowelMarks={choices.vowelMarks} />
+      <ReadingLens label="Reading lens" value={choices.under} onChange={(under) => onChange({ under })} description />
       <div className="welcome-setup__switch">
         <div><p>Vowel marks <span lang="ar" dir="rtl">تشكيل</span></p><small>A guide to pronouncing every word.</small></div>
-        <SetupSwitch label="Vowel marks" on={choices.vowelMarks} onChange={(vowelMarks) => onChange({ vowelMarks })} />
+        <Switch label="Vowel marks" on={choices.vowelMarks} onChange={(vowelMarks) => onChange({ vowelMarks })} />
       </div>
     </>
   );
@@ -164,8 +82,8 @@ const RECITER_LINES = [
 // The final couplet of catalog excerpt 89740, clipped from its two stored recitations.
 // Subtract each file's trim offset (73.64 s for Orus, 89.14 s for Sulafat) from its stored word starts.
 const RECITERS = [
-  { id: 'Sulafat', en: 'Widad', ar: 'وداد', meaning: 'affection', gender: 'Female', quote: 'I read slowly, like a letter opened at night.', cues: [0.22, 0.86, 1.58, 2.62, 4.14, 4.94, 5.90, 7.02] },
-  { id: 'Orus', en: 'Azzam', ar: 'عزّام', meaning: 'resolve', gender: 'Male', quote: 'I read it the way it was first said: aloud, across a fire.', cues: [0.12, 0.60, 1.16, 1.80, 3.00, 3.80, 4.44, 5.48] },
+  { id: 'Sulafat', ...welcomeReciterNames.Sulafat, meaning: 'affection', gender: 'Female', quote: 'I read slowly, like a letter opened at night.', cues: [0.22, 0.86, 1.58, 2.62, 4.14, 4.94, 5.90, 7.02] },
+  { id: 'Orus', ...welcomeReciterNames.Orus, meaning: 'growth', gender: 'Male', quote: 'I read it the way it was first said: aloud, across a fire.', cues: [0.12, 0.60, 1.16, 1.80, 3.00, 3.80, 4.44, 5.48] },
 ] as const;
 
 type Voice = (typeof RECITERS)[number];
@@ -273,7 +191,7 @@ function ReciterStep({ choices, onChange }: StepProps) {
           </div>
         ))}
       </div>
-      <div className="welcome-setup__reciters" role="radiogroup" aria-label="Reciter" onKeyDown={moveChoice}>
+      <div className="welcome-setup__reciters" role="radiogroup" aria-label="Reciter" onKeyDown={moveRadioChoice}>
         {RECITERS.map((voice) => (
           <button
             type="button"
@@ -327,8 +245,12 @@ function PageStep({ choices, onChange }: StepProps) {
     }
     const root = document.documentElement;
     const rect = swatch.getBoundingClientRect();
-    root.style.setProperty('--welcome-reveal-x', `${rect.left + rect.width / 2}px`);
-    root.style.setProperty('--welcome-reveal-y', `${rect.top + rect.height / 3}px`);
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const edge = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.style.setProperty('--welcome-reveal-x', `${x}px`);
+    root.style.setProperty('--welcome-reveal-y', `${y}px`);
+    root.style.setProperty('--welcome-reveal-edge', `${edge + 38}px`);
     root.dataset.welcomePageReveal = '';
     const active = document.startViewTransition(() => {
       if (transition.current === active) flushSync(() => onChange(pending.current));
@@ -340,13 +262,14 @@ function PageStep({ choices, onChange }: StepProps) {
       delete root.dataset.welcomePageReveal;
       root.style.removeProperty('--welcome-reveal-x');
       root.style.removeProperty('--welcome-reveal-y');
+      root.style.removeProperty('--welcome-reveal-edge');
     }).catch(() => {});
   }
 
   return (
     <>
       <Heading ar="الصفحة" note="The colour of the paper you read on.">Choose your page.</Heading>
-      <div className="welcome-setup__swatches" role="radiogroup" aria-label="Page colour" onKeyDown={moveChoice}>
+      <div className="welcome-setup__swatches" role="radiogroup" aria-label="Page colour" onKeyDown={moveRadioChoice}>
         {PAGES.map(({ page: option, en, ar }) => (
           <button type="button" key={option} aria-label={en} role="radio" aria-checked={page === option} tabIndex={page === option ? 0 : -1} onClick={(event) => pick({ page: option, autoPage: false }, event.currentTarget.firstElementChild as HTMLElement)}>
             <span className="welcome-setup__swatch-preview" data-page={option} aria-hidden>
@@ -362,7 +285,7 @@ function PageStep({ choices, onChange }: StepProps) {
       </div>
       <div className="welcome-setup__switch welcome-setup__switch--automatic">
         <div><p>Match my device</p><small>Night after dark, Parchment by day.</small></div>
-        <SetupSwitch label="Match my device" on={choices.autoPage} onChange={(autoPage) => {
+        <Switch label="Match my device" on={choices.autoPage} onChange={(autoPage) => {
           const option = resolvePage({ ...choices, autoPage }, new Date());
           const swatch = document.querySelector<HTMLElement>(`.welcome-setup__swatch-preview[data-page="${option}"]`);
           pick({ autoPage, ...(autoPage ? {} : { page }) }, swatch);

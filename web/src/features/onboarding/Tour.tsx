@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { Bookmark, Chevron, Close, Compass, Heart, Mark, Person, Play } from '@ds/icons';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { Chevron, Close, Compass, Heart, Mark, Play } from '@ds/icons';
 import { Pattern, type PatternName, type Tone } from '@ds/Pattern';
+import { ContinueStripTitles, FeelingChipLabel } from '@components/index';
+import { MainTabs } from '@components/mainTabs';
 import './tour.css';
 
 type Card = 5 | 6 | 7;
@@ -55,32 +57,32 @@ const wordCount = verse.reduce((total, line) => total + line.words.length, 0);
 
 const timelines: Record<Card, Beat[]> = {
   5: [
-    { name: 'ready', duration: 500, row: 0 },
+    { name: 'ready', duration: 400, row: 0 },
     { name: 'listen-tap', duration: 320, row: 0 },
     ...Array.from({ length: wordCount }, (_, word) => ({ name: 'listen', duration: 330, row: 0, word })),
     { name: 'listen-end', duration: 300, row: 0, word: wordCount },
-    { name: 'read', duration: 2000, row: 1 },
+    { name: 'read', duration: 1650, row: 1 },
     { name: 'word-tap', duration: 320, row: 2 },
-    { name: 'word', duration: 2600, row: 2 },
-    { name: 'poem', duration: 3000, row: 2 },
-    { name: 'poet', duration: 3000, row: 2 },
+    { name: 'word', duration: 2100, row: 2 },
+    { name: 'poem', duration: 2450, row: 2 },
+    { name: 'poet', duration: 2450, row: 2 },
     { name: 'close', duration: 500, row: 2 },
   ],
   6: [
-    { name: 'tonight', duration: 3000, row: 0 },
+    { name: 'tonight', duration: 2450, row: 0 },
     { name: 'journey', duration: 650, row: 1, nodes: 0 },
     { name: 'journey', duration: 650, row: 1, nodes: 1 },
     { name: 'journey', duration: 650, row: 1, nodes: 2 },
-    { name: 'journey', duration: 1100, row: 1, nodes: 3 },
+    { name: 'journey', duration: 900, row: 1, nodes: 3 },
     { name: 'stack', duration: 450, row: 2 },
-    { name: 'fan', duration: 2600, row: 2 },
+    { name: 'fan', duration: 2100, row: 2 },
   ],
   7: [
-    { name: 'explore', duration: 3000, row: 0 },
+    { name: 'explore', duration: 2450, row: 0 },
     { name: 'diwan', duration: 600, row: 1 },
-    { name: 'heart', duration: 2400, row: 1 },
+    { name: 'heart', duration: 1900, row: 1 },
     { name: 'resume', duration: 700, row: 2 },
-    { name: 'strip', duration: 2600, row: 2 },
+    { name: 'strip', duration: 2100, row: 2 },
   ],
 };
 
@@ -97,10 +99,11 @@ function rowBeat(card: Card, row: number, reducedMotion: boolean) {
 }
 
 function TourCard({ card, onNext, onBack }: Omit<TourProps, 'onSkip'>) {
-  const [playback, setPlayback] = useState({ index: 0, manual: false });
+  const [playback, setPlayback] = useState({ index: 0 });
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(motionQuery).matches);
   const timeline = timelines[card];
   const beat = timeline[playback.index];
+  const arch = useRef<HTMLDivElement>(null);
   const pointer = useRef<{ id: number; x: number; y: number }>();
   const { title, arabic, rows } = cards[card];
 
@@ -108,9 +111,7 @@ function TourCard({ card, onNext, onBack }: Omit<TourProps, 'onSkip'>) {
     const media = window.matchMedia(motionQuery);
     const reset = () => {
       setReducedMotion(media.matches);
-      if (media.matches) setPlayback((current) => current.manual
-        ? { index: rowBeat(card, timeline[current.index].row, true), manual: true }
-        : { index: 0, manual: false });
+      if (media.matches) setPlayback((current) => ({ index: rowBeat(card, timeline[current.index].row, true) }));
     };
     media.addEventListener('change', reset);
     return () => media.removeEventListener('change', reset);
@@ -119,17 +120,45 @@ function TourCard({ card, onNext, onBack }: Omit<TourProps, 'onSkip'>) {
   useEffect(() => {
     if (reducedMotion) return;
     const next = (playback.index + 1) % timeline.length;
-    // A reader-selected scene runs its own motion, then holds until they choose another.
-    if (playback.manual && (timeline[next].row !== beat.row || timeline[next].name === 'close')) return;
-    const timer = window.setTimeout(() => setPlayback({ index: next, manual: playback.manual }), beat.duration);
+    const timer = window.setTimeout(() => setPlayback({ index: next }), beat.duration);
     return () => window.clearTimeout(timer);
   }, [beat, playback, reducedMotion, timeline]);
 
   const selectRow = (row: number) => {
     const reduced = window.matchMedia(motionQuery).matches;
     setReducedMotion(reduced);
-    setPlayback({ index: rowBeat(card, row, reduced), manual: true });
+    setPlayback({ index: rowBeat(card, row, reduced) });
   };
+
+  useLayoutEffect(() => {
+    const frame = arch.current!;
+    const stage = frame.querySelector<HTMLElement>('.welcome-tour__stage')!;
+    const tour = frame.parentElement!;
+    const surrounding = Array.from(tour.children).filter((child) => child !== frame);
+    const viewport = window.visualViewport;
+    const fit = () => {
+      const top = frame.getBoundingClientRect().top + window.scrollY;
+      const reserved = surrounding.reduce((height, child) => {
+        // The footer's auto margin is flexible space, so only count the footer itself.
+        const gap = child.classList.contains('welcome-tour__footer') ? 0 : parseFloat(getComputedStyle(child).marginTop);
+        return height + child.getBoundingClientRect().height + gap;
+      }, 0);
+      const bottom = parseFloat(getComputedStyle(tour.parentElement!).paddingBottom);
+      const available = (viewport?.height ?? innerHeight) - top - reserved - bottom;
+      frame.style.setProperty('--tour-height', `${Math.max(130, Math.min(318, Math.floor(available)))}px`);
+      frame.style.setProperty('--tour-scale', String(Math.min(1, frame.clientHeight / stage.offsetHeight)));
+    };
+    const observer = new ResizeObserver(fit);
+    surrounding.forEach((child) => observer.observe(child));
+    window.addEventListener('resize', fit);
+    viewport?.addEventListener('resize', fit);
+    fit();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', fit);
+      viewport?.removeEventListener('resize', fit);
+    };
+  }, []);
 
   const startSwipe = (event: PointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || event.button !== 0) return;
@@ -149,12 +178,14 @@ function TourCard({ card, onNext, onBack }: Omit<TourProps, 'onSkip'>) {
 
   return (
     <section className="welcome-tour" aria-label={`Tour ${card - 4} of 3`} data-tour-card={card}>
-      <div className="welcome-tour__arch" data-beat={beat.name} aria-hidden="true" onPointerDown={startSwipe}
+      <div className="welcome-tour__arch" ref={arch} data-beat={beat.name} aria-hidden="true" onPointerDown={startSwipe}
         onPointerUp={endSwipe} onPointerCancel={() => { pointer.current = undefined; }}
         onLostPointerCapture={() => { pointer.current = undefined; }}>
-        {card === 5 && <PoemScene beat={beat} />}
-        {card === 6 && <ChosenScenes beat={beat} />}
-        {card === 7 && <AroundScenes beat={beat} />}
+        <div className="welcome-tour__stage">
+          {card === 5 && <PoemScene beat={beat} />}
+          {card === 6 && <ChosenScenes beat={beat} />}
+          {card === 7 && <AroundScenes beat={beat} />}
+        </div>
       </div>
       <div className="welcome-tour__heading">
         <p lang="ar" dir="rtl">{arabic}</p>
@@ -307,15 +338,8 @@ const kept = [
   { poet: 'Abu Firas', title: 'أراك عصيّ الدمع' },
   { poet: 'Majnun Layla', title: 'أمرُّ على الديار' },
 ];
-const tabs = [
-  { title: 'Journey', icon: ({ size }: { size?: number }) => <Mark size={size} /> },
-  { title: 'Explore', icon: Compass },
-  { title: 'Library', icon: Bookmark },
-  { title: 'You', icon: Person },
-];
-
 function AroundScenes({ beat }: { beat: Beat }) {
-  const tab = [1, 2, 0][beat.row];
+  const tab = (['explore', 'library', 'journey'] as const)[beat.row];
   return (
     <>
       <Scene active={beat.row === 0}>
@@ -330,7 +354,7 @@ function AroundScenes({ beat }: { beat: Beat }) {
           </div>
           <div className="welcome-tour__feelings"><div>
             {[...feelings, ...feelings].map(([label, arabic], index) => (
-              <span key={index}>{label} <span lang="ar" dir="rtl">{arabic}</span></span>
+              <span key={index} className="chip"><FeelingChipLabel english={label} arabic={arabic} /></span>
             ))}
           </div></div>
         </div>
@@ -354,17 +378,14 @@ function AroundScenes({ beat }: { beat: Beat }) {
         <div className="welcome-tour__resume-strip" data-visible={beat.name === 'strip'}>
           <span className="welcome-tour__resume-mark"><Mark size={19} /></span>
           <div className="welcome-tour__resume-label">
-            <small>Continue · Line 3 of 9</small>
-            <span><b lang="ar" dir="rtl">أمرُّ على الديار</b><i>I pass by the dwellings</i></span>
+            <ContinueStripTitles cue="Continue · Line 3 of 9" arabic="أمرُّ على الديار" english="I pass by the dwellings" />
           </div>
           <span className="welcome-tour__resume-close"><Close size={12} /></span>
           <span className="welcome-tour__resume-chevron"><Chevron size={13} /></span>
         </div>
       </Scene>
-      <div className="welcome-tour__tabs">
-        {tabs.map(({ title, icon: Icon }, index) => (
-          <span key={title} data-active={tab === index}><Icon size={20} /><b>{title}</b></span>
-        ))}
+      <div className="welcome-tour__tabs" aria-hidden>
+        <MainTabs selected={tab} />
       </div>
     </>
   );

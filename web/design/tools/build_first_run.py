@@ -355,15 +355,12 @@ def build():
         notes["fl_" + n] = {"fill": "gray", "page": PAGE, "text": note, "w": 390, "x": x, "y": y + 884}
         if n + ".dc.html" not in c["order"]:
             c["order"].append(n + ".dc.html")
-    notes["fr_title5"] = {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "Understand sheet · options (#873)", "w": 240, "x": 0, "y": 4560}
-    notes["fr_brief5"] = {"fill": "blue", "page": PAGE, "w": 1330, "x": 0, "y": 4660,
-                          "text": "Today the reader has two sheets: a word sheet (U.0a) and Insights, with Meaning and Poet (U.0b). #873 merges them into one Understand sheet; O.5 advertises it. Three ways to do it, all on the same word (الديار) of the tour's poem. Recommended: U.3, the word card with two doors."}
     c["boards"]["OBPatterns.dc.html"] = {"h": 1624, "page": PAGE, "title": "First run · new patterns: P1–P7", "w": 2000, "x": 0, "y": 2860}
     for g, (t, _ns) in enumerate(ARCHIVE_GROUPS):
         notes[f"fr_arch{g}"] = {"kind": "title1", "maxW": 2400, "page": "archive", "text": "First run · " + t, "w": 240, "x": 0, "y": ARCHIVE_Y + g * 1300}
-    for k in ("fr_title3", "fr_title4", "fr_brief4"):
+    for k in ("fr_title3", "fr_title4", "fr_brief4", "fr_title5", "fr_brief5"):
         c["notes"].pop(k, None)
-    c["noteOrder"] = [k for k in c["noteOrder"] if k not in ("fr_title4", "fr_brief4")]
+    c["noteOrder"] = [k for k in c["noteOrder"] if k not in ("fr_title4", "fr_brief4", "fr_title5", "fr_brief5")]
     # the QA states strip
     proto = pages["OBPrototype"].replace('<script src="./support.js"></script>', "")
     proto = re.sub(r'<script type="text/x-dc".*?</script>', "", proto, flags=re.S)

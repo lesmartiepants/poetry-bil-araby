@@ -29,7 +29,11 @@ test.describe('Area 2 · Reading', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await openAa(page);
-    await page.getByRole('radio', { name: 'SOUNDS' }).click();
+    const lens = page.getByRole('radiogroup', { name: 'Show under the Arabic' });
+    await lens.getByRole('radio', { name: /^Arabic/ }).click();
+    await lens.getByRole('radio', { name: /\+ Sounds/ }).click();
+    await expect(lens.getByRole('radio', { name: /\+ Sounds/ })).toBeChecked();
+    await expect(lens.locator('[data-selection-ink]').filter({ hasText: '+ English' })).toHaveCSS('visibility', 'hidden');
     await expect(page.getByText("I pass by the dwellings, Layla's dwellings,")).toHaveCount(0);
   });
 

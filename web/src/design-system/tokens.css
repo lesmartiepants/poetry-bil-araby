@@ -43,6 +43,13 @@
   --motion-base: 220ms;
   --motion-slow: 380ms;
   --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-selection-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --motion-tab-near: 220ms;
+  --motion-tab-far: 270ms;
+  --motion-tab-icon-near: 150ms;
+  --motion-tab-icon-far: 185ms;
+  --motion-lens-near: 280ms;
+  --motion-lens-far: 340ms;
 }
 :root, [data-page='night'] {
   --c-bg: #0A0A0D;
@@ -73,6 +80,8 @@
   --c-toast-bg: #EFE6D2;
   --c-toast-text: #2A2420;
   --c-lattice: #3B4466;
+  --c-voice-male: #7FB8A4;
+  --c-voice-female: #C98A8A;
 }
 [data-page='parchment'] {
   --c-bg: #EFE6D2;
@@ -103,6 +112,8 @@
   --c-toast-bg: #2A2216;
   --c-toast-text: #EFE6D2;
   --c-lattice: #D9CBAA;
+  --c-voice-male: #2F6B5A;
+  --c-voice-female: #8A3A48;
 }
 [data-page='indigo'] {
   --c-bg: #141A33;
@@ -133,4 +144,6 @@
   --c-toast-bg: #EFE6D2;
   --c-toast-text: #2A2420;
   --c-lattice: #323C66;
+  --c-voice-male: #7FB8A4;
+  --c-voice-female: #C98A8A;
 }

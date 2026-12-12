@@ -65,13 +65,30 @@ export function YouHub({ developerSettings, onReplay }: { developerSettings?: Re
       <header className="hub-hdr"><BrandLogo /></header>
       <main className="pad stack" style={{ paddingTop: 6 }}>
         <LoadNote of={[pq, fq]} message="Your settings didn’t load." />
-        {guide && (
+        {(guide || onReplay) && (
           <>
             <p className="you-label">YOUR GUIDE</p>
             <GroupCard>
-              <RowLink href="/you/moves" title="What moves you" sub={moves ? cap(moves.toLowerCase()) : 'Nothing picked yet'} />
-              <RowLink href="/you/guide" title="How the guide chooses" sub={p ? `${leaning(p.classicalModern)}${p.difficulty === 'any' ? '' : ` · ${p.difficulty}`}` : ''} />
+              {onReplay && (
+                <button type="button" className="group-row you-welcome-row" onClick={() => setReplayOpen(true)}>
+                  <span className="group-row__main">
+                    <span className="group-row__title">Restart Onboarding</span>
+                    <span className="group-row__sub">First time setup and app tour</span>
+                  </span>
+                  <Chevron />
+                </button>
+              )}
+              {guide && (
+                <>
+                  <RowLink href="/you/moves" title="What moves you" sub={moves ? cap(moves.toLowerCase()) : 'Nothing picked yet'} />
+                  <RowLink href="/you/guide" title="How the guide chooses" sub={p ? `${leaning(p.classicalModern)}${p.difficulty !== 'any' ? ` · ${p.difficulty}` : ''}` : ''} />
+                </>
+              )}
             </GroupCard>
+          </>
+        )}
+        {guide && (
+          <>
             <p className="you-label">LISTENING</p>
             <GroupCard>
               <RowLink href="/you/reciter" title="Reciter" sub={p?.voice ?? ''} />
@@ -89,18 +106,6 @@ export function YouHub({ developerSettings, onReplay }: { developerSettings?: Re
           <RowLink href="/you/appearance" title="Appearance" sub={p ? `${cap(page)}${p.autoPage ? ' · Auto' : ''} · ${SIZES[p.textSize - 1]} text · Vowel marks ${p.vowelMarks ? 'on' : 'off'}` : ''} />
           {guide && <RowLink href="/you/translation" title="Translation and sounds" sub={p ? { english: 'English under the Arabic', sounds: 'Sounds under the Arabic', nothing: 'Arabic only' }[p.under] : ''} />}
         </GroupCard>
-        {onReplay && <>
-          <p className="you-label">THE WELCOME</p>
-          <GroupCard>
-            <button type="button" className="group-row you-welcome-row" onClick={() => setReplayOpen(true)}>
-              <span className="group-row__main">
-                <span className="group-row__title">See the welcome again</span>
-                <span className="group-row__sub">The first run, from the door to the first poem</span>
-              </span>
-              <Chevron />
-            </button>
-          </GroupCard>
-        </>}
         <p className="you-label">ACCOUNT</p>
         <AccountCard />
         {developerSettings && (
@@ -112,14 +117,14 @@ export function YouHub({ developerSettings, onReplay }: { developerSettings?: Re
         {!guide && <p className="t-note mt-12">Your voice is the last one you picked while listening. The guide’s settings arrive with the guide.</p>}
       </main>
       {replayOpen && onReplay && (
-        <Sheet label="See the welcome again" onClose={() => setReplayOpen(false)}>
+        <Sheet label="App tour and core settings" onClose={() => setReplayOpen(false)}>
           <div className="you-replay">
-            <h2>See the welcome again?</h2>
-            <p>The four choices start from your settings now. Change any or skip. Your diwan stays as it is. It ends on the first poem.</p>
+            <h2>App tour and core settings</h2>
+            <p>Learn how to read, listen, and discover poems. Review your name, reading style, reciter, and page theme along the way. Your current choices are already filled in.</p>
             <button type="button" className="btn btn--primary btn--block" onClick={() => {
               setReplayOpen(false);
               onReplay();
-            }}>See it again</button>
+            }}>Start setup and tour</button>
             <button type="button" className="link-btn" onClick={() => setReplayOpen(false)}>Not now</button>
           </div>
         </Sheet>

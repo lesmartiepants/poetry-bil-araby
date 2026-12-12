@@ -1,36 +1,25 @@
 import { Link, useLocation, useSearch } from 'wouter';
-import { Bookmark, Compass, Mark, Person } from '@ds/icons';
-import { activeTab, useTabPress, type TabKey } from '@components/navigation';
+import { activeTab, useTabPress } from '@components/navigation';
+import { MainTabs } from '@components/mainTabs';
 
-const TABS: { key: TabKey; href: string; label: string; icon: (on: boolean) => JSX.Element }[] = [
-  { key: 'journey', href: '/journey', label: 'Journey', icon: (on: boolean) => <Mark size={22} colour={on ? '#17140D' : 'currentColor'} weight={1.1} /> },
-  { key: 'explore', href: '/explore', label: 'Explore', icon: () => <Compass /> },
-  { key: 'library', href: '/library', label: 'Library', icon: () => <Bookmark /> },
-  { key: 'you', href: '/you', label: 'You', icon: () => <Person /> },
-];
-
-/** In the reader the bar follows the scroll (readerVisible); `raised` lifts it over the fan's scrim so it stays the way out. */
+/** In the reader the bar follows the scroll (readerVisible); raised lifts it over the fan's scrim. */
 export function TabBar({ readerVisible, raised }: { readerVisible?: boolean; raised?: boolean } = {}) {
   const inReader = readerVisible !== undefined;
   const classes = ['tabbar', inReader && 'tabbar--reader', readerVisible && 'tabbar--reader-visible', raised && 'tabbar--raised'];
   const inert = readerVisible === false ? { inert: '' } : {};
   const [loc] = useLocation();
-  // The tab a place lights: the reader belongs to the tab that opened it; Search from the Library is the Library's (11.1).
   const query = useSearch();
   const lit = activeTab(loc, query);
   const press = useTabPress();
   return (
     <nav aria-label="Main" aria-hidden={readerVisible === false || undefined} className={classes.filter(Boolean).join(' ')} {...inert} data-testid="tabbar">
-      {TABS.map((t) => {
-        const on = lit === t.key;
-        const current = on ? (inReader ? 'location' : 'page') : undefined;
-        return (
-          <Link key={t.key} href={t.href} className="tabbar__tab" aria-label={t.label} aria-current={current}
-            onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); press(t.key); }}>
-            {t.icon(on)}{on && t.label.toUpperCase()}
-          </Link>
-        );
-      })}
+      <MainTabs selected={lit} renderTab={(key, label, on, children) => (
+        <Link key={key} href={`/${key}`} className="main-tabs__item tabbar__tab" data-selection-item data-current={on}
+          aria-label={label} aria-current={on ? (inReader ? 'location' : 'page') : undefined}
+          onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); press(key); }}>
+          {children}
+        </Link>
+      )} />
     </nav>
   );
 }

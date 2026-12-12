@@ -134,7 +134,7 @@ export function Toast({ children, action, onAction, undo, alert, mark }: {
 }
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <button role="switch" aria-checked={on} aria-label={label} className="switch" onClick={() => onChange(!on)} />;
+  return <button type="button" role="switch" aria-checked={on} aria-label={label} className="switch" onClick={() => onChange(!on)} />;
 }
 
 /** Settings choices are separate boxes; `pill` is the two-way switch between views (Hub / Poems). */

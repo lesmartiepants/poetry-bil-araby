@@ -405,31 +405,39 @@ a {
 
 /* Switch */
 .switch {
-  width: 46px;
-  height: 28px;
-  border-radius: 14px;
-  background: var(--c-border-2);
   position: relative;
-  border: none;
-  flex: none;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 44px;
   padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
 }
-.switch::after {
+.switch::before, .switch::after {
   content: '';
   position: absolute;
+  top: 50%;
+  border-radius: var(--radius-pill);
+  transform: translateY(-50%);
+}
+.switch::before {
+  inset-inline: 0;
+  height: 28px;
+  background: var(--c-border-2);
+  transition: background-color var(--motion-base) var(--motion-selection-ease);
+}
+.switch::after {
   left: 3px;
-  top: 3px;
   width: 22px;
   height: 22px;
-  border-radius: 11px;
-  background: var(--c-muted-2);
-  transition: transform var(--motion-fast);
+  background: var(--c-text);
+  transition: transform var(--motion-base) var(--motion-selection-ease),
+    background-color var(--motion-base) var(--motion-selection-ease);
 }
-.switch[aria-checked='true'] {
-  background: var(--c-accent);
-}
+.switch[aria-checked='true']::before { background: var(--c-accent); }
 .switch[aria-checked='true']::after {
-  transform: translateX(18px);
+  transform: translate(18px, -50%);
   background: var(--c-on-accent);
 }
 
@@ -484,22 +492,8 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 8px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   z-index: 20;
-}
-.tabbar__tab {
-  text-decoration: none;
-  height: 48px;
-  width: 56px;
-  border-radius: 24px;
-  color: var(--c-muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 12px;
-  letter-spacing: 0.14em;
 }
 .tabbar--reader {
   opacity: 0;
@@ -523,20 +517,13 @@ a {
 .tabbar--raised {
   z-index: 43; /* over the fan's scrim: while the fan is open the bar is still the way out */
 }
-.tabbar--reader .tabbar__tab {
+.tabbar--reader .main-tabs {
   opacity: 0;
-  transition: opacity 145ms var(--motion-ease);
+  --selection-opacity-duration: 145ms;
 }
-.tabbar--reader-visible .tabbar__tab {
+.tabbar--reader-visible .main-tabs {
   opacity: 1;
-  transition-delay: 160ms;
-}
-.tabbar__tab[aria-current] {
-  width: auto;
-  padding: 0 16px;
-  background: var(--c-accent);
-  color: var(--c-on-accent);
-  font-weight: 600;
+  --selection-opacity-delay: 160ms;
 }
 
 /* Contextual walkthrough hint */

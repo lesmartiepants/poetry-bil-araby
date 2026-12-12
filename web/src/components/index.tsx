@@ -244,6 +244,22 @@ function useResume(owner: TabKey) {
   };
 }
 
+export function ContinueStripTitles({ cue, arabic, english }: { cue: string; arabic: string; english: string }) {
+  return (
+    <>
+      <span className="continue-strip__eyebrow">{cue}</span>
+      <span className="continue-strip__titles">
+        <span lang="ar" dir="rtl" className="continue-strip__ar">{arabic}</span>
+        <span className="continue-strip__en">{english}</span>
+      </span>
+    </>
+  );
+}
+
+export function FeelingChipLabel({ english, arabic }: { english: string; arabic: string }) {
+  return <>{english}<span lang="ar" className="ar">{arabic}</span></>;
+}
+
 /** The resume strip docked above the tab bar (9.11, 4.8, 8.16). `owner` is the tab whose screen it sits on. */
 export function ContinueStrip({ owner }: { owner: TabKey }) {
   const found = useContinuePlace(owner);
@@ -260,11 +276,7 @@ export function ContinueStrip({ owner }: { owner: TabKey }) {
         <section className="continue-strip" aria-label="Continue reading">
           <span className="continue-strip__disc panel" aria-hidden><Pattern {...art} scale={0.35} /></span>
           <button type="button" className="continue-strip__main" aria-label={`Continue reading ${poem.titleEn}, ${at}`} onClick={() => resume(place, false)}>
-            <span className="continue-strip__eyebrow">CONTINUE · LINE {place.line} OF {place.of}</span>
-            <span className="continue-strip__titles">
-              <span lang="ar" dir="rtl" className="continue-strip__ar">{poem.titleAr}</span>
-              <span className="continue-strip__en">{poem.titleEn}</span>
-            </span>
+            <ContinueStripTitles cue={`CONTINUE · LINE ${place.line} OF ${place.of}`} arabic={poem.titleAr} english={poem.titleEn} />
           </button>
           <button type="button" className="continue-strip__x" aria-label="Dismiss" onClick={() => forgetPlace(slotTab(owner))}><Close size={16} /></button>
           {/* The gold disc continues too; it is a second hand-sized target for the same action, so it stays out of the tab order. */}

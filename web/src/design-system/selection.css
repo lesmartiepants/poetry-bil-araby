@@ -1,0 +1,68 @@
+@property --selection-x { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --selection-width { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+.selection {
+  isolation: isolate;
+  --selection-inset: 4px;
+  --selection-radius: var(--radius-pill);
+}
+.selection[data-selection-ready] {
+  transition: --selection-x var(--selection-duration) var(--motion-selection-ease);
+}
+.selection--fit[data-selection-ready] {
+  transition: --selection-x var(--selection-duration) var(--motion-selection-ease),
+    --selection-width var(--selection-duration) var(--motion-selection-ease),
+    opacity var(--selection-opacity-duration, 0s) var(--motion-ease) var(--selection-opacity-delay, 0s);
+}
+.selection__thumb {
+  position: absolute;
+  top: var(--selection-inset);
+  bottom: var(--selection-inset);
+  left: 0;
+  width: var(--selection-width);
+  border-radius: var(--selection-radius);
+  background: var(--c-accent);
+  transform: translateX(var(--selection-x));
+  pointer-events: none;
+}
+.selection__ink {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  color: var(--c-on-accent);
+  pointer-events: none;
+  clip-path: inset(var(--selection-inset) calc(100% - var(--selection-x) - var(--selection-width))
+    var(--selection-inset) var(--selection-x) round var(--selection-radius));
+}
+.selection:not([data-selection-ready]) :is(.selection__thumb, .selection__ink),
+.selection[data-no-selection] :is(.selection__thumb, .selection__ink),
+.selection__ink [data-selection-ink]:not([data-selected], [data-departing]) {
+  visibility: hidden;
+}
+.selection--equal {
+  position: relative;
+  display: flex;
+  padding: 4px;
+  min-height: 56px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+}
+.selection--equal :is(button, [data-selection-ink]) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.selection--equal button { position: relative; color: var(--c-text-3); }
+.selection--equal [lang='ar'] { font: 13px/1.3 var(--font-kufi); }
+.selection--equal .selection__ink { display: flex; padding: 4px; }

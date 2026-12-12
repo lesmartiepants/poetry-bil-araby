@@ -7,16 +7,12 @@ import { BrandLogo } from '@components/index';
 import { useResolvedPage } from '@components/pagePreference';
 import { Mark } from '@ds/icons';
 import { Skeleton } from '@ds/primitives';
-import type { WelcomeChoices } from './model';
+import { welcomeReciterNames, type WelcomeChoices } from './model';
 import { useArabicName } from './arabicName';
 import './finish.css';
 
 const firstJourney = 'twelve-poems-centuries-of-arabic-verse';
 const reading = { nothing: 'Arabic only', english: 'With English', sounds: 'With sounds' };
-const reciters: Record<string, readonly [string, string]> = {
-  Orus: ['Azzam', 'عزّام'],
-  Sulafat: ['Widad', 'وداد'],
-};
 const pages = {
   night: ['Night', 'ليل'],
   parchment: ['Parchment', 'رَقّ'],
@@ -33,7 +29,10 @@ export function Threshold({ choices, onEdit, onContinue, pending, error, onConti
 }) {
   const name = choices.displayName.trim();
   const nameAr = useArabicName(name);
-  const [voice, voiceAr] = reciters[choices.voice] ?? [choices.voice, ''];
+  const { voice: voiceId } = choices;
+  const { en: voice, ar: voiceAr } = voiceId === 'Orus' || voiceId === 'Sulafat'
+    ? welcomeReciterNames[voiceId]
+    : { en: voiceId, ar: '' };
   const [page, pageAr] = pages[useResolvedPage(choices)];
   const tiles = [
     { step: 1, label: 'Name', value: name || 'Not set', ar: nameAr },
@@ -44,7 +43,7 @@ export function Threshold({ choices, onEdit, onContinue, pending, error, onConti
 
   return (
     <section className="welcome-finish welcome-threshold" aria-labelledby="welcome-threshold-title">
-      <div className="welcome-threshold__mark"><Mark size={128} weight={0.7} /></div>
+      <div className="welcome-threshold__mark welcome-settling-mark"><Mark size={128} weight={0.7} /></div>
       <div className="welcome-threshold__greeting">
         <p lang="ar" dir="rtl">{nameAr ? <>أهلاً يا <bdi>{nameAr}</bdi></> : 'أهلاً بك'}</p>
         <h1 id="welcome-threshold-title">{name ? <>Welcome, <bdi>{name}</bdi>.</> : 'Welcome.'}</h1>

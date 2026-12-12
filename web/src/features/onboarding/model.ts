@@ -85,3 +85,8 @@ export function completeWelcome() {
   writeJSON('welcomed', true);
   writeDraft(null);
 }
+
+export const welcomeReciterNames = {
+  Orus: { en: 'Zayd', ar: 'زيد' },
+  Sulafat: { en: 'Widad', ar: 'وداد' },
+} as const;

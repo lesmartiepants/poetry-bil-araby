@@ -55,3 +55,19 @@ The [design inventory](FIRST-RUN-INVENTORY.md) links the reference stills and mo
 - Reproduced the stretched ḍamma above the shadda in حُبُّ while closing the reading layers in headed WebKit. Kept each Arabic line on its own composited surface while its layout slot moves with the lens.
 - The vowel-marks switch now swaps a single text run, so the letter strokes stay fully visible. The lens, layer fold, and switch thumb still animate.
 - Regular-speed playback comparing both fixes is in `web/qa/out/first-run/reading-comparison/reading-before-after.mp4`. The five focused headed Chromium setup tests passed.
+
+## Shared reading controls
+
+- The A2 tab bar settles the icon before the resizing pill and reveals the label in place. The Aa and First Run lens shares the indicator and keeps all three bilingual labels stationary. In both controls, only the outgoing and incoming selections change foreground contrast.
+- Reader and First Run share the folding verse preview. Reader, You, Developer mode and First Run use the same switch. The tour uses the app's tab visuals, feeling chip labels and Continue strip titles. The Continue medallion artwork is tracked in #877.
+- The Parchment reciter palette follows the original First Run reference. The welcome lattice and easing use the existing theme and motion tokens.
+- Headed WebKit checks cover the tab animation, rapid retargeting, keyboard selection, verse expansion, switch dimensions, all three page palettes and reduced motion at 360 px.
+
+## First Run preview feedback
+
+- The welcome uses the finished mark settle from M.2 Threshold, followed by the wordmark, both lines of poetry, the attribution, and the remaining copy and actions. Come in is available after 1.32 s, and its Arabic label uses normal letter spacing.
+- Zayd · زيد replaces Azzam in First Run and the threshold. The selected voice ID and stored Orus clip carry forward.
+- Page changes expand a feathered radial mask from the center of the chosen swatch. Each tour finishes the selected scene and continues on its own. The arch measures the remaining height so the primary action fits on a 320 × 568 phone.
+- All 13 First Run journeys passed in headed Chromium. Separate headed WebKit and Chromium checks covered ink interpolation, the new reciter label and all three tour actions at 320 × 568.
+- Compact viewports use smaller welcome branding and reciter artwork, shorter reciter copy, square page swatches, and a tighter threshold with a smaller mark. Headed WebKit and Chromium checks confirmed that the primary actions fit at 320 × 568 and 375 × 667 and that the regular dimensions are preserved at 390 × 844.
+- The welcome underlines Sign in. On compact screens, the reading slider shows English labels, the verse preview keeps all three modes in view, and the threshold keeps its first-poem button at the bottom.

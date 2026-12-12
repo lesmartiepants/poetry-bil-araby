@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>First run · the mark in motion</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Josefin+Sans:wght@200;300;400;600&display=swap">
+<style>
+:root{--e:cubic-bezier(.2,.7,.2,1)}
+html,body{margin:0;background:#0A0A0D}
+.bd{--bg:#0A0A0D;--surf:#111015;--surf2:#141318;--hair:#1F1D22;--bord:#2A2722;--text:#F2EEE6;--text3:#C9C2B4;--muted:#A8A296;--faint:#6F6A60;--acc:#D4B36A;--acchi:#E8CC8A;--accline:#8A7442;--accbg:#17150F;--onacc:#17140D;--lat:#3B4466;--heart:#C4566B; display:flex;gap:40px;padding:32px;color:var(--text);font-family:'Josefin Sans',sans-serif;width:max-content}
+svg .base{fill:none;stroke:var(--bord)}
+svg .lit{fill:none;stroke:var(--acc);stroke-dasharray:1;stroke-dashoffset:1}
+/* ---------- O.0 arrival ---------- */
+.lattice{position:absolute;left:0;top:0;width:390px;height:420px;opacity:0}
+.s0.on .lattice{animation:fade 1.6s ease-out both}
+@keyframes fade{from{opacity:0}to{opacity:.32}}
+.am{position:absolute;left:139px;top:118px;width:112px;height:112px;transition:transform .42s var(--e)}
+.am svg{width:112px;height:112px;overflow:visible}
+.am .base{display:none}
+.s0.on .am .lit{animation:draw .8s var(--e) both}
+.s0.on .am .r1 .lit{animation-delay:.1s}.s0.on .am .r2 .lit{animation-delay:.32s}.s0.on .am .r3 .lit{animation-delay:.54s}.s0.on .am .r4 .lit{animation-delay:.76s}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+svg .dot{fill:var(--acc);transform-box:fill-box;transform-origin:center}
+svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;transform-origin:center;opacity:0}
+.s0.on .am .dot{animation:pop .45s var(--e) 1.4s both}
+.s0.on .am .halo{animation:halo 1.3s ease-out 1.5s both}
+@keyframes pop{0%{transform:scale(0)}65%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes halo{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(9)}}
+.wm{position:absolute;left:0;right:0;top:252px;text-align:center}
+.wm-ar{display:inline-block;padding:4px 8px;font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:44px;line-height:1.15;color:var(--acc);clip-path:inset(0 0 0 100%)}
+.s0.on .wm-ar{animation:write .9s var(--e) 1.55s both}
+@keyframes write{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.wm-en{display:block;margin-top:2px;font-weight:200;font-size:26px;color:var(--acc);letter-spacing:.02em;opacity:0}
+.s0.on .wm-en{animation:up .6s var(--e) 2.25s both}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.s8 .bm{margin:56px auto 0;width:128px;height:128px}
+.s8 .bm svg{width:128px;height:128px;overflow:visible}
+.s8 .bm .base{display:none}
+.s8 .bm .lit{stroke-dashoffset:0}
+.s8 .bm .dot{transform:scale(0)}
+.s8.on .bm .dot{animation:pop .5s var(--e) .55s both}
+.s8.on .bm .halo{animation:halo 1.4s ease-out .65s both}
+.s8.on .bm svg{animation:settle 1s var(--e) both}
+@keyframes settle{from{transform:rotate(-22.5deg) scale(.9);opacity:.4}to{transform:none;opacity:1}}
+.pm{width:30px;height:30px;position:absolute;left:50%;top:7px;margin-left:-15px}
+.pm svg{width:30px;height:30px;overflow:visible}
+.pm .lit{transition:stroke-dashoffset .7s var(--e)}
+.pm .r.on .lit{stroke-dashoffset:0}
+.pm .dot{fill:var(--bord);transition:fill .3s}
+.pm .halo{fill:none}
+.pm svg{width:120px;height:120px}
+.card{width:430px}
+.k{margin:0;font-size:11px;letter-spacing:.2em;color:var(--acc)}
+h2{margin:6px 0 8px;font-weight:400;font-size:20px}
+.use{margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--muted);min-height:58px}
+.stage{position:relative;width:390px;height:400px;margin:0 20px;overflow:hidden;border:1px solid var(--hair);border-radius:28px;background:var(--bg)}
+.stage.s0 .am{top:86px}.stage.s0 .wm{top:220px}
+table{width:100%;margin-top:18px;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-weight:400;font-size:10px;letter-spacing:.14em;color:var(--faint);padding:0 6px 6px 0;text-transform:uppercase}
+td{padding:7px 6px 7px 0;border-top:1px solid var(--hair);color:var(--text3);vertical-align:top}
+td:first-child{color:var(--text)}
+.rm{margin:14px 0 0;font-size:12px;color:var(--muted)}.rm b{font-weight:600;color:var(--text3)}
+</style></head><body><div class="bd"><section class="card"><p class="k">M.1</p><h2>Arrival · the mark draws, then the wordmark writes</h2><p class="use">From O.0. First contact: a first open, a splash, a return after a long time away. Once per visit, never on every screen.</p><div class="stage s0" data-loop="6000"><svg class="lattice" aria-hidden="true" viewBox="0 0 390 420"><defs><pattern id="lp" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="none" stroke="var(--lat)" stroke-width="1"><rect x="16" y="16" width="32" height="32"/><rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"/></g></pattern><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="lm"><rect width="390" height="420" fill="url(#lf)"/></mask></defs><rect width="390" height="420" fill="url(#lp)" mask="url(#lm)"/></svg><div class="am" data-mark="big"></div><div class="wm"><span class="wm-ar" lang="ar">شعر بالعربي</span><span class="wm-en">poetry in Arabic</span></div></div><table><tr><th>Part</th><th>Motion</th><th>Delay</th><th>Duration</th><th>Easing</th></tr><tr><td>Lattice</td><td>fade to 32%</td><td>0</td><td>1.6s</td><td>ease-out</td></tr><tr><td>Rings 1–4</td><td>draw</td><td>0.10 / 0.32 / 0.54 / 0.76s</td><td>0.8s each</td><td>brand ease</td></tr><tr><td>Dot</td><td>pop</td><td>1.4s</td><td>0.45s</td><td>brand ease</td></tr><tr><td>Halo</td><td>ripple</td><td>1.5s</td><td>1.3s</td><td>ease-out</td></tr><tr><td>شعر بالعربي</td><td>write, right to left</td><td>1.55s</td><td>0.9s</td><td>brand ease</td></tr><tr><td>poetry in Arabic</td><td>rise</td><td>2.25s</td><td>0.6s</td><td>brand ease</td></tr></table><p class="rm"><b>Reduced motion</b> · still end frame: the finished mark and wordmark, lattice at 32%.</p></section><section class="card"><p class="k">M.2</p><h2>Threshold · the finished mark settles</h2><p class="use">From O.8. Arrival at an end state: done, ready, welcome. The mark is already whole; it turns into place and the dot lands.</p><div class="stage s8" data-loop="3600" style="padding-top:90px;box-sizing:border-box"><div class="bm" data-mark="done"></div></div><table><tr><th>Part</th><th>Motion</th><th>Delay</th><th>Duration</th><th>Easing</th></tr><tr><td>Mark</td><td>settle from −22.5°, 90%, 40% opacity</td><td>0</td><td>1.0s</td><td>brand ease</td></tr><tr><td>Dot</td><td>pop</td><td>0.55s</td><td>0.5s</td><td>brand ease</td></tr><tr><td>Halo</td><td>ripple</td><td>0.65s</td><td>1.4s</td><td>ease-out</td></tr></table><p class="rm"><b>Reduced motion</b> · still end frame: the whole mark, dot in place.</p></section><section class="card"><p class="k">M.3</p><h2>Progress · one ring per step, the dot at the end</h2><p class="use">From the first run's top bar (P1). Progress through a short, fixed sequence: each finished step lights a ring; the last step lands the dot.</p><div class="stage" style="display:flex;align-items:center;justify-content:center"><div class="pm" id="pm" style="position:static;margin:0;width:120px;height:120px"></div></div><table><tr><th>Part</th><th>Motion</th><th>Delay</th><th>Duration</th><th>Easing</th></tr><tr><td>Ring n</td><td>draws when step n is done</td><td>on step change</td><td>0.7s</td><td>brand ease</td></tr><tr><td>Dot</td><td>fills gold</td><td>at the last step</td><td>0.3s</td><td>ease</td></tr></table><p class="rm"><b>Reduced motion</b> · still end frame: the rings lit so far; nothing moves.</p></section></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const P=[["M21.82,21.82L98.18,21.82L98.18,98.18L21.82,98.18Z","M60,6L114,60L60,114L6,60Z",1.4],["M43.93,21.2L98.8,43.93L76.07,98.8L21.2,76.07Z","M76.07,21.2L98.8,76.07L43.93,98.8L21.2,43.93Z",1.8],["M38.79,38.79L81.21,38.79L81.21,81.21L38.79,81.21Z","M60,30L90,60L60,90L30,60Z",2.2],["M53.11,43.37L76.63,53.11L66.89,76.63L43.37,66.89Z","M66.89,43.37L76.63,66.89L53.11,76.63L43.37,53.11Z",2.6]];
+function mark(k){let s='<svg viewBox="0 0 120 120" aria-hidden="true">';P.forEach((p,i)=>{s+=`<g class="r r${i+1}">`;[p[0],p[1]].forEach(d=>{s+=`<path class="base" d="${d}" stroke-width="${p[2]*k}"/><path class="lit" pathLength="1" d="${d}" stroke-width="${p[2]*k}"/>`});s+='</g>'});return s+`<circle class="halo" cx="60" cy="60" r="5"/><circle class="dot" cx="60" cy="60" r="${k>1?7:5}"/></svg>`}
+
+$$('[data-mark]').forEach(e=>e.innerHTML=mark(1));$('#pm').innerHTML=mark(1);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* M.1, M.2: replay the CSS on a loop */
+$$('[data-loop]').forEach(s=>{const run=()=>{s.classList.remove('on');void s.offsetWidth;s.classList.add('on')};run();if(!still)setInterval(run,+s.dataset.loop)});
+/* M.3: light one ring per step, then the dot, then start over */
+const rings=$$('#pm .r'),dot=$('#pm .dot');
+function prog(){rings.forEach(r=>r.classList.remove('on'));dot.style.fill='';
+ rings.forEach((r,i)=>setTimeout(()=>r.classList.add('on'),700+i*900));setTimeout(()=>dot.style.fill='var(--acc)',700+4*900+300)}
+if(still){rings.forEach(r=>r.classList.add('on'));dot.style.fill='var(--acc)'}else{prog();setInterval(prog,6500)}
+</script></body></html>

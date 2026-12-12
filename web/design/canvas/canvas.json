@@ -2240,6 +2240,14 @@
       "x": 6110,
       "y": 0
     },
+    "OBMarkMotion.dc.html": {
+      "h": 900,
+      "page": "first-run",
+      "title": "First run · the mark in motion: M.1–M.3",
+      "w": 1450,
+      "x": 2100,
+      "y": 2860
+    },
     "OBStates.dc.html": {
       "h": 900,
       "page": "first-run",
@@ -4564,6 +4572,7 @@
     "OBEndBClick.dc.html",
     "OBYouReplay.dc.html",
     "OBYouReplayConfirm.dc.html",
+    "OBMarkMotion.dc.html",
     "OBStates.dc.html"
   ],
   "pages": [

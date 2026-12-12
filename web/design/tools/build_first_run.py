@@ -8,7 +8,7 @@ and the patterns board on the "First run · proposal" canvas page.
 Usage: python3 web/design/tools/build_first_run.py && python3 web/design/tools/build_viewer.py
 """
 import html as html_mod, json, os, re
-from first_run_extras import extras
+from first_run_extras import extras, mark_motion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CANVAS = os.path.join(os.path.dirname(HERE), "canvas")
@@ -331,7 +331,7 @@ def build():
         i = next(i for i, p in enumerate(c["pages"]) if p["id"] == "bottom")
         c["pages"].insert(i + 1, {"id": PAGE, "name": "First run · proposal"})
     EXTRA = extras()
-    live = {f["name"] for f in FRAMES} | {e[0] for e in EXTRA}
+    live = {f["name"] for f in FRAMES} | {e[0] for e in EXTRA} | {"OBMarkMotion"}
     for k in [k for k, b in c["boards"].items() if b.get("page") == PAGE and k.startswith("OB")
               and k != "OBPatterns.dc.html" and k[:-8] not in live]:
         del c["boards"][k]
@@ -355,6 +355,11 @@ def build():
         notes["fl_" + n] = {"fill": "gray", "page": PAGE, "text": note, "w": 390, "x": x, "y": y + 884}
         if n + ".dc.html" not in c["order"]:
             c["order"].append(n + ".dc.html")
+    # the mark in motion, a reference to choose from for new screens, beside the patterns
+    open(os.path.join(CANVAS, "OBMarkMotion.dc.html"), "w", encoding="utf-8").write(mark_motion(src))
+    c["boards"]["OBMarkMotion.dc.html"] = {"h": 900, "page": PAGE, "title": "First run · the mark in motion: M.1–M.3", "w": 1450, "x": 2100, "y": 2860}
+    if "OBMarkMotion.dc.html" not in c["order"]:
+        c["order"].append("OBMarkMotion.dc.html")
     c["boards"]["OBPatterns.dc.html"] = {"h": 1624, "page": PAGE, "title": "First run · new patterns: P1–P7", "w": 2000, "x": 0, "y": 2860}
     for g, (t, _ns) in enumerate(ARCHIVE_GROUPS):
         notes[f"fr_arch{g}"] = {"kind": "title1", "maxW": 2400, "page": "archive", "text": "First run · " + t, "w": 240, "x": 0, "y": ARCHIVE_Y + g * 1300}

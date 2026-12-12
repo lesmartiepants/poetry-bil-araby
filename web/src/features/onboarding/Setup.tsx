@@ -5,7 +5,7 @@ import { stripMarks } from '@core/logic/arabic';
 import { Mark } from '@ds/icons';
 import { stopPreview } from '@components/voicePreview';
 import { resolvePage, type WelcomeChoices } from './model';
-import { arabicName } from './arabicName';
+import { useArabicName } from './arabicName';
 import './setup.css';
 
 type SetupProps = {
@@ -33,7 +33,7 @@ function SetupSwitch({ on, onChange, label }: { on: boolean; onChange: (value: b
 
 function NameStep({ choices, onChange }: StepProps) {
   const name = choices.displayName.trim();
-  const ar = arabicName(name);
+  const ar = useArabicName(name);
   return (
     <>
       <Heading ar="اسمك" note="Just a first name, if you like.">What should the guide call you?</Heading>

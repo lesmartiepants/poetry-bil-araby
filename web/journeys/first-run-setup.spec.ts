@@ -16,7 +16,8 @@ test('O.1, O.2 and O.4 keep setup choices and preview them before saving', async
   const greeting = page.locator('.welcome-setup__greeting');
   await expect(greeting.getByText('Good evening.')).toBeVisible();
   await name.fill('Talyn');
-  await expect(greeting.getByText('تالين')).toBeVisible();
+  await expect(greeting.locator('[lang="ar"]')).toHaveText('مساء الخير');
+  await expect(greeting.getByText('Good evening, Talyn.')).toBeVisible();
   await name.fill('نُور');
   await expect(greeting.locator('[lang="ar"] bdi')).toHaveText('نُور');
   await name.fill('Layla');
@@ -114,7 +115,7 @@ test('reading layers expand and recenter the verse inside a fixed preview', asyn
   await openSetup(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const name = page.getByRole('textbox');
-  for (const [latin, arabic] of [['Siraj', 'سراج'], ['Sean', 'شون'], ['Pine', 'باين'], ['Mace', 'ميس'], ['Blake-Rose', 'بليك-روز']]) {
+  for (const [latin, arabic] of [['Siraj', 'سراج'], ['Sean', 'شون'], ['Pine', 'باين'], ['Mace', 'ميس'], ['Santiago-Sean', 'سانتياغو-شون']]) {
     await name.fill(latin);
     await expect(page.locator('.welcome-setup__greeting [lang="ar"] bdi')).toHaveText(arabic);
     await expect(page.locator('.welcome-setup__greeting-en bdi')).toHaveText(latin);
@@ -166,4 +167,30 @@ test('desktop step heading keeps accessible focus without a selection ring', asy
   await expect(heading).toHaveCSS('outline-style', 'none');
   await page.getByRole('textbox').focus();
   await expect(page.getByRole('textbox')).toBeFocused();
+});
+
+
+test('name greeting loads the two sources locally and keeps unknown names generic', async ({ page }) => {
+  const dictionaries: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/names/')) dictionaries.push(new URL(request.url()).pathname);
+  });
+  await openSetup(page);
+  const input = page.getByRole('textbox');
+  const arabic = page.locator('.welcome-setup__greeting-ar');
+  const english = page.locator('.welcome-setup__greeting-en');
+  await input.fill('Santiago');
+  await expect(arabic).toHaveText('مساء الخير يا سانتياغو');
+  expect(dictionaries).toEqual(['/new/names/arabic-pairs.v1.json']);
+  await input.fill('Sean');
+  await expect(arabic).toHaveText('مساء الخير يا شون');
+  expect(dictionaries).toEqual(['/new/names/arabic-pairs.v1.json', '/new/names/cmu-pronunciations.v1.json']);
+  await input.fill('Talyn');
+  await expect(arabic).toHaveText('مساء الخير');
+  await expect(english).toHaveText('Good evening, Talyn.');
+  await input.press('Enter');
+  for (let step = 2; step <= 4; step++) await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip the tour' }).click();
+  await expect(page.locator('.welcome-threshold__greeting [lang="ar"]')).toHaveText('أهلاً بك');
+  await expect(page.getByRole('heading', { name: 'Welcome, Talyn.' })).toBeVisible();
 });

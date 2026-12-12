@@ -43,3 +43,9 @@ The [design inventory](FIRST-RUN-INVENTORY.md) links the reference stills and mo
 - Corrected the reading preview to match O.2. Arabic-only is compact and centered. Each translation or sounds layer expands the verse group around the center of the same panel. Both folds and the lens slide keep their storyboard timings.
 - Kept programmatic focus on the new setup heading for accessibility and suppressed the visual outline on that heading. Interactive controls retain their focus indicators.
 - Four headed Chromium setup tests passed, including the expanding verse geometry and desktop heading focus.
+
+## Local name lookups
+
+- The greeting and threshold use established overrides, then the bundled arabnamer name pairs, then CMUdict pronunciations rendered into Arabic. A name missing from both keeps the generic Arabic greeting and remains in the English greeting. Names are never sent in lookup requests.
+- Come in prefetches the small name-pairs asset. CMUdict loads only for unresolved Latin input after a short typing pause. Both assets are cached for the session. Upstream revisions and license notices are in `web/public/names/SOURCES.txt`.
+- TODO for implementation: evaluate the full offline arabnamer model for names absent from both sources. Benchmark spelling quality and mobile cold start before choosing a runtime. See the inline TODO in `arabicName.ts`.

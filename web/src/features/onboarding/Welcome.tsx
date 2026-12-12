@@ -6,6 +6,7 @@ import { useResolvedPage } from '@components/pagePreference';
 import { useOverlay } from '@components/overlays';
 import { Back } from '@ds/icons';
 import { Arrival, WelcomeMark } from './Arrival';
+import { prefetchArabicNames } from './arabicName';
 import { Threshold } from './Finish';
 import { Setup } from './Setup';
 import { Tour } from './Tour';
@@ -103,7 +104,7 @@ export function Welcome({ prefs, signedIn, accountKey }: { prefs: Prefs; signedI
         <Arrival
           signedIn={signedIn}
           settle={overlay?.type === 'signin'}
-          onComeIn={() => stepTo(1)}
+          onComeIn={() => { prefetchArabicNames(); stepTo(1); }}
           onSignIn={() => open({ type: 'signin', welcome: true })}
         />
       ) : (

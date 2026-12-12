@@ -8,7 +8,7 @@ import { useResolvedPage } from '@components/pagePreference';
 import { Mark } from '@ds/icons';
 import { Skeleton } from '@ds/primitives';
 import type { WelcomeChoices } from './model';
-import { arabicName } from './arabicName';
+import { useArabicName } from './arabicName';
 import './finish.css';
 
 const firstJourney = 'twelve-poems-centuries-of-arabic-verse';
@@ -32,7 +32,7 @@ export function Threshold({ choices, onEdit, onContinue, pending, error, onConti
   onContinueWithoutSaving: () => void;
 }) {
   const name = choices.displayName.trim();
-  const nameAr = name ? arabicName(name) : '';
+  const nameAr = useArabicName(name);
   const [voice, voiceAr] = reciters[choices.voice] ?? [choices.voice, ''];
   const [page, pageAr] = pages[useResolvedPage(choices)];
   const tiles = [

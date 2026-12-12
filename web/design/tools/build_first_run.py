@@ -300,6 +300,57 @@ def page(src, f):
     return html
 
 
+def place_validated_boards(canvas, notes, storyboards):
+    """Place the boards validated on preview f803811. Keep the OAuth sheet in proposal."""
+    boards = canvas["boards"]
+    screen_names = ("OBArrival", "OBName", "OBReading", "OBReciter", "OBPage", "OBTourPoem",
+                    "OBTourChosen", "OBTourAround", "OBThreshold", "OBEndB")
+    left, top = 0, 34600
+    for index, name in enumerate(screen_names):
+        x = left + index * 470
+        boards[name + ".dc.html"].update(page="bottom", x=x, y=top)
+        notes["fl_" + name].update(page="bottom", x=x, y=top + 884)
+
+    x, y = 0, top + 1320
+    for name, layout in storyboards.items():
+        if name in ("OBStoryboardSignIn.dc.html", "OBStoryboardReplay.dc.html"):
+            continue
+        if x and x + layout["w"] > 6500:
+            x, y = 0, y + layout["h"] + 150
+        layout.update(page="bottom", x=x, y=y)
+        x += layout["w"] + 60
+
+    storyboards["OBStoryboardSignIn.dc.html"].update(x=0, y=4900)
+    storyboards["OBStoryboardReplay.dc.html"].update(page="bottom", x=3290, y=31024)
+    for index, name in enumerate(("OBYouReplay", "OBYouReplayConfirm")):
+        x = 2350 + index * 470
+        boards[name + ".dc.html"].update(page="bottom", x=x, y=31024)
+        notes["fl_" + name].update(page="bottom", x=x, y=31908)
+
+    notes["fr_storyboard_app"] = {
+        "kind": "title1", "maxW": 4400, "page": "bottom", "x": 0, "y": top - 150,
+        "text": "9 · First Run · implemented and preview-validated",
+    }
+    notes["fr_welcome_replacement"] = {
+        "fill": "gray", "w": 1100, "page": "bottom", "x": 0, "y": 25552,
+        "text": "The implemented welcome is in the First Run section. Use Storyboard in this tab to jump there.",
+    }
+    notes["fr_storyboard"]["text"] = "Returning-reader sign-in · live callback validation pending"
+    notes["fr_brief"]["text"] = (
+        "The validated First Run screens and storyboard are in App flow. "
+        "The returning-reader sign-in sheet remains here pending a successful live account return. "
+        "O.10 is the interactive prototype, with QA states and shared motion references below."
+    )
+    notes["fr_retired_welcome"] = {
+        "kind": "title1", "maxW": 3200, "page": "archive", "x": 0, "y": 27600,
+        "text": "Previous First Run · 9.1–9.3",
+    }
+    for index, name in enumerate(("NWelcome", "NWelcomeRead", "NWelcomeFirst")):
+        x = index * 470
+        boards[name + ".dc.html"].update(page="archive", x=x, y=27800)
+        canvas["notes"]["fl_" + name].update(page="archive", x=x, y=28684)
+
+
 def build():
     src = open(os.path.join(HERE, "first_run_src.html"), encoding="utf-8").read()
     for k, v in ICONS.items():
@@ -403,6 +454,7 @@ document.querySelectorAll('iframe[data-state]').forEach(f=>{{f.srcdoc=src.replac
     if "OBStates.dc.html" not in c["order"]:
         c["order"].append("OBStates.dc.html")
     c["noteOrder"] = [k for k in c["noteOrder"] if k != "fr_title3"]
+    place_validated_boards(c, notes, storyboards)
     c["notes"].update(notes)
     for k in [f["name"] + ".dc.html" for f in FRAMES] + ["OBPatterns.dc.html"]:
         if k not in c["order"]:

@@ -24,7 +24,7 @@ Four setup steps share Back, Skip and a centered 30 px mark. One ring pair fills
 
 ## Storyboard stills and motion
 
-The canvas storyboard contains 38 stills rendered at 390 × 844. Each group has its motion preview beneath the stills, captioned with the states it connects. Open the First Run tab and choose **Storyboard**. Click a group to scroll through its full-size stills and motion. The QA strip also supplies 11 representative poses.
+The canvas storyboard contains 38 stills rendered at 390 × 844. Each group has its motion preview beneath the stills, captioned with the states it connects. In **App flow**, choose **Storyboard** for the validated groups. The [sign-in storyboard](../../web/design/canvas/OBStoryboardSignIn.dc.html) remains in First Run while the live account return is pending. Click a group to scroll through its full-size stills and motion. The QA strip also supplies 11 representative poses.
 
 | Board | Stills in order | Motion underneath |
 | --- | --- | --- |

@@ -691,30 +691,30 @@
     },
     "NWelcome.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
       "title": "9.1 · First run · Welcome, and your name",
       "w": 390,
       "x": 0,
-      "y": 25552
+      "y": 27800
     },
     "NWelcomeFirst.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
       "title": "9.3 · First run · Your first poem",
       "w": 390,
       "x": 940,
-      "y": 25552
+      "y": 27800
     },
     "NWelcomeRead.dc.html": {
       "h": 844,
-      "page": "bottom",
+      "page": "archive",
       "radius": 44,
       "title": "9.2 · First run · How you'd like to read",
       "w": 390,
       "x": 470,
-      "y": 25552
+      "y": 27800
     },
     "NYou.dc.html": {
       "h": 844,
@@ -2027,84 +2027,84 @@
     },
     "OBArrival.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "bottom",
       "radius": 44,
       "title": "O.0 · Arrival · the mark draws itself",
       "w": 390,
       "x": 0,
-      "y": 0
+      "y": 34600
     },
     "OBName.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "bottom",
       "radius": 44,
       "title": "O.1 · Your name · the guide's greeting",
       "w": 390,
-      "x": 940,
-      "y": 0
+      "x": 470,
+      "y": 34600
     },
     "OBReading.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "bottom",
       "radius": 44,
       "title": "O.2 · How you read · the reading lens",
       "w": 390,
-      "x": 1410,
-      "y": 0
+      "x": 940,
+      "y": 34600
     },
     "OBReciter.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "bottom",
       "radius": 44,
       "title": "O.3 · Your reciter · the two recorded voices",
       "w": 390,
-      "x": 1880,
-      "y": 0
+      "x": 1410,
+      "y": 34600
     },
     "OBPage.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "bottom",
       "radius": 44,
       "title": "O.4 · Your page · page reveal",
       "w": 390,
-      "x": 2350,
-      "y": 0
+      "x": 1880,
+      "y": 34600
     },
     "OBTourPoem.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "bottom",
       "radius": 44,
       "title": "O.5 · Tour 1 of 3 · In every poem: Listen, Read, Understand",
       "w": 390,
-      "x": 2820,
-      "y": 0
+      "x": 2350,
+      "y": 34600
     },
     "OBTourChosen.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "bottom",
       "radius": 44,
       "title": "O.6 · Tour 2 of 3 · Chosen for you",
       "w": 390,
-      "x": 3290,
-      "y": 0
+      "x": 2820,
+      "y": 34600
     },
     "OBTourAround.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "bottom",
       "radius": 44,
       "title": "O.7 · Tour 3 of 3 · Your way around",
       "w": 390,
-      "x": 3760,
-      "y": 0
+      "x": 3290,
+      "y": 34600
     },
     "OBThreshold.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "bottom",
       "radius": 44,
       "title": "O.8 · Threshold · into the first poem",
       "w": 390,
-      "x": 4230,
-      "y": 0
+      "x": 3760,
+      "y": 34600
     },
     "OBPrototype.dc.html": {
       "h": 844,
@@ -2206,12 +2206,12 @@
     },
     "OBEndB.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "bottom",
       "radius": 44,
       "title": "O.9 · First-visit landing · a new screen, reached only from onboarding",
       "w": 390,
-      "x": 4700,
-      "y": 0
+      "x": 4230,
+      "y": 34600
     },
     "OBEndBClick.dc.html": {
       "h": 844,
@@ -2224,21 +2224,21 @@
     },
     "OBYouReplay.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "bottom",
       "radius": 44,
       "title": "O.11 · You · See the welcome again",
       "w": 390,
-      "x": 5640,
-      "y": 0
+      "x": 2350,
+      "y": 31024
     },
     "OBYouReplayConfirm.dc.html": {
       "h": 844,
-      "page": "first-run",
+      "page": "bottom",
       "radius": 44,
       "title": "O.11b · You · replay confirm",
       "w": 390,
-      "x": 6110,
-      "y": 0
+      "x": 2820,
+      "y": 31024
     },
     "OBMarkMotion.dc.html": {
       "h": 900,
@@ -2249,92 +2249,101 @@
       "y": 2860
     },
     "OBStoryboardArrival.dc.html": {
-      "page": "first-run",
-      "title": "Storyboard · O.0 / O.0b · Arrival and sign-in",
+      "page": "bottom",
+      "title": "Storyboard · O.0 · Arrival",
       "x": 0,
-      "y": 4900,
-      "w": 1658,
+      "y": 35920,
+      "w": 1250,
       "h": 1980,
       "scrollPreview": true
     },
     "OBStoryboardName.dc.html": {
-      "page": "first-run",
+      "page": "bottom",
       "title": "Storyboard · O.1 · Your name",
-      "x": 1718,
-      "y": 4900,
+      "x": 1310,
+      "y": 35920,
       "w": 842,
       "h": 1980,
       "scrollPreview": true
     },
     "OBStoryboardReading.dc.html": {
-      "page": "first-run",
+      "page": "bottom",
       "title": "Storyboard · O.2 · How you read",
-      "x": 2620,
-      "y": 4900,
+      "x": 2212,
+      "y": 35920,
       "w": 1658,
       "h": 1980,
       "scrollPreview": true
     },
     "OBStoryboardReciter.dc.html": {
-      "page": "first-run",
+      "page": "bottom",
       "title": "Storyboard · O.3 · Your reciter",
-      "x": 4338,
-      "y": 4900,
+      "x": 3930,
+      "y": 35920,
       "w": 1658,
       "h": 1980,
       "scrollPreview": true
     },
     "OBStoryboardPage.dc.html": {
-      "page": "first-run",
+      "page": "bottom",
       "title": "Storyboard · O.4 · Your page",
       "x": 0,
-      "y": 7030,
+      "y": 38050,
       "w": 1658,
       "h": 1980,
       "scrollPreview": true
     },
     "OBStoryboardPoemTour.dc.html": {
-      "page": "first-run",
+      "page": "bottom",
       "title": "Storyboard · O.5 · In every poem",
       "x": 1718,
-      "y": 7030,
+      "y": 38050,
       "w": 2474,
       "h": 1980,
       "scrollPreview": true
     },
     "OBStoryboardChosenTour.dc.html": {
-      "page": "first-run",
+      "page": "bottom",
       "title": "Storyboard · O.6 · Chosen for you",
       "x": 4252,
-      "y": 7030,
+      "y": 38050,
       "w": 2066,
       "h": 1980,
       "scrollPreview": true
     },
     "OBStoryboardAroundTour.dc.html": {
-      "page": "first-run",
+      "page": "bottom",
       "title": "Storyboard · O.7 · Your way around",
       "x": 0,
-      "y": 9160,
+      "y": 40180,
       "w": 2066,
       "h": 1980,
       "scrollPreview": true
     },
     "OBStoryboardLanding.dc.html": {
-      "page": "first-run",
+      "page": "bottom",
       "title": "Storyboard · O.8 / O.9 · Threshold and first poem",
       "x": 2126,
-      "y": 9160,
+      "y": 40180,
       "w": 842,
       "h": 1980,
       "scrollPreview": true
     },
     "OBStoryboardReplay.dc.html": {
-      "page": "first-run",
+      "page": "bottom",
       "title": "Storyboard · O.11 / O.11b · See the welcome again",
-      "x": 3028,
-      "y": 9160,
+      "x": 3290,
+      "y": 31024,
       "w": 842,
+      "h": 1980,
+      "scrollPreview": true
+    },
+    "OBStoryboardSignIn.dc.html": {
+      "page": "first-run",
+      "title": "Storyboard · O.0b · Returning-reader sign-in",
+      "x": 0,
+      "y": 4900,
+      "w": 434,
       "h": 1980,
       "scrollPreview": true
     },
@@ -2537,7 +2546,10 @@
     "fr_arch2",
     "fl_OBYouReplay",
     "fl_OBYouReplayConfirm",
-    "fr_storyboard"
+    "fr_storyboard",
+    "fr_storyboard_app",
+    "fr_welcome_replacement",
+    "fr_retired_welcome"
   ],
   "notes": {
     "frN14": {
@@ -3074,27 +3086,27 @@
     },
     "fl_NWelcome": {
       "fill": "gray",
-      "page": "bottom",
+      "page": "archive",
       "text": "First open. The mark, a one-line promise, and a single question: what should the guide call you? Optional; Skip goes straight on. No language or taste questions.",
       "w": 390,
       "x": 0,
-      "y": 26436
+      "y": 28684
     },
     "fl_NWelcomeFirst": {
       "fill": "gray",
-      "page": "bottom",
+      "page": "archive",
       "text": "Lands straight on Tonight's poem, greeted by name. From here the app is the normal Journey tab (9.4).",
       "w": 390,
       "x": 940,
-      "y": 26436
+      "y": 28684
     },
     "fl_NWelcomeRead": {
       "fill": "gray",
-      "page": "bottom",
+      "page": "archive",
       "text": "One choice, shown on the same verse three ways: Arabic only, with translation, or with sounds (transliteration plus English). Translation is preselected. Changeable later in You · Translation and sounds (12.7).",
       "w": 390,
       "x": 470,
-      "y": 26436
+      "y": 28684
     },
     "fl_NYou": {
       "fill": "gray",
@@ -4186,7 +4198,7 @@
       "w": 860,
       "x": 0,
       "y": -200,
-      "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.10 is clickable. The QA strip freezes key resting states. The storyboard below New patterns expands the tour scenes and setup choices into labelled stills, with motion beneath. Proposes replacing 9.1–9.3."
+      "text": "The validated First Run screens and storyboard are in App flow. The returning-reader sign-in sheet remains here pending a successful live account return. O.10 is the interactive prototype, with QA states and shared motion references below."
     },
     "fr_title2": {
       "kind": "title1",
@@ -4199,75 +4211,75 @@
     },
     "fl_OBArrival": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "bottom",
       "text": "First open of /new. Nothing asked yet: the Seven heavens draws ring by ring, the dot lands, شعر بالعربي writes in from the right, then Darwish's line arrives word by word. Come in · تفضّل appears after about 4 s. A tap anywhere fast-forwards the animation, never skips the screen. Come in → the mark flies to the top and its rings empty (O.1). Been here before? Sign in → the sign-in drawer (O.0b).",
       "w": 390,
       "x": 0,
-      "y": 884
+      "y": 35484
     },
     "fl_OBName": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "bottom",
       "text": "From: O.0. A page-like input (Cormorant 36, underline, no box). The greeting card below assembles as you type, in both languages. Latin-script input automatically gets an Arabic rendering, shown in the Arabic greeting as you type. Optional: Skip (top right) or Continue with nothing typed both go to O.2.",
       "w": 390,
-      "x": 940,
-      "y": 884
+      "x": 470,
+      "y": 35484
     },
     "fl_OBReading": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "bottom",
       "text": "From: O.1. One verse, three layers. The lens (a three-stop segmented slider) adds and removes layers in place: Arabic · + English · + Sounds. + English is preselected. The verse never moves. Vowel marks strip or restore the tashkeel on the same verse. Saved to You · Translation and sounds (12.7) and Aa. Continue → O.3. Ring 1 (name) is lit.",
       "w": 390,
-      "x": 1410,
-      "y": 884
+      "x": 940,
+      "y": 35484
     },
     "fl_OBReciter": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "bottom",
       "text": "From: O.2. The two voices every served poem is recorded in: Sulafat as Widad (وداد, “affection”) and Orus as Azzam (عزّام, “resolve”), preselected because Orus is the app's default. Each introduces itself in one line. The Arabic name, on its card and in the ring, takes the reciter picker's colour (rose for Female, verdigris for Male) and the card says FEMALE / MALE. Selection is gold; the star, the ring and the verse highlight stay gold whoever reads. The ring breathes on one continuous loop and brightens while a voice plays. Continue → O.4.",
       "w": 390,
-      "x": 1880,
-      "y": 884
+      "x": 1410,
+      "y": 35484
     },
     "fl_OBPage": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "bottom",
       "text": "From: O.3. Three tall page swatches carry a real title and verse. Choosing one floods the whole screen with the new page as a circle from the swatch (View Transition, 420 ms; cut with reduced motion). Match my device: Night after dark, Parchment by day. The page carries through the rest of the flow. Continue → O.5.",
       "w": 390,
-      "x": 2350,
-      "y": 884
+      "x": 1880,
+      "y": 35484
     },
     "fl_OBTourPoem": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "bottom",
       "text": "From: O.4 (all four rings lit). The arch plays each feature while its row lights: Listen (words light as read), Read (the English layer folds in), Understand · افهم: tap شغفن and one card steps through WORD (the gloss and its root), POEM (Insights · إضاءات) and POET. Proposes merging the word-meaning and Insights drawers. Swipe or Next → O.6. Skip the tour → O.8.",
       "w": 390,
-      "x": 2820,
-      "y": 884
+      "x": 2350,
+      "y": 35484
     },
     "fl_OBTourChosen": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "bottom",
       "text": "Tonight's poem with its reason line; Your first seven lighting heaven by heaven on its path; three collections fanning out, each cover carrying a pattern-library tile drawn as the app's Pattern component draws cards: Women who wrote the canon in Star and cross (pomegranate), Gibran to Darwish in ten-point Mamluk stars (cobalt), Simply beautiful in Lacería, Alhambra (verdigris). Heading: Let the guide show you the way. Swipe or Next → O.7; swipe right → O.5. Skip the tour → O.8.",
       "w": 390,
-      "x": 3290,
-      "y": 884
+      "x": 2820,
+      "y": 35484
     },
     "fl_OBTourAround": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "bottom",
       "text": "The tab bar inside the arch lights with each row. Explore: eras slide by, and the feelings drift past below in one row of the app's chips. Your diwan: Abu Firas and Majnun Layla are listed and Majnun Layla's heart stamps, as if just kept. Continue: the resume strip rises on Journey at line 3 of 9. The tab bar and resume strip are the app's own (9.11), lifted from the App flow at build time. Continue → O.8.",
       "w": 390,
-      "x": 3760,
-      "y": 884
+      "x": 3290,
+      "y": 35484
     },
     "fl_OBThreshold": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "bottom",
       "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages; Your first poem is ready. The four choices sit in a grid; each one goes back to its step. Read the first poem → the arch opens into the first-visit landing (O.9) with the first poem of Twelve Poems, Centuries of Arabic Verse. The frame loops it. Pattern P7.",
       "w": 390,
-      "x": 4230,
-      "y": 884
+      "x": 3760,
+      "y": 35484
     },
     "fl_OBPrototype": {
       "fill": "gray",
@@ -4351,11 +4363,11 @@
     },
     "fl_OBEndB": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "bottom",
       "text": "From: O.8, Read the first poem. A new screen, reached only from onboarding: it shows again only if the first run is replayed (You · See the welcome again, O.11). The greeting by name, then the arch with step 1 of Twelve Poems, Centuries of Arabic Verse: its question (What makes life worth living?), Darwish's Palestine: What Deserves Life and its first lines, and Enter. Two exits: Other paths (Pathways, 9.5) and Look around (Explore, 4.1). No nav on this one screen; every exit lands on a screen that has it. Enter opens the app's reader (2.1) on that poem, Journey tab active, its next door Question 2; back returns here. The journey's first step is the editors' to change; the landing takes whatever it is. This frame loops it from the threshold.",
       "w": 390,
-      "x": 4700,
-      "y": 884
+      "x": 4230,
+      "y": 35484
     },
     "fl_OBEndBClick": {
       "fill": "gray",
@@ -4394,27 +4406,51 @@
     },
     "fl_OBYouReplay": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "bottom",
       "text": "The only way back into the first run. A new section on You, above Account: See the welcome again. The landing (O.9) is shown only from here or on a first visit, never otherwise.",
       "w": 390,
-      "x": 5640,
-      "y": 884
+      "x": 2350,
+      "y": 31908
     },
     "fl_OBYouReplayConfirm": {
       "fill": "gray",
-      "page": "first-run",
+      "page": "bottom",
       "text": "A short confirm, because replaying takes over the screen. The four setup steps start from the current settings, so nothing changes unless the reader changes it. See it again opens O.0 Arrival; the run ends on the landing (O.9) and the first poem.",
       "w": 390,
-      "x": 6110,
-      "y": 884
+      "x": 2820,
+      "y": 31908
     },
     "fr_storyboard": {
       "kind": "title1",
       "maxW": 4000,
       "page": "first-run",
-      "text": "First run storyboard · stills and motion",
+      "text": "Returning-reader sign-in · live callback validation pending",
       "x": 0,
       "y": 4730
+    },
+    "fr_storyboard_app": {
+      "kind": "title1",
+      "maxW": 4400,
+      "page": "bottom",
+      "x": 0,
+      "y": 34450,
+      "text": "9 · First Run · implemented and preview-validated"
+    },
+    "fr_welcome_replacement": {
+      "fill": "gray",
+      "w": 1100,
+      "page": "bottom",
+      "x": 0,
+      "y": 25552,
+      "text": "The implemented welcome is in the First Run section. Use Storyboard in this tab to jump there."
+    },
+    "fr_retired_welcome": {
+      "kind": "title1",
+      "maxW": 3200,
+      "page": "archive",
+      "x": 0,
+      "y": 27600,
+      "text": "Previous First Run · 9.1–9.3"
     }
   },
   "order": [
@@ -4682,6 +4718,7 @@
     "OBStoryboardAroundTour.dc.html",
     "OBStoryboardLanding.dc.html",
     "OBStoryboardReplay.dc.html",
+    "OBStoryboardSignIn.dc.html",
     "OBStates.dc.html"
   ],
   "pages": [

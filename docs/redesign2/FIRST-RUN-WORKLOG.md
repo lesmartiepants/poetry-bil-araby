@@ -1,21 +1,21 @@
 # First Run worklog
 
-The [design inventory](FIRST-RUN-INVENTORY.md) links the reference stills and motion. The design checkpoint is `5363e09`. A segment moves to App flow only after the integration lead validates it on the exact deployed preview. Local evidence is in `web/qa/out/first-run/`.
+The [design inventory](FIRST-RUN-INVENTORY.md) links the reference stills and motion. The design checkpoint is `5363e09`. The integration lead validated and moved each passing segment against preview commit `f803811`. Local evidence is in `web/qa/out/first-run/`.
 
 | Segment | Owner | Status | Local evidence |
 | --- | --- | --- | --- |
-| O.0 Arrival and shell | Integration lead | Validated locally | Timed and fast-forward paths, mark handoff, direct entry, draft reload, short and desktop widths. `first-run-arrival.spec.ts`, `09-12-guide.spec.ts`, lead captures. |
-| O.0b Sign-in | Integration lead | Validated locally | Mock success to Tonight, Not now, Escape and focus return passed. Live account return still requires preview verification. |
-| O.1 Name | Setup | Validated locally | Mapped and unmapped Latin names, Arabic input, keyboard and greeting, corrected duplicate node and focus styling. Setup captures and trace. |
-| O.2 Reading | Setup | Validated locally | Touch and keyboard lens, fixed verse anchors, sound and translation layers, vowel toggle. Setup captures and trace. |
-| O.3 Reciter | Setup | Validated locally | Real clips, cues, clip failure and retry, stop on navigation. Setup captures and trace. |
-| O.4 Page | Setup | Validated locally | Three palettes, local time boundaries and explicit override. Setup captures and trace. |
-| O.5 In every poem | Tour | Validated locally | Six visual beats, Word → Poem → Poet, route controls and silent fixtures. Paired screenshots and trace. |
-| O.6 Chosen for you | Tour | Validated locally | Five visual beats, progress and fan loops, no app actions. Paired screenshots and trace. |
-| O.7 Your way around | Tour | Validated locally | Five visual beats, no keeps/progress/place writes, WebKit short viewport swipe. Paired screenshots and trace. |
-| O.8 Threshold | Landing | Validated locally | All four edit returns, draft retention, mark settles and dot pops. Finish captures and recording. |
-| O.9 First poem | Landing | Validated locally | Editorial fixture opens with Journey ownership and Back, both other exits, arch motion. Finish captures and recording. |
-| O.11 Replay | Landing | Validated locally | Cancel, focus return, prefill, abandon and confirm including no progress writes. Finish captures and recording. |
+| O.0 Arrival and shell | Integration lead | Moved to App flow | Timed and fast-forward paths, mark handoff, direct entry, draft reload, short and desktop widths. `first-run-arrival.spec.ts`, `09-12-guide.spec.ts`, lead captures. |
+| O.0b Sign-in | Integration lead | Validated locally · live callback pending | Mock success to Tonight, Not now, Escape and focus return passed. On preview the real provider action reached Google. Successful live return and restored account preferences still require a test account. |
+| O.1 Name | Setup | Moved to App flow | Mapped and unmapped Latin names, Arabic input, keyboard and greeting, corrected duplicate node and focus styling. Setup captures and trace. |
+| O.2 Reading | Setup | Moved to App flow | Touch and keyboard lens, fixed verse anchors, sound and translation layers, vowel toggle. Setup captures and trace. |
+| O.3 Reciter | Setup | Moved to App flow | Real clips, cues, clip failure and retry, stop on navigation. Setup captures and trace. |
+| O.4 Page | Setup | Moved to App flow | Three palettes, local time boundaries and explicit override. Setup captures and trace. |
+| O.5 In every poem | Tour | Moved to App flow | Six visual beats, Word → Poem → Poet, route controls and silent fixtures. Paired screenshots and trace. |
+| O.6 Chosen for you | Tour | Moved to App flow | Five visual beats, progress and fan loops, no app actions. Paired screenshots and trace. |
+| O.7 Your way around | Tour | Moved to App flow | Five visual beats, no keeps/progress/place writes, WebKit short viewport swipe. Paired screenshots and trace. |
+| O.8 Threshold | Landing | Moved to App flow | All four edit returns, draft retention, mark settles and dot pops. Finish captures and recording. |
+| O.9 First poem | Landing | Moved to App flow | Editorial fixture opens with Journey ownership and Back, both other exits, arch motion. Finish captures and recording. |
+| O.11 Replay | Landing | Moved to App flow | Cancel, focus return, prefill, abandon and confirm including no progress writes. Finish captures and recording. |
 
 ## Decisions
 
@@ -27,4 +27,6 @@ The [design inventory](FIRST-RUN-INVENTORY.md) links the reference stills and mo
 
 ## Preview
 
-Waiting for the integrated Vercel preview.
+- [Vercel preview at f803811](https://poetry-bil-araby-7gjk5wc72-huggingpants-projects.vercel.app/new/). In headed Chrome, traversed the complete welcome with saved choices, inspected the staged motion, confirmed the live editorial question and 12-step count, opened its Journey reader, used Back and both alternate exits, and replayed with the saved name. Both deployed clips started and progressed as media, and the Sulafat clip stopped on exit. Local owner checks also covered WebKit, reduced motion and short viewports. No subjective listening check was performed.
+- Typecheck, lint, application build, 97 unit tests, and eight focused First Run Playwright tests passed. The broader Playwright run passed 132 of 133. The existing read-along test timed out waiting for a highlighted word under parallel load and passed when rerun alone.
+- In the canvas, the validated Arrival, O.1–O.9 and replay boards and storyboards are in **App flow**. The old 9.1–9.3 boards are in Archive. O.0b and its split storyboard remain in **First run · proposal**. The QA and prototype boards remain in First Run for reference.

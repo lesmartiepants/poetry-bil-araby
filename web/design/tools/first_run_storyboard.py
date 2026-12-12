@@ -8,13 +8,13 @@ from pathlib import Path
 
 # Each entry contains the storyboard stills followed by its motion previews.
 STORYBOARD = [
-    ("Arrival", "O.0 / O.0b · Arrival and sign-in", [
+    ("Arrival", "O.0 · Arrival", [
         ("0a", "O.0a", "Rings drawing"), ("0b", "O.0b", "Mark and wordmark"),
-        ("0c", "O.0c", "Verse and Come in"), ("0b-open", "O.0b sheet", "Welcome back sheet open"),
-    ], [
-        ("arrival", "O.0a → O.0b → O.0c → O.1a · Entering the app"),
-        ("OBArrivalSignin", "O.0c ↔ O.0b sheet · Sign in and dismiss"),
-    ]),
+        ("0c", "O.0c", "Verse and Come in"),
+    ], [("arrival", "O.0a → O.0b → O.0c → O.1a · Entering the app")]),
+    ("SignIn", "O.0b · Returning-reader sign-in", [
+        ("0b-open", "O.0b sheet", "Welcome back sheet open"),
+    ], [("OBArrivalSignin", "O.0c ↔ O.0b sheet · Sign in and dismiss")]),
     ("Name", "O.1 · Your name", [
         ("1a", "O.1a", "Empty and generic"), ("1b", "O.1b", "Name in both greetings"),
     ], [("OBName", "O.1a → O.1b · Typing updates both greetings")]),

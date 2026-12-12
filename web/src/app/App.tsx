@@ -81,19 +81,19 @@ function Gate({ domains, children, title }: { domains: Domain[]; children: React
 function Home() {
   const account = useAccount();
   const welcomed = readJSON('welcomed', false);
-  if (!isAvailable('journey')) return <Redirect to="/explore" />;
-  if (welcomed) return <Redirect to="/journey" />;
+  if (!isAvailable('journey')) return <Redirect to="/explore" replace />;
+  if (welcomed) return <Redirect to="/journey" replace />;
   if (account.isPending) return <main className="screen pad"><Pending of={account} lines={3} /></main>;
-  return <Redirect to={account.data?.signedIn ? '/journey' : '/welcome'} />;
+  return <Redirect to={account.data?.signedIn ? '/journey' : '/welcome'} replace />;
 }
 
 function WelcomeRoute() {
   const account = useAccount();
   const prefs = usePrefs();
   const replay = history.state?.firstRunReplay === true;
-  if (!replay && readJSON('welcomed', false)) return <Redirect to="/journey" />;
+  if (!replay && readJSON('welcomed', false)) return <Redirect to="/journey" replace />;
   if (!account.data) return <main className="screen pad"><Pending of={account} lines={3} /></main>;
-  if (!replay && account.data.signedIn) return <Redirect to="/journey" />;
+  if (!replay && account.data.signedIn) return <Redirect to="/journey" replace />;
   if (!prefs.data) return <main className="screen pad"><Pending of={prefs} lines={3} /></main>;
   const key = account.data.id ?? (account.data.signedIn ? account.data.provider ?? 'account' : 'guest');
   return <Welcome key={key} prefs={prefs.data} signedIn={account.data.signedIn} accountKey={key} />;
@@ -117,7 +117,7 @@ function Routes() {
         <Route path="/welcome"><Gate domains={['journey']} title="Welcome"><WelcomeRoute /></Gate></Route>
         <Route path={landingPath}>{() => history.state?.firstRunLanding
           ? <Gate domains={['journey', 'collections', 'poems']} title="First poem"><Landing /></Gate>
-          : <Redirect to="/" />}</Route>
+          : <Redirect to="/" replace />}</Route>
         <Route path="/journey">{() => <Gate domains={['journey']} title="Tonight’s poem"><TonightScreen /></Gate>}</Route>
         <Route path="/journey/:slug/done/:step">{(p) => <Gate domains={['journey', 'collections']} title="Journeys"><StepDone slug={p.slug} step={Number(p.step)} /></Gate>}</Route>
         <Route path="/journey/:slug">{(p) => <Gate domains={['journey', 'collections']} title="Journeys"><JourneyScreen slug={p.slug} /></Gate>}</Route>

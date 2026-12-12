@@ -55,8 +55,8 @@
       "permanent": true
     },
     {
-      "source": "/new/:path*",
-      "destination": "/:path*",
+      "source": "/new/:path((?![/\\\\]).*)",
+      "destination": "/:path",
       "permanent": true
     },
     {

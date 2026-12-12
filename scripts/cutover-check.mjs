@@ -115,6 +115,13 @@ if (opt('expect') === 'web-primary') {
     check([301, 308].includes(r.status) && r.location === to, `${from} should redirect permanently to ${to} (got ${r.status} ${r.location ?? ''})`);
     check(landed[from]?.shell === 'web', `${from} should land on the new app (landed ${landed[from]?.to} ${landed[from]?.shell})`);
   }
+  // Open-redirect probes: no rule may send /new/<…> to another site.
+  for (const evil of ['/new//evil.example', '/new/%2F%2Fevil.example', '/new/%5Cevil.example', '/new/%5C%5Cevil.example']) {
+    const res = await fetch(base + evil, { redirect: 'manual', headers: headers() });
+    const loc = res.headers.get('location') ?? '';
+    const target = loc ? new URL(loc, base + '/') : null;
+    check(!target || target.origin === new URL(base).origin, `${evil} redirects off-site to ${loc}`);
+  }
   check(landed['/old/']?.shell === 'old', `/old/ should land on the old app (landed ${landed['/old/']?.to} ${landed['/old/']?.shell})`);
   for (const p of ['/privacy.html', '/terms.html', '/manifest.json', '/favicon.svg', '/link-preview.png']) {
     check(byPath[p].status === 200, `${p} should answer 200 (got ${byPath[p].status})`);

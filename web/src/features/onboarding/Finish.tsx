@@ -44,7 +44,7 @@ export function Threshold({ choices, onEdit, onContinue, pending, error, onConti
 
   return (
     <section className="welcome-finish welcome-threshold" aria-labelledby="welcome-threshold-title">
-      <div className="welcome-threshold__mark"><Mark size={128} /></div>
+      <div className="welcome-threshold__mark"><Mark size={128} weight={0.7} /></div>
       <div className="welcome-threshold__greeting">
         <p lang="ar" dir="rtl">{nameAr ? <>أهلاً يا <bdi>{nameAr}</bdi></> : 'أهلاً بك'}</p>
         <h1 id="welcome-threshold-title">{name ? <>Welcome, <bdi>{name}</bdi>.</> : 'Welcome.'}</h1>

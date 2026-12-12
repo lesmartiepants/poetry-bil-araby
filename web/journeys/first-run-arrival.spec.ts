@@ -13,6 +13,9 @@ test('arrival settles after the sequence and tap fast-forwards without navigatio
   await expect(page.locator('[data-welcome-step="1"]')).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(comeIn).toBeEnabled({ timeout: 6000 });
+  const outlines = arrival.locator('.first-run-mark__line');
+  const dashes = await outlines.evaluateAll((paths) => paths.map((path) => getComputedStyle(path).strokeDasharray));
+  expect(new Set(dashes)).toEqual(new Set(['none']));
 });
 
 test('returning-reader sign-in dismisses safely and success goes to Tonight', async ({ page }) => {

@@ -10,7 +10,7 @@ export function WelcomeMark({ filled = 4, arrival = false }: { filled?: number; 
         <g key={square} style={{ '--ring': index } as CSSProperties}>
           {!arrival && <path className="first-run-mark__guide" d={square + ' ' + diamond} strokeWidth={width * 2} />}
           {(arrival || index < filled) && [square, diamond].map((path) => (
-            <path className="first-run-mark__line" key={path} pathLength={1} d={path} strokeWidth={arrival ? width : width * 2} />
+            <path className="first-run-mark__line" key={path} pathLength={1} d={path} strokeWidth={width * (arrival ? 0.7 : 2)} />
           ))}
         </g>
       ))}

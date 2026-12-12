@@ -87,7 +87,7 @@ export async function openDiscoverDrawer(page) {
 
 /** Navigate to the app, dismiss the enter-gate if shown, wait for a poem to render. */
 export async function loadApp(page) {
-  await page.goto('/');
+  await page.goto('./');
   await page.waitForLoadState('domcontentloaded');
   // By testid, not by label: this button's copy has changed more than once, and each time it
   // silently stranded every test behind an undismissed splash.

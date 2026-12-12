@@ -96,7 +96,7 @@ test.describe('User Flows', () => {
       localStorage.setItem('hasSeenOnboarding', 'true');
       localStorage.setItem('show-dislike', '1');
     });
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
     // Dismiss the splash if visible. By testid, not by label: the copy has changed twice.
     const enterBtn = page.getByTestId('splash-enter');
@@ -258,10 +258,14 @@ test.describe('User Flows', () => {
   // #8 — DB/AI mode toggle removed (DB mode is now the permanent default)
 
   // #9 — Navigate to design review (accessible via direct URL even when icon is hidden)
+  // Deployed, design-review/ sits at the site root; the dev server (base /old) serves it under /old.
+  const designReview = process.env.PLAYWRIGHT_TEST_BASE_URL
+    ? '/design-review/'
+    : './design-review/';
   test('user navigates to design review', async ({ page }) => {
     // The design review link icon is gated by FEATURES.designReview (default false).
     // The page is still accessible via direct URL navigation.
-    await page.goto('/design-review/');
+    await page.goto(designReview);
     await page.waitForLoadState('domcontentloaded');
     await expect(page).toHaveURL(/\/design-review/);
     await expect(page.locator('#navCounter')).toBeVisible({ timeout: 5000 });
@@ -273,7 +277,7 @@ test.describe('User Flows', () => {
       test.skip();
     }
 
-    await page.goto('/design-review/');
+    await page.goto(designReview);
     await page.waitForLoadState('domcontentloaded');
     await page.waitForSelector('#navCounter', { timeout: 5000 });
 

@@ -5,7 +5,7 @@ import { defaultShareTitle, poemShareTitle, shareBrand } from './src/utils/linkT
 export const config = {
   runtime: 'nodejs',
   matcher: [
-    '/((?!api(?:/|$)|assets(?:/|$)|new/assets(?:/|$)|design-review(?:/|$)|.*\\.[^/]+$).*)',
+    '/((?!api(?:/|$)|assets(?:/|$)|old/assets(?:/|$)|design-review(?:/|$)|.*\\.[^/]+$).*)',
     '/privacy.html',
     '/terms.html',
   ],
@@ -14,7 +14,9 @@ export const config = {
 // Apple Messages uses the Facebook/Twitter preview agent, as observed in Nemo.
 const previewAgent =
   /facebookexternalhit|facebot|twitterbot|slackbot|discordbot|whatsapp|telegrambot|linkedinbot|linkpresentation|skypeuripreview|redditbot|pinterest|embedly|applebot/i;
-const poemPath = /^\/(?:new\/p|poem)\/(\d{1,10})\/?$/;
+// /p/:id is the app's poem link and /old/poem/:id the previous app's. Links shared
+// before the cut-over (/new/p/:id, /poem/:id) redirect to /p/:id; match them too.
+const poemPath = /^\/(?:p|new\/p|poem|old\/poem)\/(\d{1,10})\/?$/;
 const siteDescription = 'Arabic poetry, read and heard.';
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

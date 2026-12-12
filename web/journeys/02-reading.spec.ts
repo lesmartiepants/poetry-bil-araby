@@ -186,7 +186,7 @@ test.describe('Area 2 · Reading', () => {
     await page.setViewportSize({ width: 390, height: 700 });
     await fresh(page);
     await page.goto('./');
-    await expect(page).toHaveURL(/\/new\/journey$/);
+    await expect(page).toHaveURL(/\/journey$/);
     const tabs = page.getByRole('navigation', { name: 'Main' });
     const tabLinks = () => tabs.getByRole('link').evaluateAll((links) =>
       links.map((link) => [link.getAttribute('aria-label'), link.getAttribute('href')])
@@ -195,7 +195,7 @@ test.describe('Area 2 · Reading', () => {
     await page.getByRole('link', { name: 'Explore', exact: true }).click();
     await page.getByRole('link', { name: /Longing/ }).first().click();
     await page.locator('a[href$="/p/amurru"]').first().click();
-    await expect(page).toHaveURL(/\/new\/p\/amurru\?voice=Orus&source=auto$/);
+    await expect(page).toHaveURL(/\/p\/amurru\?voice=Orus&source=auto$/);
     const guide = page.getByRole('region', { name: 'Where the guide would take you next' });
     const scrollTop = () => page.evaluate(() => window.scrollY);
     const toBottom = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -228,7 +228,7 @@ test.describe('Area 2 · Reading', () => {
     await expect(guide.getByRole('link')).toHaveCount(3);
     await toBottom();
     await tabs.getByRole('link', { name: 'Journey' }).click();
-    await expect(page).toHaveURL(/\/new\/journey$/);
+    await expect(page).toHaveURL(/\/journey$/);
     await expect.poll(scrollTop).toBe(0);
     await expect(page.getByRole('link', { name: 'Enter the poem' })).toBeVisible();
   });
@@ -263,7 +263,7 @@ test.describe('Area 2 · Reading', () => {
 
     await mark.tap();
     await journey.tap();
-    await expect(page).toHaveURL(/\/new\/journey$/);
+    await expect(page).toHaveURL(/\/journey$/);
   });
 
   test('2.3 the mark hint returns on the next fold until Actions opens', async ({ page }) => {
@@ -347,14 +347,14 @@ test.describe('Area 2 · Reading', () => {
     await revealTabs();
     await expect(journey).toHaveAttribute('aria-current', 'location');
     await explore.tap();
-    await expect(page).toHaveURL(/\/new\/explore$/);
+    await expect(page).toHaveURL(/\/explore$/);
     await journey.tap();
-    await expect(page).toHaveURL(/\/new\/journey$/); // the Journey tab's top screen, not the poem it remembered
+    await expect(page).toHaveURL(/\/journey$/); // the Journey tab's top screen, not the poem it remembered
     await page.getByRole('link', { name: 'Enter the poem' }).tap();
     await revealTabs();
     await expect(journey).toHaveAttribute('aria-current', 'location');
     await journey.tap();
-    await expect(page).toHaveURL(/\/new\/journey$/);
+    await expect(page).toHaveURL(/\/journey$/);
   });
 
   test('2.2 a remembered copy of the current poem still lets the reader switch tabs', async ({ page }) => {
@@ -369,7 +369,7 @@ test.describe('Area 2 · Reading', () => {
     const tabs = page.getByRole('navigation', { name: 'Main' });
     await expect(tabs.getByRole('link', { name: 'Explore', exact: true })).toHaveAttribute('aria-current', 'location');
     await tabs.getByRole('link', { name: 'Journey', exact: true }).tap();
-    await expect(page).toHaveURL(/\/new\/journey$/);
+    await expect(page).toHaveURL(/\/journey$/);
   });
 
   test('2.1 the back caret stays tappable after scrolling and returns to the previous poem', async ({ page }) => {

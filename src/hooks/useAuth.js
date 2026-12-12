@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import * as Sentry from '@sentry/react';
 import { supabase, isSupabaseConfigured } from '../supabaseClient';
-import { cleanOAuthReturnUrl } from '../utils/oauthReturn';
+import { cleanOAuthReturnUrl, rememberLegacySignIn } from '../utils/oauthReturn';
 
 // Structured logger for auth/DB events — captured by Vercel and browser console
 const log = {
@@ -68,6 +68,7 @@ export function useAuth() {
     }
 
     log.info('Login', 'Initiating Google OAuth');
+    rememberLegacySignIn();
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -85,6 +86,7 @@ export function useAuth() {
     }
 
     log.info('Login', 'Initiating Apple OAuth');
+    rememberLegacySignIn();
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'apple',
       options: {

@@ -95,11 +95,11 @@ test.describe('@live @supabase Google callback', () => {
     await page.getByRole('button', { name: 'Keep' }).click();
     await page.getByRole('button', { name: 'Continue with Google' }).click();
     await expect(page.getByRole('dialog', { name: 'Sign in' }).getByRole('alert')).toContainText('Sign-in didn’t finish');
-    await expect(page).toHaveURL(/\/new\/p\/24\?from=qa&voice=Orus&source=auto$/);
+    await expect(page).toHaveURL(/\/p\/24\?from=qa&voice=Orus&source=auto$/);
     expect(writes).toBe(0);
     await page.getByRole('button', { name: 'Continue with Google' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Kept in Favorites' })).toBeVisible();
-    await expect(page).toHaveURL(/\/new\/p\/24\?from=qa&voice=Orus&source=auto$/);
+    await expect(page).toHaveURL(/\/p\/24\?from=qa&voice=Orus&source=auto$/);
     await page.reload();
     await expect(page.getByRole('button', { name: 'Kept. Tap to remove', exact: true })).toBeVisible();
     expect(calls()).toBe(2);
@@ -114,7 +114,7 @@ test.describe('@live @supabase Google callback', () => {
     await page.getByRole('button', { name: 'Follow', exact: true }).click();
     await page.getByRole('button', { name: 'Continue with Google' }).click();
     await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
-    await expect(page).toHaveURL(/\/new\/poet\/test-poet-eight$/);
+    await expect(page).toHaveURL(/\/poet\/test-poet-eight$/);
     await page.goto('./library');
     await expect(page.getByText('POETS YOU FOLLOW · 1')).toBeVisible();
     await page.goto('./poet/test-poet-eight');
@@ -150,7 +150,7 @@ test.describe('@live @supabase Google callback', () => {
       await page.getByRole('button', { name: /^Sign in/ }).click();
       await page.getByRole('button', { name: 'Continue with Google' }).click();
       await expect(page.getByRole('dialog', { name: 'Sign in' })).toHaveCount(0);
-      await expect(page).toHaveURL(new RegExp('/new/' + entry + '$'));
+      await expect(page).toHaveURL(new RegExp('/' + entry + '$'));
       await page.goto('./you');
       await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
     });

@@ -21,7 +21,7 @@ export function setApiBase(url: string) {
   base = url.replace(/\/$/, '');
 }
 let appUrl = 'https://bilaraby.app/';
-/** Where shared links point: this app's own address (e.g. https://…/new/ until cut-over). */
+/** Where shared links point: this app's own address (the site root, e.g. https://…/). */
 export function setAppUrl(url: string) {
   appUrl = url.endsWith('/') ? url : `${url}/`;
 }

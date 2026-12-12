@@ -194,10 +194,10 @@ test('name greeting loads the two sources locally and keeps unknown names generi
   const english = page.locator('.welcome-setup__greeting-en');
   await input.fill('Santiago');
   await expect(arabic).toHaveText('مساء الخير يا سانتياغو');
-  expect(dictionaries).toEqual(['/new/names/arabic-pairs.v1.json']);
+  expect(dictionaries).toEqual(['/names/arabic-pairs.v1.json']);
   await input.fill('Sean');
   await expect(arabic).toHaveText('مساء الخير يا شون');
-  expect(dictionaries).toEqual(['/new/names/arabic-pairs.v1.json', '/new/names/cmu-pronunciations.v1.json']);
+  expect(dictionaries).toEqual(['/names/arabic-pairs.v1.json', '/names/cmu-pronunciations.v1.json']);
   await input.fill('Talyn');
   await expect(arabic).toHaveText('مساء الخير');
   await expect(english).toHaveText('Good evening, Talyn.');

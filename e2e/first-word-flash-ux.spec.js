@@ -70,7 +70,7 @@ for (const profile of PROFILES) {
         { profile, voice, poem: MOCK_POEM }
       );
       await setupMocks(page);
-      await page.goto('/');
+      await page.goto('./');
       await page.waitForLoadState('domcontentloaded');
       const enterBtn = page.getByTestId('splash-enter');
       if (await enterBtn.isVisible({ timeout: 14000 }).catch(() => false)) {

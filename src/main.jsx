@@ -4,7 +4,9 @@ import ReactDOM from 'react-dom/client';
 import * as Sentry from '@sentry/react';
 import { Analytics } from '@vercel/analytics/react';
 import { Toaster } from 'sonner';
+import { Router } from 'wouter';
 import DiwanApp from './app.jsx';
+import PreviousVersionBanner from './components/PreviousVersionBanner.jsx';
 import './index.css';
 
 const SentryErrorBoundary = Sentry.ErrorBoundary;
@@ -61,7 +63,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       )}
       showDialog
     >
-      <DiwanApp />
+      {/* The previous app is served under /old (vite base); routes inside stay as written. */}
+      <Router base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+        <DiwanApp />
+      </Router>
+      <PreviousVersionBanner />
       <Analytics />
       <Toaster
         position="top-center"
@@ -99,7 +105,9 @@ const CURRENT_BUILD = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev'
 
 async function checkForNewRelease() {
   try {
-    const res = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
+    const res = await fetch(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, {
+      cache: 'no-store',
+    });
     if (!res.ok) return;
     const { buildId } = await res.json();
     if (!buildId || buildId === CURRENT_BUILD) return;
@@ -117,10 +125,14 @@ async function checkForNewRelease() {
       if (window.caches) {
         const keys = await caches.keys();
         await Promise.all(
-          keys.filter((k) => /workbox|precache|html-navigation/i.test(k)).map((k) => caches.delete(k))
+          keys
+            .filter((k) => /workbox|precache|html-navigation/i.test(k))
+            .map((k) => caches.delete(k))
         );
       }
-    } catch { /* best-effort — reload anyway */ }
+    } catch {
+      /* best-effort — reload anyway */
+    }
     window.location.reload();
   } catch {
     /* offline or version.json missing (e.g. dev) — ignore */
@@ -139,8 +151,7 @@ checkForNewRelease();
 // takes control so the precached assets are fresh too.
 if ('serviceWorker' in navigator) {
   setInterval(() => {
-    navigator.serviceWorker.getRegistrations()
-      .then(regs => regs.forEach(r => r.update()));
+    navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update()));
   }, 60 * 1000);
 
   let refreshing = false;

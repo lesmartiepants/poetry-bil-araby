@@ -27,7 +27,7 @@ test.describe('Production Bug Fix Verification', () => {
       }
     });
 
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
 
     // Dismiss splash if present
@@ -48,7 +48,7 @@ test.describe('Production Bug Fix Verification', () => {
 
   // Bug 1: DevLog panel should NOT auto-expand on page load
   test('Bug 1: DevLog panel stays collapsed on load', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
 
     // Dismiss splash
@@ -74,7 +74,7 @@ test.describe('Production Bug Fix Verification', () => {
   // The landing screen is back on (FEATURES.landing=true) and hands off to the preference flow.
   // A first visit meets the splash; dismissing it lands on /onboarding when no answers are saved.
   test('first visit shows the splash, which hands off to onboarding', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
 
     await expect(page.locator('[aria-label="Welcome to Poetry Bil-Araby"]')).toBeVisible({
@@ -87,7 +87,7 @@ test.describe('Production Bug Fix Verification', () => {
   // A reader who has already been through it boots straight into the feed, no gate.
   test('returning visit boots straight into the reader', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('hasSeenOnboarding', 'true'));
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
 
     await expect(page.getByTestId('splash-enter')).toHaveCount(0);
@@ -96,7 +96,7 @@ test.describe('Production Bug Fix Verification', () => {
 
   // Bug 5: Bug report form should show meaningful error details (not just "Failed")
   test('Bug 5: bug report shows error details on failure', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
 
     // Dismiss splash
@@ -134,7 +134,7 @@ test.describe('Production Bug Fix Verification', () => {
 
   // Verify app loads and shows Arabic poem content
   test('App loads and displays Arabic poetry', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
 
     // Dismiss splash

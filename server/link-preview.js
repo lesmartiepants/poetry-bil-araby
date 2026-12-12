@@ -12,9 +12,9 @@ export function fetchPreviewPoem(id) {
   return fetchPreviewData(`poems/${id}`);
 }
 
-const collectionPath = /^\/new\/(collection|journey)\/([a-z0-9_-]+)\/?$/i;
-const poetPath = /^\/new\/poet\/([a-z0-9_-]+)(\/about)?\/?$/i;
-const shelfPath = /^\/new\/explore\/(era|feeling|difficulty)\/([a-z0-9_-]+)\/?$/;
+const collectionPath = /^\/(collection|journey)\/([a-z0-9_-]+)\/?$/i;
+const poetPath = /^\/poet\/([a-z0-9_-]+)(\/about)?\/?$/i;
+const shelfPath = /^\/explore\/(era|feeling|difficulty)\/([a-z0-9_-]+)\/?$/;
 const shelves = {
   era: {
     endpoint: 'eras',
@@ -36,8 +36,10 @@ const shelves = {
   },
 };
 
-export async function fetchNamedPreview(pathname) {
-  if (pathname === '/new/journey' || pathname === '/new/journey/') {
+export async function fetchNamedPreview(rawPathname) {
+  // The app is served at /; links shared before the cut-over still carry /new.
+  const pathname = rawPathname.replace(/^\/new(?=\/|$)/, '') || '/';
+  if (pathname === '/journey' || pathname === '/journey/') {
     return { title: 'Read Tonight’s Poem' };
   }
 

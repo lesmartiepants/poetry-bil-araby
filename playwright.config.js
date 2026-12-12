@@ -75,7 +75,8 @@ export default defineConfig({
   // Shared test settings
   use: {
     // Base URL for testing
-    baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:5173',
+    // The previous app is served under /old (vite base). Specs navigate relative to it ('./…').
+    baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:5173/old/',
 
     // Collect trace only on retry (not on first failure for speed)
     trace: 'on-first-retry',
@@ -164,7 +165,7 @@ export default defineConfig({
   // Web server configuration for local dev
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:5173',
+    url: 'http://localhost:5173/old/',
     reuseExistingServer: !process.env.CI,
     timeout: 30000, // 30s should be enough for Vite to start
     // In CI, reduce startup timeout to 20s

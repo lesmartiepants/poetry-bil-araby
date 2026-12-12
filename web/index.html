@@ -5,6 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0A0A0D" />
     <title>poetry بالعربي</title>
+    <script>
+      // Sign-in returns to the site root. A sign-in started in the previous app
+      // (served at /old) leaves a marker: send its callback back there before this
+      // app's Supabase client exchanges the code. Both apps share the origin, so
+      // the PKCE verifier the previous app saved is still readable at /old.
+      if (location.pathname === '/') {
+        try {
+          const attempt = JSON.parse(sessionStorage.getItem('pba.legacy-sign-in'));
+          const params = new URLSearchParams(location.search);
+          const hash = new URLSearchParams(location.hash.slice(1));
+          if (
+            attempt &&
+            Date.now() - attempt.startedAt <= 15 * 60 * 1000 &&
+            (params.has('code') || params.has('error') || hash.has('error'))
+          ) {
+            sessionStorage.removeItem('pba.legacy-sign-in');
+            location.replace('/old/' + location.search + location.hash);
+          }
+        } catch {
+          // Without storage the callback finishes here; the session is shared.
+        }
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+    <link rel="manifest" href="/manifest.json" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="poetry بالعربي" />
     <meta property="og:title" content="poetry بالعربي: Experience Arabic Poetry" />

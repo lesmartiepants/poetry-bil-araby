@@ -1,0 +1,222 @@
+{
+  "base": "https://poetry-bil-araby.vercel.app",
+  "at": "2026-12-12T22:09:35.120Z",
+  "poem": "85954",
+  "probes": [
+    {
+      "path": "/",
+      "status": 200,
+      "type": "text/html",
+      "shell": "old"
+    },
+    {
+      "path": "/old",
+      "status": 200,
+      "type": "text/html",
+      "shell": "old"
+    },
+    {
+      "path": "/old/poem/85954",
+      "status": 200,
+      "type": "text/html",
+      "shell": "old"
+    },
+    {
+      "path": "/p/85954",
+      "status": 200,
+      "type": "text/html",
+      "shell": "old"
+    },
+    {
+      "path": "/explore/feelings",
+      "status": 200,
+      "type": "text/html",
+      "shell": "old"
+    },
+    {
+      "path": "/you",
+      "status": 200,
+      "type": "text/html",
+      "shell": "old"
+    },
+    {
+      "path": "/new",
+      "status": 200,
+      "type": "text/html",
+      "shell": "web"
+    },
+    {
+      "path": "/new/",
+      "status": 308,
+      "type": "text/plain",
+      "location": "/new"
+    },
+    {
+      "path": "/new/p/85954",
+      "status": 200,
+      "type": "text/html",
+      "shell": "web"
+    },
+    {
+      "path": "/new/explore/feelings",
+      "status": 200,
+      "type": "text/html",
+      "shell": "web"
+    },
+    {
+      "path": "/new/you",
+      "status": 200,
+      "type": "text/html",
+      "shell": "web"
+    },
+    {
+      "path": "/poem/85954",
+      "status": 200,
+      "type": "text/html",
+      "shell": "old"
+    },
+    {
+      "path": "/privacy.html",
+      "status": 200,
+      "type": "text/html",
+      "shell": "old"
+    },
+    {
+      "path": "/terms.html",
+      "status": 200,
+      "type": "text/html",
+      "shell": "old"
+    },
+    {
+      "path": "/manifest.json",
+      "status": 200,
+      "type": "application/json",
+      "sha": "7a6c7f5da397"
+    },
+    {
+      "path": "/favicon.svg",
+      "status": 200,
+      "type": "image/svg+xml",
+      "sha": "d3122e97d983"
+    },
+    {
+      "path": "/link-preview.png",
+      "status": 200,
+      "type": "image/png",
+      "sha": "eb8fe7166dd2"
+    },
+    {
+      "path": "/sw.js",
+      "status": 200,
+      "type": "application/javascript",
+      "sha": "1828530757c1",
+      "killSwitch": false
+    },
+    {
+      "path": "/design-review/",
+      "status": 308,
+      "type": "text/plain",
+      "location": "/design-review"
+    },
+    {
+      "path": "/geometric-explorer",
+      "status": 200,
+      "type": "text/html",
+      "shell": "other:Islamic Pattern Generator — TiledPattern"
+    },
+    {
+      "path": "/api/og/85954",
+      "status": 200,
+      "type": "image/png",
+      "sha": "83df4af3a7e7"
+    },
+    {
+      "path": "/tts-lab",
+      "status": 200,
+      "type": "text/html",
+      "shell": "other:TTS Lab — Gemini 3.1 Flash Live"
+    },
+    {
+      "path": "/enjoyability",
+      "status": 200,
+      "type": "text/html",
+      "shell": "other:Enjoyability Lab — Poetry bil-Araby"
+    }
+  ],
+  "landings": [
+    {
+      "from": "/",
+      "to": "/",
+      "status": 200,
+      "shell": "old"
+    },
+    {
+      "from": "/p/85954",
+      "to": "/p/85954",
+      "status": 200,
+      "shell": "old"
+    },
+    {
+      "from": "/new/p/85954",
+      "to": "/new/p/85954",
+      "status": 200,
+      "shell": "web"
+    },
+    {
+      "from": "/poem/85954",
+      "to": "/poem/85954",
+      "status": 200,
+      "shell": "old"
+    },
+    {
+      "from": "/new",
+      "to": "/new",
+      "status": 200,
+      "shell": "web"
+    },
+    {
+      "from": "/old/",
+      "to": "/old",
+      "status": 200,
+      "shell": "old"
+    },
+    {
+      "from": "/old/poem/85954",
+      "to": "/old/poem/85954",
+      "status": 200,
+      "shell": "old"
+    }
+  ],
+  "previews": [
+    {
+      "path": "/p/85954",
+      "status": 200,
+      "type": "text/html",
+      "shell": "other:poetry بالعربي: Experience Arabic Poetry",
+      "og": {
+        "title": "poetry بالعربي: Experience Arabic Poetry",
+        "image": "/link-preview.png"
+      }
+    },
+    {
+      "path": "/new/p/85954",
+      "status": 200,
+      "type": "text/html",
+      "shell": "other:poetry بالعربي: Read Mahmoud Darwish’s p",
+      "og": {
+        "title": "poetry بالعربي: Read Mahmoud Darwish’s poem “To My Mother”",
+        "image": "/api/og/85954"
+      }
+    },
+    {
+      "path": "/poem/85954",
+      "status": 200,
+      "type": "text/html",
+      "shell": "other:poetry بالعربي: Read Mahmoud Darwish’s p",
+      "og": {
+        "title": "poetry بالعربي: Read Mahmoud Darwish’s poem “To My Mother”",
+        "image": "/api/og/85954"
+      }
+    }
+  ]
+}

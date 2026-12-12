@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { defineConfig, devices } from '@playwright/test';
 
 /**
@@ -47,13 +48,14 @@ export default defineConfig({
   reporter: [
     ['html', { outputFolder: 'playwright-report-full' }],
     ['json', { outputFile: 'playwright-report-full/results.json' }],
-    ['list']
+    ['list'],
   ],
 
   // Shared test settings
   use: {
     // Base URL for testing
-    baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:5173',
+    // The previous app is served under /old (vite base). Specs navigate relative to it ('./…').
+    baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:5173/old/',
 
     // Collect trace on failure for debugging
     trace: 'on-first-retry',
@@ -76,21 +78,21 @@ export default defineConfig({
       name: 'Desktop Chrome',
       use: {
         ...devices['Desktop Chrome'],
-        viewport: { width: 1920, height: 1080 }
+        viewport: { width: 1920, height: 1080 },
       },
     },
     {
       name: 'Desktop Firefox',
       use: {
         ...devices['Desktop Firefox'],
-        viewport: { width: 1920, height: 1080 }
+        viewport: { width: 1920, height: 1080 },
       },
     },
     {
       name: 'Desktop Safari',
       use: {
         ...devices['Desktop Safari'],
-        viewport: { width: 1920, height: 1080 }
+        viewport: { width: 1920, height: 1080 },
       },
     },
 
@@ -114,7 +116,7 @@ export default defineConfig({
   // Web server configuration
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:5173',
+    url: 'http://localhost:5173/old/',
     reuseExistingServer: !process.env.CI,
     timeout: 30000,
   },

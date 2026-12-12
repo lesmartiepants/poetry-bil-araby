@@ -152,7 +152,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await mainTab(page, 'Library').click();
     await expect(page).toHaveURL(/\/library/);
     await mainTab(page, 'Explore').click();
-    await expect(page).toHaveURL(/\/new\/explore$/); // a tab never lands mid-poem; the strip offers it
+    await expect(page).toHaveURL(/\/explore$/); // a tab never lands mid-poem; the strip offers it
     await strip(page).getByRole('button', { name: /Continue reading I pass by the dwellings, line [2-4] of 4/ }).click();
     await expect(page).toHaveURL(/\/p\/amurru/);
     await expect(player).toBeVisible();
@@ -190,7 +190,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(page.getByTestId('tabbar')).toHaveClass(shown);
     await page.waitForTimeout(500); // the bar settles
     await mainTab(page, 'Journey').click();
-    await expect(page).toHaveURL(/\/new\/journey$/);
+    await expect(page).toHaveURL(/\/journey$/);
     const offer = strip(page);
     await expect(offer).toBeVisible();
     await expect(offer.getByText(/^CONTINUE · LINE [1-4] OF 4$/)).toBeVisible();
@@ -284,7 +284,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(page.getByTestId('reader')).toBeVisible();
     await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(0);
     await mainTab(page, 'Journey').click();
-    await expect(page).toHaveURL(/\/new\/journey$/);
+    await expect(page).toHaveURL(/\/journey$/);
     expect(await slotOf(page, 'library')).toMatchObject({ poemId: '87201' });
   });
 
@@ -311,7 +311,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     }, { intervals: [400] }).toBe(true);
     await page.getByTestId('read-sentinel').scrollIntoViewIfNeeded();
     await mainTab(page, 'Explore').click();
-    await expect(page).toHaveURL(/\/new\/explore$/);
+    await expect(page).toHaveURL(/\/explore$/);
     await expect(strip(page).getByText('CONTINUE · LINE 4 OF 4')).toBeVisible();
     expect(await slotOf(page, 'explore')).toMatchObject({ poemId: '87201', line: 4, of: 4 });
     await mainTab(page, 'Journey').click();
@@ -342,7 +342,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await page.goto('./p/amurru');
     await expect(page.getByTestId('reader')).toBeVisible();
     await mainTab(page, 'Explore').click();
-    await expect(page).toHaveURL(/\/new\/explore$/);
+    await expect(page).toHaveURL(/\/explore$/);
     await expect(strip(page).getByText('Stop, let us weep')).toBeVisible();
     expect(await slotOf(page, 'explore')).toMatchObject({ poemId: '1001' });
   });
@@ -378,7 +378,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await expect(page.getByTestId('tabbar')).toHaveClass(shown);
     await page.waitForTimeout(500);
     await mainTab(page, 'Journey').click();
-    await expect(page).toHaveURL(/\/new\/journey$/);
+    await expect(page).toHaveURL(/\/journey$/);
     await expect(strip(page)).toHaveCount(0);
     expect(await slotOf(page, 'journey')).toBeNull();
     expect(await slotOf(page, 'explore')).toMatchObject({ poemId: '87201' });
@@ -403,7 +403,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     // Leaving again without scrolling keeps the same line.
     await page.mouse.wheel(0, -30);
     await mainTab(page, 'Explore').click();
-    await expect(page).toHaveURL(/\/new\/explore$/);
+    await expect(page).toHaveURL(/\/explore$/);
     await expect(strip(page).getByText('CONTINUE · LINE 3 OF 4')).toBeVisible();
   });
 
@@ -441,7 +441,7 @@ test.describe('Navigation model · the tab bar follows the scroll, the mark is t
     await mainTab(page, 'Library').click();
     await expect(page).toHaveURL(/\/library/);
     await mainTab(page, 'Explore').click();
-    await expect(page).toHaveURL(/\/new\/explore$/);
+    await expect(page).toHaveURL(/\/explore$/);
     await page.goto(`./collection/${COLLECTION}`);
     await mainTab(page, 'Library').click();
     await expect(page).toHaveURL(/\/library/);

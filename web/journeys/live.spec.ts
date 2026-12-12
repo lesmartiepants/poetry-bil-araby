@@ -251,7 +251,7 @@ test.describe('@live V3 against the real API', () => {
     await page.goto('./you/reciter');
     await page.getByRole('radio', { name: new RegExp(voice) }).click();
     await expect(page.getByRole('radio', { name: new RegExp(voice) })).toBeChecked();
-    await page.evaluate(() => { history.pushState({}, '', '/new/p/24'); dispatchEvent(new PopStateEvent('popstate')); });
+    await page.evaluate(() => { history.pushState({}, '', '/p/24'); dispatchEvent(new PopStateEvent('popstate')); });
   };
   test('@live 3.2 with nothing stored, the recitation streams from Live and plays line by line to the end', async ({ page, request }) => {
     await fresh(page);
@@ -373,7 +373,7 @@ test.describe('@live V3 against the real API', () => {
     try {
       await page.goto('./you/reciter');
       await page.getByRole('switch', { name: 'Pause between lines' }).click();
-      await page.evaluate(() => { history.pushState({}, '', '/new/p/24'); dispatchEvent(new PopStateEvent('popstate')); });
+      await page.evaluate(() => { history.pushState({}, '', '/p/24'); dispatchEvent(new PopStateEvent('popstate')); });
       await page.getByRole('button', { name: /LISTEN/ }).click();
       const player = page.getByRole('navigation', { name: 'Now playing' });
       await expect(player.getByText('LINE 1 OF 3')).toBeVisible();

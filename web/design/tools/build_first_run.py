@@ -61,7 +61,7 @@ FRAMES = [
          note="Tonight's poem with its reason line; Your first seven lighting heaven by heaven on its path; three collections fanning out in their era colours. Heading: Let the guide show you the way. Swipe or Next → O.7; swipe right → O.5. Skip the tour → O.8."),
     dict(name="OBTourAround", step=7, x=3290, y=0, title="O.7 · Tour 3 of 3 · Your way around",
          note="The tab bar inside the arch lights with each row: Explore (eras slide by, feelings below), Your diwan (a poem is kept and the heart stamps), Continue (the resume strip rises on Journey at line 3 of 9). Continue → O.8. O.7b fills the same arch with the App flow's own parts."),
-    dict(name="OBThreshold", step=8, x=3760, y=0, title="O.8 · Threshold · into tonight's poem",
+    dict(name="OBThreshold", step=8, x=3760, y=0, title="O.8 · Threshold · into the first poem",
          note="From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into 9.4 (Your first seven, heaven 1), greeted by name. The frame loops through the opening. Pattern P7."),
     dict(name="OBPrototype", step=0, demo=0, variant="portraitg", tours="understand", x=4230, y=0, title="O.9 · Prototype · click through the whole first run",
          note="Open full size and use it: type a name (try Layla, Omar or Sara), drag through the lens, play the two voices, change the page, swipe the tour, then Read tonight's poem. Sign in on the first screen opens the drawer. Replay the first run starts again. Built from tools/first_run_src.html with tools/build_first_run.py."),
@@ -135,7 +135,7 @@ def tile_svg(name, tone, uid, scale=0.7):
 
 
 # ---- O.10 · into the first poem: three ways to leave the threshold
-_byname["OBThreshold"].update(tours="endB", note="From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the first-visit landing (O.9): the greeting, the arch with the first verses and Enter, and two exits. The frame loops through it into Pathways and the poem. Pattern P7.")
+_byname["OBThreshold"].update(tours="endB", note="From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages; Your first poem is ready. The four choices sit in a grid; each one goes back to its step. Read the first poem → the arch opens into the first-visit landing (O.9) with the first poem of Twelve Poems, Centuries of Arabic Verse. The frame loops it. Pattern P7.")
 _byname["OBPrototype"]["tours"] += " endB"
 _O10 = [
  ("A", "Tonight, greeted (for reference)",
@@ -166,7 +166,7 @@ MAIN = ["OBArrival", "OBArrivalSignin", "OBName", "OBReading", "OBReciter", "OBP
 for _i, _n in enumerate(MAIN):
     _byname[_n].update(x=_i * 470, y=0)
 _byname["OBEndB"].update(title="O.9 · First-visit landing · a new screen, reached only from onboarding",
-    note="From: O.8, Read tonight's poem. A new screen, reached only from onboarding and shown once; everything after it is the app as it is. The greeting by name, the arch with tonight's first verses, Enter, and two exits: Other paths (Pathways, 9.5) and Look around (Explore, 4.1). No nav on this one screen; every exit lands on a screen that has it. Enter opens the app's reader (2.1), Journey tab active; back returns here. Tonight's poem is not a journey step, so no heaven count; that changes only if the first run hands over to step 1 of Your first seven instead. This frame loops it from the threshold.")
+    note="From: O.8, Read the first poem. A new screen, reached only from onboarding: it shows again only if the first run is replayed (You · See the welcome again, O.11). The greeting by name, then the arch with step 1 of Twelve Poems, Centuries of Arabic Verse: its question (What makes life worth living?), Darwish's Palestine: What Deserves Life and its first lines, and Enter. Two exits: Other paths (Pathways, 9.5) and Look around (Explore, 4.1). No nav on this one screen; every exit lands on a screen that has it. Enter opens the app's reader (2.1) on that poem, Journey tab active, its next door Question 2; back returns here. The journey's first step is the editors' to change; the landing takes whatever it is. This frame loops it from the threshold.")
 _byname["OBPrototype"]["title"] = "O.10 · Prototype · click through the whole first run"
 _byname["OBEndA"]["title"] = "Ending A · Tonight, greeted (not chosen)"
 _byname["OBEndAClick"]["title"] = "Ending A · prototype from the threshold"
@@ -212,7 +212,18 @@ def app_parts():
     cont = elem(cs, cs.index('<section aria-label="Continue reading"'))
     tonight = app_screen("NTonight", "t94", keep_hero=True, edits=[("CHOSEN FOR YOU · HEAVEN 3 OF YOUR FIRST SEVEN", "CHOSEN FOR TONIGHT")])
     paths = app_screen("NDoors", "t95", edits=[("2 / 7", "0 / 7"), ("FROM YOUR LAST POEM · ELEGY FOR SAKHR", "OTHER WAYS IN"), ("Pride, longing, grief, defiance, the divine, song, home. Tonight's poem is heaven 3.", "Pride, longing, grief, defiance, the divine, song, home."), ("Tonight&#39;s poem is heaven 3.", "Tonight&#39;s poem is heaven 1.")])
-    reader = embed("ReaderControlsLanding", [('data-tab="explore" aria-label="Explore" aria-current="location"', 'data-tab="explore" aria-label="Explore"'),
+    # the reader opens on the first poem of Twelve Poems (poem 83956), as the first run now hands over to that journey
+    def journey_poem(s):
+        vl = elem(s, s.index('<div class="verse-list">'))
+        verses = "".join('<div class="verse"><p class="verse-ar" lang="ar" dir="rtl">' + " ".join(f'<span class="word">{w}</span>' for w in ar.split()) +
+                         f'</p><p class="verse-en">{en}</p></div>' for ar, en in FIRST_POEM)
+        return s.replace(vl, '<div class="verse-list">' + verses + "</div>")
+    reader = embed("ReaderControlsLanding", transform=journey_poem, edits=[
+        ('lang="ar">أمرُّ على الديار</h3>', 'lang="ar">فلسطين: ما يستحق الحياة</h3>'),
+        ('<p class="poem-title">I pass by the dwellings</p>', '<p class="poem-title">Palestine: What Deserves Life</p>'),
+        ('<span lang="ar">قيس بن الملوّح</span> · Majnun Layla', '<span lang="ar">محمود درويش</span> · Mahmoud Darwish'),
+        ('<small>Also longing, from the Pre-Islamic age</small><strong>Stop, let us weep</strong><small>Imru’ al-Qais</small>',
+         '<small>Next in Twelve Poems · Question 2</small><strong>Beyond the Stars</strong><small>Al-Mutanabbi</small>'),('data-tab="explore" aria-label="Explore" aria-current="location"', 'data-tab="explore" aria-label="Explore"'),
                                              ('data-tab="journey" aria-label="Journey"', 'data-tab="journey" aria-label="Journey" aria-current="location"'),
                                              ('</svg> Explore</span>', '</svg></span>'),
                                              ('</svg></span>\n        <span class="preview-tab" data-tab="explore"', '</svg> Journey</span>\n        <span class="preview-tab" data-tab="explore"')])
@@ -227,12 +238,22 @@ COLORMAP = {"#0A0A0D": "var(--bg)", "#F2EEE6": "var(--text)", "#E4DED2": "var(--
             "#111015": "var(--surf)", "#2E2A22": "var(--bord)", "#2A2722": "var(--bord)", "#17140D": "var(--onacc)", "#8A7442": "var(--accline)"}
 
 
-def embed(name, edits=()):
+FIRST_POEM = [("عَلَى هَذِهِ الْأَرْضِ مَا يَسْتَحِقُّ الْحَيَاةْ:", "On this earth, there is that which makes life worth living:"),
+           ("تَرَدُّدُ إِبْرِيلَ،", "April’s hesitation,"),
+           ("رَائِحَةُ الْخُبْزِ فِي الْفَجْرِ،", "the scent of bread at dawn,"),
+           ("آرَاءُ امْرَأَةٍ فِي الرِّجَالِ،", "a woman’s opinions about men,"),
+           ("كِتَابَاتُ أَسْخِيلِيُوس،", "the writings of Aeschylus,"),
+           ("أَوَّلُ الْحُبِّ،", "the beginning of love,")]
+
+
+def embed(name, edits=(), transform=None):
     """A whole App flow frame as an iframe, as the viewer serves it (support.js and the x-dc logic stripped)."""
     s = open(os.path.join(CANVAS, name + ".dc.html"), encoding="utf-8").read()
     for a, b in edits:
         assert s.count(a) == 1, (name, a)
         s = s.replace(a, b)
+    if transform:
+        s = transform(s)
     s = s.replace('<script src="./support.js"></script>', "")
     s = re.sub(r'<script type="text/x-dc".*?</script>', "", s, flags=re.S)
     return f'<iframe class="appframe" title="{name}" srcdoc="{html_mod.escape(s, quote=True)}"></iframe>'

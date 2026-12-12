@@ -2101,7 +2101,7 @@
       "h": 844,
       "page": "first-run",
       "radius": 44,
-      "title": "O.8 · Threshold · into tonight's poem",
+      "title": "O.8 · Threshold · into the first poem",
       "w": 390,
       "x": 4230,
       "y": 0
@@ -4145,7 +4145,7 @@
     "fl_OBThreshold": {
       "fill": "gray",
       "page": "first-run",
-      "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages. The four choices sit in a grid; each one goes back to its step. Read tonight's poem → the arch opens into the first-visit landing (O.9): the greeting, the arch with the first verses and Enter, and two exits. The frame loops through it into Pathways and the poem. Pattern P7.",
+      "text": "From: O.7 or any Skip the tour. The mark is complete: the dot lands. Greeted by name in both languages; Your first poem is ready. The four choices sit in a grid; each one goes back to its step. Read the first poem → the arch opens into the first-visit landing (O.9) with the first poem of Twelve Poems, Centuries of Arabic Verse. The frame loops it. Pattern P7.",
       "w": 390,
       "x": 4230,
       "y": 884
@@ -4233,7 +4233,7 @@
     "fl_OBEndB": {
       "fill": "gray",
       "page": "first-run",
-      "text": "From: O.8, Read tonight's poem. A new screen, reached only from onboarding and shown once; everything after it is the app as it is. The greeting by name, the arch with tonight's first verses, Enter, and two exits: Other paths (Pathways, 9.5) and Look around (Explore, 4.1). No nav on this one screen; every exit lands on a screen that has it. Enter opens the app's reader (2.1), Journey tab active; back returns here. Tonight's poem is not a journey step, so no heaven count; that changes only if the first run hands over to step 1 of Your first seven instead. This frame loops it from the threshold.",
+      "text": "From: O.8, Read the first poem. A new screen, reached only from onboarding: it shows again only if the first run is replayed (You · See the welcome again, O.11). The greeting by name, then the arch with step 1 of Twelve Poems, Centuries of Arabic Verse: its question (What makes life worth living?), Darwish's Palestine: What Deserves Life and its first lines, and Enter. Two exits: Other paths (Pathways, 9.5) and Look around (Explore, 4.1). No nav on this one screen; every exit lands on a screen that has it. Enter opens the app's reader (2.1) on that poem, Journey tab active, its next door Question 2; back returns here. The journey's first step is the editors' to change; the landing takes whatever it is. This frame loops it from the threshold.",
       "w": 390,
       "x": 4700,
       "y": 884

@@ -507,9 +507,11 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 .s9 .hd .kufi{font-weight:700;font-size:20px;color:var(--text)}
 .s9 .hd span{font-weight:200;font-size:13px;color:var(--text)}
 .s9 .gm{margin-top:22px;font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500}
-.s9 .arch{height:440px;margin-top:14px;display:flex;flex-direction:column;align-items:center;padding:96px 20px 20px;text-align:center}
+.s9 .arch{height:440px;margin-top:14px;display:flex;flex-direction:column;align-items:center;padding:76px 20px 20px;text-align:center}
 .s9 .arch .k{font-size:9.5px}
-.s9 .arch .ruq{margin-top:12px;font-family:'Aref Ruqaa',serif;font-weight:700;font-size:32px;color:var(--acc)}
+.s9 .arch .q{margin-top:8px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:var(--text3)}
+.s9 .arch .ruq{margin-top:10px;font-family:'Aref Ruqaa',serif;font-weight:700;font-size:28px;color:var(--acc)}
+.s9 .arch .p [lang=ar]{font-family:Amiri,serif;font-size:12px;letter-spacing:0}
 .s9 .arch .p{font-size:9.5px;letter-spacing:.2em;color:var(--muted);margin-top:4px}
 .s9 .arch .ar{margin-top:18px;font-size:20px;line-height:1.6}
 .s9 .arch .en-v{font-size:14.5px;margin-bottom:6px}
@@ -753,7 +755,7 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
 <!-- O.8 threshold -->
 <section class="scr s8" data-s="8" aria-label="Ready">
  <div class="bm" data-mark="done"></div>
- <div class="hi"><div class="kufi rv" style="--i:4" lang="ar" id="thar">أهلاً بك</div><h1 class="h1 rv" style="--i:5" id="then">Welcome.</h1><p class="sub rv" style="--i:6">Tonight’s poem is ready.</p></div>
+ <div class="hi"><div class="kufi rv" style="--i:4" lang="ar" id="thar">أهلاً بك</div><h1 class="h1 rv" style="--i:5" id="then">Welcome.</h1><p class="sub rv" style="--i:6">Your first poem is ready.</p></div>
  <p class="k sumk rv" style="--i:7">Your choices · tap to change</p>
  <div class="sum rv" style="--i:8">
   <button data-go="1"><small>NAME</small><b id="sm1">—</b></button>
@@ -762,16 +764,16 @@ svg .halo{fill:none;stroke:var(--acc);stroke-width:1;transform-box:fill-box;tran
   <button data-go="4"><small>PAGE</small><b id="sm4">Night <span lang="ar">ليل</span></b></button>
  </div>
  <div class="fill"></div>
- <button class="btn rv" style="--i:9" id="readnow">READ TONIGHT’S POEM</button>
+ <button class="btn rv" style="--i:9" id="readnow">READ THE FIRST POEM</button>
 </section>
 
 <!-- 9.4 tonight (where first run lands) -->
 <section class="scr s9" data-s="9" aria-label="Tonight's poem">
  <div class="hd"><span>poetry</span> <span class="kufi" lang="ar">بالعربي</span></div>
  <div class="gm" id="tgreet">Good evening.</div>
- <div class="arch"><div class="ruq" lang="ar">أمرُّ على الديار</div><div class="p">QAYS IBN AL-MULAWWAH · MAJNUN LAYLA</div>
-  <div class="ar" lang="ar">أَمُرُّ عَلى الدِيارِ دِيارِ لَيلى</div><span class="en-v">I pass by the dwellings, Layla’s dwellings,</span>
-  <div class="ar" lang="ar" style="margin-top:4px">أُقَبِّلُ ذا الجِدارَ وَذا الجِدارا</div><span class="en-v">and kiss this wall, and then that wall.</span>
+ <div class="arch"><span class="k">TWELVE POEMS · QUESTION 1 OF 12</span><p class="q">What makes life worth living?</p><div class="ruq" lang="ar">فلسطين: ما يستحق الحياة</div><div class="p">MAHMOUD DARWISH · <span lang="ar">محمود درويش</span></div>
+  <div class="ar" lang="ar">عَلَى هَذِهِ الْأَرْضِ مَا يَسْتَحِقُّ الْحَيَاةْ:</div><span class="en-v">On this earth, there is that which makes life worth living:</span>
+  <div class="ar" lang="ar" style="margin-top:4px">تَرَدُّدُ إِبْرِيلَ، رَائِحَةُ الْخُبْزِ فِي الْفَجْرِ،</div><span class="en-v">April’s hesitation, the scent of bread at dawn,</span>
   <button class="btn" id="benter">ENTER</button></div>
  <div class="fill"></div>
  <div class="bexits"><button id="bpaths">OTHER PATHS<span lang="ar">طرق</span></button><button id="blook">LOOK AROUND<span lang="ar">تجوّل</span></button></div>

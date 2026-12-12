@@ -37,3 +37,9 @@ The [design inventory](FIRST-RUN-INVENTORY.md) links the reference stills and mo
 - The reading preview holds both Arabic baselines steady. English sits directly under the Arabic in its own mode and slides below the sounds layer as it opens.
 - Each tour row is selectable. Its demo plays and holds on that row until the reader picks another. Explore's era cards sweep left while the feelings sweep right.
 - Six headed Chromium setup and tour checks passed, including intermediate reading-layer height, keyboard selection, manual scene holds, opposite track directions, and reduced motion.
+
+## Reading composition and heading focus
+
+- Corrected the reading preview to match O.2. Arabic-only is compact and centered. Each translation or sounds layer expands the verse group around the center of the same panel. Both folds and the lens slide keep their storyboard timings.
+- Kept programmatic focus on the new setup heading for accessibility and suppressed the visual outline on that heading. Interactive controls retain their focus indicators.
+- Four headed Chromium setup tests passed, including the expanding verse geometry and desktop heading focus.

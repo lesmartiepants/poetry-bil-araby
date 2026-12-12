@@ -4228,7 +4228,7 @@
     "fl_OBReading": {
       "fill": "gray",
       "page": "bottom",
-      "text": "From: O.1. One verse, three layers. The lens (a three-stop segmented slider) adds and removes layers in place: Arabic · + English · + Sounds. + English is preselected. The verse never moves. Vowel marks strip or restore the tashkeel on the same verse. Saved to You · Translation and sounds (12.7) and Aa. Continue → O.3. Ring 1 (name) is lit.",
+      "text": "From: O.1. One verse, three layers. The lens (a three-stop segmented slider) adds and removes layers in place: Arabic · + English · + Sounds. + English is preselected. The verse group stays vertically centred in the preview as the layers unfold. Vowel marks strip or restore the tashkeel on the same verse. Saved to You · Translation and sounds (12.7) and Aa. Continue → O.3. Ring 1 (name) is lit.",
       "w": 390,
       "x": 940,
       "y": 35484

@@ -27,12 +27,13 @@ test('O.1, O.2 and O.4 keep setup choices and preview them before saving', async
 
   const lens = page.getByRole('radiogroup', { name: 'Reading lens' });
   const verse = page.locator('.welcome-setup__verse');
-  const arabicPositions = () => verse.locator('p').evaluateAll((lines) => lines.map((line) => line.getBoundingClientRect().top));
-  const positions = await arabicPositions();
+  const firstLineTop = () => verse.locator('p').first().evaluate((line) => line.getBoundingClientRect().top);
+  const englishTop = await firstLineTop();
   await lens.getByRole('radio', { name: /English/ }).focus();
   await page.keyboard.press('ArrowLeft');
   await expect(lens.getByRole('radio', { name: /^Arabic/i })).toBeChecked();
   await expect(verse.locator('.welcome-setup__layer > [aria-hidden="false"]')).toHaveCount(0);
+  expect(await firstLineTop()).toBeGreaterThan(englishTop);
   await lens.getByRole('radio', { name: /English/ }).tap();
   await expect(verse.locator('.welcome-setup__layer > [aria-hidden="false"]')).toHaveCount(2);
   await lens.getByRole('radio', { name: /Sounds/ }).tap();
@@ -40,7 +41,7 @@ test('O.1, O.2 and O.4 keep setup choices and preview them before saving', async
   await page.getByRole('switch', { name: 'Vowel marks' }).click();
   await expect(page.getByRole('switch', { name: 'Vowel marks' })).not.toBeChecked();
   await expect(verse.locator('p [data-visible="true"]').first()).toHaveText('وما حب الديار شغفن قلبي');
-  expect(await arabicPositions()).toEqual(positions);
+  expect(await firstLineTop()).toBeLessThan(englishTop);
   await page.screenshot({ path: testInfo.outputPath('O.2d-sounds.png') });
 
   await page.getByRole('button', { name: 'Back' }).click();
@@ -109,7 +110,7 @@ test('O.3 previews the real voice clips, stops them, and recovers from a failed 
   await expect(ring).toHaveAttribute('data-playing', 'false');
 });
 
-test('reading layers visibly unfold under stationary Arabic and follow the sliding lens', async ({ page }) => {
+test('reading layers expand and recenter the verse inside a fixed preview', async ({ page }) => {
   await openSetup(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const name = page.getByRole('textbox');
@@ -120,32 +121,49 @@ test('reading layers visibly unfold under stationary Arabic and follow the slidi
   }
   await name.press('Enter');
   const lens = page.getByRole('radiogroup', { name: 'Reading lens' });
-  const arabic = page.locator('.welcome-setup__hemistich p').first();
   const sound = page.locator('.welcome-setup__layer--sounds').first();
   const english = page.locator('.welcome-setup__layer:not(.welcome-setup__layer--sounds)').first();
   const thumb = lens.locator('.welcome-setup__lens-thumb');
   await expect(lens.getByRole('radio', { name: /English/ })).toBeChecked();
-  const top = await arabic.evaluate((line) => line.getBoundingClientRect().top);
+  const verse = page.locator('.welcome-setup__verse');
+  const preview = await verse.boundingBox();
   await expect.poll(() => sound.evaluate((el) => el.getBoundingClientRect().height)).toBe(0);
-  const englishTop = await english.evaluate((line) => line.getBoundingClientRect().top);
+  const englishOffset = () => english.evaluate((el) => el.getBoundingClientRect().top -
+    el.closest('.welcome-setup__hemistich')!.querySelector('p')!.getBoundingClientRect().bottom);
+  const englishBase = await englishOffset();
   await lens.getByRole('radio', { name: /Sounds/ }).evaluate((button) => {
     (button as HTMLButtonElement).click();
   });
-  const [folded, midway, opened] = await sound.evaluate((el) => {
+  const [folded, midway, opened] = await verse.evaluate((el) => {
     // During the browser's actual transition, measure the same layer at three times.
-    const fold = el.getAnimations().find((animation) => animation instanceof CSSTransition &&
+    const first = el.querySelector('.welcome-setup__layer--sounds')!;
+    const line = el.querySelector('.welcome-setup__hemistich p')!;
+    const folds = el.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSTransition &&
       animation.transitionProperty === 'grid-template-rows');
-    if (!fold) throw new Error('The sounds layer has no height transition');
-    fold.pause();
+    if (folds.length !== 2) throw new Error('Both sounds layers should have a height transition');
+    folds.forEach((animation) => animation.pause());
     return [0, 100, 300].map((time) => {
-      fold.currentTime = time;
-      return el.getBoundingClientRect().height;
+      folds.forEach((animation) => { animation.currentTime = time; });
+      return { height: first.getBoundingClientRect().height, lineTop: line.getBoundingClientRect().top };
     });
   });
-  expect(folded).toBe(0);
-  expect(midway).toBeGreaterThan(folded);
-  expect(midway).toBeLessThan(opened);
-  expect(await arabic.evaluate((line) => line.getBoundingClientRect().top)).toBe(top);
-  expect(await english.evaluate((line) => line.getBoundingClientRect().top)).toBeGreaterThan(englishTop);
+  expect(folded.height).toBe(0);
+  expect(midway.height).toBeGreaterThan(folded.height);
+  expect(midway.height).toBeLessThan(opened.height);
+  expect(midway.lineTop).toBeLessThan(folded.lineTop);
+  expect(opened.lineTop).toBeLessThan(midway.lineTop);
+  expect(await verse.boundingBox()).toEqual(preview);
+  expect(await englishOffset()).toBeGreaterThan(englishBase);
   await expect.poll(() => thumb.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeGreaterThan(150);
+});
+
+
+test('desktop step heading keeps accessible focus without a selection ring', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openSetup(page);
+  const heading = page.getByRole('heading', { name: 'What should the guide call you?' });
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveCSS('outline-style', 'none');
+  await page.getByRole('textbox').focus();
+  await expect(page.getByRole('textbox')).toBeFocused();
 });

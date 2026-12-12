@@ -111,16 +111,8 @@ function ReadingStep({ choices, onChange }: StepProps) {
               <span data-visible={choices.vowelMarks} aria-hidden={!choices.vowelMarks}>{line.ar}</span>
               <span data-visible={!choices.vowelMarks} aria-hidden={choices.vowelMarks}>{stripMarks(line.ar)}</span>
             </p>
-            <div className="welcome-setup__layers">
-              {/* Keep both Arabic lines fixed while the visible layers open underneath them. */}
-              <div className="welcome-setup__layer-space" aria-hidden>
-                <span>{line.sounds}</span><span>{line.en}</span>
-              </div>
-              <div className="welcome-setup__layer-stack">
-                <ReadingLayer text={line.sounds} visible={choices.under === 'sounds'} sounds />
-                <ReadingLayer text={line.en} visible={choices.under !== 'nothing'} />
-              </div>
-            </div>
+            <ReadingLayer text={line.sounds} visible={choices.under === 'sounds'} sounds />
+            <ReadingLayer text={line.en} visible={choices.under !== 'nothing'} />
           </div>
         ))}
       </div>

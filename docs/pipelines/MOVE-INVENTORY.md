@@ -1,6 +1,6 @@
 # Content pipeline move inventory
 
-Baseline `7b291947`. Use this inventory to prepare PR 3 after the repository layout moves. Entry points and write targets below were inspected in source. Only the three help commands in Verification have been executed.
+Inventory started on `7b291947`. The pipeline branch starts from the merged repository layout at `b5c64739`. Entry points and write targets below were inspected in source. Only the three help commands in Verification have been executed.
 
 | Destination under `pipelines/` | Current entry points and supporting files | Writes and verification |
 | --- | --- | --- |
@@ -14,9 +14,10 @@ Baseline `7b291947`. Use this inventory to prepare PR 3 after the repository lay
 
 ## Move dependencies
 
-- `server.js` imports `resolveProfile` and `curationSql` from `curation.js`. Carry the runtime import through PR 2 and keep that logic available to the server when moving the offline corpus jobs.
-- Repoint the seed generator's `prebuild` caller and its output path together. Check package scripts, workflow paths, runtime imports, tests and relative references for each move.
-- Reconcile the final tashkeel file list with #870 and the voice inventory with `claude/voice-optimizer-loop`. Check the Mishkal submodule path and path-derived caches before moving them.
+- `server/index.js` imports `resolveProfile` and `curationSql` from `curation.js`. Keep that runtime logic available to the API when moving the offline corpus jobs.
+- Repoint the seed generator's `prebuild` caller and keep its output at `legacy/src/data/seed-poems.json`. Check package scripts, workflow paths, runtime imports, tests and relative references for each move.
+- Reconcile the final tashkeel file list with draft #870 and the voice inventory with `claude/voice-optimizer-loop` before moving those two groups. Check the Mishkal submodule path and path-derived caches before moving them.
+- The live CTC worker is still under `archive/investigations/live-word-sync-poc/ctc-worker/`. Move the runtime worker next to the alignment service and update the Docker build and the service together.
 - Confirm which existing entry points accept local database configuration and resolve import-time dependencies. A documented dry-run flag alone does not establish that a command avoids external calls.
 - Keep production credentials unset during verification. Record the final write targets, including changes introduced by the pending branches, in the PR 3 pipeline index.
 

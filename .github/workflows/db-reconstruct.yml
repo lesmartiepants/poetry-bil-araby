@@ -18,20 +18,20 @@ on:
     paths:
       - 'supabase/migrations/**'
       - 'supabase/seed/**'
-      - 'scripts/db-setup.sh'
-      - 'scripts/db-seed.sh'
+      - 'supabase/scripts/**'
       - 'server/test/server.db.test.js'
-      - 'vitest.config.js'
+      - 'server/vitest.config.js'
+      - 'package.json'
       - '.github/workflows/db-reconstruct.yml'
   push:
     branches: [main]
     paths:
       - 'supabase/migrations/**'
       - 'supabase/seed/**'
-      - 'scripts/db-setup.sh'
-      - 'scripts/db-seed.sh'
+      - 'supabase/scripts/**'
       - 'server/test/server.db.test.js'
-      - 'vitest.config.js'
+      - 'server/vitest.config.js'
+      - 'package.json'
       - '.github/workflows/db-reconstruct.yml'
 
 jobs:
@@ -77,12 +77,12 @@ jobs:
       - name: Apply from empty
         env:
           LOCAL_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qafiyah
-        run: bash scripts/db-setup.sh
+        run: bash supabase/scripts/db-setup.sh
 
       - name: Apply a second time (idempotence)
         env:
           LOCAL_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qafiyah
-        run: bash scripts/db-setup.sh
+        run: bash supabase/scripts/db-setup.sh
 
       - name: Core tables exist
         env:

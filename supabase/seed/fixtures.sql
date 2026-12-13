@@ -25,7 +25,7 @@
 -- eras.name. Counts here are smaller than production's (10/44/47/35); this is a
 -- coherent subset, not a reproduction.
 --
--- Apply with:  npm run db:seed        (see scripts/db-seed.sh for the guards)
+-- Apply with:  npm run db:seed        (see supabase/scripts/db-seed.sh for the guards)
 --
 -- Shape, chosen to exercise the schema rather than to look like a library:
 --   * 8 poets across 7 eras

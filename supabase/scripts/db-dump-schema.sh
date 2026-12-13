@@ -10,7 +10,7 @@
 #
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT="$ROOT/supabase/migrations/20260101000000_base_poetry_schema.sql"
 
 if [ -z "${DATABASE_URL:-}" ] && [ -f "$ROOT/.env" ]; then
@@ -44,5 +44,5 @@ TMP="$(mktemp)"
 trap 'rm -f "$TMP"' EXIT
 pg_dump -s -n public --no-owner --no-acl "${EX[@]}" "$DATABASE_URL" > "$TMP"
 
-python3 "$ROOT/scripts/db-schema-to-migration.py" "$TMP" "$OUT"
+python3 "$ROOT/supabase/scripts/db-schema-to-migration.py" "$TMP" "$OUT"
 echo "wrote $OUT"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn a schema-only pg_dump into an idempotent Supabase migration.
 
-Driven by scripts/db-dump-schema.sh; not meant to be run on its own.
+Driven by supabase/scripts/db-dump-schema.sh; not meant to be run on its own.
 """
 import re
 import sys

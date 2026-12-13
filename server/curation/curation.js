@@ -1,5 +1,5 @@
 // ── Curated feed weighting ──
-// Loads config/curation.json and turns a taste profile (favor/neutral/avoid
+// Loads server/curation/curation.json and turns a taste profile (favor/neutral/avoid
 // tiers across mood/topic/motif) into SQL that biases the random serve toward
 // favored content and away from avoided content, without hard-excluding anything.
 //
@@ -23,13 +23,13 @@ let _config = null;
 export function loadCuration() {
   if (_config) return _config;
   try {
-    const file = join(__dirname, 'config', 'curation.json');
+    const file = join(__dirname, 'curation.json');
     _config = JSON.parse(readFileSync(file, 'utf8'));
   } catch (err) {
     // Missing or malformed config must never take the server down: fall back to
     // an empty profile so curation degrades to plain random.
     console.warn(
-      `[curation] config/curation.json unreadable, falling back to neutral: ${err.message}`
+      `[curation] server/curation/curation.json unreadable, falling back to neutral: ${err.message}`
     );
     _config = {
       version: 1,

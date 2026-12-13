@@ -31,7 +31,7 @@ import { tmpdir } from 'node:os';
 import { promisify } from 'node:util';
 import WebSocket from 'ws';
 import { buildLiveWordTimings } from './liveWordTiming.js';
-import { resolveProfile, curationSql } from '../curation.js';
+import { resolveProfile, curationSql } from './curation/curation.js';
 import {
   registerRedesign2,
   devEventsMiddleware,

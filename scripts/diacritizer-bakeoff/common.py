@@ -76,7 +76,18 @@ def parse_word(word):
 
 
 def normalise_word(letters):
-    """Treat sun-letter shadda and the silent article lam consistently."""
+    """Treat sun-letter shadda and the silent article lam consistently; fold mark-position conventions."""
+    for i, item in enumerate(letters):
+        ch, m = item
+        if i and ch == "ا" and "\u064e" in m and not (set(letters[i - 1][1]) & set(VOWELS)):
+            letters[i - 1][1] += "\u064e"  # fatha written on the alef instead of the consonant
+            item[1] = m.replace("\u064e", "")
+            m = item[1]
+        if i and "\u0652" in m:
+            prev = letters[i - 1][1]
+            if ch == "ا" or (ch in "ىي" and "\u0650" in prev) or (ch == "ى" and "\u064e" in prev) or (ch == "و" and "\u064f" in prev):
+                item[1] = m.replace("\u0652", "")  # sukun on a long-vowel letter
+        letters[i][1] = "".join(sorted(letters[i][1], key=lambda c: c != SHADDA))
     s = "".join(c for c, _ in letters)
     i = 0
     while i < len(s) and s[i] in PREFIX and i < 2:

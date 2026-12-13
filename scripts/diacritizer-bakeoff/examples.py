@@ -15,10 +15,13 @@ def mark(gold, pred):
     gw, pw = ARABIC_WORD.findall(gold), ARABIC_WORD.findall(pred)
     if len(gw) != len(pw):
         return pred + "  (letters changed)"
-    return " ".join(("[[%s]]" % p) if words_of(g) != words_of(p) else p for g, p in zip(gw, pw))
+    def differs(g, p):  # only letters the source marks count, as in the scorer
+        a, b = words_of(g)[0], words_of(p)[0]
+        return len(a) != len(b) or any(x[1] and x[1] != y[1] for x, y in zip(a, b))
+    return " ".join(("[[%s]]" % p) if differs(g, p) else p for g, p in zip(gw, pw))
 
 def main():
-    systems = ["mishkal"] + best_two()
+    systems = ["mishkal"] + (sys.argv[1:] or best_two())
     rows = load_jsonl(CACHE / "sets" / "ingold.jsonl")
     runs = {s: load_run(s, "ingold", "strip") for s in systems}
     pool = [i for i, r in enumerate(rows) if 5 <= len(r["gold"].split()) <= 9 and all(canon_skeleton(r["gold"]) == canon_skeleton(runs[s]["out"][i]) for s in systems)]

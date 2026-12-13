@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C27 · Filter dropdown</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=Josefin+Sans:wght@400;600&amp;display=swap">
+<style>
+* { box-sizing:border-box }
+body { margin:0; padding:44px 48px; background:#0a0a0d; color:#f2eee6; font:400 16px/1.4 'Josefin Sans',sans-serif }
+h1,h2,p { margin:0 }
+h1,h2 { font-family:'Cormorant Garamond',Georgia,serif; font-weight:600 }
+h1 { font-size:54px; line-height:1 }
+h2 { font-size:28px; line-height:1.15 }
+.kicker { color:#d4b36a; font-size:11px; letter-spacing:.17em; text-transform:uppercase }
+.intro { margin:9px 0 22px; color:#c9c2b4; max-width:720px }
+.specimens { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px }
+.example { min-height:368px; border:1px solid #2a2722; border-radius:14px; padding:18px 16px; background:#111015 }
+.example h2 { margin-bottom:12px }
+.detail-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; max-width:349px; }
+.filter-control { color:#a8a296 }
+.filter-control.primary { color:#d4b36a }
+.specs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin-top:22px }
+.specs p { line-height:1.35; color:#c9c2b4; font-size:14px; margin-top:5px }
+.detail-filters { position:relative; z-index:2 }
+.filter-control { display:grid; min-width:0; gap:4px }
+.filter-control > span { font-size:11px; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap }
+.filter-trigger { display:grid; grid-template-columns:minmax(0,1fr) 13px; align-items:center; column-gap:7px; min-height:44px; width:100%; text-align:left; border:1px solid #3a3328; border-radius:10px; color:#f2eee6; background:#141318; padding:5px 10px; font:600 13px/1.1 'Josefin Sans',sans-serif; cursor:pointer }
+.filter-trigger > span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.filter-control.primary .filter-trigger { background:#1e1a12; border-color:#8a7442 }
+.filter-trigger::after { content:""; width:7px; height:7px; box-sizing:border-box; border-right:1.4px solid #d4b36a; border-bottom:1.4px solid #d4b36a; transform:translateY(-2px) rotate(45deg); justify-self:center }
+.filter-trigger[aria-expanded="true"]::after { transform:translateY(2px) rotate(225deg) }
+.filter-trigger:focus-visible,.filter-menu button:focus-visible { outline:2px solid #e8cc8a; outline-offset:-3px }
+.filter-menu { position:absolute; top:calc(100% + 6px); inset-inline:0; max-height:300px; overflow-y:auto; overscroll-behavior:contain; padding:6px; border:1px solid #5c4c2a; border-radius:14px; background:#16151b; box-shadow:0 12px 32px #0008 }
+.filter-menu[hidden] { display:none }
+.filter-menu button { display:grid; grid-template-columns:1fr 18px; align-items:center; gap:6px; width:100%; min-height:44px; padding:4px 10px; border:0; border-radius:9px; color:#f2eee6; background:transparent; text-align:left; font:600 14px 'Josefin Sans',sans-serif; cursor:pointer }
+.filter-menu button[aria-pressed="true"] { background:#1e1a12; color:#e8cc8a }
+.filter-menu button[aria-pressed="true"]::after { content:""; justify-self:center; width:9px; height:5px; border-left:1.6px solid currentColor; border-bottom:1.6px solid currentColor; transform:rotate(-45deg); }
+
+</style>
+</head>
+<body>
+<p class="kicker">C27 · Components · Controls</p>
+<h1>Filter dropdown</h1>
+<p class="intro">Use a labeled field to choose one value for a filter. Explore uses it for time ranges and places. Selecting All Time or All Places resets the optional filter.</p>
+<div class="specimens">
+  <section class="example"><h2>Closed · default</h2><div class="detail-filters" role="group" aria-label="Time and place filters">
+ <div class="filter-control primary"><span>Switch time range</span><div class="filter-trigger" aria-expanded="false"><span>8th–10th centuries</span></div></div>
+ <div class="filter-control"><span>Filter by place</span><div class="filter-trigger" aria-expanded="false"><span>All Places</span></div></div>
+
+</div></section>
+  <section class="example"><h2>Open · checked option</h2><div class="detail-filters" role="group" aria-label="Time and place filters">
+ <div class="filter-control primary"><span>Switch time range</span><div class="filter-trigger" aria-expanded="false"><span>8th–10th centuries</span></div></div>
+ <div class="filter-control"><span>Filter by place</span><div class="filter-trigger" aria-expanded="true"><span>Iraq</span></div></div>
+ <div class="filter-menu"><button type="button" tabindex="-1" aria-pressed="false">All Places</button><button type="button" tabindex="-1" aria-pressed="false">Al-Andalus</button><button type="button" tabindex="-1" aria-pressed="false">Arabian Peninsula</button><button type="button" tabindex="-1" aria-pressed="false">Egypt</button><button type="button" tabindex="-1" aria-pressed="true">Iraq</button><button type="button" tabindex="-1" aria-pressed="false">Levant</button></div>
+</div></section>
+  <section class="example"><h2>Closed · after selection</h2><div class="detail-filters" role="group" aria-label="Time and place filters">
+ <div class="filter-control primary"><span>Switch time range</span><div class="filter-trigger" aria-expanded="false"><span>8th–10th centuries</span></div></div>
+ <div class="filter-control"><span>Filter by place</span><div class="filter-trigger" aria-expanded="false"><span>Iraq</span></div></div>
+
+</div></section>
+</div>
+<div class="specs">
+  <section><h2>Field</h2><p>44 px minimum target. Use a 10 px corner, a 1 px border and 10 px side padding. Keep the chevron inside the field. The primary browse field has a subdued gold border.</p></section>
+  <section><h2>Options</h2><p>Open one panel 6 px below the filters. Use the Library sort menu’s dark surface and 14 px corners. Rows are at least 44 px high. A checkmark and gold text identify the current choice.</p></section>
+  <section><h2>Behavior and focus</h2><p>Selection updates results, closes the panel, and returns focus to the field. Escape or a tap outside dismisses it. Use a visible focus ring and allow long menus to scroll.</p></section>
+</div>
+</body>
+</html>

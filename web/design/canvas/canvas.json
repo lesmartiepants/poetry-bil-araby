@@ -2381,6 +2381,231 @@
       "w": 393,
       "x": 940,
       "y": 0
+    },
+    "ExploreQAOverview": {
+      "h": 852,
+      "page": "explore-browse",
+      "radius": 44,
+      "title": "01.1 · Top of Explore",
+      "w": 393,
+      "x": 0,
+      "y": 0,
+      "source": "ExploreBrowseHubAtlasTimelineMapCaption.dc.html",
+      "view": "overview",
+      "caption": "Scroll down from the featured poet, poet carousel, collections, feelings, and difficulty to reach the new browse sections."
+    },
+    "ExploreQAPlaceStart": {
+      "h": 852,
+      "page": "explore-browse",
+      "radius": 44,
+      "title": "01.2 · Place map, no selection",
+      "w": 393,
+      "x": 435,
+      "y": 0,
+      "source": "ExploreBrowseHubAtlasTimelineMapCaption.dc.html",
+      "view": "place-initial",
+      "caption": "The map and region tiles are ready to browse. Tap a tile or a map dot to select that region."
+    },
+    "ExploreQAPlaceIraq": {
+      "h": 852,
+      "page": "explore-browse",
+      "radius": 44,
+      "title": "01.3 · Iraq selected",
+      "w": 393,
+      "x": 870,
+      "y": 0,
+      "source": "ExploreBrowseHubAtlasTimelineMapCaption.dc.html",
+      "view": "place-iraq",
+      "caption": "The Iraq tile and dot highlight together. Tap the arrow beside Iraq’s description to open the place results."
+    },
+    "ExploreQAPlaceAndalus": {
+      "h": 852,
+      "page": "explore-browse",
+      "radius": 44,
+      "title": "01.4 · Switch to Al-Andalus",
+      "w": 393,
+      "x": 1305,
+      "y": 0,
+      "source": "ExploreBrowseHubAtlasTimelineMapCaption.dc.html",
+      "view": "place-andalus",
+      "caption": "Choosing another region replaces the highlight and caption in place. The arrow opens results for the selected region."
+    },
+    "ExploreQATime": {
+      "h": 852,
+      "page": "explore-browse",
+      "radius": 44,
+      "title": "02.1 · By Time",
+      "w": 393,
+      "x": 0,
+      "y": 1140,
+      "source": "ExploreBrowseHubAtlasTimelineMapCaption.dc.html",
+      "view": "by-time",
+      "caption": "The bilingual timeline shows five date ranges with a short explanation beside each. Tap a row to open that time range."
+    },
+    "ExploreQATonight": {
+      "h": 852,
+      "page": "explore-browse",
+      "radius": 44,
+      "title": "02.2 · Tonight’s Poem",
+      "w": 393,
+      "x": 435,
+      "y": 1140,
+      "source": "ExploreBrowseHubAtlasTimelineMapCaption.dc.html",
+      "view": "tonight",
+      "caption": "The card opens Tonight’s Poem in Journey. Explore this place opens the poet’s region, and Explore this time opens the period shelf."
+    },
+    "ExploreQATimeOpen": {
+      "h": 852,
+      "page": "explore-browse",
+      "radius": 44,
+      "title": "03.1 · Time selected, All Places",
+      "w": 393,
+      "x": 0,
+      "y": 2280,
+      "source": "ExploreBrowseTimeSelected.dc.html",
+      "view": "time-initial",
+      "caption": "A time range is selected on arrival. The place filter starts at All Places. Choose a place to narrow the results."
+    },
+    "ExploreQATimeFiltered": {
+      "h": 852,
+      "page": "explore-browse",
+      "radius": 44,
+      "title": "03.2 · Time filtered to Iraq",
+      "w": 393,
+      "x": 435,
+      "y": 2280,
+      "source": "ExploreBrowseTimeSelected.dc.html",
+      "view": "time-filtered",
+      "caption": "With Iraq selected, the result list shows poems associated with Iraq in this period. Both controls stay available for switching."
+    },
+    "ExploreBrowseMapping.dc.html": {
+      "h": 840,
+      "page": "explore-browse",
+      "radius": 24,
+      "title": "Option 1 · Time and region mappings",
+      "w": 1080,
+      "x": 0,
+      "y": 4560
+    },
+    "ExploreBrowseCleanup.dc.html": {
+      "h": 780,
+      "page": "explore-browse",
+      "radius": 24,
+      "title": "Option 1 · Catalogue cleanup before launch",
+      "w": 1080,
+      "x": 1130,
+      "y": 4560
+    },
+    "ExploreBrowseHub.dc.html": {
+      "h": 852,
+      "page": "explore-browse-options",
+      "radius": 44,
+      "title": "01.0 · Approved layout reference",
+      "w": 393,
+      "x": 0,
+      "y": 0
+    },
+    "ExploreBrowseHubTimeline.dc.html": {
+      "h": 852,
+      "page": "explore-browse-options",
+      "radius": 44,
+      "title": "01A · Chronological timeline",
+      "w": 393,
+      "x": 435,
+      "y": 0
+    },
+    "ExploreBrowseHubPicker.dc.html": {
+      "h": 852,
+      "page": "explore-browse-options",
+      "radius": 44,
+      "title": "01B · Period picker",
+      "w": 393,
+      "x": 870,
+      "y": 0
+    },
+    "ExploreBrowseHubAtlasFull.dc.html": {
+      "h": 852,
+      "page": "explore-browse-options",
+      "radius": 44,
+      "title": "01C · Atlas and separate time guide",
+      "w": 393,
+      "x": 1305,
+      "y": 0
+    },
+    "ExploreBrowseHubCarouselFull.dc.html": {
+      "h": 852,
+      "page": "explore-browse-options",
+      "radius": 44,
+      "title": "01D · Compact patterned carousel",
+      "w": 393,
+      "x": 1740,
+      "y": 0
+    },
+    "ExploreBrowseHubAtlasTimelineNumerals.dc.html": {
+      "h": 852,
+      "page": "explore-browse-options",
+      "radius": 44,
+      "title": "02B · C2b with Arabic-Indic date markers",
+      "w": 393,
+      "x": 0,
+      "y": 1020
+    },
+    "ExploreQAPlaceOpen": {
+      "h": 852,
+      "page": "explore-browse",
+      "radius": 44,
+      "title": "04.1 · Iraq selected, All Time",
+      "w": 393,
+      "x": 0,
+      "y": 3420,
+      "source": "ExploreBrowsePlaceSelected.dc.html",
+      "view": "place-results-initial",
+      "caption": "The Iraq card identifies the selected place. The time filter starts at All Time. Choose a time range to narrow the poems."
+    },
+    "ExploreQAPlaceFiltered": {
+      "h": 852,
+      "page": "explore-browse",
+      "radius": 44,
+      "title": "04.2 · Iraq filtered by time",
+      "w": 393,
+      "x": 435,
+      "y": 3420,
+      "source": "ExploreBrowsePlaceSelected.dc.html",
+      "view": "place-results-filtered",
+      "caption": "With 8th–10th centuries selected, the list shows poems associated with Iraq in that period. Both filters can be changed."
+    },
+    "ExploreQATimeDropdown": {
+      "h": 852,
+      "page": "explore-browse",
+      "radius": 44,
+      "title": "03.3 · Place dropdown open",
+      "w": 393,
+      "x": 870,
+      "y": 2280,
+      "source": "ExploreBrowseTimeSelected.dc.html",
+      "view": "time-dropdown",
+      "caption": "Tap Filter by Place to open the dropdown. The current choice has a checkmark. Select a place or return to All Places."
+    },
+    "ExploreQAPlaceDropdown": {
+      "h": 852,
+      "page": "explore-browse",
+      "radius": 44,
+      "title": "04.3 · Time dropdown open",
+      "w": 393,
+      "x": 870,
+      "y": 3420,
+      "source": "ExploreBrowsePlaceSelected.dc.html",
+      "view": "place-dropdown",
+      "caption": "Tap Filter by Time to open the dropdown. Select a time range or return to All Time."
+    },
+    "FilterDropdown.dc.html": {
+      "h": 730,
+      "page": "brand",
+      "radius": 24,
+      "title": "C27 · Filter dropdown · closed, open and selected",
+      "w": 1440,
+      "x": 1520,
+      "y": 5480
     }
   },
   "createdOnFiles": {
@@ -4521,6 +4746,69 @@
       "x": 0,
       "y": -200,
       "text": "Keep comes out of the mark as a heart at the bottom left, mirroring Play at the bottom right, so the reader can see and change kept at a glance. Voice moves into the mark. Option B of three, revised. Once approved, 2.2, 2.3 and the 3.x player frames in App flow take this design."
+    },
+    "exploreQA01": {
+      "kind": "title1",
+      "maxW": 1600,
+      "page": "explore-browse",
+      "text": "01 · Explore and place selection",
+      "w": 1100,
+      "x": 0,
+      "y": -105
+    },
+    "exploreQA02": {
+      "kind": "title1",
+      "maxW": 1600,
+      "page": "explore-browse",
+      "text": "02 · Explore sections",
+      "w": 1100,
+      "x": 0,
+      "y": 1035
+    },
+    "exploreQA03": {
+      "kind": "title1",
+      "maxW": 1600,
+      "page": "explore-browse",
+      "text": "03 · Time results",
+      "w": 1100,
+      "x": 0,
+      "y": 2175
+    },
+    "exploreQA04": {
+      "kind": "title1",
+      "maxW": 1600,
+      "page": "explore-browse",
+      "text": "04 · Place results",
+      "w": 1100,
+      "x": 0,
+      "y": 3315
+    },
+    "exploreArchive01": {
+      "kind": "title1",
+      "maxW": 1600,
+      "page": "explore-browse-options",
+      "text": "01 · Explore hub options",
+      "w": 1100,
+      "x": 0,
+      "y": -105
+    },
+    "exploreArchive02": {
+      "kind": "title1",
+      "maxW": 1600,
+      "page": "explore-browse-options",
+      "text": "02 · Timeline typography",
+      "w": 1100,
+      "x": 0,
+      "y": 915
+    },
+    "exploreQA05": {
+      "kind": "title1",
+      "maxW": 1600,
+      "page": "explore-browse",
+      "text": "05 · Catalogue preparation",
+      "w": 1100,
+      "x": 0,
+      "y": 4455
     }
   },
   "order": [
@@ -4806,6 +5094,14 @@
     {
       "id": "bottom",
       "name": "App flow"
+    },
+    {
+      "id": "explore-browse",
+      "name": "Explore · QA review"
+    },
+    {
+      "id": "explore-browse-options",
+      "name": "Explore options · archive"
     },
     {
       "id": "first-run",

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore · By place</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Josefin+Sans:wght@400;500;600&amp;family=Reem+Kufi:wght@400;500&amp;display=swap">
+<style>
+* { box-sizing: border-box }
+html { color-scheme: dark }
+body { margin: 0; background: #0a0a0d; color: #f2eee6; font: 400 14px/1.4 "Josefin Sans", system-ui, sans-serif }
+h1,h2,h3,p { margin: 0 }
+[lang="ar"] { font-family: "Reem Kufi", sans-serif; font-weight: 400; letter-spacing: 0 }
+.phone { position: relative; width: 100%; height: 844px; max-width: 430px; margin: auto; overflow: hidden }
+main { height: 100%; padding: 37px 22px 84px; overflow: auto; scrollbar-width: none }
+h1,h2,h3 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600 }
+h1 { font-size: 38px; line-height: 1 }
+h2 { font-size: 25px; line-height: 1.08 }
+h3 { font-size: 23px; line-height: 1.04 }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 19px }
+header .wordmark { color: #a8a296; font-size: 13px }
+header .wordmark [lang="ar"] { color: #d4b36a; font-size: 16px }
+.title,.between { display: flex; align-items: baseline; justify-content: space-between; gap: 10px }
+.title > [lang="ar"] { font-size: 24px; color: #e4ded2; white-space: nowrap }
+.small,.kicker,.chip { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .13em }
+.small,.muted { color: #a8a296 }
+.kicker { color: #d4b36a }
+.muted { font-size: 13px; line-height: 1.35 }
+.intro { color: #c9c2b4; line-height: 1.42; margin: 9px 0 14px }
+.arrow { color: #d4b36a; margin-left: auto; flex: none }
+.section { margin-top: 19px }
+.section .between { margin-bottom: 8px }
+.panel { overflow: hidden; isolation: isolate; position: relative; border: 1px solid #514637; border-radius: 15px }
+.pattern { position: absolute; inset: 0; z-index: -1; opacity: .62 }
+.pattern svg { display: block; width: 100%; height: 100% }
+.hero { padding: 18px 16px; min-height: 125px; display: grid; align-content: end; gap: 5px }
+.hero h2 { font-size: 30px }
+a.hero { text-decoration:none; color:inherit }
+.hero p { color: #f2eee6; max-width: 254px }
+.hero [lang="ar"] { color: #f2eee6; font-size: 17px }
+.chips { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 13px }
+.chip { display: inline-flex; gap: 6px; align-items: center; padding: 7px 11px 6px; min-height: 31px; border: 1px solid #42392a; border-radius: 999px; color: #e4ded2; letter-spacing: .065em }
+.chip.active { background: #211b12; color: #e8cc8a; border-color: #8a7442 }
+.chip [lang="ar"] { font-size: 12px; line-height: 1.15 }
+.feature { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 10px; border: 1px solid #2e2a22; border-radius: 14px; padding: 10px; background: #141318 }
+.avatar { display: grid; place-items: center; border: 1px solid #a46b6b; border-radius: 50%; background: #4a1620; color: #f2eee6; width: 38px; height: 38px; font-size: 21px }
+.feature h3 { font-size: 23px }
+.feature h3 [lang="ar"] { font-size: 15px; color: #e4ded2 }
+nav { position: absolute; inset: auto 0 0; height: 69px; display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; background: #141318; border-top: 1px solid #2a2722; padding: 8px 13px 0 }
+nav span { display: grid; place-items: center; gap: 3px; color: #a8a296; font-size: 10px }
+nav span.current { color: #d4b36a }
+nav svg, .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round }
+.back { display: flex; gap: 8px; align-items: center; color: #d4b36a }
+.back svg { width: 15px; height: 15px }
+.line { position: relative; display: grid; gap: 0; padding-left: 19px }
+.line::before { content: ""; position: absolute; left: 3px; top: 22px; bottom: 28px; border-left: 1px solid #655335 }
+.period { position: relative; min-height: 82px; padding: 10px 9px 9px 12px; border-bottom: 1px solid #28242a; display: grid; align-content: center; gap: 4px }
+.period::before { content: ""; position: absolute; left: -19px; top: 23px; width: 7px; height: 7px; border-radius: 50%; background: #998151; outline: 3px solid #0a0a0d }
+.period.picked { background: #19171d; border: 1px solid #55482f; border-radius: 12px }
+.period .arabic { color: #c9c2b4; font-size: 12px; white-space: nowrap }
+.period .arrow { padding-left: 5px }
+.period .right { display: flex; align-items: center; gap: 7px }
+.period h3 { font-size: 23px; font-variant-numeric: lining-nums }
+.footer-row { display: flex; justify-content: space-between; align-items: center; min-height: 42px; color: #c9c2b4; border-bottom: 1px solid #28242a }
+.place-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 13px }
+.place { min-height: 64px; border-bottom: 1px solid #28242a; display: grid; align-content: center; gap: 4px }
+.place:nth-child(odd) { padding-right: 4px }
+.place h3 { font-size: 21px }
+a.place { color:inherit; text-decoration:none }
+a.place:focus-visible { outline:2px solid #e8cc8a }
+.place span[lang="ar"] { color: #c9c2b4; font-size: 13px }
+.poems { margin-top: 10px }
+.poem { padding: 11px 1px 10px; border-bottom: 1px solid #302a23 }
+.poem > bdi { display: block; width: fit-content; margin-left: auto; color: #d4b36a; font: 700 25px/1.3 "Aref Ruqaa", serif }
+.poem h3 { font-size: 22px; margin: 3px 0 4px }
+.poems .note { margin-top: 13px; font-size: 12px }
+</style>
+</head>
+<body>
+<div class="phone"><main><header><span class="back"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg>Explore</span></header><div class="title"><h1>By place</h1><bdi lang="ar" dir="rtl" class="">حسب المكان</bdi></div>
+<p class="intro">Browse by the places poets are associated with. You can narrow a place by time.</p>
+<a class="panel hero" data-directory="andalus" href="ExploreBrowsePlaceSelected.dc.html?place=andalus&amp;time=" target="_blank" style="background:#2F6B5A;">
+    <div class="pattern" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg">
+      <defs><pattern id="laceriaver0" width="72.00" height="72.00" patternUnits="userSpaceOnUse"><path d="M36.00,0.00 L43.46,18.00 L61.46,10.54 L54.00,28.54 L72.00,36.00 L54.00,43.46 L61.46,61.46 L43.46,54.00 L36.00,72.00 L28.54,54.00 L10.54,61.46 L18.00,43.46 L0.00,36.00 L18.00,28.54 L10.54,10.54 L28.54,18.00Z M0.00,-36.00 L7.46,-18.00 L25.46,-25.46 L18.00,-7.46 L36.00,0.00 L18.00,7.46 L25.46,25.46 L7.46,18.00 L0.00,36.00 L-7.46,18.00 L-25.46,25.46 L-18.00,7.46 L-36.00,0.00 L-18.00,-7.46 L-25.46,-25.46 L-7.46,-18.00Z M72.00,-36.00 L79.46,-18.00 L97.46,-25.46 L90.00,-7.46 L108.00,0.00 L90.00,7.46 L97.46,25.46 L79.46,18.00 L72.00,36.00 L64.54,18.00 L46.54,25.46 L54.00,7.46 L36.00,0.00 L54.00,-7.46 L46.54,-25.46 L64.54,-18.00Z M0.00,36.00 L7.46,54.00 L25.46,46.54 L18.00,64.54 L36.00,72.00 L18.00,79.46 L25.46,97.46 L7.46,90.00 L0.00,108.00 L-7.46,90.00 L-25.46,97.46 L-18.00,79.46 L-36.00,72.00 L-18.00,64.54 L-25.46,46.54 L-7.46,54.00Z M72.00,36.00 L79.46,54.00 L97.46,46.54 L90.00,64.54 L108.00,72.00 L90.00,79.46 L97.46,97.46 L79.46,90.00 L72.00,108.00 L64.54,90.00 L46.54,97.46 L54.00,79.46 L36.00,72.00 L54.00,64.54 L46.54,46.54 L64.54,54.00Z" fill="none" stroke="#D4B36A" stroke-width="5" stroke-linejoin="miter"></path><path d="M36.00,0.00 L43.46,18.00 L61.46,10.54 L54.00,28.54 L72.00,36.00 L54.00,43.46 L61.46,61.46 L43.46,54.00 L36.00,72.00 L28.54,54.00 L10.54,61.46 L18.00,43.46 L0.00,36.00 L18.00,28.54 L10.54,10.54 L28.54,18.00Z M0.00,-36.00 L7.46,-18.00 L25.46,-25.46 L18.00,-7.46 L36.00,0.00 L18.00,7.46 L25.46,25.46 L7.46,18.00 L0.00,36.00 L-7.46,18.00 L-25.46,25.46 L-18.00,7.46 L-36.00,0.00 L-18.00,-7.46 L-25.46,-25.46 L-7.46,-18.00Z M72.00,-36.00 L79.46,-18.00 L97.46,-25.46 L90.00,-7.46 L108.00,0.00 L90.00,7.46 L97.46,25.46 L79.46,18.00 L72.00,36.00 L64.54,18.00 L46.54,25.46 L54.00,7.46 L36.00,0.00 L54.00,-7.46 L46.54,-25.46 L64.54,-18.00Z M0.00,36.00 L7.46,54.00 L25.46,46.54 L18.00,64.54 L36.00,72.00 L18.00,79.46 L25.46,97.46 L7.46,90.00 L0.00,108.00 L-7.46,90.00 L-25.46,97.46 L-18.00,79.46 L-36.00,72.00 L-18.00,64.54 L-25.46,46.54 L-7.46,54.00Z M72.00,36.00 L79.46,54.00 L97.46,46.54 L90.00,64.54 L108.00,72.00 L90.00,79.46 L97.46,97.46 L79.46,90.00 L72.00,108.00 L64.54,90.00 L46.54,97.46 L54.00,79.46 L36.00,72.00 L54.00,64.54 L46.54,46.54 L64.54,54.00Z" fill="none" stroke="#2F6B5A" stroke-width="2.2" stroke-linejoin="miter"></path><circle cx="36.0" cy="36.0" r="5.76" fill="#7FB8A4"></circle></pattern><linearGradient id="laceriaverfade"><stop offset="0" stop-color="#2F6B5A"/>
+      <stop offset=".33" stop-color="#2F6B5A" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#2F6B5A" stop-opacity=".14"/></linearGradient></defs>
+      <rect x="35%" width="65%" height="100%" fill="url(#laceriaver0)"/>
+      <rect x="35%" width="65%" height="100%" fill="url(#laceriaverfade)"/>
+    </svg></div>
+    <div class="between"><h2>Al-Andalus</h2><bdi lang="ar" dir="rtl" class="">الأندلس</bdi></div><p>Poetry from Islamic Iberia</p></a>
+<div class="place-grid" style="margin-top:8px"><a class="place" data-directory="arabia" href="ExploreBrowsePlaceSelected.dc.html?place=arabia&amp;time=" target="_blank"><div class="between"><h3>Arabian Peninsula</h3><span class="arrow" aria-hidden="true">›</span></div><bdi lang="ar" dir="rtl" class="">شبه الجزيرة العربية</bdi></a><a class="place" data-directory="egypt" href="ExploreBrowsePlaceSelected.dc.html?place=egypt&amp;time=" target="_blank"><div class="between"><h3>Egypt</h3><span class="arrow" aria-hidden="true">›</span></div><bdi lang="ar" dir="rtl" class="">مصر</bdi></a><a class="place" data-directory="iraq" href="ExploreBrowsePlaceSelected.dc.html?place=iraq&amp;time=" target="_blank"><div class="between"><h3>Iraq</h3><span class="arrow" aria-hidden="true">›</span></div><bdi lang="ar" dir="rtl" class="">العراق</bdi></a><a class="place" data-directory="levant" href="ExploreBrowsePlaceSelected.dc.html?place=levant&amp;time=" target="_blank"><div class="between"><h3>Levant</h3><span class="arrow" aria-hidden="true">›</span></div><bdi lang="ar" dir="rtl" class="">بلاد الشام</bdi></a><a class="place" data-directory="maghreb" href="ExploreBrowsePlaceSelected.dc.html?place=maghreb&amp;time=" target="_blank"><div class="between"><h3>Maghreb</h3><span class="arrow" aria-hidden="true">›</span></div><bdi lang="ar" dir="rtl" class="">المغرب العربي</bdi></a><a class="place" data-directory="persia" href="ExploreBrowsePlaceSelected.dc.html?place=persia&amp;time=" target="_blank"><div class="between"><h3>Persia / Iran</h3><span class="arrow" aria-hidden="true">›</span></div><bdi lang="ar" dir="rtl" class="">فارس / إيران</bdi></a><a class="place" data-directory="anatolia" href="ExploreBrowsePlaceSelected.dc.html?place=anatolia&amp;time=" target="_blank"><div class="between"><h3>Anatolia</h3><span class="arrow" aria-hidden="true">›</span></div><bdi lang="ar" dir="rtl" class="">الأناضول</bdi></a></div><div class="footer-row" style="margin-top:8px">Place unknown <span class="arrow" aria-hidden="true">›</span></div></main><nav aria-label="App tabs"><span><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 17c3-8 8-7 10-12m-3 0h3v3M5 17h8"/></svg>Journey</span><span class="current" aria-current="page" ><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="m13.2 6.8-1.7 4.7-4.7 1.7 1.7-4.7 4.7-1.7Z"/></svg>Explore</span><span><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M4 3.5h12v13H4zM7 3.5v13m2.5-8.5h4"/></svg>Library</span><span><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="6.7" r="3"/><path d="M4 17c.5-3 2.5-4.8 6-4.8s5.5 1.8 6 4.8"/></svg>You</span></nav></div>
+<script>
+const directory = new URL('.', document.baseURI);
+for (const entry of document.querySelectorAll('[data-directory]')) {
+  const path = directory.pathname.endsWith('/canvas/') ? 'ExploreBrowsePlaceSelected.dc.html' : 'canvas/ExploreBrowsePlaceSelected.dc.html';
+  const url = new URL(path, directory);
+  url.search = new URLSearchParams({place:entry.dataset.directory,time:''});
+  entry.href = url;
+}
+</script>
+</body>
+</html>

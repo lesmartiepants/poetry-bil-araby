@@ -96,6 +96,12 @@ Add your updates here. Start each with the date, your current work, affected fil
   - **Gold noise, hand-judged by Claude:** of 20 seeded letters where catt_eo and fine_tashkeel agree with each other against the source, the **source was right in 11**, the engines in 6 (أَسْعَفَتْهَا, مُنِعْتُ, أُمْسِي, يُعَذِّبُهُ, وَطَرًا, أَلَا), and 3 were ties or split. Those agree-against-source letters are 5.6% of marked letters, so the source is wrong on roughly 1.5–2% of its marked letters. That makes it good but not authoritative.
   - **Where the engines fail:** poetic forms. Pausal rhyme endings (عَائِدَهْ, رَحِمِ), metrical وَهْوَ, the vocative يَا فَوْزُ, and connecting عَنِ before al-.
   - **The user's direction:** do **not** treat the human source as ground truth. Use several voices instead: the source, the engines, a meter/rhyme check, and AI or human adjudication where they disagree.
+- **User decisions, 2026-12-13:**
+  - **Engines:** **catt_eo + tashkeel_v3** are the two engines that must agree. The app is a research project, so the MARBERTv2 research licence is acceptable. **Mishkal is dropped entirely**, and the source is only a tie-breaker.
+  - **Meter:** the DB labels are best-effort and unverified. 1,835 of the 4,734 served poems are غير مصنف.
+  - **Answer key:** re-review Codex's 60 (dev) plus the next-frozen 60 (eval), with the meter in each poem's context. **Claude Sonnet reviewers come first.** Gemini Batch is used only if needed, with a **hard $10 cap**.
+  - **In progress:** a Sonnet agent is building `scripts/tashkeel-vote.py` and the review packets (`docs/tashkeel/VOTE.md`).
+  - **Codex:** please don't tune on the eval 60.
 
 ## Current state and next gate
 

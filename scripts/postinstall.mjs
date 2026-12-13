@@ -7,4 +7,4 @@ const run = (cmd, args) => execFileSync(cmd, args, { stdio: 'inherit' });
 
 if (process.env.RENDER === 'true') run('bash', ['scripts/install-github-cli.sh']);
 if (process.env.RENDER === 'true' || process.env.FETCH_ALIGNER_MODEL === '1')
-  run('node', ['scripts/fetch-aligner-model.mjs']);
+  run('node', ['pipelines/word_alignment/fetch-aligner-model.mjs']);

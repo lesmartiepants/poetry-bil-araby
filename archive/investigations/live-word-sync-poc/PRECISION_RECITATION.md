@@ -20,7 +20,7 @@ cue is considered stable.
 Run the worker, then the lab:
 
 ```bash
-/tmp/pba-arabic-ctc/bin/python3 ctc-worker/worker.py --port 8791
+/tmp/pba-arabic-ctc/bin/python3 ../../../server/word-alignment/worker.py --port 8791
 POC_PORT=5304 POC_API_ORIGIN=http://127.0.0.1:3001 \
   POC_POEM_API_ORIGIN=http://127.0.0.1:3001 CTC_WORKER_URL=http://127.0.0.1:8791 \
   node serve-poc.mjs

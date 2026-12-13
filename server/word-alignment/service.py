@@ -8,16 +8,12 @@ from hmac import compare_digest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
-from pathlib import Path
-import sys
 from threading import Lock
 import unicodedata
 
 import numpy as np
 
 # Reuse the model, resampler, and forced-alignment search that the pilot used.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] /
-                       'archive/investigations/live-word-sync-poc/ctc-worker'))
 from worker import ArabicCtcEngine, INPUT_SAMPLE_RATE, MODEL_ID, resample_24k_to_16k
 
 VERSION = 'arabic-ctc-v1'

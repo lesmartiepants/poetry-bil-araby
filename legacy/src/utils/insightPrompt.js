@@ -2,7 +2,7 @@
  * Build the user-turn prompt for a poem insight request.
  *
  * Shared by the in-app request (stores/actions/analyzePoem.js) and the batch
- * backfill (scripts/batch-translate.mjs) so a translation generated offline is
+ * backfill (pipelines/translation/batch-translate.mjs) so a translation generated offline is
  * byte-identical to one generated live. When these drifted, the corpus slowly
  * accumulated two different translation styles with no way to tell them apart.
  *

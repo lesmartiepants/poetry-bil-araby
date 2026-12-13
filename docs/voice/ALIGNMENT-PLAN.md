@@ -19,7 +19,7 @@
 ## Design
 
 1. **Model artefact**
-   - A build step (`scripts/fetch-aligner-model.mjs`, run by `postinstall` or the Render build) downloads the int8 ONNX, the vocabulary and the LICENSE file from the HF mirror `saif96/itqan-fastconformer-quran-int8`.
+   - A build step (`pipelines/word_alignment/fetch-aligner-model.mjs`, run by `postinstall` or the Render build) downloads the int8 ONNX, the vocabulary and the LICENSE file from the HF mirror `saif96/itqan-fastconformer-quran-int8`.
    - It checks a pinned sha256 and caches the files outside git.
    - If the download fails, alignment is off and the app still works.
 2. **Aligner** (`server/word-alignment-local.js`)

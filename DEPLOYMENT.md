@@ -185,11 +185,11 @@ pg_restore --clean --no-owner --no-acl \
 
 One Vercel build (`vercel.json` → `buildCommand`) produces both apps:
 
-| Path                                                      | App                                 | Source                                       |
-| --------------------------------------------------------- | ----------------------------------- | -------------------------------------------- |
-| `/` and every app route (`/p/:id`, `/explore`, `/you`, …) | the current app                     | `web/` (built first, into `dist/`)           |
+| Path                                                      | App                                 | Source                                     |
+| --------------------------------------------------------- | ----------------------------------- | ------------------------------------------ |
+| `/` and every app route (`/p/:id`, `/explore`, `/you`, …) | the current app                     | `web/` (built first, into `dist/`)         |
 | `/old`, `/old/*`                                          | the previous app, kept indefinitely | `legacy/` (built second, into `dist/old/`) |
-| `/design-review`, `/geometric-explorer`                   | old design explorations             | `legacy/design-review/` (copied)                    |
+| `/design-review`, `/geometric-explorer`                   | old design explorations             | `legacy/design-review/` (copied)           |
 
 - **Redirects (308):** `/new` → `/`, `/new/*` → `/*`, `/poem/:id` → `/p/:id`, so links shared from either earlier app keep working.
 - **Service workers:** `/sw.js` is a kill switch that removes the previous app's root worker and its caches; the previous app's own worker lives at `/old/sw.js` with scope `/old`.
@@ -470,8 +470,8 @@ No additional CI configuration needed!
 
 After deploying, run the batch diacritization script to add tashkeel to poems:
 
-1. Install Python deps: `pip install -r scripts/requirements-diacritize.txt`
-2. Run: `DATABASE_URL="..." python scripts/batch-diacritize.py`
+1. Install Python deps: `pip install -r pipelines/tashkeel/requirements.txt`
+2. Run: `DATABASE_URL="..." python pipelines/tashkeel/batch-diacritize.py`
 3. Apply generated migration: `psql "$DATABASE_URL" < supabase/migrations/20260306000001_populate_diacritics.sql.skip`
 
 The `.sql.skip` suffix means it won't auto-run on `supabase db push` (too large for standard migrations).

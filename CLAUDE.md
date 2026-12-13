@@ -7,7 +7,7 @@ Use [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for working conv
 - `web/` is the production React app. Its routes live in `web/src/app/`, and its browser-independent code and typed API contract live in `web/core/`.
 - `server/index.js` starts Express. `server/redesign2.js` serves `/api/v2`; the lab HTML is in `server/labs/`. `api/og/` handles Vercel preview images.
 - `design/` is the current design canvas. Its build spec and release worklog are in `docs/redesign2/`. The previous app and its design-review tool live in `legacy/`.
-- `supabase/` owns schema migrations and fixtures. Bulk content jobs are in `poetry_quality_and_curation/` and `scripts/` until the pipeline move. Read the relevant job's write targets before running it.
+- `supabase/` owns schema migrations and fixtures. Bulk content jobs are in `pipelines/`. Read the relevant job's write targets before running it.
 
 ## Testing
 

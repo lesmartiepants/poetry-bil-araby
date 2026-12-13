@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // "Not worse" check for core/logic/cueFill.ts, on real stored word cues (SELECT-only export, rows.json as in
-// scripts/align-long.mjs): delete a share of the word cues at random, then compare
+// pipelines/word_alignment/align-long.mjs): delete a share of the word cues at random, then compare
 //   (a) today: the deleted word never glows and the previous word is held,
 //   (b) fillWordStarts: the deleted word's start is inferred,
 // against the true cues. Needs Node >= 22.18 (runs the .ts file as is).

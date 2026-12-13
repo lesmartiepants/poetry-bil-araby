@@ -10,7 +10,7 @@ import {
   chunkPairs,
   inlinedOf,
   loadOverrides,
-} from '../../scripts/pregenerate-recitations.mjs';
+} from '../../pipelines/recitation/pregenerate-recitations.mjs';
 import { preferredVoice } from '../redesign2.js';
 import { TTS_MODEL } from '../recitation.js';
 

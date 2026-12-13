@@ -4,7 +4,7 @@ on:
   # Pushes only on main; a PR is covered by pull_request (otherwise every push to a PR branch ran twice).
   push:
     branches: [main]
-    paths: ['web/**', 'legacy/index.html', 'server/**', 'server.js', 'api/**', 'middleware.js', 'curation.js', 'config/curation.json', 'supabase/**', 'scripts/db-*.sh', 'scripts/pregenerate-recitations.mjs', 'package.json', 'package-lock.json', '.github/workflows/web.yml', 'vitest.config.js']
+    paths: ['web/**', 'legacy/index.html', 'server/**', 'server.js', 'api/**', 'middleware.js', 'curation.js', 'config/curation.json', 'supabase/**', 'scripts/db-*.sh', 'pipelines/recitation/**', 'pipelines/word_alignment/fetch-aligner-model.mjs', 'package.json', 'package-lock.json', '.github/workflows/web.yml', 'vitest.config.js']
   # Every PR runs this workflow, so the Required gate below always reports (a path filter here would leave a
   # required check pending forever on docs-only PRs). The `changes` job decides whether the real jobs run.
   pull_request:
@@ -41,7 +41,7 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then echo "relevant=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          re='^(web/|legacy/index\.html$|server/|server\.js$|api/|middleware\.js$|curation\.js$|config/curation\.json$|supabase/|scripts/db-[^/]*\.sh$|scripts/pregenerate-recitations\.mjs$|package\.json$|package-lock\.json$|\.github/workflows/web\.yml$|vitest\.config\.js$)'
+          re='^(web/|legacy/index\.html$|server/|server\.js$|api/|middleware\.js$|curation\.js$|config/curation\.json$|supabase/|scripts/db-[^/]*\.sh$|pipelines/recitation/|pipelines/word_alignment/fetch-aligner-model\.mjs$|package\.json$|package-lock\.json$|\.github/workflows/web\.yml$|vitest\.config\.js$)'
           if git diff --name-only "$BASE...$HEAD" | grep -qE "$re"; then echo "relevant=true" >> "$GITHUB_OUTPUT"; else echo "relevant=false" >> "$GITHUB_OUTPUT"; fi
 
   check:

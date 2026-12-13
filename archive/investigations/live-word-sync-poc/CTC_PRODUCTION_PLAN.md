@@ -94,18 +94,18 @@ when it is close to the past word it aligned.
 
 ## Assumptions to falsify
 
-| Assumption | Required test / rejection signal |
-| --- | --- |
-| Server PCM and browser PCM are the same stream | Six live traces with ordered sequence, sample count, and checksum equality; no loss, duplicate, or overlap. |
-| Sample-domain anchors map to browser playback despite 50 ms lead and gaps | Inject delivery gaps; prove CTC anchors never use wall time and 24→16 kHz mapping is within 10 ms P99. |
-| Whole-file alignment survives causal 1.5–2s windows | Replay original PCM cadence across 1.5/2/3s overlaps; assess only committed non-edge cues. |
-| The fallback can locate the bounded text region | Inject ±1, ±3, and ±5 word seed error, plus skipped/repeated words; reject a model that works only with an oracle word index. |
-| Forced alignment implies acoustic evidence | Measure unconstrained decode/evidence and report every expected, missing, inserted, and ambiguous token. 39/39 forced-path coverage alone is insufficient. |
-| Confidence predicts timing quality | Train a threshold only on development captures; on held-out captures, high-confidence anchors need P90 <=200 ms and false anchors above 250 ms <=2%. |
-| Chirp is enough as a reference | Compare all denominators and signed error, then create dual-annotated manual gold starts for at least three captures before treating close results as wins. |
-| A warm remote worker is timely enough | Measure browser receipt time, not inference alone: P95 compute <=300 ms, P99 queue age below one hop, and >=80% of anchors arrive with two words or 150 ms of safe future horizon. |
-| Correction is perceptually better | Deterministic, blinded replay must improve median displayed offset >=40 ms and >=15%, without P90 regression, reversal, late cue, or reported wobble. |
-| Failure leaves the experience safe | Timeout, worker restart, queue growth, abort, and bad-anchor tests leave first audio and the fallback plan unchanged. |
+| Assumption                                                                | Required test / rejection signal                                                                                                                                                   |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server PCM and browser PCM are the same stream                            | Six live traces with ordered sequence, sample count, and checksum equality; no loss, duplicate, or overlap.                                                                        |
+| Sample-domain anchors map to browser playback despite 50 ms lead and gaps | Inject delivery gaps; prove CTC anchors never use wall time and 24→16 kHz mapping is within 10 ms P99.                                                                             |
+| Whole-file alignment survives causal 1.5–2s windows                       | Replay original PCM cadence across 1.5/2/3s overlaps; assess only committed non-edge cues.                                                                                         |
+| The fallback can locate the bounded text region                           | Inject ±1, ±3, and ±5 word seed error, plus skipped/repeated words; reject a model that works only with an oracle word index.                                                      |
+| Forced alignment implies acoustic evidence                                | Measure unconstrained decode/evidence and report every expected, missing, inserted, and ambiguous token. 39/39 forced-path coverage alone is insufficient.                         |
+| Confidence predicts timing quality                                        | Train a threshold only on development captures; on held-out captures, high-confidence anchors need P90 <=200 ms and false anchors above 250 ms <=2%.                               |
+| Chirp is enough as a reference                                            | Compare all denominators and signed error, then create dual-annotated manual gold starts for at least three captures before treating close results as wins.                        |
+| A warm remote worker is timely enough                                     | Measure browser receipt time, not inference alone: P95 compute <=300 ms, P99 queue age below one hop, and >=80% of anchors arrive with two words or 150 ms of safe future horizon. |
+| Correction is perceptually better                                         | Deterministic, blinded replay must improve median displayed offset >=40 ms and >=15%, without P90 regression, reversal, late cue, or reported wobble.                              |
+| Failure leaves the experience safe                                        | Timeout, worker restart, queue growth, abort, and bad-anchor tests leave first audio and the fallback plan unchanged.                                                              |
 
 ## Correction policy after shadow passes
 
@@ -166,7 +166,7 @@ Two live source checks are deliberately part of the prototype:
   fallback: the current event cannot be treated as a word-time source without separate evidence.
 - A parallel Google Chirp streaming sidecar was wired to receive the same PCM and exercised in
   observe/correct modes. It exposed a relay failure (`ABORTED: Stream timed out after receiving no
-  more client requests`) and emitted no anchors. The harness now records provider errors and bounds
+more client requests`) and emitted no anchors. The harness now records provider errors and bounds
   outstanding PCM-copy drain time so a stuck sidecar cannot block playback or test completion.
 
 Therefore neither source is a CTC substitute or a candidate for correction. The next worker must
@@ -175,7 +175,7 @@ future horizon; otherwise the planner safely remains a no-op.
 
 ### Persistent local-worker dogfood result
 
-That next POC worker now exists in [`ctc-worker/`](./ctc-worker/): it keeps the Arabic Wav2Vec2 CTC
+That next POC worker now exists in [`server/word-alignment/`](../../../server/word-alignment/): it keeps the Arabic Wav2Vec2 CTC
 model warm, accepts only contiguous `seq`/`startSample24k` chunks, validates optional per-chunk
 CRC32, returns a rolling CRC32 acknowledgement, serializes alignment jobs, and emits immutable
 anchors at least 750 ms behind received PCM. The browser-side proxy schedules audio first, stores

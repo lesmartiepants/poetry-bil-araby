@@ -150,7 +150,7 @@ their era. That is phase 4 and is not part of this file.
 
 ## Root cause of the two wrong stamps
 
-`poetry_quality_and_curation/categorization/config.py` `ERA_CENTURY` maps
+`pipelines/categorization/config.py` `ERA_CENTURY` maps
 `6: 13, # أيوبي — Ayyubid`. In the live database era 6 is **مخضرم** and أيوبي is
 era **10**. The era table was renumbered after that mapping was written, so
 مخضرم inherited the Ayyubid century — the ~600 year error. أندلسي's stamp of 11

@@ -174,11 +174,27 @@ pg_restore --clean --no-owner --no-acl \
    | Key                      | Value                                                         |
    | ------------------------ | ------------------------------------------------------------- |
    | `VITE_API_URL`           | Your Render URL (e.g. `https://your-service.onrender.com`)    |
-   | `VITE_GEMINI_API_KEY`    | Your Gemini API key                                           |
    | `VITE_SUPABASE_URL`      | Your Supabase project URL                                     |
    | `VITE_SUPABASE_ANON_KEY` | Supabase anon key (**must** be JWT format, starts with `eyJ`) |
 
    **Note**: Do NOT add `DATABASE_URL` to Vercel. The database is only used by the Render backend.
+
+   **Never add a Gemini key (or any secret) as a `VITE_` variable**: Vite inlines every `VITE_` value into the public JavaScript. Both apps reach Gemini through the server (`/api/ai`), which reads `GEMINI_API_KEY` on Render. `VITE_GEMINI_API_KEY` was removed from Vercel on 2026-12-12.
+
+### 3.1a What Vercel serves
+
+One Vercel build (`vercel.json` → `buildCommand`) produces both apps:
+
+| Path                                                      | App                                 | Source                                       |
+| --------------------------------------------------------- | ----------------------------------- | -------------------------------------------- |
+| `/` and every app route (`/p/:id`, `/explore`, `/you`, …) | the current app                     | `web/` (built first, into `dist/`)           |
+| `/old`, `/old/*`                                          | the previous app, kept indefinitely | root `src/` (built second, into `dist/old/`) |
+| `/design-review`, `/geometric-explorer`                   | old design explorations             | `design-review/` (copied)                    |
+
+- **Redirects (308):** `/new` → `/`, `/new/*` → `/*`, `/poem/:id` → `/p/:id`, so links shared from either earlier app keep working.
+- **Service workers:** `/sw.js` is a kill switch that removes the previous app's root worker and its caches; the previous app's own worker lives at `/old/sw.js` with scope `/old`.
+- **Sign-in:** both apps return from Google to the site root. A sign-in started in `/old` leaves a marker, and the root page forwards that callback to `/old/` (`web/index.html`). The Supabase redirect allowlist needs no `/old` entry.
+- **Check after any routing change:** `node scripts/cutover-check.mjs <site-origin> --expect web-primary` (prod smoke runs it after every production deploy).
 
 ### 3.2 Redeploy Frontend
 
@@ -342,7 +358,8 @@ shape changes there, and test migrations somewhere else.
 ┌─────────────────────────────────────────────┐
 │  Vercel (Frontend)                          │
 │  - React app (Vite build)                   │
-│  - VITE_API_URL, VITE_GEMINI_API_KEY        │
+│  - web/ at /, previous app at /old          │
+│  - VITE_API_URL                             │
 │  - VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY│
 └─────────────┬───────────────────────────────┘
               │ HTTPS

@@ -140,7 +140,7 @@ async function setupMocks(
 
 // ─── Splash Dismissal ────────────────────────────────────────────────
 
-/** Dismiss the splash screen if visible. Call after page.goto('/') + waitForLoadState. */
+/** Dismiss the splash screen if visible. Call after page.goto('./') + waitForLoadState. */
 async function dismissSplashIfVisible(page) {
   const enterBtn = page.getByTestId('splash-enter');
   if (await enterBtn.isVisible({ timeout: 14000 }).catch(() => false)) {
@@ -163,7 +163,7 @@ test.describe('Translation Cache — Instant Load', () => {
     await setupMocks(page);
 
     // Navigate and measure: Arabic text should appear without a loading state
-    await page.goto('/');
+    await page.goto('./');
 
     // Wait for DOM content — the seed poem or prefetched poem should render synchronously
     await page.waitForLoadState('domcontentloaded');
@@ -224,7 +224,7 @@ test.describe('Translation Cache — Instant Load', () => {
 
     await page.route('**/api/ai/**', (route) => route.abort());
 
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
 
     // The seed poem's verse (rendered as p.tts-line[dir="rtl"] in the reader) should be visible
@@ -247,7 +247,7 @@ test.describe('Translation Cache — Gemini Skip', () => {
       poemSequence: [MOCK_POEM_WITH_TRANSLATION, MOCK_POEM_PREFETCH],
     });
 
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
     await dismissSplashIfVisible(page);
     await page.locator('[dir="rtl"]').first().waitFor({ state: 'visible', timeout: 5000 });
@@ -282,7 +282,7 @@ test.describe('Translation Cache — Gemini Skip', () => {
       poemSequence: [MOCK_POEM_WITHOUT_TRANSLATION, MOCK_POEM_PREFETCH],
     });
 
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
     await dismissSplashIfVisible(page);
     await page.locator('[dir="rtl"]').first().waitFor({ state: 'visible', timeout: 5000 });
@@ -308,7 +308,7 @@ test.describe('Translation Cache — Prefetch', () => {
       consoleMessages.push(`FAILED: ${req.url()} - ${req.failure()?.errorText}`)
     );
 
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
     await dismissSplashIfVisible(page);
     await page.locator('[dir="rtl"]').first().waitFor({ state: 'visible', timeout: 5000 });
@@ -362,7 +362,7 @@ test.describe('Translation Cache — Prefetch', () => {
       storedAt: Date.now(), // fresh
     };
 
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
 
     // Inject the prefetched poem into localStorage as if the previous visit stored it
@@ -398,7 +398,7 @@ test.describe('Translation Cache — Prefetch', () => {
   test('expired prefetch (>7 days) falls back to seed poem', async ({ page }) => {
     await setupMocks(page);
 
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
 
     // Inject an EXPIRED prefetched poem (8 days old)
@@ -436,7 +436,7 @@ test.describe('Translation Cache — Save-back', () => {
       poemSequence: [MOCK_POEM_WITHOUT_TRANSLATION, MOCK_POEM_PREFETCH],
     });
 
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
     await dismissSplashIfVisible(page);
     await page.locator('[dir="rtl"]').first().waitFor({ state: 'visible', timeout: 5000 });
@@ -480,7 +480,7 @@ test.describe('Translation Cache — Poem Variety', () => {
 
     await setupMocks(page, { poemSequence: [poemA, poemB, poemC] });
 
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
     await dismissSplashIfVisible(page);
     await page.locator('[dir="rtl"]').first().waitFor({ state: 'visible', timeout: 12000 });
@@ -518,7 +518,7 @@ test.describe('Translation Cache — Poem Variety', () => {
     // Nizar Qabbani poem. Now it should show a seed poem (randomized) or a prefetched poem.
     await setupMocks(page);
 
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
     await dismissSplashIfVisible(page);
     await page.locator('[dir="rtl"]').first().waitFor({ state: 'visible', timeout: 12000 });

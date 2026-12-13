@@ -131,7 +131,7 @@ async function setupCarouselMocks(page) {
 
 /** Navigate to the app, skip onboarding, and wait for the first poem. */
 async function loadApp(page) {
-  await page.goto('/');
+  await page.goto('./');
   await page.waitForLoadState('domcontentloaded');
   // Dismiss splash screen if visible
   const enterBtn = page.getByTestId('splash-enter');

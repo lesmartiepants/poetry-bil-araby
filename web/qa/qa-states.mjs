@@ -63,10 +63,10 @@ CASES.push(
 );
 
 // Only a server that serves this app counts (other projects may hold nearby ports).
-async function up(url) { try { const r = await fetch(url); return r.ok && (await r.text()).includes('/new/'); } catch { return false; } }
+async function up(url) { try { const r = await fetch(url); return r.ok && (await r.text()).includes('/src/main.tsx'); } catch { return false; } }
 const servers = [];
 async function ensure(mode) {
-  const base = `http://localhost:${SERVERS[mode]}/new/`;
+  const base = `http://localhost:${SERVERS[mode]}/`;
   if (await up(base)) return base;
   const env = { ...process.env, ...(mode === 'mock' ? { VITE_SOURCES: 'mock' } : {}) };
   delete env.VITE_SUPABASE_URL; delete env.VITE_SUPABASE_ANON_KEY; // per-user data stays on the device

@@ -49,7 +49,7 @@ test.describe('Branded authentication continuity', () => {
   });
 
   test('presents cancellation and preserves ordinary reader URL state', async ({ page }) => {
-    await page.goto('/?error=access_denied&insightsMode=inline#reader-section');
+    await page.goto('./?error=access_denied&insightsMode=inline#reader-section');
 
     await expect(page.getByTestId('oauth-return-header')).toBeVisible();
     await expect(page.getByText('القصيدة ما زالت هنا')).toBeVisible();
@@ -62,12 +62,12 @@ test.describe('Branded authentication continuity', () => {
   });
 
   test('serves public legal pages with Poetry identity and mutual links', async ({ page }) => {
-    await page.goto('/privacy.html');
+    await page.goto('./privacy.html');
     await expect(page).toHaveTitle('Privacy | Poetry Bil-Araby');
     await expect(page.getByRole('heading', { name: 'Privacy' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms.html');
 
-    await page.goto('/terms.html');
+    await page.goto('./terms.html');
     await expect(page).toHaveTitle('Terms | Poetry Bil-Araby');
     await expect(page.getByRole('heading', { name: 'Terms' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Privacy' })).toHaveAttribute(

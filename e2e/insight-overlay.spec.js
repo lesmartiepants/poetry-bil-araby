@@ -68,7 +68,7 @@ test.describe('Inline Insights', () => {
     await page.addInitScript(() => {
       localStorage.setItem('hasSeenOnboarding', 'true');
     });
-    await page.goto('/');
+    await page.goto('./');
     await page.waitForLoadState('domcontentloaded');
     // Wait for the reader to render.
     await page.locator('[dir="rtl"]').first().waitFor({ state: 'visible', timeout: 10000 });

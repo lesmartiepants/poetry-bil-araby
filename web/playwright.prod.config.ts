@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import { existsSync } from 'node:fs';
 
-// @prod smoke: read-only journeys against the deployed app (default: production /new/).
+// @prod smoke: read-only journeys against the deployed app (default: production, the site root).
 //   npm run test:prod                         # production
 //   PROD_URL=https://<preview>.vercel.app npm run test:prod
 // The spec blocks every write (see journeys/prod.spec.ts), so it is safe to run any time.
@@ -18,7 +18,7 @@ export default defineConfig({
   workers: 2,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
-    baseURL: `${BASE}/new/`,
+    baseURL: `${BASE}/`,
     ...devices['Pixel 7'],
     viewport: { width: 390, height: 844 },
     trace: 'retain-on-failure',

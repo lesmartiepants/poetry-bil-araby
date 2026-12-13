@@ -47,7 +47,7 @@ export default function CategoryExplorer({
     const idx = list.findIndex((p) => String(p.id) === String(id));
     if (onOpenPoemProp && idx >= 0) onOpenPoemProp(list, idx);
     else if (onOpenPoemProp) onOpenPoemProp([{ id }], 0);
-    else window.location.assign('/poem/' + id);
+    else window.location.assign(import.meta.env.BASE_URL + 'poem/' + id);
   };
   const toggleSave = (poem) => {
     if (!user) return onRequireAuth?.();

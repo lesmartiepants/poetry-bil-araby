@@ -1,9 +1,11 @@
 {
-  "buildCommand": "npm run build && npm --prefix web ci && npm --prefix web run build:vercel && cp -r design-review dist/design-review",
+  "buildCommand": "npm --prefix web ci && npm --prefix web run build:vercel && npm run build && cp -r design-review dist/design-review",
   "outputDirectory": "dist",
   "framework": "vite",
   "functions": {
-    "api/og/[id].js": { "includeFiles": "server/fonts/*.ttf" }
+    "api/og/[id].js": {
+      "includeFiles": "server/fonts/*.ttf"
+    }
   },
   "cleanUrls": false,
   "trailingSlash": false,
@@ -20,27 +22,85 @@
   "headers": [
     {
       "source": "/sw.js",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     },
     {
-      "source": "/workbox-(.+)\\.js",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      "source": "/old/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/old"
+        }
+      ]
+    },
+    {
+      "source": "/old/workbox-(.+)\\.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/new",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/new/:path((?![/\\\\]).*)",
+      "destination": "/:path",
+      "permanent": true
+    },
+    {
+      "source": "/poem/:id",
+      "destination": "/p/:id",
+      "permanent": true
     }
   ],
   "rewrites": [
-    { "source": "/design-review/(.*)", "destination": "/design-review/$1" },
+    {
+      "source": "/design-review/(.*)",
+      "destination": "/design-review/$1"
+    },
     {
       "source": "/geometric-explorer",
       "destination": "/design-review/islamic-patterns/generate.html"
     },
-    { "source": "/api/og/:id", "destination": "/api/og/[id]" },
-    { "source": "/tts-lab", "destination": "https://poetry-bil-araby-2mb0.onrender.com/tts-lab" },
+    {
+      "source": "/api/og/:id",
+      "destination": "/api/og/[id]"
+    },
+    {
+      "source": "/tts-lab",
+      "destination": "https://poetry-bil-araby-2mb0.onrender.com/tts-lab"
+    },
     {
       "source": "/enjoyability",
       "destination": "https://poetry-bil-araby-2mb0.onrender.com/enjoyability"
     },
-    { "source": "/new", "destination": "/new/index.html" },
-    { "source": "/new/(.*)", "destination": "/new/index.html" },
-    { "source": "/((?!design-review|api/|new/).*)", "destination": "/index.html" }
+    {
+      "source": "/old",
+      "destination": "/old/index.html"
+    },
+    {
+      "source": "/old/((?!assets/).*)",
+      "destination": "/old/index.html"
+    },
+    {
+      "source": "/((?!design-review|api/|old/|assets/).*)",
+      "destination": "/index.html"
+    }
   ]
 }

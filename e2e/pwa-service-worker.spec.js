@@ -20,7 +20,11 @@ import { test, expect } from '@playwright/test';
  * 6. SW update polling code is present and running
  */
 
-const PREVIEW_URL = process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:4173';
+// The previous app (and its worker, scope /old/) is served under /old.
+const PREVIEW_URL = (process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:4173/old').replace(
+  /\/$/,
+  ''
+);
 
 // These tests require a production build served via `npm run preview` (port 4173).
 // Service workers don't register on the Vite dev server, so this suite is skipped
@@ -79,7 +83,7 @@ test.describe('PWA Service Worker', () => {
 
     await skipSplash(page);
 
-    await page.goto('/');
+    await page.goto('./');
     await dismissSplash(page);
 
     // Playwright fires 'serviceworker' when a SW is detected
@@ -95,7 +99,7 @@ test.describe('PWA Service Worker', () => {
   test('navigation uses NetworkFirst — not stale precache', async ({ page }) => {
     // First visit: let SW install and activate
     await skipSplash(page);
-    await page.goto('/');
+    await page.goto('./');
     await dismissSplash(page);
     await waitForActiveSW(page);
 
@@ -142,7 +146,7 @@ test.describe('PWA Service Worker', () => {
 
   test('Google Fonts are cached after first visit', async ({ page }) => {
     await skipSplash(page);
-    await page.goto('/');
+    await page.goto('./');
     await dismissSplash(page);
     await waitForActiveSW(page);
 
@@ -181,7 +185,7 @@ test.describe('PWA Service Worker', () => {
   test('API responses get cached (cold-start mitigation)', async ({ page }) => {
     // Visit the app and let it make API calls
     await skipSplash(page);
-    await page.goto('/');
+    await page.goto('./');
     await dismissSplash(page);
     await waitForActiveSW(page);
 
@@ -227,7 +231,7 @@ test.describe('PWA Service Worker', () => {
   test('cached poems available offline (simulated network failure)', async ({ page, context }) => {
     // First: visit online to populate caches
     await skipSplash(page);
-    await page.goto('/');
+    await page.goto('./');
     await dismissSplash(page);
     await waitForActiveSW(page);
     await page.waitForTimeout(3000);
@@ -255,7 +259,7 @@ test.describe('PWA Service Worker', () => {
 
   test('SW update polling is active (iOS fix)', async ({ page }) => {
     await skipSplash(page);
-    await page.goto('/');
+    await page.goto('./');
     await dismissSplash(page);
     await waitForActiveSW(page);
 
@@ -290,7 +294,7 @@ test.describe('PWA Service Worker', () => {
 
   test('precache contains expected asset types', async ({ page }) => {
     await skipSplash(page);
-    await page.goto('/');
+    await page.goto('./');
     await dismissSplash(page);
     await waitForActiveSW(page);
 

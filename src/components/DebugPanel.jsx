@@ -409,7 +409,7 @@ const DebugPanel = ({ controlBarRef }) => {
         */}
         {FEATURES.onboardingPrefs && (
           <a
-            href="/onboarding"
+            href={`${import.meta.env.BASE_URL}onboarding`}
             title="Open the preference flow (mood / motif / era / difficulty pickers)"
             className={`flex items-center gap-2 w-full px-4 py-1.5 border-t ${theme.border} flex-none text-left`}
           >

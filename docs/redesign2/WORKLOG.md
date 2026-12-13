@@ -40,7 +40,7 @@ Standing instructions from the user (2026-11-24). Re-read this before each step.
 - [ ] 11. Parity check: deferred by the user.
 - [x] 12. Production smoke: web-prod-smoke.yml runs after deploys and daily.
 - [ ] 13. Real-phone pass: iOS Safari and Android Chrome (safe areas, share sheet, audio autoplay, keyboard).
-- [ ] 14. Cut-over: deferred by the user.
+- [ ] 14. Cut-over: started 2026-12-12 at the user's request. See "Web primary: cut-over, gates, repo layout" below.
 - [x] Minor: QA 2.5 click selector (frame 2.5 now clicks the dock INSIGHTS button; capture shows the sheet).
 
 ## Credential cleanup (confirm with the user before changing anything)
@@ -51,7 +51,7 @@ The local `.env` (gitignored) was rebuilt on 2026-11-28 from Render, Vercel, the
   - `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_SECRET_KEY`;
   - `SUPABASE_PERSONAL_ACCESS_TOKEN` and `SUPABASE_ACCESS_TOKEN` (CLAUDE.md uses the first).
 - [ ] **`SUPABASE_ANON_KEY`** (from the Supabase CLI): the repo never reads it, and it differs from Vercel's `VITE_SUPABASE_ANON_KEY`. Ask whether the anon key was regenerated.
-- [ ] **`VITE_GEMINI_API_KEY`**: the old app puts the Gemini key in the public browser bundle. Remove it from Vercel at cut-over; `/new` only uses the server key.
+- [x] **`VITE_GEMINI_API_KEY`**: removed from Vercel (Production, Preview, Development) on 2026-12-12 with the CLI, at the user's request. No browser code reads it any more (checked 2026-12-12: no `src/` or `web/` reference; AI goes through the server's `/api/ai`), so no bundle carries it. Remove it from Vercel at cut-over (user confirms). Local batch scripts still accept it as a fallback for `GEMINI_API_KEY`; the pipelines PR drops that.
 - [ ] **Unused keys from Vercel's Supabase integration**, which the repo never reads: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `POSTGRES_HOST`, `POSTGRES_DATABASE`, `POSTGRES_USER`. Vercel also holds `POSTGRES_PASSWORD`, `POSTGRES_URL*`, `POSTGRES_PRISMA_URL` and `SUPABASE_JWT_SECRET`, which were not copied locally. Remove them from Vercel, or disconnect the integration.
 - [ ] **`STAGING_DATABASE_URL`** and the Render staging service (`poetry-bil-araby-staging`): keep them only if staging is still used.
 - [ ] **`RENDER_API_KEY`**: this is the Render CLI session token, and it leaked once in an agent transcript on 2026-11-28. The user should revoke it and run `render login`, then refresh `.env`.
@@ -64,14 +64,16 @@ Branch `worktree-redesign2-polish` (worktree `.claude/worktrees/redesign2-polish
 **To resume:** read this section and `git log origin/worktree-redesign2-polish`, then continue from "Next:". Tick a box and commit + push this file with each step's code.
 
 **Decisions (Siraj, 2026-12-01)**
+
 - One unfinished poem **per tab** (Journey, Explore, Library) instead of one for the whole app. A poem belongs to the tab that opened it (`readerOwner()`; deep links and search → Explore). A poem sits in at most one slot; finishing it clears it everywhere. Each strip and the Library → Poems card show their own tab's slot; × clears only that tab.
 - **Signed in, it follows the account**: table `public.reading_place`, primary key `(user_id, tab)`, `poem_id` null = cleared, RLS own rows. Not `user_settings.prefs`, because that blob is rewritten whole on every save.
 - **Merge per slot, newest wins** (a cleared record counts). Refresh on app start, sign-in, and the tab becoming visible; writes are fire-and-forget after the local write. On sign-out the local slots are cleared.
 - **Continue** restores `y` on the device that saved the place, and scrolls to verse `line` on another device.
-- **Unchanged:** Pathways "FROM YOUR LAST POEM" doors (last *finished* poem, `poem_reads`), and per-tab non-poem tab memory (`navigation.ts`).
+- **Unchanged:** Pathways "FROM YOUR LAST POEM" doors (last _finished_ poem, `poem_reads`), and per-tab non-poem tab memory (`navigation.ts`).
 - **Rules:** the migration is a production schema change when it merges (deploy.yml runs `db push`), so it needs Siraj's OK. Never push to main, never echo secrets. A Sonnet builder writes the code; Opus reviews and runs QA.
 
 **Progress**
+
 - [x] 0. Plan + this worklog
 - [x] 1. Pure logic `web/core/logic/continueReading.ts` (slots, `putPlace`, `clearPoem`, `mergeSlots`, `restoreBy`) + unit tests — 8 new unit tests, 67 pass in core/logic. A cleared slot is a blank record with `at` (no device).
 - [x] 2. Store `web/src/components/continueReading.ts` (per-tab hooks, device id, `syncPlaces`) — store keyed by tab; `slotTab()` maps You to Explore; `deviceOf()`; `syncPlaces`/`useSyncPlaces` (mounted in `Routes`).
@@ -90,3 +92,41 @@ Branch `worktree-redesign2-polish` (worktree `.claude/worktrees/redesign2-polish
 - [x] 10c. Merged main into the branch (2026-12-09). Both design versions kept: main's approved word-gloss layout (FRWordGloss frames, frN0/frN0a/frN4 notes, archive board) and this branch's Continue frames, C25 and fl_Continue820; the canvas was merged key by key (no key changed on both sides) and the viewer rebuilt. App.tsx runs both useSyncPlaces and main's useVoiceInUrl. Journeys now expect `?voice=Orus&source=auto` on poem addresses; the finishing test waits for the end doors to load before scrolling to the bottom. Manifest gains 4.8, 8.16, 8.17, 9.11; the spec says the verse returns to mid-screen. Gate: typecheck, lint, 95 unit, check:features, 124/125 journeys (2.2-2.3 also fails on main).
 
 Next: Siraj re-tests on two devices with a longer poem; then Siraj merges #856 (this session does not merge).
+
+## Web primary: cut-over, gates, repo layout (2026-12-12)
+
+Plan (approved by the user 2026-12-12): `web/` becomes the site at `/`, the old app moves to `/old` and stays there indefinitely without a public Gemini key; then release gates, a rename-only repo layout (`legacy/`, `archive/`, `design/`, `server/`), content pipelines in `pipelines/`, and a mobile porting guide. Testing philosophy: few unit tests; every release proves no functional regression with journeys and the API contract. Each PR has a gate; a separate QA agent signs it off; evidence goes here.
+
+Order: PR 1 cut-over → PR 1b release gates → PR 2 layout + CI retirement → PR 3 pipelines → PR 4 porting guide.
+
+### PR 1: cut-over (`feat/cutover-web-primary`)
+
+Changes: web `base: '/'` → `dist/`; old app `base: '/old/'` → `dist/old/` (wouter `<Router base>`, `version.json` under the base, PWA scope `/old/`, manifest relative, CategoryExplorer's hard link base-aware, a dismissible "previous version" pill). `vercel.json`: web builds first, then old; 308 `/new` → `/`, `/new/:path*` → `/:path*`, `/poem/:id` → `/p/:id`; `/old` rewrites. `web/public/sw.js` is a kill switch for the old root worker. Site files (privacy, terms, legal.css, favicon, icons, link preview, a new-app manifest) now in `web/public/`. Link previews match `/p/:id`, `/old/poem/:id` and the pre-cut-over paths.
+
+Sign-in: both apps already return OAuth to the site root. The old app now leaves a `pba.legacy-sign-in` marker and `web/index.html` sends a marked callback to `/old/` (the mirror of the bounce the old index.html did for `/new`), so **no Supabase redirect-allowlist change is needed**. The new app clears a stale marker when it starts its own sign-in.
+
+Gate:
+
+- [x] Baseline recorded before any edit: `docs/redesign2/cutover/baseline-prod.json` (`node scripts/cutover-check.mjs https://poetry-bil-araby.vercel.app --out …`) and phone screenshots of `/`, `/new`, `/new/p/85954` in `docs/redesign2/cutover/baseline-shots/`. Production today: `/` old app, `/new…` new app, `/p/85954` falls to the old app with the generic preview.
+- [x] Local build in deploy order (web, then old into `dist/old`): `/old` HTML references `/old/...` only; old worker registers `/old/sw.js` scope `/old/`; `dist/index.html` carries the sign-in bounce.
+- [x] Secrets: no `AIza…` key anywhere in `dist/`; no browser code reads `VITE_GEMINI_API_KEY`.
+- [x] Routing on a local emulation of vercel.json over `dist/`: `cutover-check.mjs --expect web-primary` passes every routing check (`/` `/p/:id` `/explore/feelings` `/you` new app; `/old`, `/old/poem/:id` old app; 308s for `/new`, `/new/p/:id`, `/poem/:id`; privacy, terms, manifest, favicon, link preview 200; `/sw.js` is the kill switch). Previews need the Vercel middleware, so they are checked on the preview deploy.
+- [x] Kill switch rehearsal: `node web/scripts/check-sw-kill-switch.mjs` PASS (before: a root worker controls the page, 3 caches; after: no worker, no registration, only the `/old` precache left). The first two runs failed on the test itself (the stand-in page re-registered the worker; `waitForFunction` resolved on a promise), not on the kill switch.
+- [x] Middleware: `src/test/link-preview.test.js` covers `/p`, `/old/poem`, and the pre-cut-over `/new/p`, `/poem`, `/new/...` named links; with auth and OAuth tests 39 passed.
+- [x] Old app unit tests: `npm run test:run` 70 files, 1141 passed.
+- [x] Web: tokens, typecheck, check:features, lint, 100 unit tests green. Mock journeys 140/141; the one failure (3.12 voice in the address after picking a voice) **also fails on main** (web.yml run 48978789682 on 35d8c56a). Main's live job also fails 2 recitation journeys (3.2). Main is red because no check is required: PR 1b fixes these before making checks required.
+- [x] Old e2e against built `/old` (Desktop Chrome): all pass except tests that need the dev server (`window.__audioStore` is dev-only) or a real deployment (PWA spec, `verify-production-fixes`), which run on the preview instead.
+- [x] Security review (automated) flagged an open redirect: `/new/:path*` sent `/new//evil.com` to `//evil.com`. Fixed in 3d36414e: the capture may not start with `/` or `\`; `cutover-check.mjs` now probes `/new//`, `%2F%2F`, `%5C`, `%5C%5C` and fails on any off-site redirect. On the preview every probe lands on the preview's own origin.
+- [x] Preview deploy (3d36414e, https://poetry-bil-araby-7q1mj7ra7-huggingpants-projects.vercel.app): `cutover-check.mjs --expect web-primary --baseline docs/redesign2/cutover/baseline-prod.json` **all checks passed**, link previews included (`/p`, `/new/p`, `/poem` all give the "To My Mother" card). Labs, design-review, og, privacy, terms unchanged from baseline. Result in `docs/redesign2/cutover/preview-3d36414e.json`.
+- [ ] Independent QA agent sign-off on the preview.
+- [ ] **[USER]** remove `VITE_GEMINI_API_KEY` from Vercel; sign in with Google on the preview at `/` and at `/old/` on a real phone.
+- [ ] After release: prod smoke green; `cutover-check.mjs` on production matches the preview; again after 24 h. Rollback trigger: any baseline URL broken, sign-in failing, or smoke red → revert (keep the kill switch).
+
+### PR 1 follow-ups (2026-12-12)
+
+- [x] Phone sign-in [USER]: at `/old`, Google returns to `/old` and the session is shared with `/`. At `/`, sign-in works, but from the welcome screen it lands on You, not Tonight → #883 (not a cut-over blocker).
+- [x] QA fixes (a74c2dc2): missing `/assets/*` and `/old/assets/*` 404; old worker and manifest scope `/old` (Service-Worker-Allowed); debug link base-aware.
+- [x] Back-button trap kept out of PR #882: fixed on `fix/back-button-sheet-history` (6e3ca3c3), but it touches the shared sheet history → #885.
+- [x] New-app developer log parity with the old app → #884.
+- [ ] Gemini spending cap reached (insights fail in both apps). Tabled by the user; raising the cap restores it.
+- [ ] Redeploy the preview, rerun `cutover-check`, scoped Sonnet QA pass.

@@ -25,6 +25,8 @@ export function rememberSignIn(then?: SignInAction, welcome?: boolean) {
   const { pathname, search, hash } = window.location;
   const intent: SignInIntent = { returnTo: pathname + search + hash, startedAt: Date.now(), then, welcome };
   sessionStorage.setItem(key, JSON.stringify(intent));
+  // A sign-in abandoned in the previous app (/old) must not capture this one (see index.html).
+  sessionStorage.removeItem('pba.legacy-sign-in');
 }
 
 export function forgetSignIn() {

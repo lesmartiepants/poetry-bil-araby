@@ -11,39 +11,42 @@ const request = (path, agent = messages) =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe('shared links', () => {
-  it.each(['/new/p/87201?journey=first-seven', '/poem/87201'])(
-    'gives iMessage the poem card for %s',
-    async (path) => {
-      const fetchPoem = vi.fn().mockResolvedValue(
-        Response.json({
-          titleAr: 'أمرّ على الديار',
-          titleEn: 'I pass by the dwellings',
-          poetEn: 'Qays ibn al-Mulawwah',
-          poetAr: 'قيس & ليلى',
-          firstLineAr: 'أمرّ على الديار ديار ليلى',
-        })
-      );
-      vi.stubGlobal('fetch', fetchPoem);
+  // /p is the app's link and /old/poem the previous app's; /new/p and /poem were shared before the cut-over.
+  it.each([
+    '/p/87201?journey=first-seven',
+    '/old/poem/87201',
+    '/new/p/87201?journey=first-seven',
+    '/poem/87201',
+  ])('gives iMessage the poem card for %s', async (path) => {
+    const fetchPoem = vi.fn().mockResolvedValue(
+      Response.json({
+        titleAr: 'أمرّ على الديار',
+        titleEn: 'I pass by the dwellings',
+        poetEn: 'Qays ibn al-Mulawwah',
+        poetAr: 'قيس & ليلى',
+        firstLineAr: 'أمرّ على الديار ديار ليلى',
+      })
+    );
+    vi.stubGlobal('fetch', fetchPoem);
 
-      const result = await middleware(request(path));
-      expect(result.headers.get('content-type')).toContain('text/html');
-      expect(result.headers.get('cache-control')).toContain('private');
-      expect(result.headers.get('vary')).toBe('User-Agent');
-      const html = await result.text();
-      expect(html).toContain(
-        'property="og:title" content="poetry بالعربي: Read Qays ibn al-Mulawwah’s poem “I pass by the dwellings”"'
-      );
-      expect(html).toContain('قيس &amp; ليلى · أمرّ على الديار ديار ليلى');
-      expect(html).toContain(`property="og:image" content="${origin}/api/og/87201"`);
-      expect(html).toContain(`property="og:url" content="${origin + path.split('?')[0]}"`);
-      expect(fetchPoem).toHaveBeenCalledOnce();
-    }
-  );
+    const result = await middleware(request(path));
+    expect(result.headers.get('content-type')).toContain('text/html');
+    expect(result.headers.get('cache-control')).toContain('private');
+    expect(result.headers.get('vary')).toBe('User-Agent');
+    const html = await result.text();
+    expect(html).toContain(
+      'property="og:title" content="poetry بالعربي: Read Qays ibn al-Mulawwah’s poem “I pass by the dwellings”"'
+    );
+    expect(html).toContain('قيس &amp; ليلى · أمرّ على الديار ديار ليلى');
+    expect(html).toContain(`property="og:image" content="${origin}/api/og/87201"`);
+    expect(html).toContain(`property="og:url" content="${origin + path.split('?')[0]}"`);
+    expect(fetchPoem).toHaveBeenCalledOnce();
+  });
 
   it('uses the general title and brand image without querying the API', async () => {
     const fetchPoem = vi.fn();
     vi.stubGlobal('fetch', fetchPoem);
-    const result = await middleware(request('/new/explore'));
+    const result = await middleware(request('/explore'));
     const html = await result.text();
     expect(html).toContain(
       'property="og:title" content="poetry بالعربي: Experience Arabic Poetry"'
@@ -53,6 +56,26 @@ describe('shared links', () => {
   });
 
   it.each([
+    [
+      '/collection/women-who-wrote-the-canon',
+      'collections/women-who-wrote-the-canon',
+      { titleEn: 'Women who wrote the canon' },
+      'Read the Collection Women who wrote the canon',
+    ],
+    ['/journey/home/', 'collections/home', { titleEn: 'Home' }, 'Take the Journey Home'],
+    [
+      '/poet/al-khansa/about',
+      'poets/al-khansa',
+      { nameEn: 'Al-Khansa' },
+      'Meet the Poet Al-Khansa',
+    ],
+    [
+      '/explore/feeling/longing',
+      'explore/feelings',
+      [{ key: 'longing', en: 'Longing' }],
+      'Explore Poems About Longing',
+    ],
+    // Links shared before the cut-over still carry /new.
     [
       '/new/collection/women-who-wrote-the-canon',
       'collections/women-who-wrote-the-canon',
@@ -98,7 +121,7 @@ describe('shared links', () => {
 
   it('uses the general title for a missing collection', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 404 })));
-    const result = await middleware(request('/new/collection/missing'));
+    const result = await middleware(request('/collection/missing'));
     expect(await result.text()).toContain(
       'property="og:title" content="poetry بالعربي: Experience Arabic Poetry"'
     );
@@ -106,7 +129,7 @@ describe('shared links', () => {
 
   it('falls back to the brand image when a poem fails to load', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Backend offline')));
-    const result = await middleware(request('/new/p/87201'));
+    const result = await middleware(request('/p/87201'));
     expect(await result.text()).toContain(
       `property="og:image" content="${origin}/link-preview.png"`
     );
@@ -116,7 +139,7 @@ describe('shared links', () => {
     const fetchPoem = vi.fn();
     vi.stubGlobal('fetch', fetchPoem);
     expect(
-      await middleware(request('/new/p/87201', 'Mozilla/5.0 (iPhone) Safari/604.1'))
+      await middleware(request('/p/87201', 'Mozilla/5.0 (iPhone) Safari/604.1'))
     ).toBeUndefined();
     expect(fetchPoem).not.toHaveBeenCalled();
   });

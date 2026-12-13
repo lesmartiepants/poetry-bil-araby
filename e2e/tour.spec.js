@@ -109,7 +109,7 @@ test.skip('every step anchors to a real element and the tour walks to completion
   page,
 }) => {
   await setupMocks(page);
-  await page.goto('/?tour=1');
+  await page.goto('./?tour=1');
   await page.waitForSelector('[dir="rtl"]', { timeout: 15000 });
 
   const card = page.locator('[role="dialog"][aria-label="App walkthrough"]');

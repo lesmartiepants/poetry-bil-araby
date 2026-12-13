@@ -96,7 +96,7 @@ async function setupMocks(page) {
 }
 
 async function loadApp(page) {
-  await page.goto('/');
+  await page.goto('./');
   await page.waitForLoadState('domcontentloaded');
   // Reader boots directly (no splash). Wait for the active poem column.
   await page

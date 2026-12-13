@@ -15,7 +15,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}/new/`,
+    baseURL: `http://localhost:${PORT}/`,
     ...devices['Pixel 7'],
     viewport: { width: 390, height: 844 },
     trace: 'off',
@@ -27,7 +27,7 @@ export default defineConfig({
   projects: [{ name: 'phone', use: { browserName: 'chromium' } }],
   webServer: {
     command: `${LIVE ? '' : 'VITE_SOURCES=mock '}npx vite --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}/new/`,
+    url: `http://localhost:${PORT}/`,
     reuseExistingServer: false, // never reuse: a server started with other sources would mix live and mock data
     timeout: 60_000,
   },

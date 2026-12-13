@@ -36,9 +36,9 @@ test.describe('Area 1 · Shell and developer panel', () => {
     await page.waitForTimeout(500); // the bar settles
     // Leave for Explore, then come back by the Journey tab: Tonight, with the strip offering the poem.
     await tabs.getByRole('link', { name: 'Explore' }).click();
-    await expect(page).toHaveURL(/\/new\/explore$/);
+    await expect(page).toHaveURL(/\/explore$/);
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Journey' }).click();
-    await expect(page).toHaveURL(/\/new\/journey$/);
+    await expect(page).toHaveURL(/\/journey$/);
     await expect(page.getByRole('region', { name: 'Continue reading' })).toBeVisible();
     // Continue opens the poem with the tab bar showing and Journey lit.
     await page.getByRole('region', { name: 'Continue reading' }).getByRole('button', { name: /^Continue reading/ }).click();

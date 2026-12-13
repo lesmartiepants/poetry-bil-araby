@@ -1,5 +1,5 @@
 // Mock QA: each App flow frame beside the app in the same state, at 390×844.
-// Usage: npm run qa:mocks -- [--area 2] [--frame 2.4] [--base http://localhost:5180/new/]
+// Usage: npm run qa:mocks -- [--area 2] [--frame 2.4] [--base http://localhost:5180/]
 // Writes qa/out/<frame>.png pairs and qa/out/index.html (contact sheet). A review aid, not a gate.
 import { chromium } from 'playwright';
 import { readFileSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 
 const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const area = arg('area'); const only = arg('frame');
-const base = arg('base') ?? 'http://localhost:5182/new/';
+const base = arg('base') ?? 'http://localhost:5182/';
 const canvas = new URL('../design/canvas/', import.meta.url);
 const out = new URL('./out/', import.meta.url);
 mkdirSync(out, { recursive: true });

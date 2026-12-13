@@ -34,3 +34,12 @@ export async function openVoice(page: Page, voice: string, how: 'click' | 'Enter
   const item = page.getByRole('navigation', { name: 'Now playing' }).getByRole('button', { name: `Voice, ${voice}`, exact: true });
   if (how === 'Enter') await item.press('Enter'); else await item.click();
 }
+
+/**
+ * Wait for a closed sheet to finish popping its history entry. Closing a sheet unmounts it, and the unmount then
+ * calls history.back() on a timer (design-system/dismissable.ts), so the traversal lands after the sheet is gone.
+ * A page.goto issued in that window is aborted (net::ERR_ABORTED) or leaves the page where it was.
+ */
+export async function sheetSettled(page: Page) {
+  await page.waitForFunction(() => !(history.state as { sheet?: string } | null)?.sheet);
+}

@@ -63,7 +63,7 @@ poetry-database/*.dump
 poetry-database/
 
 # Diacritization data artifacts (large parquet files, generated locally)
-scripts/diacritize-data/
+pipelines/tashkeel/diacritize-data/
 scripts/__pycache__/
 poetry-splash-ci-fixes/
 .vercel
@@ -71,23 +71,23 @@ poetry-splash-ci-fixes/
 .env*.local
 
 # Curation pipeline intermediate data (Parquet files, cached datasets, generated reports)
-poetry_quality_and_curation/retriever_and_quality_curator/data/*.parquet
-poetry_quality_and_curation/retriever_and_quality_curator/data/*.csv
-poetry_quality_and_curation/retriever_and_quality_curator/data/*.json
-poetry_quality_and_curation/retriever_and_quality_curator/data/*.json.*
-poetry_quality_and_curation/retriever_and_quality_curator/data/*.rar
-!poetry_quality_and_curation/retriever_and_quality_curator/data/.gitkeep
+pipelines/corpus_curation/data/*.parquet
+pipelines/corpus_curation/data/*.csv
+pipelines/corpus_curation/data/*.json
+pipelines/corpus_curation/data/*.json.*
+pipelines/corpus_curation/data/*.rar
+!pipelines/corpus_curation/data/.gitkeep
 # Keep generated HTML reports tracked
-# poetry_quality_and_curation/retriever_and_quality_curator/*.html
+# pipelines/corpus_curation/*.html
 
 # Python artifacts
 __pycache__/
 *.pyc
 # Data files (large, regeneratable)
-poetry_quality_and_curation/retriever_and_quality_curator/data/*.parquet
-poetry_quality_and_curation/retriever_and_quality_curator/data/*.json
-poetry_quality_and_curation/retriever_and_quality_curator/data/.js_cache/
-poetry_quality_and_curation/retriever_and_quality_curator/data/shard_ids/
+pipelines/corpus_curation/data/*.parquet
+pipelines/corpus_curation/data/*.json
+pipelines/corpus_curation/data/.js_cache/
+pipelines/corpus_curation/data/shard_ids/
 
 # Claude Code local settings (per-developer, not shared)
 .claude/settings.local.json
@@ -96,7 +96,7 @@ poetry_quality_and_curation/retriever_and_quality_curator/data/shard_ids/
 .env.sentry-build-plugin
 
 # Script progress/state files (ephemeral, resume state only)
-scripts/title-progress.json
+pipelines/translation/title-progress.json
 .env*
 .gstack/
 
@@ -109,8 +109,15 @@ storybook-static
 # Local DB backup dumps — never commit (large data + binaries)
 backups/
 
-# Transient request payloads from scripts/batch-translate.mjs
+# Transient request payloads from pipelines/translation/batch-translate.mjs
 .batch-translate-*.jsonl
-scripts/.pregen-state*.json
+pipelines/recitation/.pregen-state*.json
 .cache/
+pipelines/recitation/.pregen-work/
+
+# Existing local checkpoints can be read during the pipeline move.
+scripts/.pregen-state*.json
 scripts/.pregen-work/
+scripts/title-progress.json
+scripts/diacritize-data/
+pipelines/poets/reports/poet-regions.json

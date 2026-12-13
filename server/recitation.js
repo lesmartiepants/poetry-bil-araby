@@ -1,4 +1,4 @@
-// Recitation audio plumbing shared by the API route (server/redesign2.js) and scripts/pregenerate-recitations.mjs:
+// Recitation audio plumbing shared by the API route (server/redesign2.js) and pipelines/recitation/pregenerate-recitations.mjs:
 // the Gemini 3.8 request, RIFF parsing (the C2PA fix), the take gates and the m4a encode.
 import { Buffer } from 'node:buffer';
 import { execFile } from 'node:child_process';

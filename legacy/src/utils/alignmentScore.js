@@ -10,7 +10,7 @@
  * shifted one scores highest on an off-diagonal band.
  *
  * Pure and dependency-free so it can be unit tested without calling an
- * embedding API; scripts/check-translation-alignment.mjs supplies real vectors.
+ * embedding API; pipelines/translation/check-translation-alignment.mjs supplies real vectors.
  */
 
 /** Cosine similarity of two equal-length vectors. */

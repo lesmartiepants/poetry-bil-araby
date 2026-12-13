@@ -15,7 +15,7 @@ Quality means **poetic beauty** -- how a poem sounds, its imagery, emotional imp
 
 - **Repeatable pipeline:** Every step reads from Parquet/DB and writes to Parquet/DB. The entire pipeline can be re-run from any step with `--resume`. Config values (thresholds, batch sizes, model names, target counts) live in `config.py` so the pipeline can be re-executed with different parameters without code changes.
 - **Idempotent:** Running any step twice produces the same result. Imports use ON CONFLICT, scores use upsert logic, dedup uses content hashes.
-- **Diacritization is a separate concern:** A parallel team is building a diacritization workflow. This pipeline does NOT diacritize poems. New poems imported in Step 7 will have `diacritized_content = NULL`. The diacritization pipeline should be run after import to populate that column for new poems. The existing `scripts/batch-diacritize.py` pattern (or its successor) handles this.
+- **Diacritization is a separate concern:** A parallel team is building a diacritization workflow. This pipeline does NOT diacritize poems. New poems imported in Step 7 will have `diacritized_content = NULL`. The diacritization pipeline should be run after import to populate that column for new poems. The existing `pipelines/tashkeel/batch-diacritize.py` pattern (or its successor) handles this.
 - **Re-runnable for future datasets:** The pipeline is designed so new datasets (beyond Diwan) can be added later by writing a new `01_download_<source>.py` preprocessor that outputs the same Parquet schema, then re-running Steps 3-7.
 
 ---
@@ -184,7 +184,7 @@ Save to `scripts/curation/data/final_selection.parquet`
 Two operations:
 
 1. **Existing poems:** Update `quality_score`, `quality_subscores`, `scoring_model`, `scored_at` via UNNEST batch writes (following `batch-diacritize.py` pattern)
-2. **New Diwan poems (in final 5K only):** Upsert poets/themes, insert poems with full metadata. New poems are inserted with `diacritized_content = NULL` -- the separate diacritization pipeline (being built by another team, see `scripts/batch-diacritize.py` for current approach) should be run after import to populate tashkeel for new poems.
+2. **New Diwan poems (in final 5K only):** Upsert poets/themes, insert poems with full metadata. New poems are inserted with `diacritized_content = NULL` -- the separate diacritization pipeline (being built by another team, see `pipelines/tashkeel/batch-diacritize.py` for current approach) should be run after import to populate tashkeel for new poems.
 
 Flags: `--dry-run` (print without writing), `--scores-only` (update existing scores, skip new imports)
 

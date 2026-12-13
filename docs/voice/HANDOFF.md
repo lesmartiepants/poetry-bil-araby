@@ -114,7 +114,7 @@ Pre-generate recitations for the curated poems (about 85: Tonight, journeys and 
 
 ## Status log
 
-- **2026-11-29:** PR #796 merged (d1d4866): 3.8 Flash, C2PA fix, gates (refusal, cut-off, length at 5.2 letters/s, 0.6–1.8), m4a 64k via ffmpeg-static, Orus/Sulafat defaults, no 2.5 fallback, `PREFERRED_RECORDING` 85954 Orus→Iapetus, `scripts/pregenerate-recitations.mjs` (dry run found 90 curated poems). The deploy was pending.
+- **2026-11-29:** PR #796 merged (d1d4866): 3.8 Flash, C2PA fix, gates (refusal, cut-off, length at 5.2 letters/s, 0.6–1.8), m4a 64k via ffmpeg-static, Orus/Sulafat defaults, no 2.5 fallback, `PREFERRED_RECORDING` 85954 Orus→Iapetus, `pipelines/recitation/pregenerate-recitations.mjs` (dry run found 90 curated poems). The deploy was pending.
 - The **voice ship monitor** reminder (cron, every :23/:53) drives the remaining steps: deploy live → on-demand QA in production → batch pre-generation (back up the old rows first; the user said "go for it") → voice previews PR → WORKLOG docs PR → phone spot-listen. It deletes itself when everything is proven. **Update this log at each step.**
 - **2026-11-29:** Deploy live (d1d4866). On-demand QA in production passed: poem 87421 in Orus → m4a (audio/mp4), 29.5 s, last-100 ms peak 21/32767, so ffmpeg-static works on Render. The batch pre-generation agent started (backup → dry run → 2-poem trial + QA → full run).
 

@@ -16,12 +16,12 @@ A short, repeatable recipe for generating recitations in bulk and storing them f
 - **Gates:** length (letters ÷ 3.5 s, accepted range 0.4×–2.2×), cut-off and refusal. Do NOT gate on STT "missing line".
 - **Encode:** AAC m4a at 64 kbps.
 - **Store:** the Supabase bucket `recitations` plus a row in `poem_audio` (poem, voice).
-- **Overrides:** `scripts/recitation-overrides.json` holds hand-picked takes. Currently that's 85954, with Iapetus in the male slot and Sulafat in the female slot.
+- **Overrides:** `pipelines/recitation/recitation-overrides.json` holds hand-picked takes. Currently that's 85954, with Iapetus in the male slot and Sulafat in the female slot.
 
 ## Steps
 
 1. **Pick the targets.** Default is the curated set: `featured_poems` plus the poems in published `collections`, about 80. For other sets, pass a list of ids.
-2. **Dry run:** `node scripts/pregenerate-recitations.mjs --dry-run`. Check the count and a sample request body against the recipe.
+2. **Dry run:** `node pipelines/recitation/pregenerate-recitations.mjs --dry-run`. Check the count and a sample request body against the recipe.
 3. **Trial:** `--limit 2`. This writes to production, so get the user's yes first. Listen on a phone.
 4. **Full run:** same command, no limit. It is resumable and skips poem/voice pairs already stored. A batch job takes minutes to hours.
 5. **Failures** are regenerated automatically, up to a retry cap. Anything still failing is listed at the end. Rerun, or leave it to on-demand.

@@ -2,7 +2,7 @@
 // (concurrency 1, so at most one model run at a time on a 0.5 CPU / 512 MB instance):
 //   - createAlignmentQueue: aligns a stored recording and writes ONLY `word_alignment`, conditioned on the path;
 //   - sweepAlignments: finds rows with no (or another version of) alignment, curated poems first, and queues them;
-//   - startAlignmentSweeper: runs a small sweep on a slow timer. It is also the backfill. scripts/backfill-word-alignment.mjs
+//   - startAlignmentSweeper: runs a small sweep on a slow timer. It is also the backfill. pipelines/word_alignment/backfill-word-alignment.mjs
 //     runs the same sweep once from the command line.
 import { Buffer } from 'node:buffer';
 import process from 'node:process';

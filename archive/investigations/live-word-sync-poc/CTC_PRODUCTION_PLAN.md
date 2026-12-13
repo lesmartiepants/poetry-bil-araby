@@ -175,7 +175,7 @@ future horizon; otherwise the planner safely remains a no-op.
 
 ### Persistent local-worker dogfood result
 
-That next POC worker now exists in [`ctc-worker/`](./ctc-worker/): it keeps the Arabic Wav2Vec2 CTC
+That next POC worker now exists in [`server/word-alignment/`](../../../server/word-alignment/): it keeps the Arabic Wav2Vec2 CTC
 model warm, accepts only contiguous `seq`/`startSample24k` chunks, validates optional per-chunk
 CRC32, returns a rolling CRC32 acknowledgement, serializes alignment jobs, and emits immutable
 anchors at least 750 ms behind received PCM. The browser-side proxy schedules audio first, stores

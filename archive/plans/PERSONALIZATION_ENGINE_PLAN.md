@@ -103,4 +103,4 @@ the curated config-tiers become one engine over one set of dimensions, instead o
 - Shipped: #700 (curated Discover), #705 (curated scroll feed).
 - Open bug: #719 (scroll-blocked state, `PoemFeed.jsx`) — unrelated but touches the same feed surface.
 - Prior art in-repo: `ideas/enjoyability-findings.md` (why saves cap out, pairwise recommendation),
-  `poetry_quality_and_curation/categorization/config.py` (the tier/lift method to reuse).
+  `pipelines/categorization/config.py` (the tier/lift method to reuse).

@@ -4,9 +4,9 @@ on:
   # Pushes only on main; a PR is covered by pull_request (otherwise every push to a PR branch ran twice).
   push:
     branches: [main]
-    paths: ['web/**', 'server.js', 'server/**', 'supabase/**', 'scripts/db-*.sh', 'package.json', 'package-lock.json', '.github/workflows/web.yml']
+    paths: ['web/**', 'server.js', 'server/**', 'supabase/**', 'scripts/db-*.sh', 'package.json', 'package-lock.json', '.github/workflows/web.yml', 'src/utils/liveWordTiming.js', 'src/utils/linkTitles.js', 'src/test/server*.test.js', 'src/test/redesign2-*.test.js', 'src/test/word-alignment-*.test.js', 'src/test/liveTtsEnding.test.js', 'src/test/pregenerate-recitations.test.js', 'vitest.config.js']
   pull_request:
-    paths: ['web/**', 'server.js', 'server/**', 'supabase/**', 'scripts/db-*.sh', 'package.json', 'package-lock.json', '.github/workflows/web.yml']
+    paths: ['web/**', 'server.js', 'server/**', 'supabase/**', 'scripts/db-*.sh', 'package.json', 'package-lock.json', '.github/workflows/web.yml', 'src/utils/liveWordTiming.js', 'src/utils/linkTitles.js', 'src/test/server*.test.js', 'src/test/redesign2-*.test.js', 'src/test/word-alignment-*.test.js', 'src/test/liveTtsEnding.test.js', 'src/test/pregenerate-recitations.test.js', 'vitest.config.js']
 
 permissions:
   contents: read
@@ -65,6 +65,43 @@ jobs:
           name: mock-qa
           path: web/qa/out
           retention-days: 14
+
+  # The API contract the app relies on (/api/v2 and the rest of server.js). These files still live in src/test;
+  # they move to server/test with the repo layout change. server.db.test.js runs against a seeded Postgres.
+  server:
+    name: Server contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: qafiyah }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      LOCAL_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qafiyah
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qafiyah?sslmode=disable
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Server tests (no database)
+        run: >-
+          npx vitest run --project unit
+          src/test/server.test.js src/test/redesign2-doors.test.js src/test/redesign2-gloss.test.js
+          src/test/redesign2-poet-bios.test.js src/test/redesign2-tts.test.js
+          src/test/word-alignment-budget.test.js src/test/word-alignment-fallback.test.js src/test/word-alignment-local.test.js
+          src/test/liveTtsEnding.test.js src/test/pregenerate-recitations.test.js
+      - name: Database schema and seed
+        run: npm run db:setup && npm run db:seed
+      - name: Server tests (real Postgres)
+        env: { TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qafiyah }
+        run: npm run test:db
 
   live-smoke:
     name: Journey tests (live, local server + Postgres)

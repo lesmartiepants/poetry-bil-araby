@@ -1,0 +1,44 @@
+name: web preview checks
+
+# Every Vercel preview: the cut-over route checks (scripts/cutover-check.mjs) and the read-only @prod journeys
+# (web/journeys/prod.spec.ts), against the preview itself. This is where routing, rewrites, redirects, headers
+# and the service worker break, and none of the other jobs see a real Vercel deployment.
+# Read-only: the preview talks to the production API, and the spec aborts every non-GET request.
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-preview-${{ github.event.deployment.sha }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Preview checks (routes + read-only journeys)
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Preview'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PREVIEW_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+      # Only needed if Vercel deployment protection is turned on for previews.
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.event.deployment.sha }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - name: Cut-over routes
+        run: node scripts/cutover-check.mjs "$PREVIEW_URL" --expect web-primary
+      - name: Read-only journeys
+        working-directory: web
+        env: { PROD_URL: '${{ env.PREVIEW_URL }}' }
+        run: npm ci && npx playwright install --with-deps chromium && npm run test:prod
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: preview-check-traces
+          path: web/test-results
+          retention-days: 7

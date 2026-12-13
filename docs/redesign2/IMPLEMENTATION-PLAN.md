@@ -34,7 +34,7 @@ Repo facts that shape this: plain JS today, no workspaces, no TypeScript; `verce
 **Tests that matter.**
 
 - **Journeys (Playwright):** one spec per area, each test named by frame ("2.5 Insights opens over the poem"), driving real flows: read → Aa → change font → reload keeps it; listen → switch voice → line restarts; keep → Change → new list → delete list keeps poem. Run against mock mode in CI (fast, deterministic) at 390×844 in Chromium.
-- **Live smoke:** the same journeys tagged `@live` run against `server.js` + a local Postgres (`postgres:17` service, `scripts/db-setup.sh` + `scripts/db-seed.sh`) for every domain already flipped to live.
+- **Live smoke:** the same journeys tagged `@live` run against `server.js` + a local Postgres (`postgres:17` service, `supabase/scripts/db-setup.sh` + `supabase/scripts/db-seed.sh`) for every domain already flipped to live.
 - **Unit tests only for pure logic in `core/`:** playback state machine transitions, difficulty bands, icon-letter mapping, settings merge, card line-splitting. No component snapshots, no story-per-component.
 - The spec's "Done means" changes accordingly (stories + visual regression → mock QA + journeys); Done: the spec now says this.
 

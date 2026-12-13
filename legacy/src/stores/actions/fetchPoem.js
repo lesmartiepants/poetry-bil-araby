@@ -292,7 +292,7 @@ async function fetchFromDatabase({
   // requests the app fires on a poet switch.
   //
   // Curated mode takes precedence: when the reader has toggled it on, the serve
-  // is biased server-side by the taste profile (config/curation.json) and the
+  // is biased server-side by the taste profile (server/curation/curation.json) and the
   // reader's downvotes are excluded, so the onboarding draw is skipped.
   const prefs = readPrefs();
   const weighted =

@@ -66,7 +66,7 @@ const flakeRuns = Number.isInteger(spec.flakeRuns) ? spec.flakeRuns : 2;
 // ---- run a single test file, return true if it PASSES ----
 function runTest(testPath) {
   const bin = resolve(ROOT, 'node_modules/.bin/vitest');
-  const r = spawnSync(bin, ['run', testPath, '--reporter=dot'], {
+  const r = spawnSync(bin, ['run', '--config', 'server/vitest.config.js', testPath, '--reporter=dot'], {
     cwd: ROOT,
     encoding: 'utf8',
     timeout: 180000,

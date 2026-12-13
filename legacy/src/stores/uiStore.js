@@ -42,7 +42,7 @@ const persistLiveVoice = (voice) => {
 };
 
 // Curated feed: when on, the discovery serve is biased toward the reader's taste
-// profile (favor/avoid tiers across mood/topic/motif — see config/curation.json)
+// profile (favor/avoid tiers across mood/topic/motif — see server/curation/curation.json)
 // and their downvoted poems are excluded. Off by default so the full corpus is
 // always the baseline; remembered across reloads once opted in.
 const CURATED_KEY = 'curated-feed';

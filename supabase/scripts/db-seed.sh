@@ -15,7 +15,7 @@
 #
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SEED="$ROOT/supabase/seed/fixtures.sql"
 
 URL="${LOCAL_DATABASE_URL:-postgresql://localhost:5432/qafiyah}"

@@ -25,7 +25,7 @@ services:
 
   # Staging backend — tracks the `staging` branch so PRs that change server/index.js
   # or add migrations can be verified end to end before they reach production.
-  # See DEPLOYMENT.md "Staging Backend" for the workflow.
+  # See docs/DEPLOYMENT.md "Staging Backend" for the workflow.
   #
   # Render free plan does not support per-PR preview environments (setting
   # previews.generation to "automatic" returns HTTP 200 but stays "off"), so

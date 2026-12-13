@@ -4,9 +4,9 @@ on:
   # Pushes only on main; a PR is covered by pull_request (otherwise every push to a PR branch ran twice).
   push:
     branches: [main]
-    paths: ['web/**', 'legacy/index.html', 'server/**', 'server.js', 'api/**', 'middleware.js', 'curation.js', 'config/curation.json', 'supabase/**', 'scripts/db-*.sh', 'pipelines/recitation/**', 'pipelines/word_alignment/fetch-aligner-model.mjs', 'package.json', 'package-lock.json', '.github/workflows/web.yml', 'vitest.config.js']
+    paths: ['web/**', 'legacy/index.html', 'server/**', 'server.js', 'api/**', 'middleware.js', 'supabase/**', 'pipelines/recitation/**', 'pipelines/word_alignment/fetch-aligner-model.mjs', 'package.json', 'package-lock.json', '.github/workflows/web.yml']
   pull_request:
-    paths: ['web/**', 'legacy/index.html', 'server/**', 'server.js', 'api/**', 'middleware.js', 'curation.js', 'config/curation.json', 'supabase/**', 'scripts/db-*.sh', 'pipelines/recitation/**', 'pipelines/word_alignment/fetch-aligner-model.mjs', 'package.json', 'package-lock.json', '.github/workflows/web.yml', 'vitest.config.js']
+    paths: ['web/**', 'legacy/index.html', 'server/**', 'server.js', 'api/**', 'middleware.js', 'supabase/**', 'pipelines/recitation/**', 'pipelines/word_alignment/fetch-aligner-model.mjs', 'package.json', 'package-lock.json', '.github/workflows/web.yml']
 
 permissions:
   contents: read

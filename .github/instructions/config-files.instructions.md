@@ -1,5 +1,5 @@
 ---
-applyTo: "*.config.js,*.config.json"
+applyTo: '*.config.js,*.config.json'
 ---
 
 # Configuration Files
@@ -10,10 +10,10 @@ applyTo: "*.config.js,*.config.json"
 
 React plugin, port 5173, output to `dist/`. Keep minimal.
 
-## Vitest (`vitest.config.js`)
+## Vitest (`server/vitest.config.js`)
 
 ```javascript
-testTimeout: process.env.CI ? 3000 : 5000  // CI: aggressive, Local: relaxed
+testTimeout: process.env.CI ? 3000 : 5000; // CI: aggressive, Local: relaxed
 ```
 
 Uses `happy-dom` for speed, `v8` coverage. **Don't change timeouts** unless necessary.

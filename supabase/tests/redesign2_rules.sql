@@ -4,7 +4,7 @@
 -- Everything happens in one transaction that is rolled back.
 BEGIN;
 -- The signed-in user comes from the JWT claims, as on Supabase. On plain Postgres
--- (scripts/db-setup.sh stubs auth.uid() to NULL) install a stand-in that reads them.
+-- (supabase/scripts/db-setup.sh stubs auth.uid() to NULL) install a stand-in that reads them.
 DO $do$ BEGIN
   IF position('NULL::uuid' in pg_get_functiondef('auth.uid'::regproc)) > 0 THEN
     EXECUTE $f$CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS

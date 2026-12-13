@@ -1312,7 +1312,7 @@ describe('Backend API Server', () => {
     });
   });
   // ── Curated feed on /api/poems/random ───────────────────────────────────────
-  // The curated serve biases the random draw by taste profile (config/curation.json)
+  // The curated serve biases the random draw by taste profile (server/curation/curation.json)
   // when ?curated=1 and the categorization layer is present, and degrades to plain
   // random otherwise. Downvote exclusion rides on the existing `exclude` param.
   describe('GET /api/poems/random (curated feed)', () => {

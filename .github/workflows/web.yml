@@ -5,8 +5,9 @@ on:
   push:
     branches: [main]
     paths: ['web/**', 'legacy/index.html', 'server/**', 'server.js', 'api/**', 'middleware.js', 'curation.js', 'config/curation.json', 'supabase/**', 'scripts/db-*.sh', 'scripts/pregenerate-recitations.mjs', 'package.json', 'package-lock.json', '.github/workflows/web.yml', 'vitest.config.js']
+  # Every PR runs this workflow, so the Required gate below always reports (a path filter here would leave a
+  # required check pending forever on docs-only PRs). The `changes` job decides whether the real jobs run.
   pull_request:
-    paths: ['web/**', 'legacy/index.html', 'server/**', 'server.js', 'api/**', 'middleware.js', 'curation.js', 'config/curation.json', 'supabase/**', 'scripts/db-*.sh', 'scripts/pregenerate-recitations.mjs', 'package.json', 'package-lock.json', '.github/workflows/web.yml', 'vitest.config.js']
 
 permissions:
   contents: read
@@ -20,8 +21,33 @@ defaults:
     working-directory: web
 
 jobs:
+  changes:
+    # Same list as the push filter above: on a PR, run the real jobs only when one of these paths changed.
+    name: Detect web/server changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      relevant: ${{ steps.diff.outputs.relevant }}
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with: { fetch-depth: 0, persist-credentials: false }
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "relevant=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          re='^(web/|legacy/index\.html$|server/|server\.js$|api/|middleware\.js$|curation\.js$|config/curation\.json$|supabase/|scripts/db-[^/]*\.sh$|scripts/pregenerate-recitations\.mjs$|package\.json$|package-lock\.json$|\.github/workflows/web\.yml$|vitest\.config\.js$)'
+          if git diff --name-only "$BASE...$HEAD" | grep -qE "$re"; then echo "relevant=true" >> "$GITHUB_OUTPUT"; else echo "relevant=false" >> "$GITHUB_OUTPUT"; fi
+
   check:
     name: Typecheck, lint, unit, build
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -69,6 +95,8 @@ jobs:
   # Server API contract, including the Vercel share preview and a seeded Postgres suite.
   server:
     name: Server contract
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     services:
@@ -165,3 +193,29 @@ jobs:
       - name: API log
         if: failure()
         run: tail -n 200 /tmp/redesign2-api.log || true
+
+  gate:
+    # The one check the main ruleset requires. It always reports: it passes when the jobs below passed,
+    # or were skipped because the PR touches nothing they cover; it fails if any failed or was cancelled.
+    # Live journeys (server + Postgres, Supabase) stay advisory until they have a clean record.
+    name: Required (web)
+    needs: [changes, check, journeys, server]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - env:
+          RELEVANT: ${{ needs.changes.outputs.relevant }}
+          RESULTS: ${{ needs.changes.result }} ${{ needs.check.result }} ${{ needs.journeys.result }} ${{ needs.server.result }}
+        run: |
+          echo "relevant=$RELEVANT results(changes check journeys server)=$RESULTS"
+          for r in $RESULTS; do
+            case "$r" in failure|cancelled) echo "::error::a required job did not pass ($r)"; exit 1;; esac
+          done
+          if [ "$RELEVANT" = "true" ]; then
+            for r in $RESULTS; do [ "$r" = success ] || { echo "::error::a required job was skipped on a PR that needs it ($r)"; exit 1; }; done
+          fi
+          echo "All required web checks passed or were rightly skipped."

@@ -21,17 +21,16 @@ export async function openYourPoems(page: Page) {
   await page.getByRole('radio', { name: 'POEMS' }).click();
 }
 
-/** Open the Unfolding Dock from the mark, then choose Style to open Aa. */
+/** Open the Unfolding Dock from the mark, then choose Text to open Aa. */
 export async function openAa(page: Page) {
   await page.getByRole('navigation', { name: 'Poem actions' }).waitFor();
   await page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2));
   await page.getByRole('button', { name: 'Actions' }).click();
-  await page.getByRole('button', { name: 'Style', exact: true }).click();
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
 }
 
-/** The reciter opens from the mark's menu: open Actions, then the Voice item named for the current voice. */
+/** Open the reciter from the player's voice caret (the readerHeart flag moves it into the mark's menu). */
 export async function openVoice(page: Page, voice: string, how: 'click' | 'Enter' = 'click') {
-  await page.getByRole('button', { name: 'Actions' }).click();
-  const item = page.getByRole('group', { name: 'Poem actions' }).getByRole('button', { name: `Voice, ${voice}`, exact: true });
+  const item = page.getByRole('navigation', { name: 'Now playing' }).getByRole('button', { name: `Voice, ${voice}`, exact: true });
   if (how === 'Enter') await item.press('Enter'); else await item.click();
 }

@@ -1,17 +1,11 @@
-# ReDesign2 test strategy
+# Web test strategy
 
-Nov 25, 2026. Covers the new app (`web/`, `server/redesign2.js`, `/api/v2`). The old app (`src/`, v1 routes, `e2e/`, `src/test/`) is frozen and goes at cut-over (after V3).
+Validate each release with user journeys and the API contract. The examples in the historical coverage matrix below describe the recorded evidence at the time it was written. For the current feature-to-journey mapping, use `web/feature-manifest.json` and `npm --prefix web run check:features`.
 
-## Principles
-
-1. **A test proves a feature works for a reader.** Each one is a Playwright journey named by frame (`'6.4 a poem in two lists shows in both…'`) that drives the real UI at 390×844.
-2. **Three data layers, same journeys.**
-   - Mock: in-browser fixtures. Every PR runs these, fast and deterministic.
-   - `@live`: `server.js` plus Postgres with seed data. Proves SQL, serving rules and the `/api/v2` contract.
-   - `@live @supabase`: real auth, RLS and triggers. Proves per-user data.
-3. **Rules in the database are tested in the database.** `supabase/tests/redesign2_rules.sql` asserts the triggers, constraints and grants inside one transaction that is rolled back.
-4. **Unit tests only for pure logic with real edge cases**: Arabic sorting and normalising, difficulty bands, icon letters, prefs merge, card splitting and escaping, the playback state machine. That is today's `web/core/logic/logic.test.ts`: 22 tests, all earning their place, none removed. No component tests, no snapshots, no story-per-component.
-5. **Tests follow the app's structure.** One spec per area, `NN-<area>.spec.ts`. When a spec holds several areas, split it the next time that area's code changes. Live specs are tagged rather than placed in folders: `@live`, `@supabase`, `@prod`.
+- Mock journeys make the reader workflows deterministic. Live journeys use `server/index.js` and fixture Postgres. Supabase journeys cover auth, RLS and triggers.
+- `server/test/` checks the contract independently of the UI. The database project runs with `TEST_DATABASE_URL`; the unit project exercises the remaining API, middleware and server logic.
+- Pure logic tests cover cases that need precise inputs and outputs. Use journeys for interaction regressions.
+- Deployment smoke runs the read-only journeys and route checks. `legacy/e2e/reader.spec.js` verifies that a built `/old/` renders a poem.
 
 ## Coverage matrix
 

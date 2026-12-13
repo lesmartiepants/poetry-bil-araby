@@ -45,10 +45,10 @@ if (!DATABASE_URL) {
 }
 
 // Extract system prompt from prompts.js
-const promptsSrc = readFileSync(resolve(__dirname, '..', 'src', 'prompts.js'), 'utf-8');
+const promptsSrc = readFileSync(resolve(__dirname, '..', 'legacy', 'src', 'prompts.js'), 'utf-8');
 const promptMatch = promptsSrc.match(/export const INSIGHTS_SYSTEM_PROMPT = `([\s\S]*?)`/);
 if (!promptMatch) {
-  console.error('ERROR: Could not extract INSIGHTS_SYSTEM_PROMPT from src/prompts.js');
+  console.error('ERROR: Could not extract INSIGHTS_SYSTEM_PROMPT from legacy/src/prompts.js');
   process.exit(1);
 }
 const SYSTEM_PROMPT = promptMatch[1].trim();

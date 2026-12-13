@@ -71,4 +71,4 @@ Write two to four short sentences in English for `poets.bio_en`. Speak as a poet
 - Write one reading cue and one reason for the placement. Check whether the cue spoils the poem’s turn and whether the placement adds something to the sequence or shelf.
 - Check the result in the app with the actual text. Confirm order, credits, and any Tonight journey label against the published journey.
 
-The opening selections are a starting roster. Confirm exact texts and translations in the corpus before seeding them. [App flow mocks](../web/design/index.html) · [Build spec](../docs/redesign2/BUILD-SPEC.md)
+The opening selections are a starting roster. Confirm exact texts and translations in the corpus before seeding them. [App flow mocks](../design/index.html) · [Build spec](../docs/redesign2/BUILD-SPEC.md)

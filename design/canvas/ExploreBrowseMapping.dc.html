@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore · Option 1 mapping plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Josefin+Sans:wght@400;500;600&amp;family=Reem+Kufi:wght@400;500&amp;display=swap">
+<style>
+* { box-sizing: border-box }
+html { color-scheme: dark }
+body { margin: 0; background: #0a0a0d; color: #f2eee6; font: 400 14px/1.4 "Josefin Sans", system-ui, sans-serif }
+h1,h2,h3,p { margin: 0 }
+[lang="ar"] { font-family: "Reem Kufi", sans-serif; font-weight: 400; letter-spacing: 0 }
+
+:root { --gold: #d4b36a; --ash: #a8a296; --line: #302a23 }
+body { width: 1080px; min-height: 840px; padding: 36px 39px; font-size: 15px }
+h1,h2 { font: 600 40px/1 "Cormorant Garamond", Georgia, serif }
+h2 { font-size: 28px; margin-bottom: 5px }
+header { margin-bottom: 22px; display: flex; justify-content: space-between; gap: 30px; align-items: baseline }
+header p,.muted { color: var(--ash); font-size: 13px }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 22px }
+.panel { border: 1px solid var(--line); border-radius: 15px; background: #141318; padding: 16px; color: #e4ded2 }
+table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 14px }
+th,td { padding: 7px 4px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: baseline }
+th { font-size: 10px; letter-spacing: .13em; text-transform: uppercase; color: var(--gold) }
+tr:last-child td { border-bottom: 0 }
+td:last-child { width: 49%; color: #c9c2b4 }
+code { font: 12px/1.4 ui-monospace, monospace; color: #e8cc8a }
+.notes { display: grid; gap: 8px; margin-top: 12px; color: #c9c2b4; font-size: 13px }
+.flow { margin-top: 17px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px }
+.flow .panel { padding: 13px }
+.flow h3 { margin-bottom: 5px; color: var(--gold); font: 600 14px/1.25 "Josefin Sans", sans-serif }
+.flow p { font-size: 12.5px; line-height: 1.4 }
+.sources { margin-top: 12px; color: var(--ash); font-size: 12px }
+</style>
+</head>
+<body>
+<main>
+<header><h1>Explore mapping plan</h1><p>Option 1 · existing columns and shared config</p></header>
+<div class="columns">
+  <section class="panel">
+    <h2>Time shelves</h2><p class="muted">Use <code>poems.century</code> and return shelves in the order below.</p>
+    <table><thead><tr><th>Explore label</th><th>Match</th></tr></thead><tbody><tr><td>Through the 7th century</td><td><code>century ≤ 7</code></td></tr><tr><td>8th–10th centuries</td><td><code>8 ≤ century ≤ 10</code></td></tr><tr><td>11th–14th centuries</td><td><code>11 ≤ century ≤ 14</code></td></tr><tr><td>15th–18th centuries</td><td><code>15 ≤ century ≤ 18</code></td></tr><tr><td>19th century to today</td><td><code>century ≥ 19</code></td></tr>
+    <tr><td>Date unknown</td><td><code>century IS NULL</code></td></tr></tbody></table>
+    <div class="notes">
+      <p>The cached century usually comes from the poet’s death, known activity, or birth year, in that order. Keep existing estimated centuries eligible and label estimates as such if shown. Unknown dates never go into the modern shelf.</p>
+      <p>Before limiting results, sort by century, then by death, activity, or birth year within the century. Put unknown values last at each step and break ties by poem ID. Use “Earliest poets first.”</p>
+      <p>The first shelf includes any earlier dated records. Review the number of readable poems and distinct poets per shelf before launch, especially the 15th–18th centuries.</p>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Place shelves</h2><p class="muted">Use <code>poets.region</code>. Match trimmed, case-insensitive values.</p>
+    <table><thead><tr><th>Explore label</th><th>Existing region values</th></tr></thead><tbody><tr><td>Al-Andalus</td><td><code>Andalusia</code></td></tr><tr><td>Arabian Peninsula</td><td><code>Arabia, Najd, Hijaz, Yemen</code></td></tr><tr><td>Egypt</td><td><code>Egypt</code></td></tr><tr><td>Iraq</td><td><code>Iraq</code></td></tr><tr><td>Levant</td><td><code>Levant, Syria, Palestine</code></td></tr><tr><td>Maghreb</td><td><code>Maghreb</code></td></tr><tr><td>Persia / Iran</td><td><code>Persia</code></td></tr><tr><td>Anatolia</td><td><code>Anatolia</code></td></tr>
+    <tr><td>Place unknown</td><td><code>NULL</code>, blank, unmapped</td></tr></tbody></table>
+    <div class="notes"><p>Group Yemen with the Arabian Peninsula for browsing. Keep Yemen, Najd and Hijaz visible on the relevant poet pages. Keep unmapped values in All and check them before adding aliases. Show place shelves with browsable poems.</p></div>
+  </section>
+</div>
+<div class="flow">
+  <section class="panel"><h3>Use the same filters everywhere</h3><p>Share the ordered config across the API, Explore, and Library. Combine century and region with AND. Count with the same browse filters used for results.</p></section>
+  <section class="panel"><h3>Clean the catalogue before launch</h3><p>Review <code>late</code> and <code>modern</code> together and consolidate confirmed modern poets under <code>modern</code>. The cleanup board shows how to handle exceptions, old links, and other legacy labels.</p></section>
+  <section class="panel"><h3>Apply artwork deliberately</h3><p>Lacería identifies the Al-Andalus place panel. Brick knot illustrates the time card. Use a plain surface when there is no appropriate pattern.</p></section>
+</div>
+<p class="sources">Sources · Live /api/v2/poets region values · Poet life dates migration (20260815) · Region backfill (20261201) · Brand and Pattern library canvas</p>
+</main>
+</body>
+</html>

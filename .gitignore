@@ -46,12 +46,12 @@ ui-ux-report/
 screenshots/
 
 # Regenerable design review assets
-design-review/screenshots/
-design-review/audit-screenshots/
+legacy/design-review/screenshots/
+legacy/design-review/audit-screenshots/
 
 # Allow committed design proposal artifacts (e.g., redesign mockups + screenshots)
-!design-review/library-redesign/
-!design-review/library-redesign/**
+!legacy/design-review/library-redesign/
+!legacy/design-review/library-redesign/**
 
 # Large database files - manage separately
 supabase/migrations/*_import_poetry.sql

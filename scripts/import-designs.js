@@ -57,7 +57,7 @@ if (!sourceDir || !component || !category) {
 
 const projectRoot = resolve(import.meta.dirname, "..");
 const sourcePath = resolve(sourceDir);
-const targetPath = join(projectRoot, "design-review", component, category);
+const targetPath = join(projectRoot, "legacy", "design-review", component, category);
 
 // ---------------------------------------------------------------------------
 // Validation
@@ -137,7 +137,7 @@ async function main() {
 
   console.log("=== CATALOG Entry Snippets ===");
   console.log(
-    "Copy the following into the CATALOG object in design-review/index.html:\n"
+    "Copy the following into the CATALOG object in legacy/design-review/index.html:\n"
   );
 
   for (const file of copied) {

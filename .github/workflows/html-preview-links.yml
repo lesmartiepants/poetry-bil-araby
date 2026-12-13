@@ -29,9 +29,10 @@ jobs:
             );
 
             const htmlFiles = files
-              .filter(f => f.filename.endsWith('.html'))
+              .filter(f => f.filename.endsWith('.html') && /^design\//.test(f.filename))
               .filter(f => !f.filename.includes('node_modules/'))
-              .filter(f => f.status !== 'removed');
+              .filter(f => f.status !== 'removed')
+              .filter(f => f.status !== 'renamed' || f.changes > 0);
 
             // ── 2. Find existing bot comment ────────────────────────────────
             const comments = await github.paginate(

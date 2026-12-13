@@ -6,7 +6,7 @@ services:
     region: oregon
     plan: free
     buildCommand: npm install
-    startCommand: node server.js
+    startCommand: node server/index.js
     healthCheckPath: /api/health
     autoDeploy: true
 
@@ -23,7 +23,7 @@ services:
       # - SUPABASE_SECRET_KEY (optional, for direct Supabase API access)
       # - GITHUB_TOKEN_SUBMIT_BUG (optional, classic PAT or OAuth token with push access for attachments)
 
-  # Staging backend — tracks the `staging` branch so PRs that change server.js
+  # Staging backend — tracks the `staging` branch so PRs that change server/index.js
   # or add migrations can be verified end to end before they reach production.
   # See DEPLOYMENT.md "Staging Backend" for the workflow.
   #
@@ -37,7 +37,7 @@ services:
     region: oregon
     plan: free
     buildCommand: npm install
-    startCommand: node server.js
+    startCommand: node server/index.js
     healthCheckPath: /api/health
     autoDeploy: true
     branch: staging

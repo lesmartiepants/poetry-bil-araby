@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const OUT_DIR = path.join(PROJECT_ROOT, 'design-review/share-modal/renders/rowgap-compare');
+const OUT_DIR = path.join(PROJECT_ROOT, 'legacy/design-review/share-modal/renders/rowgap-compare');
 
 function resolveBrowseBin() {
   const candidates = [
@@ -123,7 +123,7 @@ run();
 // Sahifa's only preferredRowGap literal, as of this writing. Swapped to 148
 // in-memory for the "tight" comparison render; the tracked source file is
 // never touched.
-const SOURCE_MODULE = path.join(PROJECT_ROOT, 'src/utils/shareCardDesigns.js');
+const SOURCE_MODULE = path.join(PROJECT_ROOT, 'legacy/src/utils/shareCardDesigns.js');
 const ORIGINAL_GAP_LITERAL = 'preferredRowGap: 180,';
 const TIGHT_GAP_LITERAL = 'preferredRowGap: 148,';
 

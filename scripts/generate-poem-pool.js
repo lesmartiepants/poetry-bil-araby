@@ -3,7 +3,7 @@
  * generate-poem-pool.js
  *
  * Fetches 5 short poems from the database and generates translations via Gemini,
- * writing them to src/data/seed-poems.json.
+ * writing them to legacy/src/data/seed-poems.json.
  *
  * Usage: node scripts/generate-poem-pool.js
  *
@@ -20,7 +20,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const OUTPUT_PATH = resolve(__dirname, '../src/data/seed-poems.json');
+const OUTPUT_PATH = resolve(__dirname, '../legacy/src/data/seed-poems.json');
 
 async function main() {
   const dbUrl = process.env.DATABASE_URL;

@@ -4,7 +4,7 @@
 // The server also sends estimates derived from Gemini's transcript. Fall back to verse timing until they arrive.
 import { api } from '@core/api';
 import { normalizeArabic } from '@core/logic/arabic';
-import type { TranscriptWordTiming } from '../../../../src/utils/alignTranscriptTimings.js';
+import type { TranscriptWordTiming } from '@core/logic/alignTranscriptTimings.js';
 import { liveCuePosition, prepareLiveCues, type LiveCue } from '@core/logic/liveCues';
 
 const RATE = 24000;

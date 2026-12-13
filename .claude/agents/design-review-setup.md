@@ -1,6 +1,6 @@
 ---
 name: design-review-setup
-description: First-responder agent that establishes design review infrastructure before the rest of the team starts. Checks existing infra, asks user about review level, sets up screenshot automation and feedback channels.
+description: Legacy design-review tool. First-responder agent that establishes design review infrastructure before the rest of the team starts. Checks existing infra, asks user about review level, sets up screenshot automation and feedback channels.
 model: sonnet
 color: cyan
 ---
@@ -36,7 +36,7 @@ Scan the project for existing review infrastructure:
 
 ```bash
 # Check for existing review directories and files
-ls -la design-review/ 2>/dev/null
+ls -la legacy/design-review/ 2>/dev/null
 ls -la review-screenshots/ 2>/dev/null
 ls -la scripts/screenshot*.js 2>/dev/null
 ls -la scripts/capture*.js 2>/dev/null
@@ -123,7 +123,7 @@ const path = require('path');
 const DESIGN_DIRS = process.argv.slice(2);
 if (DESIGN_DIRS.length === 0) {
   console.log('Usage: node scripts/capture-screenshots.js <dir1> [dir2] ...');
-  console.log('Example: node scripts/capture-screenshots.js design-review/gen-3 design-review/gen-1');
+  console.log('Example: node scripts/capture-screenshots.js legacy/design-review/gen-3 legacy/design-review/gen-1');
   process.exit(1);
 }
 
@@ -184,7 +184,7 @@ npx playwright install chromium
 #   "screenshots": "node scripts/capture-screenshots.js"
 
 # Run
-node scripts/capture-screenshots.js design-review/gen-3 design-review/gen-1
+node scripts/capture-screenshots.js legacy/design-review/gen-3 legacy/design-review/gen-1
 ```
 
 ---
@@ -197,7 +197,7 @@ node scripts/capture-screenshots.js design-review/gen-3 design-review/gen-1
 scripts/
   capture-screenshots.js       -- (same as Level 1)
   generate-catalog.js          -- Scans design dirs, builds catalog data
-design-review/
+legacy/design-review/
   index.html                   -- Catalog page with iframe previews
 ```
 
@@ -374,7 +374,7 @@ cd design-review && vercel --prod
 name: Deploy Design Reviews
 on:
   push:
-    paths: ['design-review/**']
+    paths: ['legacy/design-review/**']
     branches: [main]
 jobs:
   deploy:
@@ -406,7 +406,7 @@ cd design-review && python3 -m http.server 3002
 Everything from Level 2, plus:
 
 ```
-design-review/
+legacy/design-review/
   index.html                    -- Enhanced catalog with verdict UI
   catalog-data.json             -- Generated design metadata
 scripts/
@@ -546,7 +546,7 @@ Before handing off to the sprint lead, verify:
 - [ ] Output directory exists and is writable
 
 ### Level 2 (includes Level 1)
-- [ ] `design-review/index.html` loads in browser
+- [ ] `legacy/design-review/index.html` loads in browser
 - [ ] All design files appear in the catalog navigation
 - [ ] Clicking a design loads it in the preview iframe
 - [ ] Viewport switching works (desktop/tablet/mobile)
@@ -577,7 +577,7 @@ Design review infrastructure: READY (Level [N])
 
 Setup summary:
   Screenshot script:  scripts/capture-screenshots.js
-  Review catalog:     design-review/index.html
+  Review catalog:     legacy/design-review/index.html
   Design directories: [list directories being tracked]
   Total designs:      [N] files across [M] sets
   Deployed URL:       [URL, if Level 3+]
@@ -585,7 +585,7 @@ Setup summary:
 
 The team can now:
   - Capture screenshots: node scripts/capture-screenshots.js [dirs]
-  - Browse designs:      open design-review/index.html
+  - Browse designs:      open legacy/design-review/index.html
   - [Level 3+] Share:    [deployed URL]
   - [Level 4] Review:    Verdict buttons and comments active
 
@@ -598,7 +598,7 @@ Ready for implementation agents to start.
 
 The poetry-bil-araby project implemented a Level 4 review system with:
 
-- `design-review/index.html` -- Full catalog with accordion navigation, iframe previews, verdict buttons, comment boxes, and keyboard shortcuts
+- `legacy/design-review/index.html` -- Full catalog with accordion navigation, iframe previews, verdict buttons, comment boxes, and keyboard shortcuts
 - `GET /api/design-review/claude-context` -- Backend endpoint returning structured review data for AI agent consumption
 - `POST /api/design-review/items/sync` -- Filesystem-to-database synchronization
 - `scripts/import-designs.js` -- Bulk import of design files into the database

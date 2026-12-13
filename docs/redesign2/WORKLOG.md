@@ -8,7 +8,7 @@ Standing instructions from the user (2026-11-24). Re-read this before each step.
 4. Editorial seed: the other agent is done; this session takes care of it. It is a production data write, so confirm with the user before running it.
 5. Meanwhile a background agent starts V3 on a new branch. After steps 1–3, take over its work. Scope is ALL of V3 (every slice in BUILD-SPEC, not just doors), and every feature checked against its "Done when" criteria.
 6. Then: write a script that screenshots the app and compares it to the mocks, and checks reactive states (loading, empty, error, signed in/out, kept/unkept, progress). Collect every issue, then fix them together.
-7. Every design change goes into the app AND the design reference (canvas frame + its copy in `web/design/index.html`).
+7. Every design change goes into the app AND the design reference (canvas frame + its copy in `design/index.html`).
 8. Never echo secrets. Never commit to `main` directly. Production writes need the user's confirmation.
 
 ## Progress
@@ -130,3 +130,18 @@ Gate:
 - [x] New-app developer log parity with the old app → #884.
 - [ ] Gemini spending cap reached (insights fail in both apps). Tabled by the user; raising the cap restores it.
 - [ ] Redeploy the preview, rerun `cutover-check`, scoped Sonnet QA pass.
+
+### PR 2 · Repository layout and legacy CI
+
+- [x] Baseline from main at `7b291947`. Built web, then legacy, then copied design-review. Recorded 364 deploy files and 176 passing tests in the original 10-file server suite (3 skipped).
+- [x] Moved the server entry, labs, shared server helpers and contract suites. Moved the previous client and its design-review tool to `legacy/`. Moved historical investigations and plans to `archive/`. Web still serves `/`; the previous client still builds under `dist/old`, and the design-review copy still lands under `dist/design-review`.
+- [x] Replaced the previous app's CI suite with a build and one browser smoke check. Kept the server contract, preview, production and database jobs. Preserved the browser-free timing logic and its tests in `web/core/logic/`, since the primary reader already used it.
+- [x] Local checks. Built 364 files with the same relative paths after normalizing bundle hashes. Legacy Chromium smoke passed. The moved server suite passed 245 tests (3 skipped) and the local Postgres suite passed all 35. Booted against an isolated fixture database and received 200 for full health and both labs with `ENABLE_DEV_LAB=1`; Enjoyability retained the disabled default. The current canvas viewer rebuilt byte-for-byte.
+- [x] Moved the shared canvas to `design/` and pattern research to `design/research/`. Included the Explore QA review, archived Explore options and C27 as design proposals. Kept the Explore API and catalogue changes separate. The four end-of-poem alternatives from #872 are included in Archive.
+- [x] Verified the moved viewer rebuilds byte-for-byte. Chromium opened both Explore tabs and showed all four end-of-poem alternatives in Archive. All 64 QA frame source files resolved, and the pattern build produced the same parsed data. Web typecheck, lint and feature-manifest checks passed.
+- [x] Addressed the CodeQL findings on the Explore mocks, moved design-review files and Enjoyability Lab in a separate commit. Chromium verified both filter mockups, both animation demos, all five legacy navigation options, the mobile design-review category tabs and ID creation, and the Enjoyability table.
+- [x] Revision `3634c28e` passed [all web, live and server suites](https://github.com/lesmartiepants/poetry-bil-araby/actions/runs/49080751533) and the [preview route and browser checks](https://github.com/lesmartiepants/poetry-bil-araby/actions/runs/49080993543).
+- [x] [CodeQL passed](https://github.com/lesmartiepants/poetry-bil-araby/runs/151035869199) on `e49add83`.
+- [x] Independent plan and standards reviews confirmed the repository map and identified the deployed Render start command and moved tooling references. Production and staging still run `node server.js`; a compatibility launcher starts `server/index.js`. Fixed the legacy smoke path filters, design importer destination and test guidance.
+- [x] Reproduced the follow-after-sign-in failure with a local Supabase trace. The saved follow succeeded while the UI reused an earlier empty result. The follow now refreshes from a new read. The existing journey holds the old response until that refresh, then verifies Following and the Library entry. The local Supabase suite passed.
+- [ ] Preview and independent sign-off, including public URL comparison and the newcomer read-through. After merge, verify Render health, both labs and production smoke. Revert if the API fails to boot or production smoke fails.

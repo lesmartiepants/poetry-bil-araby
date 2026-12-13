@@ -15,13 +15,13 @@ Custom instructions for context-aware code suggestions in this repository.
 **`react-components.instructions.md`** → `src/**/*.jsx` (33 lines)
 - Functional components, hooks, DESIGN/THEME usage, Arabic fonts
 
-**`unit-tests.instructions.md`** → `src/test/**/*.test.jsx,src/test/**/*.test.js` (54 lines)
+**`unit-tests.instructions.md`** → `server/test/**/*.test.js,web/core/**/*.test.{js,ts}` (54 lines)
 - Vitest + RTL patterns, Supertest for backend, query preferences, timeouts
 
-**`e2e-tests.instructions.md`** → `e2e/**/*.spec.js` (72 lines)
-- Playwright patterns, selectors, device matrix, database integration, debugging
+**`e2e-tests.instructions.md`** → `web/journeys/**/*.spec.ts`, `legacy/e2e/**/*.spec.js`
+- Reader journeys, fixtures, and the built legacy smoke check
 
-**`backend-server.instructions.md`** → `server.js,**/*.server.js` (71 lines)
+**`backend-server.instructions.md`** → `server/**/*.js` (71 lines)
 - Express API, PostgreSQL, security (SQL injection), performance, testing
 
 **`config-files.instructions.md`** → `*.config.js,*.config.json` (38 lines)
@@ -35,9 +35,9 @@ Custom instructions for context-aware code suggestions in this repository.
 Copilot reads repository-wide + path-specific instructions based on file type:
 
 - Editing `src/app.jsx` → repo-wide + react-components
-- Editing `src/test/App.test.jsx` → repo-wide + unit-tests
+- Editing `server/test/server.test.js` → repo-wide + unit-tests
 - Editing `e2e/app.spec.js` → repo-wide + e2e-tests
-- Editing `server.js` → repo-wide + backend-server
+- Editing `server/index.js` → repo-wide + backend-server
 - Editing `vite.config.js` → repo-wide + config-files
 - Editing `README.md` → repo-wide + documentation (code-review only)
 

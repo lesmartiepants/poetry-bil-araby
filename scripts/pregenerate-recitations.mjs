@@ -19,7 +19,7 @@
  *        --keep-old (treat a row from any model as stored; default replaces rows not made by gemini-3.8-flash-tts)
  *        --poll-sec N (default 60)  --max-wait-min N (default 240)  --db-env NAME (default DATABASE_URL)
  *        --set curated|served (default curated). `served` = every poem the API can serve: the SERVING filters in
- *          server.js (quality_score >= 75, at most 24 verse lines by the '*' split).
+ *          server/index.js (quality_score >= 75, at most 24 verse lines by the '*' split).
  *        --batch-size N (default 180): takes per Batch API job. The set is split into jobs of about this many takes,
  *          submitted as an uploaded JSONL file; the finished job's responses FILE is streamed to disk and read line by
  *          line (the inline response of one big job is GBs of JSON and cannot be fetched or parsed). Rows are stored as
@@ -63,7 +63,7 @@ const STATE_FILE = resolve(HERE, SHARD.k ? `.pregen-state-${SHARD.k}.json` : '.p
 export const RECIPE = { Orus: 2, Sulafat: 1 }; // takes per voice
 export const MANUAL_MODEL = 'manual-override';
 
-// ── pure helpers (unit-tested in src/test/pregenerate-recitations.test.js) ─────────────────────────────
+// ── pure helpers (unit-tested in server/test/pregenerate-recitations.test.js) ─────────────────────────────
 
 /** The overrides file: { overrides: [{ poemId, voice, file, note? }] }. An entry with no `file` is an undecided TODO and is ignored. */
 export function loadOverrides(path) {
@@ -341,8 +341,8 @@ const CURATED_SQL = `
   )
   ORDER BY p.id`;
 
-// The poems the API serves: SERVING in server.js (quality_score >= 75, <= 24 verse lines split on '*').
-// Same content expression as server.js poemContentExpr() (diacritized text when present).
+// The poems the API serves: SERVING in server/index.js (quality_score >= 75, <= 24 verse lines split on '*').
+// Same content expression as server/index.js poemContentExpr() (diacritized text when present).
 export const SERVED_SQL = `
   SELECT p.id, COALESCE(p.diacritized_content, p.content) AS arabic
   FROM poems p

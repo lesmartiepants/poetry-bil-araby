@@ -11,16 +11,16 @@ This project defines 15 specialized agents that coordinate development workflows
 
 | Agent | Purpose | Invocation Triggers |
 |-------|---------|---------------------|
-| **test-orchestrator** | Coordinates all testing agents, validates CI/CD, synthesizes results | "run all tests", major refactoring, pre-release validation |
-| **test-suite-maintainer** | Creates/updates/refactors tests after code changes | After features, bug fixes, refactoring; test failures |
-| **test-coverage-reviewer** | Analyzes coverage gaps, prioritizes by risk | Coverage drops, pre-merge audits, new features |
-| **ci-test-guardian** | Monitors CI/CD for failures, coordinates fixes | CI failures, coverage threshold violations, flaky tests |
+| **test-orchestrator** | Coordinates reader journey and server contract release verification | "run all tests", major refactoring, pre-release validation |
+| **test-suite-maintainer** | Maintains reader journeys and server contract tests | After features, bug fixes, refactoring; test failures |
+| **test-coverage-reviewer** | Reviews reader journeys and API contracts for regressions | Pre-merge audits, feature and contract changes |
+| **ci-test-guardian** | Verifies journey, API contract, legacy smoke, and deployment checks | CI failures, release verification, flaky journeys |
 | **git-workflow-manager** | Manages branches, commits, PRs; enforces conventions | Ready to commit, starting new work, feature complete |
 | **worktree-manager** | Sets up parallel dev workspaces via git worktrees | Parallel features, multiple Claude instances |
 | **github-issue-manager** | Creates/tracks/links GitHub issues across lifecycle | Bug discovered, test failure, tech debt, feature request |
 | **docs-sync-reviewer** | Syncs documentation with code changes post-commit | After code commits, documentation drift detected |
 | **ui-ux-reviewer** | Identifies ugly components, generates 2-3 visual alternatives | UI changes, design review, visual quality issues |
-| **design-review-agent** | Refines kept designs based on review feedback, applies CSS/animation/layout changes | Refine designs from review, apply verdicts, iterate on kept designs |
+| **design-review-agent** | Refines designs in the legacy design-review tool | Refine designs from review, apply verdicts, iterate on kept designs |
 | **design-sprint-lead** | Sprint coordination playbook: team structure, phases, commit cadence, conflict avoidance | `/design-sprint`, batch design generation, multi-agent sprints |
 | **design-generator** | Design quality + diversity principles (philosophy-driven, product-agnostic) | Creating design variants, auditing diversity, design system planning |
 | **design-reviewer** | Spawnable critic: screenshots, evaluates, and fixes design files in parallel | Design review phase, `/screenshot-audit`, post-implementation QA |
@@ -57,7 +57,7 @@ This project defines 15 specialized agents that coordinate development workflows
 - **After commits**: git-workflow-manager -> docs-sync-reviewer
 - **CI failures**: ci-test-guardian -> test-suite-maintainer -> github-issue-manager
 - **Pre-release**: test-orchestrator coordinates all agents
-- **Design review**: ui-ux-reviewer generates visual alternatives independently
+- **Design review**: use the reference frames in `design/canvas/`. Update source frames and regenerate `design/index.html` with `python3 design/tools/build_viewer.py`.
 - **Design refinement**: design-review-agent fetches review feedback, applies changes, syncs to DB
 - **Design sprint**: design-review-setup -> design-sprint-lead -> parallel design-generator + design-reviewer instances
 - **Screenshot audit**: design-reviewer instances spawned in parallel (one per directory batch)

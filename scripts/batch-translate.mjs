@@ -21,7 +21,7 @@
 import fs from 'fs';
 import path from 'path';
 import pg from 'pg';
-import { buildInsightPrompt } from '../src/utils/insightPrompt.js';
+import { buildInsightPrompt } from '../legacy/src/utils/insightPrompt.js';
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(`--${n}`);
@@ -85,9 +85,9 @@ async function fetchRetry(url, init, attempts = 4) {
 // ── prompt ─────────────────────────────────────────────────────────────────
 // Read the live prompt rather than a copy, so a batch backfill and an
 // in-app translation can never drift apart.
-const promptsSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/prompts.js'), 'utf8');
+const promptsSrc = fs.readFileSync(path.resolve(process.cwd(), 'legacy/src/prompts.js'), 'utf8');
 const promptMatch = promptsSrc.match(/export const INSIGHTS_SYSTEM_PROMPT = `([\s\S]*?)`/);
-if (!promptMatch) die('could not read INSIGHTS_SYSTEM_PROMPT from src/prompts.js');
+if (!promptMatch) die('could not read INSIGHTS_SYSTEM_PROMPT from legacy/src/prompts.js');
 const SYSTEM_PROMPT = promptMatch[1].trim();
 
 // The corpus stores hemistichs separated by '*'; the reader renders them as
@@ -131,7 +131,7 @@ async function reconnect() {
   await db.connect();
 }
 
-// Mirrors SERVING in server.js. Poems outside it are never returned to a
+// Mirrors SERVING in server/index.js. Poems outside it are never returned to a
 // reader, so translating them buys nothing until the filter changes.
 const SERVING_CLAUSE = `p.quality_score >= 75
   AND array_length(string_to_array(coalesce(p.diacritized_content, p.content), '*'), 1) <= 24`;

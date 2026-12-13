@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore · Catalogue cleanup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Josefin+Sans:wght@400;500;600&amp;family=Reem+Kufi:wght@400;500&amp;display=swap">
+<style>
+* { box-sizing: border-box }
+html { color-scheme: dark }
+body { margin: 0; background: #0a0a0d; color: #f2eee6; font: 400 14px/1.4 "Josefin Sans", system-ui, sans-serif }
+h1,h2,h3,p { margin: 0 }
+[lang="ar"] { font-family: "Reem Kufi", sans-serif; font-weight: 400; letter-spacing: 0 }
+
+:root { --gold: #d4b36a; --ash: #a8a296; --line: #302a23 }
+body { width: 1080px; min-height: 840px; padding: 36px 39px; font-size: 15px }
+h1,h2 { font: 600 40px/1 "Cormorant Garamond", Georgia, serif }
+h2 { font-size: 28px; margin-bottom: 5px }
+header { margin-bottom: 22px; display: flex; justify-content: space-between; gap: 30px; align-items: baseline }
+header p,.muted { color: var(--ash); font-size: 13px }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 22px }
+.panel { border: 1px solid var(--line); border-radius: 15px; background: #141318; padding: 16px; color: #e4ded2 }
+table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 14px }
+th,td { padding: 7px 4px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: baseline }
+th { font-size: 10px; letter-spacing: .13em; text-transform: uppercase; color: var(--gold) }
+tr:last-child td { border-bottom: 0 }
+td:last-child { width: 49%; color: #c9c2b4 }
+code { font: 12px/1.4 ui-monospace, monospace; color: #e8cc8a }
+.notes { display: grid; gap: 8px; margin-top: 12px; color: #c9c2b4; font-size: 13px }
+.flow { margin-top: 17px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px }
+.flow .panel { padding: 13px }
+.flow h3 { margin-bottom: 5px; color: var(--gold); font: 600 14px/1.25 "Josefin Sans", sans-serif }
+.flow p { font-size: 12.5px; line-height: 1.4 }
+.sources { margin-top: 12px; color: var(--ash); font-size: 12px }
+
+.merge { margin-bottom: 19px; padding: 20px }
+.merge p { max-width: 770px }
+.merge h2 { margin-bottom: 8px }
+.merge .notes { grid-template-columns: 1fr 1fr 1fr; gap: 15px }
+.merge .notes p { border-top: 1px solid var(--line); padding-top: 10px }
+.work { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.work h2 { margin-bottom: 6px }
+.work p { font-size: 13px; color: #c9c2b4 }
+.work p + p { margin-top: 7px }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Catalogue cleanup</h1><p>Before shipping By time and By place</p></header>
+  <section class="panel merge">
+    <h2>Combine Late and Modern</h2>
+    <p>Use <code>modern</code> as the one catalogue key for confirmed modern poets. The reader sees <strong>19th century to today</strong>, populated by century whether the poet was previously filed under Late or Modern.</p>
+    <div class="notes">
+      <p><strong>Review both sets first.</strong> The live API returns 335 poets filed under <code>late</code> and 5 under <code>modern</code>. Of those 340 records, 163 have a blank displayed date. Check stored dates, editorial evidence, and aliases before reassigning.</p>
+      <p><strong>Move confirmed records.</strong> Move supported modern records to <code>modern</code>. Review earlier poets separately and leave uncertain time assignments under Date unknown until there is evidence. Preserve poem and poet IDs.</p>
+      <p><strong>Retire Late from browsing.</strong> Let old Late links resolve to the unified Modern view. Check catalogue counts, filters, and the Guide’s Classical / Modern preference, which currently looks for the exact <code>modern</code> key.</p>
+    </div>
+  </section>
+  <div class="work">
+    <section class="panel">
+      <h2>Fix visible names and artwork</h2>
+      <p>Map <code>jahili</code> → Pre-Islamic, <code>ayyubi</code> → Ayyubid, and <code>mamluki</code> → Mamluk. Use one bilingual name wherever each label appears. Assign deliberate artwork or a plain surface.</p>
+    </section>
+    <section class="panel">
+      <h2>Give the overlapping labels a home</h2>
+      <p>Mukhadram describes the generation that lived through the rise of Islam. Present it as a collection. Al-Andalus is a place and literary tradition. Put it under By place and consider a curated collection.</p>
+      <p>Review poets whose Andalusi literary label differs from their recorded region. Check both records before reassigning either.</p>
+    </section>
+    <section class="panel">
+      <h2>Review uncertain dates</h2>
+      <p>Check century boundaries and show estimates as approximate. Review the blanket 14th-century estimate on anonymous verse before presenting it as a confident date. Keep undated work discoverable through other filters.</p>
+    </section>
+    <section class="panel">
+      <h2>Clean place labels and shelf counts</h2>
+      <p>Group region aliases for browsing and retain specific places on poet pages. Review blank or conflicting regions, starting with featured poets. Check shelf totals against the actual results and apply chronology before limiting results.</p>
+    </section>
+  </div>
+  <p class="sources">Sources · Live /api/v2/poets · Poet and anonymous date migrations · Guide era preference · Option 1 mapping board</p>
+</main>
+</body>
+</html>

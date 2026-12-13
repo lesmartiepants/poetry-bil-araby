@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm --prefix web ci && npm --prefix web run build:vercel && npm run build && cp -r design-review dist/design-review",
+  "buildCommand": "npm --prefix web ci && npm --prefix web run build:vercel && npm --prefix legacy ci && npm run build && cp -r legacy/design-review dist/design-review",
   "outputDirectory": "dist",
   "framework": "vite",
   "functions": {

@@ -1,4 +1,4 @@
-// @live journeys: the same flows against server.js and a seeded Postgres,
+// @live journeys: the same flows against server/index.js and a seeded Postgres,
 // for the domains already live in core/sources.ts. Run: npm run test:journeys:live
 import { expect, test } from '@playwright/test';
 import { fresh, openVoice } from './helpers';

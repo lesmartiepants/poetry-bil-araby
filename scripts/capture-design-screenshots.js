@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const DESIGN_REVIEW_DIR = path.join(PROJECT_ROOT, 'design-review');
+const DESIGN_REVIEW_DIR = path.join(PROJECT_ROOT, 'legacy/design-review');
 const SCREENSHOTS_DIR = path.join(DESIGN_REVIEW_DIR, 'screenshots');
 const DESKTOP_DIR = path.join(SCREENSHOTS_DIR, 'desktop');
 const MOBILE_DIR = path.join(SCREENSHOTS_DIR, 'mobile');
@@ -78,7 +78,7 @@ async function tryToggleTheme(page) {
   );
 
   if (htmlFiles.length === 0) {
-    console.log('No HTML files found in design-review/. Nothing to capture.');
+    console.log('No HTML files found in legacy/design-review/. Nothing to capture.');
     process.exit(0);
   }
 
@@ -180,7 +180,7 @@ async function tryToggleTheme(page) {
 
   console.log('Capture complete.');
   console.log(`  Files processed: ${manifest.length}`);
-  console.log(`  Desktop screenshots: ${desktopCount} in design-review/screenshots/desktop/`);
-  console.log(`  Mobile screenshots:  ${mobileCount} in design-review/screenshots/mobile/`);
-  console.log(`  Manifest: design-review/screenshots/manifest.json`);
+  console.log(`  Desktop screenshots: ${desktopCount} in legacy/design-review/screenshots/desktop/`);
+  console.log(`  Mobile screenshots:  ${mobileCount} in legacy/design-review/screenshots/mobile/`);
+  console.log(`  Manifest: legacy/design-review/screenshots/manifest.json`);
 })();

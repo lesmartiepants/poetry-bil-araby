@@ -16,9 +16,7 @@ import dotenv from 'dotenv';
 import pg from 'pg';
 
 if (process.argv.includes('--help')) {
-  console.log(
-    'Usage: node pipelines/translation/batch-translate-titles.js [--batch-size=N] [--dry-run]'
-  );
+  console.log('Usage: node pipelines/translation/batch-translate-titles.js [--batch-size=N] [--dry-run]');
   process.exit(0);
 }
 

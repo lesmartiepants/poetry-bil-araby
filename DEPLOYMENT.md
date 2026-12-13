@@ -185,11 +185,11 @@ pg_restore --clean --no-owner --no-acl \
 
 One Vercel build (`vercel.json` → `buildCommand`) produces both apps:
 
-| Path                                                      | App                                 | Source                                     |
-| --------------------------------------------------------- | ----------------------------------- | ------------------------------------------ |
-| `/` and every app route (`/p/:id`, `/explore`, `/you`, …) | the current app                     | `web/` (built first, into `dist/`)         |
+| Path                                                      | App                                 | Source                                       |
+| --------------------------------------------------------- | ----------------------------------- | -------------------------------------------- |
+| `/` and every app route (`/p/:id`, `/explore`, `/you`, …) | the current app                     | `web/` (built first, into `dist/`)           |
 | `/old`, `/old/*`                                          | the previous app, kept indefinitely | `legacy/` (built second, into `dist/old/`) |
-| `/design-review`, `/geometric-explorer`                   | old design explorations             | `legacy/design-review/` (copied)           |
+| `/design-review`, `/geometric-explorer`                   | old design explorations             | `legacy/design-review/` (copied)                    |
 
 - **Redirects (308):** `/new` → `/`, `/new/*` → `/*`, `/poem/:id` → `/p/:id`, so links shared from either earlier app keep working.
 - **Service workers:** `/sw.js` is a kill switch that removes the previous app's root worker and its caches; the previous app's own worker lives at `/old/sw.js` with scope `/old`.

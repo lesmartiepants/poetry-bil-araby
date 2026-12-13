@@ -32,9 +32,7 @@ async function main() {
   const geminiKey = process.env.GEMINI_API_KEY;
 
   if (!dbUrl) {
-    console.log(
-      '[seed-pool] No DATABASE_URL — skipping generation, keeping existing seed-poems.json'
-    );
+    console.log('[seed-pool] No DATABASE_URL — skipping generation, keeping existing seed-poems.json');
     process.exit(0);
   }
 
@@ -62,13 +60,11 @@ async function main() {
     `);
 
     if (result.rows.length === 0) {
-      console.log(
-        '[seed-pool] No poems found matching criteria — keeping existing seed-poems.json'
-      );
+      console.log('[seed-pool] No poems found matching criteria — keeping existing seed-poems.json');
       process.exit(0);
     }
 
-    const seeds = result.rows.map((row) => ({
+    const seeds = result.rows.map(row => ({
       id: row.id,
       poet: row.poet,
       poetArabic: row.poet,
@@ -95,15 +91,7 @@ async function main() {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                contents: [
-                  {
-                    parts: [
-                      {
-                        text: `Translate this Arabic poem to English poetically, then provide a brief explanation (2-3 sentences) and a brief author bio (2 sentences).\n\nPoet: ${seed.poet}\nPoem:\n${seed.arabic}\n\nRespond in JSON: {"translation":"...","explanation":"...","authorBio":"..."}`,
-                      },
-                    ],
-                  },
-                ],
+                contents: [{ parts: [{ text: `Translate this Arabic poem to English poetically, then provide a brief explanation (2-3 sentences) and a brief author bio (2 sentences).\n\nPoet: ${seed.poet}\nPoem:\n${seed.arabic}\n\nRespond in JSON: {"translation":"...","explanation":"...","authorBio":"..."}` }] }],
                 generationConfig: { responseMimeType: 'application/json' },
               }),
             }

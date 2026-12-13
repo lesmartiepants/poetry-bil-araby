@@ -4,17 +4,17 @@ Poetry bil-Araby is a bilingual Arabic poetry reader with recitation, reading jo
 
 ## Repository map
 
-| Path                       | What lives there                                                                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`web/`](web/)             | Primary React app at `/`. Routes are in [`web/src/app/`](web/src/app/); product areas are in [`web/src/features/`](web/src/features/).                 |
-| [`web/core/`](web/core/)   | Browser-independent logic and the typed [app API contract](web/core/api/contract.ts).                                                                  |
-| [`server/`](server/)       | Express entry point, [`/api/v2` routes](server/redesign2.js), recitation, word alignment and labs. Vercel's link preview handler is in [`api/`](api/). |
-| [`supabase/`](supabase/)   | Schema migrations, database rules and fabricated development fixtures.                                                                                 |
-| [`design/`](design/)       | Current design canvas and viewer. The [build spec](docs/redesign2/BUILD-SPEC.md) maps frames to features.                                              |
-| [`legacy/`](legacy/)       | Previous web app at `/old` and its design-review pages.                                                                                                |
-| [`editorial/`](editorial/) | Corpus research, selections and editorial plans.                                                                                                       |
-| [`pipelines/`](pipelines/) | Offline jobs for scoring and curation, categorization, translation, tashkeel, recitation, alignment and poet metadata.                                 |
-| [`archive/`](archive/)     | Prior investigations, experiments and planning notes.                                                                                                  |
+| Path | What lives there |
+| --- | --- |
+| [`web/`](web/) | Primary React app at `/`. Routes are in [`web/src/app/`](web/src/app/); product areas are in [`web/src/features/`](web/src/features/). |
+| [`web/core/`](web/core/) | Browser-independent logic and the typed [app API contract](web/core/api/contract.ts). |
+| [`server/`](server/) | Express entry point, [`/api/v2` routes](server/redesign2.js), recitation, word alignment and labs. Vercel's link preview handler is in [`api/`](api/). |
+| [`supabase/`](supabase/) | Schema migrations, database rules and fabricated development fixtures. |
+| [`design/`](design/) | Current design canvas and viewer. The [build spec](docs/redesign2/BUILD-SPEC.md) maps frames to features. |
+| [`legacy/`](legacy/) | Previous web app at `/old` and its design-review pages. |
+| [`editorial/`](editorial/) | Corpus research, selections and editorial plans. |
+| [`pipelines/`](pipelines/) | Offline jobs for scoring and curation, categorization, translation, tashkeel, recitation, alignment and poet metadata. |
+| [`archive/`](archive/) | Prior investigations, experiments and planning notes. |
 
 ## Run locally
 

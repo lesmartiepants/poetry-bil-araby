@@ -147,6 +147,7 @@ Gate:
 - [x] [PR #889](https://github.com/lesmartiepants/poetry-bil-araby/pull/889) passed the [preview routes and deployed journeys](https://github.com/lesmartiepants/poetry-bil-araby/actions/runs/49103392902) and [web, server, and Supabase jobs](https://github.com/lesmartiepants/poetry-bil-araby/actions/runs/49102458912). Independent QA in a clean checkout confirmed the README paths, byte-for-byte viewer build and both server entry points. The combined tree with the latest main passed the feature manifest check and four targeted browser journeys.
 - [x] Merged as `b5c64739`. Vercel promoted that revision to the production alias and [production smoke passed](https://github.com/lesmartiepants/poetry-bil-araby/actions/runs/49105573441). The root, old reader, a poem, design review, and legal pages answered 200. Both old poem links redirected to the current reader. Render reported the merge commit live and returned 200 for full health, a poem request, and both labs. Closed #872 after confirming its four design alternatives were on main.
 
+
 ### PR 3 · Content pipelines
 
 - [x] Moved the seven offline job groups into `pipelines/`. Python package paths use underscores for module imports. Repointed the legacy seed build, aligner model install, and tests. Moved the live CTC worker next to the server that uses it.

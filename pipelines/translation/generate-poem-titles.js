@@ -26,9 +26,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 if (process.argv.includes('--help')) {
-  console.log(
-    'Usage: node pipelines/translation/generate-poem-titles.js [--batch-size=N] [--limit=N] [--dry-run]'
-  );
+  console.log('Usage: node pipelines/translation/generate-poem-titles.js [--batch-size=N] [--limit=N] [--dry-run]');
   process.exit(0);
 }
 
@@ -41,16 +39,15 @@ const PROGRESS_FILE =
 // --- Config from env ---
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+const SUPABASE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
 
 if (!GEMINI_API_KEY) {
   console.error('Error: GEMINI_API_KEY is required');
   process.exit(1);
 }
 if (!SUPABASE_URL || !SUPABASE_KEY) {
-  console.error(
-    'Error: VITE_SUPABASE_URL and (SUPABASE_SERVICE_ROLE_KEY or VITE_SUPABASE_ANON_KEY) are required'
-  );
+  console.error('Error: VITE_SUPABASE_URL and (SUPABASE_SERVICE_ROLE_KEY or VITE_SUPABASE_ANON_KEY) are required');
   process.exit(1);
 }
 
@@ -102,10 +99,7 @@ function saveProgress(progress) {
 // --- Gemini API call ---
 async function generateTitlesForBatch(poems, attempt = 1) {
   const poemData = poems.map((p) => {
-    const lines = (p.content || '')
-      .split('*')
-      .map((l) => l.trim())
-      .filter(Boolean);
+    const lines = (p.content || '').split('*').map((l) => l.trim()).filter(Boolean);
     return {
       id: p.id,
       first_line: lines[0] || '',
@@ -155,9 +149,7 @@ async function generateTitlesForBatch(poems, attempt = 1) {
       await sleep(2000);
       return generateTitlesForBatch(poems, attempt + 1);
     }
-    throw new Error(
-      `Failed to parse Gemini response as JSON: ${parseErr.message}\nRaw: ${rawText.slice(0, 200)}`
-    );
+    throw new Error(`Failed to parse Gemini response as JSON: ${parseErr.message}\nRaw: ${rawText.slice(0, 200)}`);
   }
 
   if (!Array.isArray(results)) {
@@ -215,9 +207,7 @@ async function main() {
 
   // Filter out already-completed ones (in case of concurrent runs or stale state)
   const pending = poems.filter((p) => !completedSet.has(p.id));
-  console.log(
-    `Total pending: ${pending.length} poems (${poems.length} fetched, ${completedSet.size} already done)`
-  );
+  console.log(`Total pending: ${pending.length} poems (${poems.length} fetched, ${completedSet.size} already done)`);
 
   if (pending.length === 0) {
     console.log('Nothing to do.');
@@ -225,9 +215,7 @@ async function main() {
   }
 
   if (DRY_RUN) {
-    console.log(
-      `\n[DRY RUN] Would process ${pending.length} poems in ${Math.ceil(pending.length / BATCH_SIZE)} batches`
-    );
+    console.log(`\n[DRY RUN] Would process ${pending.length} poems in ${Math.ceil(pending.length / BATCH_SIZE)} batches`);
     console.log('\nSample (first 5 poems):');
     pending.slice(0, 5).forEach((p) => {
       const preview = (p.content || '').split('*')[0]?.trim() || '(no content)';
@@ -246,9 +234,7 @@ async function main() {
     const start = batchIdx * BATCH_SIZE;
     const batch = pending.slice(start, start + BATCH_SIZE);
 
-    console.log(
-      `\nBatch ${batchIdx + 1}/${totalBatches} (IDs ${batch[0].id}–${batch[batch.length - 1].id})`
-    );
+    console.log(`\nBatch ${batchIdx + 1}/${totalBatches} (IDs ${batch[0].id}–${batch[batch.length - 1].id})`);
 
     let results;
     try {
@@ -357,16 +343,12 @@ async function main() {
       saveProgress(progress);
 
       totalProcessed += batchSuccesses;
-      console.log(
-        `  Updated ${batchSuccesses}/${upsertRows.length} rows. Total processed: ${totalProcessed} (${Math.round((totalProcessed / pending.length) * 100)}%)`
-      );
+      console.log(`  Updated ${batchSuccesses}/${upsertRows.length} rows. Total processed: ${totalProcessed} (${Math.round((totalProcessed / pending.length) * 100)}%)`);
 
       // Log a sample from this batch
       if (upsertRows[0]) {
         const sample = upsertRows[0];
-        console.log(
-          `  Sample: ID ${sample.id} | AR: "${sample.title || '(unchanged)'}" | EN: "${sample.title_en}"`
-        );
+        console.log(`  Sample: ID ${sample.id} | AR: "${sample.title || '(unchanged)'}" | EN: "${sample.title_en}"`);
       }
     }
 

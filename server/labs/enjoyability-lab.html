@@ -4673,8 +4673,8 @@ const FRAMEWORK2 = {"aucs":{"craft_vs_gated":0.6172,"craft_vs_widened":0.6303,"c
       const cl = p.clusters;
       return `<tr class="${p.label === 'saved' ? 'saved' : ''}">
         <td class="fw-num">${rank + 1}</td>
-        <td class="fw-ar" title="${escF(p.poet)}">${escF(p.poet)}</td>
-        <td class="fw-ar" title="${escF(p.title)}">${escF(p.title)}</td>
+        <td class="fw-ar" title="${escS(p.poet)}">${escF(p.poet)}</td>
+        <td class="fw-ar" title="${escS(p.title)}">${escF(p.title)}</td>
         <td class="fw-enj">${Number(p.enjoyability).toFixed(1)}</td>
         <td class="fw-num">${cl.Music.toFixed(1)}</td>
         <td class="fw-num">${cl.Image.toFixed(1)}</td>

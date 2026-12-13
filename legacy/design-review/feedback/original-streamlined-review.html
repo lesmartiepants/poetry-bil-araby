@@ -1191,11 +1191,11 @@
     }
 
     function createSessionId() {
-      return `review-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
+      return `review-${Date.now()}-${crypto.randomUUID()}`;
     }
 
     function createEventId() {
-      return `evt-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
+      return `evt-${Date.now()}-${crypto.randomUUID()}`;
     }
 
     function resolveOriginalUrl(themeId, originalPath) {

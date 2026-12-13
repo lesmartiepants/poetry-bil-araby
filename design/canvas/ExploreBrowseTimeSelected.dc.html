@@ -144,10 +144,14 @@ const poems = screen.querySelector('.poems');
 let activeArt;
 
 if (['time-initial','time-dropdown'].includes(document.documentElement.dataset.canvasView)) filters.place.value = '';
-for (const [key, value] of new URLSearchParams(location.search)) {
-  const control = filters[key];
-  if (control && [...control.options].some(option => option.value === value)) control.value = value;
+const params = new URLSearchParams(location.search);
+function applyFilterParam(control, key) {
+  for (const value of params.getAll(key)) {
+    if ([...control.options].some(option => option.value === value)) control.value = value;
+  }
 }
+applyFilterParam(filters.place, 'place');
+applyFilterParam(filters.time, 'time');
 
 function showSelection() {
   const selected = filters[primary].value;

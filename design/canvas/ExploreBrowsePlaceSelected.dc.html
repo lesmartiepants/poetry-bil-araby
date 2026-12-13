@@ -148,10 +148,14 @@ if (reviewView === 'place-results-initial' || reviewView === 'place-results-filt
   filters.place.value = 'iraq';
   filters.time.value = reviewView === 'place-results-filtered' ? 'abbasid' : '';
 }
-for (const [key, value] of new URLSearchParams(location.search)) {
-  const control = filters[key];
-  if (control && [...control.options].some(option => option.value === value)) control.value = value;
+const params = new URLSearchParams(location.search);
+function applyFilterParam(control, key) {
+  for (const value of params.getAll(key)) {
+    if ([...control.options].some(option => option.value === value)) control.value = value;
+  }
 }
+applyFilterParam(filters.place, 'place');
+applyFilterParam(filters.time, 'time');
 
 function showSelection() {
   const selected = filters[primary].value;

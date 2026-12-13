@@ -1372,7 +1372,11 @@ function buildMobileAccordion() {
     // Tab
     var tab = document.createElement('button');
     tab.className = 'mat-tab' + (ci === 0 ? ' active' : '');
-    tab.textContent = cat.name.replace(/^⭐\s*/, '').replace(/&|Glass|Organic|Manuscripts|Cultural|Particle|Light|Minimal/i, function(m) { return m.substring(0, 4); });
+    var tabName = cat.name.replace(/^⭐\s*/, '');
+    var term = /&|Glass|Organic|Manuscripts|Cultural|Particle|Light|Minimal/i.exec(tabName);
+    tab.textContent = term
+      ? tabName.slice(0, term.index) + term[0].slice(0, 4) + tabName.slice(term.index + term[0].length)
+      : tabName;
     tab.dataset.catIdx = ci;
     (function(targetSection, tabIdx) {
       tab.addEventListener('click', function() {

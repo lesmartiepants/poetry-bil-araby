@@ -3922,11 +3922,7 @@ export const __test = {
   },
 };
 
-// Only start server if this file is run directly (not imported)
-// Use fileURLToPath for cross-platform compatibility (Windows/Unix)
-const currentFile = fileURLToPath(import.meta.url);
-const mainFile = resolve(process.argv[1]);
-if (currentFile === mainFile) {
+export function startServer() {
   const server = app.listen(PORT, () => {
     log.info('Server', `Poetry API running on http://localhost:${PORT}`);
     log.info(
@@ -4029,4 +4025,8 @@ if (currentFile === mainFile) {
       });
     });
   });
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  startServer();
 }

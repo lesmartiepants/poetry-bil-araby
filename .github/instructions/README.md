@@ -18,8 +18,8 @@ Custom instructions for context-aware code suggestions in this repository.
 **`unit-tests.instructions.md`** → `server/test/**/*.test.js,web/core/**/*.test.{js,ts}` (54 lines)
 - Vitest + RTL patterns, Supertest for backend, query preferences, timeouts
 
-**`e2e-tests.instructions.md`** → `e2e/**/*.spec.js` (72 lines)
-- Playwright patterns, selectors, device matrix, database integration, debugging
+**`e2e-tests.instructions.md`** → `web/journeys/**/*.spec.ts`, `legacy/e2e/**/*.spec.js`
+- Reader journeys, fixtures, and the built legacy smoke check
 
 **`backend-server.instructions.md`** → `server/**/*.js` (71 lines)
 - Express API, PostgreSQL, security (SQL injection), performance, testing

@@ -1,6 +1,7 @@
 // Area 5 · Poet pages (5.1–5.4).
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'wouter';
+import { useQueryClient } from '@tanstack/react-query';
 import { qk, useAccount, useAppearsIn, useFollows, useInvalidate, useKeeps, usePoems, usePoet, useReads } from '@core/hooks';
 import { api } from '@core/api';
 import { isAvailable } from '@core/sources';
@@ -15,19 +16,24 @@ import './poet.css';
 /** Resumes a follow after the OAuth redirect. Setting a follow is idempotent. */
 export function FollowAfterSignIn({ poetSlug }: { poetSlug: string }) {
   const started = useRef(false);
-  const inv = useInvalidate();
+  const queryClient = useQueryClient();
   const { open, close, showToast } = useOverlay();
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    void api.library.follow(poetSlug, true).then(() => inv(qk.follows)).then(close, () => {
+    void api.library.follow(poetSlug, true).then(async () => {
+      // The poet screen can start reading follows before this write completes.
+      const follows = { queryKey: qk.follows, exact: true };
+      await queryClient.cancelQueries(follows);
+      await queryClient.invalidateQueries({ ...follows, refetchType: 'all' });
+    }).then(close, () => {
       close();
       showToast({
         text: 'Couldn’t follow this poet. Try again.', alert: true, action: 'RETRY',
         onAction: () => open({ type: 'follow', poetSlug }),
       });
     });
-  }, [close, inv, open, poetSlug, showToast]);
+  }, [close, open, poetSlug, queryClient, showToast]);
   return null;
 }
 

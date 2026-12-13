@@ -3,9 +3,9 @@ name: Legacy app
 on:
   push:
     branches: [main]
-    paths: ['legacy/**', 'web/core/logic/**', '.github/workflows/ci.yml', 'vercel.json']
+    paths: ['legacy/**', 'web/core/logic/**', 'server/persona.js', 'server/linkTitles.js', '.github/workflows/ci.yml', 'vercel.json']
   pull_request:
-    paths: ['legacy/**', 'web/core/logic/**', '.github/workflows/ci.yml', 'vercel.json']
+    paths: ['legacy/**', 'web/core/logic/**', 'server/persona.js', 'server/linkTitles.js', '.github/workflows/ci.yml', 'vercel.json']
 
 permissions:
   contents: read

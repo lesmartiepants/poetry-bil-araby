@@ -112,8 +112,37 @@ test.describe('@live @supabase Google callback', () => {
     await stubGoogle(page, user);
     await page.goto('./poet/test-poet-eight');
     await page.getByRole('button', { name: 'Follow', exact: true }).click();
-    await page.getByRole('button', { name: 'Continue with Google' }).click();
-    await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+
+    // Let the first read see the old state before the write. Hold its response
+    // until the app starts fetching the updated list.
+    let markInitialRead = () => {};
+    const initialRead = new Promise<void>((resolve) => { markInitialRead = resolve; });
+    let releaseInitialResponse = () => {};
+    const releaseResponse = new Promise<void>((resolve) => { releaseInitialResponse = resolve; });
+    let firstRead = true;
+    await page.route('**/rest/v1/rpc/followed_poet_slugs', async (route) => {
+      if (!firstRead) {
+        releaseInitialResponse();
+        await route.continue();
+        return;
+      }
+      firstRead = false;
+      const response = await route.fetch();
+      markInitialRead();
+      await releaseResponse;
+      await route.fulfill({ response });
+    });
+    await page.route('**/rest/v1/rpc/set_follow', async (route) => {
+      await initialRead;
+      await route.continue();
+    });
+
+    try {
+      await page.getByRole('button', { name: 'Continue with Google' }).click();
+      await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+    } finally {
+      releaseInitialResponse();
+    }
     await expect(page).toHaveURL(/\/poet\/test-poet-eight$/);
     await page.goto('./library');
     await expect(page.getByText('POETS YOU FOLLOW · 1')).toBeVisible();

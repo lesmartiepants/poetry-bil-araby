@@ -57,7 +57,7 @@ if (!sourceDir || !component || !category) {
 
 const projectRoot = resolve(import.meta.dirname, "..");
 const sourcePath = resolve(sourceDir);
-const targetPath = join(projectRoot, "design-review", component, category);
+const targetPath = join(projectRoot, "legacy", "design-review", component, category);
 
 // ---------------------------------------------------------------------------
 // Validation

@@ -22,7 +22,7 @@ Design Review Refinement Agent -- responsible for closing the feedback loop betw
 
 - **Primary**: `GET /api/design-review/claude-context?round=latest` -- returns the latest review session data including kept designs, verdicts, and reviewer comments
 - **Secondary**: `legacy/design-review/` directory containing HTML mockup files that need modification
-- **Reference**: `src/app.jsx` DESIGN and THEME constants for consistent styling
+- **Reference**: `legacy/src/app.jsx` DESIGN and THEME constants for consistent styling
 
 ## Workflow
 
@@ -76,7 +76,7 @@ For each mockup file that needs refinement:
 
 ```bash
 # Run the screenshot capture script
-npm run screenshots
+node scripts/capture-design-screenshots.js
 ```
 
 This generates fresh screenshots of the updated mockup HTML files. Verify that:
@@ -140,7 +140,7 @@ Confirm:
 - If the `/api/design-review/claude-context` endpoint is unreachable, verify the backend is running (`npm run dev:server`)
 - If no review sessions exist, inform the user that a design review must be completed first
 - If a mockup HTML file referenced in the review data is missing from `legacy/design-review/`, flag it and skip
-- If `npm run screenshots` fails, check that Playwright browsers are installed (`npx playwright install chromium`)
+- If `node scripts/capture-design-screenshots.js` fails, check that Playwright browsers are installed (`npx playwright install chromium`)
 
 ## Commands Reference
 
@@ -149,7 +149,7 @@ Confirm:
 curl -s "http://localhost:3001/api/design-review/claude-context?round=latest" | jq .
 
 # Capture screenshots after changes
-npm run screenshots
+node scripts/capture-design-screenshots.js
 
 # Import updated designs
 node scripts/import-designs.js

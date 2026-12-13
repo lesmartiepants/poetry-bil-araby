@@ -1,6 +1,7 @@
 name: web prod smoke (ReDesign2)
 
-# Read-only @prod journeys against a deployed /new (web/journeys/prod.spec.ts).
+# Read-only @prod journeys against the deployed site (web/journeys/prod.spec.ts), plus the cut-over
+# route checks (scripts/cutover-check.mjs).
 # The spec aborts every non-GET request and the two GETs that can fill a cache row
 # (/api/v2/poems/:id/ai, /api/v2/tonight), so it never writes to production.
 # Runs after each successful Vercel Production deployment, every day at 06:17 UTC (a deployment that
@@ -42,6 +43,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      # Routing, redirects, the /old app, the service-worker kill switch and link previews (read-only GETs).
+      - name: Cut-over routes
+        working-directory: .
+        run: node scripts/cutover-check.mjs "$PROD_URL" --expect web-primary
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:prod

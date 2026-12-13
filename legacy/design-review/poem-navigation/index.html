@@ -779,14 +779,22 @@
         draw();
       }
 
-      const buildOptions = new Map([
-        ['n1', buildLateral],
-        ['n2', buildRail],
-        ['n3', buildThreshold],
-        ['n4', () => buildSeal(false)],
-        ['n5', buildComposite],
-      ]);
-      (buildOptions.get(OPT) || buildThreshold)();
+      switch (OPT) {
+        case 'n1':
+          buildLateral();
+          break;
+        case 'n2':
+          buildRail();
+          break;
+        case 'n4':
+          buildSeal(false);
+          break;
+        case 'n5':
+          buildComposite();
+          break;
+        default:
+          buildThreshold();
+      }
 
       // Re-fit on resize / late font load — Amiri arriving changes every measurement.
       const refit = () => document.querySelectorAll('.scroller').forEach(fitVerses);

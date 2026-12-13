@@ -36,12 +36,13 @@ Fonts load from Google Fonts, so text renders in the brand typefaces when you ar
 - **First run · proposal:** onboarding, first-poem landing and replay. The validated First Run boards and storyboards are in **App flow**. Choose **Storyboard** there, or open `index.html#bottom/storyboard` directly. The returning-reader sign-in storyboard, interactive prototype and shared motion references remain under **First run · proposal**. Click a storyboard group to view its full-size frames and scroll down to its motion.
 - **Archive:** earlier rounds and options kept for reference.
 - The reader controls for #843 are in **App flow**, under Reading and Listening. The previous controls are grouped under **Superseded reader controls · #843** in **Archive**.
+- The approved Afterword index for #849 is in **App flow** at 2.17, 2.18 and 9.7. **Archive** holds the four alternatives in **End-of-poem actions · options not chosen · #849**.
 
 ## Bringing it back into Claude for more iteration
 
 The `canvas/` folder is an exact copy of the Claude Design artifact's `project/` folder. To continue working on it in Claude:
 
-1. Attach this repo (or the `web/design/canvas` folder) to a Claude conversation.
+1. Attach this repo (or the `design/canvas` folder) to a Claude conversation.
 2. Ask Claude to create a new Claude Design artifact and publish every file in `canvas/` to it as `project/<same file name>`, including `canvas.json`.
 3. Claude can then keep iterating on the canvas as before. When you're done, copy the artifact's `project/` files back into `canvas/` and run the rebuild below.
 
@@ -50,7 +51,7 @@ The original artifact this was exported from is "Poetry بالعربي: Brand" i
 ## Rebuilding the viewer after changes
 
 ```sh
-python3 web/design/tools/build_viewer.py
+python3 design/tools/build_viewer.py
 ```
 
 This reads `canvas/canvas.json` and every frame it lists, and writes a new `index.html`. It needs only Python 3. Pass a folder to build a different canvas, for example one in `archive/`.

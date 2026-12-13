@@ -14,8 +14,8 @@
 - `design-review/onboarding/archive/backgrounds/bg-option-2.html` — original option 2
 
 ### Reference Material
-- `docs/design/TiledPatternMaker/` — TiledPatternMaker repo (open-source Islamic tiling tool)
-- `docs/design/Islamic_Art_and_Geometric_Design_Activities_for_Learning.pdf` — geometric reference
+- `design/research/TiledPatternMaker/` — TiledPatternMaker repo (open-source Islamic tiling tool)
+- `design/research/Islamic_Art_and_Geometric_Design_Activities_for_Learning.pdf` — geometric reference
 
 ## Refactor Plan
 

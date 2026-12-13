@@ -5,7 +5,7 @@ step with data-demo="1", so it loops its own interaction; O.9 is the clickable
 prototype (data-demo="0"). The script also registers the frames, their notes
 and the patterns board on the "First run · proposal" canvas page.
 
-Usage: python3 web/design/tools/build_first_run.py && python3 web/design/tools/build_viewer.py
+Usage: python3 design/tools/build_first_run.py && python3 design/tools/build_viewer.py
 """
 import html as html_mod, json, os, re
 from first_run_extras import extras, mark_motion
@@ -395,7 +395,7 @@ def build():
     notes = {
         "fr_title": {"kind": "title1", "maxW": 4600, "page": PAGE, "text": "First run at /new · proposal", "w": 240, "x": 0, "y": -300},
         "fr_brief": {"fill": "blue", "page": PAGE, "w": 860, "x": 0, "y": -200,
-                     "text": "Built from the design prompt in web/design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.10 is clickable. The QA strip freezes key resting states. The storyboard below New patterns expands the tour scenes and setup choices into labelled stills, with motion beneath. Proposes replacing 9.1–9.3."},
+                     "text": "Built from the design prompt in design/prompts/first-run.md, working only from Brand · final. Arrival lets the mark draw before anything is asked; then four optional setup steps (name, reading, reciter, page), a three-screen tour, and a threshold into tonight's poem. The small mark at the top is the progress bar: one ring pair per setup step, the dot at the threshold. Every frame loops its own interaction; O.10 is clickable. The QA strip freezes key resting states. The storyboard below New patterns expands the tour scenes and setup choices into labelled stills, with motion beneath. Proposes replacing 9.1–9.3."},
         "fr_title2": {"kind": "title1", "maxW": 2400, "page": PAGE, "text": "New patterns", "w": 240, "x": 0, "y": 2560},
     }
     notes["fr_storyboard"] = {"kind": "title1", "maxW": 4000, "page": PAGE,

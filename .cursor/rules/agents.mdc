@@ -57,7 +57,7 @@ This project defines 15 specialized agents that coordinate development workflows
 - **After commits**: git-workflow-manager -> docs-sync-reviewer
 - **CI failures**: ci-test-guardian -> test-suite-maintainer -> github-issue-manager
 - **Pre-release**: test-orchestrator coordinates all agents
-- **Design review**: ui-ux-reviewer generates visual alternatives independently
+- **Design review**: use the reference frames in `design/canvas/`. Update source frames and regenerate `design/index.html` with `python3 design/tools/build_viewer.py`.
 - **Design refinement**: design-review-agent fetches review feedback, applies changes, syncs to DB
 - **Design sprint**: design-review-setup -> design-sprint-lead -> parallel design-generator + design-reviewer instances
 - **Screenshot audit**: design-reviewer instances spawned in parallel (one per directory batch)

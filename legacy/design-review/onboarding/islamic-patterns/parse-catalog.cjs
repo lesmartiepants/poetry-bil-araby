@@ -18,9 +18,8 @@ const path = require('path');
 
 // ─── Paths ───────────────────────────────────────────────────────────────────
 
-// The worktree lives in .claude/worktrees/onboarding-sprint; docs/ is in main repo root.
-const MAIN_REPO = '/Users/siraj.farageibm.com/Github/poetry-bil-araby';
-const MEDIA = path.join(MAIN_REPO, 'docs/design/TiledPatternMaker/media');
+const MAIN_REPO = path.resolve(__dirname, '../../../..');
+const MEDIA = path.join(MAIN_REPO, 'design/research/TiledPatternMaker/media');
 const TILINGS_DIR     = path.join(MEDIA, 'tilings/original');
 const GIRIH_DIR       = path.join(MEDIA, 'girih_shapes');
 const TEMPLATES_DIR   = path.join(MEDIA, 'templates');

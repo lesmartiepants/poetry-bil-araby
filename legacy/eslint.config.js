@@ -7,7 +7,7 @@ import prettierConfig from 'eslint-config-prettier';
 export default [
   // Global ignores
   {
-    ignores: ['dist/', 'node_modules/', '*.config.js', 'design-review/', 'web/design/'],
+    ignores: ['dist/', 'node_modules/', '*.config.js', 'design-review/'],
   },
 
   // Base JS recommended rules

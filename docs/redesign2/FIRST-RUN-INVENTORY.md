@@ -24,7 +24,7 @@ Four setup steps share Back, Skip and a centered 30 px mark. One ring pair fills
 
 ## Storyboard stills and motion
 
-The canvas storyboard contains 38 stills rendered at 390 × 844. Each group has its motion preview beneath the stills, captioned with the states it connects. In **App flow**, choose **Storyboard** for the validated groups. The [sign-in storyboard](../../web/design/canvas/OBStoryboardSignIn.dc.html) remains in First Run while the live account return is pending. Click a group to scroll through its full-size stills and motion. The QA strip also supplies 11 representative poses.
+The canvas storyboard contains 38 stills rendered at 390 × 844. Each group has its motion preview beneath the stills, captioned with the states it connects. In **App flow**, choose **Storyboard** for the validated groups. The [sign-in storyboard](../../design/canvas/OBStoryboardSignIn.dc.html) remains in First Run while the live account return is pending. Click a group to scroll through its full-size stills and motion. The QA strip also supplies 11 representative poses.
 
 | Board | Stills in order | Motion underneath |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ Reduced motion should show the completed Arrival and threshold, current progress
 
 ## References and verification
 
-- `web/design/index.html#first-run` and `web/design/canvas/canvas.json` for selected boards and annotated navigation.
-- `OBStates.dc.html`, `OBPatterns.dc.html` and `OBMarkMotion.dc.html` under `web/design/canvas/` for reference poses, P1–P7 and M.1–M.3.
-- `web/design/tools/first_run_src.html`, `build_first_run.py` and `first_run_extras.py` for timeline values, variant selection and generated frames.
+- `design/index.html#first-run` and `design/canvas/canvas.json` for selected boards and annotated navigation.
+- `OBStates.dc.html`, `OBPatterns.dc.html` and `OBMarkMotion.dc.html` under `design/canvas/` for reference poses, P1–P7 and M.1–M.3.
+- `design/tools/first_run_src.html`, `build_first_run.py` and `first_run_extras.py` for timeline values, variant selection and generated frames.
 - Reviewed in Chromium through O.10 from the actual First Run tab. Exercised arrival fast-forward, drawer dismissal, the name preview, lens/vowel settings, reciter selection, Indigo, all three tour cards, threshold editing, the landing, Enter and replay. Used Chromium’s virtual clock to check the tour beats and compared the three reading lens modes at 390 × 844. Also checked reduced motion, swiping in both directions, and the Pathways and Explore exits. The updated mock renders Arabic automatically using example spellings and a lightweight fallback. Production transliteration still needs editorial review. The generated reader and app exits are embedded mock screens. Provider sign-in, live content, preference persistence and real playback are app integration work.

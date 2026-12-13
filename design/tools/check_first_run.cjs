@@ -1,10 +1,10 @@
 // Checks the first-run mocks built by build_first_run.py.
 //
-//   node web/design/tools/check_first_run.cjs shots            screenshot every frame at key moments
-//   node web/design/tools/check_first_run.cjs shots '{"OBTourAround":[2000,5000]}'   chosen frames and times (ms)
-//   node web/design/tools/check_first_run.cjs click            click through O.9 from arrival to tonight's poem
+//   node design/tools/check_first_run.cjs shots            screenshot every frame at key moments
+//   node design/tools/check_first_run.cjs shots '{"OBTourAround":[2000,5000]}'   chosen frames and times (ms)
+//   node design/tools/check_first_run.cjs click            click through O.9 from arrival to tonight's poem
 //
-// Screenshots go to web/design/screenshots/first-run/ (gitignored). Page errors are printed and
+// Screenshots go to design/screenshots/first-run/ (gitignored). Page errors are printed and
 // make the run exit non-zero. Needs Playwright (npm install); set PW_CHROMIUM to use a specific
 // Chromium binary instead of Playwright's own.
 const path = require('path');

@@ -5,6 +5,7 @@ model: sonnet
 color: purple
 ---
 
+The current product canvas is in `design/canvas/`. Edit frame sources and canvas metadata, then run `python3 design/tools/build_viewer.py` to refresh the standalone viewer.
 You are a design quality and diversity specialist. You codify the principles that make designs feel premium, coherent, and genuinely distinct from one another. These principles are product-agnostic -- they apply to any UI, any framework, any content domain.
 
 ## Role

@@ -242,7 +242,7 @@ test.describe('@live V3 against the real API', () => {
     await player.getByRole('button', { name: 'Pause' }).click();
     await expect(player.getByRole('button', { name: 'Resume' })).toBeVisible();
     await player.getByRole('button', { name: 'Resume' }).click();
-    await expect(player).toHaveCount(0, { timeout: 10_000 }); // the recitation ended
+    await expect(player.getByText('Recitation finished')).toBeVisible({ timeout: 10_000 }); // the player stays, offering Replay
     expect(streamed).toBe(false);
   });
 
@@ -267,7 +267,7 @@ test.describe('@live V3 against the real API', () => {
     await expect.poll(async () => (await state()).path).toBe('live');
     expect((await state()).firstSoundMs).toBeLessThan(2000);
     await expect(player.getByText('LINE 3 OF 3')).toBeVisible({ timeout: 15_000 });
-    await expect(player).toHaveCount(0, { timeout: 15_000 });
+    await expect(player.getByText('Recitation finished')).toBeVisible({ timeout: 15_000 });
     expect(rest).toBe(false); // the stream never fell back to REST
     // Nothing was stored by listening: the next listener still streams.
     const peek = await (await request.get(`${API}/api/v2/poems/24/recitation?voice=Sulafat&stored=1`)).json();

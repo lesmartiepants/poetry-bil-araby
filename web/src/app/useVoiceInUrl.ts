@@ -15,7 +15,14 @@ export function useVoiceInUrl() {
   const source = prefs?.recitationSource;
   useEffect(() => {
     if (import.meta.env.VITE_HASH_ROUTER === '1' || !loc.startsWith('/p/') || !voice || !source) return;
-    const next = withVoiceParams(window.location.href, voice, source);
-    if (next !== window.location.href) window.history.replaceState(window.history.state, '', next);
+    const sync = () => {
+      const next = withVoiceParams(window.location.href, voice, source);
+      if (next !== window.location.href) window.history.replaceState(window.history.state, '', next);
+    };
+    sync();
+    // A sheet (the voice picker) is its own history entry: picking a voice rewrites that entry, then closing the
+    // sheet goes back to the entry beneath, which still has the old voice. Re-sync whenever history moves.
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
   }, [loc, voice, source]);
 }

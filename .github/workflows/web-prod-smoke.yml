@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  issues: write # open the rollback issue when smoke fails
 
 concurrency:
   group: web-prod-smoke-${{ github.event.deployment.environment || 'manual' }}
@@ -50,6 +51,23 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:prod
+      # Not for hand runs against an arbitrary URL. One open issue at a time: later failures comment on it.
+      - name: Open a rollback issue
+        if: failure() && github.event_name != 'workflow_dispatch'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.event.deployment.sha || github.sha }}
+        run: |
+          title="Production smoke failed: consider rolling back"
+          body=$(printf '%s\n' \
+            "Prod smoke failed on $PROD_URL (commit $SHA)." "" "Run: $RUN_URL" "" \
+            "**Roll back the site** (instant, previous production build):" '```' 'vercel rollback --scope huggingpants-projects' '```' \
+            "**Roll back the API** if the failure is in /api: Render dashboard > poetry-bil-araby-api > Deploys > previous deploy > Redeploy." "" \
+            "Then revert the offending PR on main so the next deploy does not bring it back.")
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number -q '.[0].number')
+          if [ -n "$existing" ]; then gh issue comment "$existing" --body "$body"; else gh issue create --title "$title" --body "$body" --label bug; fi
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

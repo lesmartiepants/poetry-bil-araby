@@ -134,11 +134,7 @@ test.describe('Area 3 · Listening', () => {
     expect(await player.evaluate((bar) => bar.getBoundingClientRect().width)).toBe(width);
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
 
-    await page.evaluate(() => window.scrollBy(0, -24));
-    await expect(tabs).toBeVisible(); // a deliberate scroll up keeps the tab bar (it follows the scroll)
-    await expect(voice).toBeVisible();
-    expect(await player.evaluate((bar) => bar.getBoundingClientRect().width)).toBe(width);
-
+    // The mark's menu still holds the place while the recitation runs.
     await page.getByRole('button', { name: 'Actions', exact: true }).click();
     await expect(page.getByRole('group', { name: 'Poem actions' })).toBeVisible();
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
@@ -146,6 +142,19 @@ test.describe('Area 3 · Listening', () => {
     await expect(player.getByText(/LINE [2-4] OF 4/)).toBeVisible({ timeout: 6000 });
     expect(await page.evaluate(() => window.scrollY)).toBe(heldAt);
     await page.getByRole('button', { name: 'Close actions' }).click();
+
+    // A deliberate scroll up brings the dock back in place of the player; its first button follows the recitation.
+    await player.getByRole('button', { name: 'Pause' }).click(); // hold still so the labels are deterministic
+    await page.mouse.move(195, 300);
+    await page.mouse.wheel(0, -60); // a reader's own scroll, not one the app makes
+    await expect(tabs).toBeVisible(); // the tab bar follows the scroll
+    const dock = page.getByRole('navigation', { name: 'Poem actions' });
+    await expect(dock).toBeVisible();
+    await expect(player).toBeHidden();
+    await dock.getByRole('button', { name: /RESUME/ }).click();
+    await expect(dock.getByRole('button', { name: /PAUSE/ })).toBeVisible();
+    await dock.getByRole('button', { name: /PAUSE/ }).click();
+    await expect(dock.getByRole('button', { name: /RESUME/ })).toBeVisible();
   });
 
   test('3.4 the player shows the mark hint when scrolling hides navigation', async ({ page }) => {

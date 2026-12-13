@@ -54,6 +54,18 @@ const BAND_META = {
   demanding: { en: 'Demanding', ar: 'عميق', line: 'Classical vocabulary and dense allusion.' },
 };
 const ERA_EN = ERA_NAMES;
+const ERA_START_ORDER = [
+  'jahili',
+  'mukhadram',
+  'islamic',
+  'umayyad',
+  'abbasid',
+  'andalusian',
+  'ayyubi',
+  'mamluki',
+  'ottoman',
+  'modern',
+];
 
 /** Equal-weight difficulty bands from an accessibility histogram (same rule as web/core/logic/bands.ts). */
 export function deriveBands(histogram) {
@@ -593,8 +605,14 @@ export function registerRedesign2(
         }
         where.push(clause);
       }
+      // Era shelves show the earliest dated poets first, using the same date
+      // precedence as poet_century(). The unclassified shelf has no chronology.
+      const order =
+        era && era !== 'late'
+          ? 'COALESCE(po.death_year, po.active_year, po.birth_year) NULLS LAST, p.id'
+          : 'p.id';
       const { rows } = await pool.query(
-        `${POEM_SELECT()} WHERE ${where.join(' AND ')} ORDER BY p.id${authorOnly ? '' : ' LIMIT 200'}`,
+        `${POEM_SELECT()} WHERE ${where.join(' AND ')} ORDER BY ${order}${authorOnly ? '' : ' LIMIT 200'}`,
         args
       );
       res.json(rows.map(summary));
@@ -957,10 +975,15 @@ export function registerRedesign2(
   });
   app.get('/api/v2/explore/eras', async (_req, res) => {
     try {
-      const { rows } = await pool.query(`
+      const { rows } = await pool.query(
+        `
         SELECT e.slug, e.name AS name_ar, e.name_en, e.years, e.place, e.line, e.colour,
                (SELECT COUNT(*)::int FROM poems p JOIN poets po ON po.id = p.poet_id WHERE po.era_id = e.id AND p.full_poem_id IS NULL) AS poem_count
-        FROM eras e ORDER BY e.id`);
+        FROM eras e
+        WHERE e.slug <> 'late'
+        ORDER BY array_position($1::text[], e.slug::text) NULLS LAST, e.id`,
+        [ERA_START_ORDER]
+      );
       res.json(
         rows.map((r) => ({
           slug: r.slug,

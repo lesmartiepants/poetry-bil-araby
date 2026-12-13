@@ -23,11 +23,11 @@ jobs:
     timeout-minutes: 12
     env:
       PREVIEW_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
-      # Only needed if Vercel deployment protection is turned on for previews.
-      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
     steps:
       - uses: actions/checkout@v4
-        with: { ref: '${{ github.event.deployment.sha }}' }
+        # The deployed commit's own checks. This job holds no secrets and a read-only token, as in pull_request.
+        # Previews are not protected; if protection is ever turned on, do not add the bypass secret here.
+        with: { ref: '${{ github.event.deployment.sha }}', persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - name: Cut-over routes

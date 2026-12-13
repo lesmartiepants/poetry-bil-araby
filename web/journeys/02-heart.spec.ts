@@ -5,7 +5,7 @@ const TALL = 'amurru'; // overflows a 550px screen: scrolling folds the dock int
 
 async function fold(page: Page) {
   await page.setViewportSize({ width: 390, height: 550 });
-  await page.goto(`./p/${TALL}`);
+  await page.goto(`./p/${TALL}?flags=readerHeart`);
   await page.waitForFunction(() => document.documentElement.scrollHeight - innerHeight > 300);
   await page.evaluate(() => window.scrollTo(0, 130));
 }

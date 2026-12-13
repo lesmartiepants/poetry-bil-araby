@@ -1,5 +1,5 @@
 // In-process FastConformer aligner: the pure parts always run; the model parts run when .cache/aligner exists
-// (node scripts/fetch-aligner-model.mjs). CI caches the model and fetches it.
+// (node pipelines/word_alignment/fetch-aligner-model.mjs). CI caches the model and fetches it.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import process from 'node:process';

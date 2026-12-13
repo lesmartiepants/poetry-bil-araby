@@ -13,7 +13,7 @@ Poetry bil-Araby is a bilingual Arabic poetry reader with recitation, reading jo
 | [`design/`](design/) | Current design canvas and viewer. The [build spec](docs/redesign2/BUILD-SPEC.md) maps frames to features. |
 | [`legacy/`](legacy/) | Previous web app at `/old` and its design-review pages. |
 | [`editorial/`](editorial/) | Corpus research, selections and editorial plans. |
-| [`poetry_quality_and_curation/`](poetry_quality_and_curation/) | Bulk corpus, categorization and translation jobs. Other bulk jobs live in [`scripts/`](scripts/) pending the pipeline move. |
+| [`pipelines/`](pipelines/) | Offline jobs for scoring and curation, categorization, translation, tashkeel, recitation, alignment and poet metadata. |
 | [`archive/`](archive/) | Prior investigations, experiments and planning notes. |
 
 ## Run locally

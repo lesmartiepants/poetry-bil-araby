@@ -112,4 +112,4 @@ differences, all pre-dating this setup:
 - `20260722000000_add_poem_categorization.sql` — reader-facing categorization layer:
   `category_dimensions`/`category_values`/`poem_categories` plus scalar facet
   columns on `poems`. Seeded from
-  `poetry_quality_and_curation/categorization/config.py`.
+  `pipelines/categorization/config.py`.

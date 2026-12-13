@@ -1,7 +1,7 @@
 # Poem Categorization Audit + Fix Plan
 
 Read-only investigation of the shared Supabase corpus + the Python pipeline under
-`poetry_quality_and_curation/categorization/`. No DB writes. One small illustrative
+`pipelines/categorization/`. No DB writes. One small illustrative
 AI pass on 3 poems via the app's Gemini proxy (results below, not persisted).
 
 ---

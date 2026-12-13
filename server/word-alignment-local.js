@@ -3,7 +3,7 @@
 // LICENCE CONDITION. The model is NPL-1.1 (Quran-Lab No-Profit License). It may be used in a free, non-profit app,
 // including hosting at cost. It may NOT be used where anything in the app makes a profit: paid features, subscriptions,
 // ads. If the app ever earns money, REMOVE THIS MODEL (delete .cache/aligner, set RECITATION_ALIGNER=worker|off) and
-// use one of the alternatives below. Its LICENSE file is kept next to the model files (scripts/fetch-aligner-model.mjs).
+// use one of the alternatives below. Its LICENSE file is kept next to the model files (pipelines/word_alignment/fetch-aligner-model.mjs).
 // Derivatives stay NPL-1.1.
 //
 // ALTERNATIVES (bake-off 2026-11-30, voice-optimization/alignment-bakeoff/REPORT.md; 31 recitations, 1,529 words,

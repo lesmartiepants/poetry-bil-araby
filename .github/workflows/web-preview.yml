@@ -24,12 +24,20 @@ jobs:
     env:
       PREVIEW_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
     steps:
+      # Only commits at the head of a branch in this repository run here: a fork's commit (which Vercel may
+      # also deploy) never executes in this repository's context.
+      - name: Same-repo commit only
+        env: { GH_TOKEN: '${{ github.token }}', SHA: '${{ github.event.deployment.sha }}' }
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/commits/$SHA/branches-where-head" --jq length)
+          if [ "$n" = "0" ]; then echo "::error::$SHA is not the head of a branch in this repository; not running it."; exit 1; fi
       - uses: actions/checkout@v4
         # The deployed commit's own checks. This job holds no secrets and a read-only token, as in pull_request.
         # Previews are not protected; if protection is ever turned on, do not add the bypass secret here.
         with: { ref: '${{ github.event.deployment.sha }}', persist-credentials: false }
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+        # No dependency cache: code from the deployed commit must not be able to write a cache other jobs restore.
+        with: { node-version: 22 }
       - name: Cut-over routes
         run: node scripts/cutover-check.mjs "$PREVIEW_URL" --expect web-primary
       - name: Read-only journeys

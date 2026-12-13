@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fresh, openYourPoems, signedIn } from './helpers';
+import { fresh, openYourPoems, sheetSettled, signedIn } from './helpers';
 
 test.describe('Areas 6–8 · Keep, share and the Library', () => {
   test('6.2 keeping while signed out asks to sign in, then keeps', async ({ page }) => {
@@ -22,11 +22,12 @@ test.describe('Areas 6–8 · Keep, share and the Library', () => {
     await expect(page.getByRole('checkbox', { name: /Longing for home/ })).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByRole('checkbox', { name: /Favorites/ })).toHaveAttribute('aria-checked', 'true');
     await page.getByRole('button', { name: /^Done · in/ }).click();
-
+    await sheetSettled(page);
     await page.goto('./library/lists');
     await page.getByRole('button', { name: 'Options for Longing for home' }).click();
     await page.getByRole('button', { name: 'Delete list' }).click();
     await page.getByRole('button', { name: 'DELETE LIST' }).click();
+    await sheetSettled(page);
     await expect(page.getByText('Longing for home')).toHaveCount(0);
     await page.goto('./library');
     await expect(page.getByRole('link', { name: /I pass by the dwellings/ })).toBeVisible();
@@ -60,6 +61,7 @@ test.describe('Areas 6–8 · Keep, share and the Library', () => {
     await page.getByRole('checkbox', { name: /Favorites/ }).click();
     await expect(page.getByRole('checkbox', { name: /Favorites/ })).toHaveAttribute('aria-checked', 'false');
     await page.getByRole('button', { name: /^Done · in 0 lists/ }).click();
+    await sheetSettled(page);
     await expect(await poemIn('Favorites')).toBeVisible(); // amurru is still there
     await expect(page.getByRole('link', { name: /A mote in your eye/ })).toHaveCount(0);
     await page.goto('./library');
@@ -70,6 +72,7 @@ test.describe('Areas 6–8 · Keep, share and the Library', () => {
     await page.getByRole('button', { name: 'Options for Longing for home' }).click();
     await page.getByRole('button', { name: 'Delete list' }).click();
     await page.getByRole('button', { name: 'DELETE LIST' }).click();
+    await sheetSettled(page);
     await expect(await poemIn('Favorites')).toBeVisible();
   });
 

@@ -14,11 +14,13 @@ export interface PlayerProps {
   poem: Poem;
   visible: boolean;
   voiceOpen: boolean;
+  /** Present when the voice opens from the player's caret (the readerHeart flag is off). */
+  onToggleVoice?: () => void;
   onCloseVoice: () => void;
   onPlayback: () => void;
 }
 
-export function Player({ poem, visible, voiceOpen, onCloseVoice, onPlayback }: PlayerProps) {
+export function Player({ poem, visible, voiceOpen, onToggleVoice, onCloseVoice, onPlayback }: PlayerProps) {
   useEngine(poem);
   const pb = usePlayback();
   const prefs = usePrefs().data;
@@ -38,7 +40,12 @@ export function Player({ poem, visible, voiceOpen, onCloseVoice, onPlayback }: P
     <>
       {voiceOpen && visible && <div className="reciter-scrim" onClick={onCloseVoice} aria-hidden />}
       <nav aria-label="Now playing" className="player" hidden={!visible}>
-        {/* Voice opens from the mark's menu now; Play stands alone, mirroring the heart. */}
+        {/* With the readerHeart flag, Voice opens from the mark's menu and Play stands alone, mirroring the heart. */}
+        {onToggleVoice && (
+          <button type="button" className="player__voice" aria-label={`Voice, ${voice}`} aria-haspopup="dialog" aria-expanded={voiceOpen} onClick={onToggleVoice}>
+            <span className="player__caret" aria-hidden />
+          </button>
+        )}
         <button type="button" className="player__pp" aria-label={label} onClick={onPlayback}>
           {!loading && status !== 'idle' && <span className="player__ring" role="progressbar" aria-label="Recitation progress"
             aria-valuenow={Math.round(progress)} style={{ '--recitation-progress': `${progress}%` } as CSSProperties} />}

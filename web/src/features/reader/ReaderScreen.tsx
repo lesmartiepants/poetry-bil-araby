@@ -16,10 +16,12 @@ import { readJSON, writeJSON } from '@core/storage';
 import { Dismiss, FullAreaError, MarginNote, Segmented, Sheet, Skeleton, Slider, Switch, WalkthroughHint } from '@ds/primitives';
 import { TAB_ROOTS, endProgrammaticScroll, isProgrammaticScroll, markProgrammaticScroll, readerOwner, restoreScroll, useGoBack } from '@components/navigation';
 import { forgetListening, forgetUnless, readReaderScroll, recallListening, rememberListening, saveReaderScroll } from '@components/listenMemory';
-import { Back, Chevron, Close, Heart, Lamp, Mark, Play, Share, Spinner, Stop, Voice } from '@ds/icons';
+import { Back, Chevron, Close, Heart, Lamp, Mark, Pause, Play, Retry, Share, Spinner, Stop, Voice } from '@ds/icons';
+import type { PlaybackStatus } from '@core/logic/playback';
 import { DoorCard, Verse } from '@components/index';
 import { rememberPlace, slotTab } from '@components/continueReading';
 import { useOverlay } from '@components/overlays';
+import { flag } from '@components/flags';
 import { usePlayback } from '@components/playback';
 import { logEvent } from '@components/devlog';
 import { useReadAlongScroll } from './useReadAlongScroll';
@@ -46,7 +48,7 @@ function rememberHintEngagement(key: string) {
 
 export interface PlayerSlotProps {
   poem: Poem; visible: boolean; voiceOpen: boolean;
-  onCloseVoice: () => void; onPlayback: () => void;
+  onToggleVoice?: () => void; onCloseVoice: () => void; onPlayback: () => void;
 }
 
 type JourneyEndProps = { slug: string; step: number; atEnd: boolean };
@@ -90,6 +92,8 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
   const [folded, setFolded] = useState(false);
   // The mark is the way out: tapping it brings the tab bar up, and it stays until the next scroll down.
   const [pinned, setPinned] = useState(false);
+  // A deliberate scroll up during or after a recitation brings the dock back in place of the player.
+  const [revealed, setRevealed] = useState(false);
   const [progress, setProgress] = useState(0);
   const overlayOpen = useOverlay((s) => s.overlay !== null);
   const open = useOverlay((s) => s.open);
@@ -131,7 +135,9 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
       if (isProgrammaticScroll() || layoutAdjustment) { fold = { ...fold, lastY: y, up: 0 }; down = 0; return; }
       if (y > 0 && delta !== 0) setInsightsHint('hidden');
       down = delta > 0 ? down + delta : 0;
+      const wasFolded = fold.folded;
       fold = nextFold(fold, y);
+      if (wasFolded && !fold.folded) setRevealed(true);
       setFolded(fold.folded);
       if (down >= 16) setPinned(false);
       window.clearTimeout(saver);
@@ -243,7 +249,8 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
   const voiceOpen = sheet === 'voice';
   const atEnd = progress > 0 && endInView;
   const showEndNavigation = !folded || pinned || atEnd || actionsOpen;
-  const showMark = folded || actionsOpen || voiceOpen || listening || (ownsPlayback && pb.status === 'finished');
+  const finished = ownsPlayback && pb.status === 'finished';
+  const showMark = folded || actionsOpen || voiceOpen || ((listening || finished) && !revealed);
   const controlsClear = Boolean(poemId && sheet === 'none' && !gloss && verseMenu === null && !overlayOpen);
   const canShowInsightsHint = controlsClear && !scrolled && !showMark;
   const markHintEligible = folded;
@@ -308,6 +315,7 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
   };
 
   const startListening = (fromLine = 0) => {
+    setRevealed(false);
     pb.send({ type: 'PLAY', poemId: poem.id, lineCount: poem.lines.length, voice: ownsPlayback ? pb.voice : defaultVoice, fromLine });
   };
   const onWord = (line: number, word: number) => {
@@ -345,10 +353,11 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
     aa: () => setSheet('aa'),
   };
   // The reciter now opens from the mark, so the menu names the voice the player would use.
+  const heart = flag('readerHeart');
   const voiceName = ownsPlayback && pb.status !== 'idle' ? pb.voice : (prefs?.voice ?? defaultVoice);
 
   return (
-    <div ref={reader} className={`screen reader${showEndNavigation ? ' reader--end-navigation' : ''}${actionsOpen ? ' reader--actions-open' : ''}${voiceOpen ? ' reader--voice-open' : ''}`} data-testid="reader">
+    <div ref={reader} className={`screen reader${heart ? ' reader--heart' : ''}${showEndNavigation ? ' reader--end-navigation' : ''}${actionsOpen ? ' reader--actions-open' : ''}${voiceOpen ? ' reader--voice-open' : ''}`} data-testid="reader">
       <ReaderBackdrop />
       <header className="reader__top" {...backgroundInert}>
         <button className="icon-btn reader__back" aria-label="Back" onClick={() => goBack(TAB_ROOTS[readerOwner()])}><Back /></button>
@@ -373,9 +382,10 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
       </div>
       {endNavigation(showEndNavigation, actionsOpen || voiceOpen)}
 
-      <Player poem={poem} visible={showMark} voiceOpen={voiceOpen} onPlayback={actions.listen} onCloseVoice={closeControls} />
-      {/* The heart mirrors Play: it comes out of the mark whenever the player is up (2.2). */}
-      {showMark && (
+      <Player poem={poem} visible={showMark} voiceOpen={voiceOpen} onPlayback={actions.listen} onCloseVoice={closeControls}
+        onToggleVoice={heart ? undefined : () => setSheet(voiceOpen ? 'none' : 'voice')} />
+      {/* readerHeart: the heart mirrors Play, coming out of the mark whenever the player is up (2.2). */}
+      {heart && showMark && (
         <button type="button" className={`reader__heart${kept ? ' reader__heart--kept' : ''}`} aria-label={kept ? 'Kept. Tap to remove' : 'Keep'}
           aria-pressed={kept} onClick={actions.keep}><Heart size={22} filled={kept} /></button>
       )}
@@ -388,10 +398,10 @@ export function ReaderScreen({ id, Player, speakWord, defaultVoice, endNavigatio
           <span className="reader__progress" aria-hidden><span style={{ width: `${progress}%` }} /></span>
         </div>
       ) : (
-        <Dock {...actions} kept={kept} hintVisible={canShowInsightsHint && insightsHint === 'visible'} onDismissHint={dismissInsightsHint} />
+        <Dock {...actions} kept={kept} status={ownsPlayback ? pb.status : 'idle'} hintVisible={canShowInsightsHint && insightsHint === 'visible'} onDismissHint={dismissInsightsHint} />
       )}
 
-      {actionsOpen && <UnfoldingDock {...actions} voiceName={voiceName} voice={() => setSheet('voice')} onClose={closeControls} />}
+      {actionsOpen && <UnfoldingDock {...actions} kept={kept} heart={heart} voiceName={voiceName} voice={() => setSheet('voice')} onClose={closeControls} />}
       {sheet === 'aa' && <AaSheet onClose={() => setSheet('none')} />}
       {sheet === 'insights' && <InsightsSheet poem={poem} initialTab={initialInsightsTab} onClose={() => setSheet('none')} />}
       {gloss && <GlossSheet poem={poem} at={gloss} speakWord={speakWord} onClose={() => setGloss(null)} />}
@@ -427,13 +437,21 @@ function ReaderBackdrop() {
 
 type Actions = { listen: () => void; insights: () => void; keep: () => void; share: () => void; aa: () => void; kept: boolean };
 
-function Dock({ listen, insights, keep, share, kept, hintVisible, onDismissHint }: Actions & {
-  hintVisible: boolean; onDismissHint: () => void;
+/** The dock's first button follows the recitation, so the dock can stand in for the player after a scroll up. */
+const DOCK_LISTEN: Record<PlaybackStatus, [string, ReactNode]> = {
+  idle: ['LISTEN', <Play size={14} />], finished: ['REPLAY', <Retry size={14} />], playing: ['PAUSE', <Pause size={14} />],
+  paused: ['RESUME', <Play size={14} />], stalled: ['RESUME', <Play size={14} />], loading: ['LOADING', <Spinner size={14} />],
+  error: ['TRY AGAIN', <Retry size={14} />],
+};
+
+function Dock({ listen, insights, keep, share, kept, status, hintVisible, onDismissHint }: Actions & {
+  status: PlaybackStatus; hintVisible: boolean; onDismissHint: () => void;
 }) {
+  const [listenLabel, listenIcon] = DOCK_LISTEN[status];
   const insightsButton = useRef<HTMLButtonElement>(null);
   return (
     <nav aria-label="Poem actions" className="dock">
-      <button className="dock__btn" onClick={listen}><Play size={14} /> LISTEN</button>
+      <button className="dock__btn" onClick={listen}>{listenIcon} {listenLabel}</button>
       <div className="dock__insights">
         <button ref={insightsButton} className="dock__btn" onClick={insights} aria-haspopup="dialog"><Lamp size={18} /> INSIGHTS</button>
         {hintVisible && (
@@ -448,15 +466,20 @@ function Dock({ listen, insights, keep, share, kept, hintVisible, onDismissHint 
   );
 }
 
-/** The mark's menu. Keep has its own heart beside the mark, and Voice moved here from the player's caret. */
-function UnfoldingDock({ insights, share, aa, voice, voiceName, onClose }: Omit<Actions, 'listen' | 'keep' | 'kept'> & {
-  voice: () => void; voiceName: string; onClose: () => void;
+/** The mark's menu. With readerHeart, Keep has its own heart beside the mark and Voice moves here from the player's caret. */
+function UnfoldingDock({ insights, keep, share, aa, kept, voice, voiceName, heart, onClose }: Omit<Actions, 'listen'> & {
+  voice: () => void; voiceName: string; heart: boolean; onClose: () => void;
 }) {
-  const items: { label: string; name?: string; icon: ReactNode; action: () => void }[] = [
+  const items: { label: string; name?: string; icon: ReactNode; action: () => void }[] = heart ? [
     { label: 'Insights', icon: <Lamp />, action: insights },
     { label: 'Voice', name: `Voice, ${voiceName}`, icon: <Voice />, action: voice },
     { label: 'Share', icon: <Share />, action: share },
     { label: 'Style', icon: <span className="reader-actions__aa" aria-hidden>Aa</span>, action: aa },
+  ] : [
+    { label: 'Insights', icon: <Lamp />, action: insights },
+    { label: 'Keep', name: kept ? 'Kept. Tap to remove' : 'Keep', icon: <Heart filled={kept} />, action: keep },
+    { label: 'Share', icon: <Share />, action: share },
+    { label: 'Text', icon: <span className="reader-actions__aa" aria-hidden>Aa</span>, action: aa },
   ];
   return (
     <>

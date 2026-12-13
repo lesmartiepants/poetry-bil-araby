@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { fresh, openVoice } from './helpers';
+import { fresh } from './helpers';
 
 test.describe('Area 3 · Listening', () => {
   test('3.1 Listen turns the dock into the player and the glow advances', async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await openVoice(page, 'Orus', 'Enter');
+    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).press('Enter');
     const sheet = page.getByRole('dialog', { name: 'Choose a voice' });
     await expect(sheet).toBeFocused();
     await expect(sheet).toHaveCSS('outline-style', 'none');
@@ -48,11 +48,9 @@ test.describe('Area 3 · Listening', () => {
     const groups = await sheet.getByRole('radiogroup').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')).filter((n) => n?.endsWith(' voices')));
     expect(groups).toEqual(['Female voices', 'Male voices']);
     await sheet.getByRole('radio', { name: /Enceladus/ }).click();
+    await expect(page.getByRole('button', { name: 'Voice, Enceladus', exact: true })).toBeVisible();
     // Closing the sheet pops its own history entry; let that settle before leaving the page.
     await expect.poll(() => page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null)).toBeNull();
-    // The mark's menu now names the new voice.
-    await page.getByRole('button', { name: 'Actions' }).click();
-    await expect(page.getByRole('group', { name: 'Poem actions' }).getByRole('button', { name: 'Voice, Enceladus', exact: true })).toBeVisible();
     await page.goto('./you/reciter');
     await expect(page.getByRole('radio')).toHaveCount(6);
     await expect(page.getByRole('radio', { name: /Enceladus/ })).toHaveAttribute('aria-checked', 'true');
@@ -66,11 +64,13 @@ test.describe('Area 3 · Listening', () => {
     // A friend's link: their voice plays here, whatever the case of its name.
     await page.goto('./p/amurru?voice=sulafat&source=auto');
     await page.getByRole('button', { name: /LISTEN/ }).click();
+    await expect(page.getByRole('button', { name: 'Voice, Sulafat', exact: true })).toBeVisible();
     await expect(page).toHaveURL(/voice=Sulafat&source=auto$/);
-    // Picking a voice yourself replaces the link's, and the address follows. The mark's menu names the voice playing.
-    await openVoice(page, 'Sulafat');
+    // Picking a voice yourself replaces the link's, and the address follows.
+    await page.getByRole('button', { name: 'Voice, Sulafat', exact: true }).click();
     await page.getByRole('button', { name: 'All voices' }).click();
     await page.getByRole('dialog', { name: 'Choose a voice' }).getByRole('radio', { name: /Iapetus/ }).click();
+    await expect(page.getByRole('button', { name: 'Voice, Iapetus', exact: true })).toBeVisible();
     await expect(page).toHaveURL(/voice=Iapetus&source=auto$/);
     await expect.poll(() => page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null)).toBeNull();
     // Opening a link never changed your saved voice: only your own pick did.
@@ -110,7 +110,7 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page, { 'mock.failVoice': 'Autonoe' });
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await openVoice(page, 'Orus');
+    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
     await page.getByRole('button', { name: 'All voices' }).click();
     await page.getByRole('dialog', { name: 'Choose a voice' }).getByRole('radio', { name: /Autonoe/ }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Autonoe isn’t available now. Still reciting in Orus.' })).toBeVisible();
@@ -124,7 +124,7 @@ test.describe('Area 3 · Listening', () => {
     await page.getByRole('button', { name: /LISTEN/ }).click();
     await expect(page.locator('.word--now')).toHaveCount(1, { timeout: 3000 });
     const player = page.getByRole('navigation', { name: 'Now playing' });
-    const voice = player.getByRole('button', { name: 'Pause' });
+    const voice = player.locator('.player__voice');
     const width = await player.evaluate((bar) => bar.getBoundingClientRect().width);
     const tabs = page.getByRole('navigation', { name: 'Main' });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -134,11 +134,7 @@ test.describe('Area 3 · Listening', () => {
     expect(await player.evaluate((bar) => bar.getBoundingClientRect().width)).toBe(width);
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
 
-    await page.evaluate(() => window.scrollBy(0, -24));
-    await expect(tabs).toBeVisible(); // a deliberate scroll up keeps the tab bar (it follows the scroll)
-    await expect(voice).toBeVisible();
-    expect(await player.evaluate((bar) => bar.getBoundingClientRect().width)).toBe(width);
-
+    // The mark's menu still holds the place while the recitation runs.
     await page.getByRole('button', { name: 'Actions', exact: true }).click();
     await expect(page.getByRole('group', { name: 'Poem actions' })).toBeVisible();
     await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
@@ -146,6 +142,19 @@ test.describe('Area 3 · Listening', () => {
     await expect(player.getByText(/LINE [2-4] OF 4/)).toBeVisible({ timeout: 6000 });
     expect(await page.evaluate(() => window.scrollY)).toBe(heldAt);
     await page.getByRole('button', { name: 'Close actions' }).click();
+
+    // A deliberate scroll up brings the dock back in place of the player; its first button follows the recitation.
+    await player.getByRole('button', { name: 'Pause' }).click(); // hold still so the labels are deterministic
+    await page.mouse.move(195, 300);
+    await page.mouse.wheel(0, -60); // a reader's own scroll, not one the app makes
+    await expect(tabs).toBeVisible(); // the tab bar follows the scroll
+    const dock = page.getByRole('navigation', { name: 'Poem actions' });
+    await expect(dock).toBeVisible();
+    await expect(player).toBeHidden();
+    await dock.getByRole('button', { name: /RESUME/ }).click();
+    await expect(dock.getByRole('button', { name: /PAUSE/ })).toBeVisible();
+    await dock.getByRole('button', { name: /PAUSE/ }).click();
+    await expect(dock.getByRole('button', { name: /RESUME/ })).toBeVisible();
   });
 
   test('3.4 the player shows the mark hint when scrolling hides navigation', async ({ page }) => {

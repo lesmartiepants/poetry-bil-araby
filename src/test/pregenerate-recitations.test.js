@@ -5,11 +5,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   MANUAL_MODEL,
+  batchRequests,
   buildPlan,
+  buildStagePlan,
   chooseTake,
   chunkPairs,
   inlinedOf,
   loadOverrides,
+  stageOptions,
+  validateStagedBatch,
 } from '../../scripts/pregenerate-recitations.mjs';
 import { preferredVoice } from '../../server/redesign2.js';
 import { TTS_MODEL } from '../../server/recitation.js';
@@ -118,5 +122,85 @@ describe('chunkPairs', () => {
     const chunks = chunkPairs(pairs, 3);
     expect(chunks.map((c) => c.reduce((n, p) => n + p.takes, 0))).toEqual([3, 3, 2]);
     expect(chunks.flat()).toHaveLength(5);
+  });
+});
+
+describe('targeted staging', () => {
+  const args = ['--ids-file', 'changed.txt', '--replace', '--candidate-file', 'merged.jsonl'];
+  const ids = [5499, 85954, 3, 4];
+  const lines = ['فِي حَوْمَةِ الْـ', 'ـمَوْتِ مَكَانًا'];
+  const speechLines = ['فِي حَوْمَةِ الْمَوْتِ مَكَانًا'];
+  const inputs = {
+    ids,
+    candidates: new Map(ids.map((id) => [id, { lines, speech_lines: speechLines }])),
+    servedIds: new Set(ids),
+    stored: new Map([
+      ['5499:Orus', TTS_MODEL],
+      ['3:Enceladus', MANUAL_MODEL],
+    ]),
+    overrides: new Map([['4:Sulafat', '/pick.m4a']]),
+  };
+
+  it('requires local staging and candidates for any targeted replace flags', () => {
+    expect(stageOptions(['--set', 'served'])).toBeNull();
+    expect(() => stageOptions(args)).toThrow('--stage-dir');
+    expect(() => stageOptions([...args, '--stage-dir'])).toThrow('requires a value');
+    expect(() => stageOptions([...args, '--stage-dir', 'takes', '--set', 'curated'])).toThrow(
+      '--set served'
+    );
+    expect(() => stageOptions([...args, '--stage-dir', 'takes', '--voices', 'Orus'])).toThrow(
+      '--voices'
+    );
+    expect(stageOptions([...args, '--stage-dir', 'takes'])).toMatchObject({
+      idsFile: 'changed.txt',
+      candidateFile: 'merged.jsonl',
+    });
+  });
+
+  it('stages both voices from the candidate and skips entire poems with any manual override', () => {
+    const plan = buildStagePlan(inputs);
+    const selected = plan.filter(({ action }) => action === 'generate');
+    expect(selected.map(({ poem, voice, takes }) => [poem.id, voice, takes])).toEqual([
+      [5499, 'Orus', 2],
+      [5499, 'Sulafat', 1],
+    ]);
+    expect(selected[0].poem).toEqual({ id: 5499, lines, speechLines });
+    expect(plan.filter(({ action }) => action === 'skip').map(({ poem }) => poem.id)).toEqual([
+      85954, 85954, 3, 3, 4, 4,
+    ]);
+  });
+
+  it('rejects unserved IDs, missing candidates, and speech text that changes letters or vowels', () => {
+    expect(() => buildStagePlan({ ...inputs, ids: [99] })).toThrow('outside the served set');
+    expect(() => buildStagePlan({ ...inputs, candidates: new Map() })).toThrow('candidate lines');
+    expect(() =>
+      buildStagePlan({
+        ...inputs,
+        candidates: new Map([[5499, { lines, speech_lines: ['الموت'] }]]),
+      })
+    ).toThrow('differ from the candidate text');
+  });
+
+  it('binds resumed takes to the full request and rejects legacy state', () => {
+    const pairs = buildStagePlan(inputs).filter(({ action }) => action === 'generate');
+    const requests = batchRequests(pairs, true);
+    const state = {
+      name: 'batches/working',
+      label: 's0-r1-c1-123',
+      format: 1,
+      keys: requests.map(({ key }) => key),
+    };
+    expect(requests).toHaveLength(3);
+    expect(requests[0]).toMatchObject({ lines: speechLines, voice: 'Orus' });
+    expect(new Set(state.keys).size).toBe(3);
+    expect(() => validateStagedBatch(state, [...requests].reverse())).not.toThrow();
+    expect(() => validateStagedBatch({ ...state, format: undefined }, requests)).toThrow(
+      'does not match'
+    );
+    const differentText = batchRequests(
+      pairs.map((pair) => ({ ...pair, poem: { ...pair.poem, speechLines: ['ا'] } })),
+      true
+    );
+    expect(() => validateStagedBatch(state, differentText)).toThrow('does not match');
   });
 });

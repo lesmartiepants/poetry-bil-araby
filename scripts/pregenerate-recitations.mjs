@@ -27,10 +27,15 @@
  *        --responses FILE: import round 1 from a finished batch saved as JSONL instead of fetching it. A batch of
  *          ~260 takes returns one ~1.7 GB JSON, too big to fetch in 2 min or JSON.parse in Node: download it with
  *          curl, write one {metadata:{key}, response} per line, then re-run with --responses.
+ *        --ids-file FILE --replace --candidate-file merged.jsonl --stage-dir DIR:
+ *          generate Orus and Sulafat from candidate lines for the listed served IDs, to local files only.
+ *          Candidate rows may carry speech_lines when spoken and displayed line breaks differ.
+ *          Use --dry-run to validate the selection before submitting. Legacy batch responses cannot be reused.
  * Needs DATABASE_URL (Supabase pooler), and for a real run GEMINI_API_KEY, SUPABASE_PROJECT_URL, SUPABASE_SECRET_KEY.
  * Resumable: pairs already stored are skipped, and an in-flight batch job is resumed from scripts/.pregen-state.json.
  */
-import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import pg from 'pg';
@@ -50,6 +55,7 @@ import {
   pcmToM4a,
   ttsBody,
 } from '../server/recitation.js';
+import { textHash } from '../server/word-alignment-cues.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const API = 'https://generativelanguage.googleapis.com/v1beta';
@@ -62,6 +68,8 @@ const SHARD = (() => {
 const STATE_FILE = resolve(HERE, SHARD.k ? `.pregen-state-${SHARD.k}.json` : '.pregen-state.json');
 export const RECIPE = { Orus: 2, Sulafat: 1 }; // takes per voice
 export const MANUAL_MODEL = 'manual-override';
+const STAGED_BATCH_FORMAT = 1;
+const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 
 // ── pure helpers (unit-tested in src/test/pregenerate-recitations.test.js) ─────────────────────────────
 
@@ -104,6 +112,171 @@ export function buildPlan({ poems, voices, stored, overrides, keepOld = false })
     }
   }
   return plan;
+}
+
+/** Targeted replacements always stage both voices and always use an explicit candidate. */
+export function stageOptions(argv) {
+  const required = ['--ids-file', '--replace', '--candidate-file', '--stage-dir'];
+  if (!required.some((flag) => argv.includes(flag))) return null;
+  if (required.some((flag) => !argv.includes(flag))) {
+    throw new Error(
+      'Targeted replacement requires --ids-file, --replace, --candidate-file and --stage-dir'
+    );
+  }
+  for (const flag of ['--limit', '--voices', '--keep-old']) {
+    if (argv.includes(flag)) throw new Error(`${flag} cannot be used for targeted replacements`);
+  }
+  const value = (flag) => {
+    const item = argv[argv.indexOf(flag) + 1];
+    if (!item || item.startsWith('--')) throw new Error(`${flag} requires a value`);
+    return item;
+  };
+  if (argv.includes('--set') && value('--set') !== 'served') {
+    throw new Error('Targeted replacements require --set served');
+  }
+  return {
+    idsFile: value('--ids-file'),
+    candidateFile: value('--candidate-file'),
+    dir: resolve(value('--stage-dir')),
+  };
+}
+
+function loadStageInputs(stage) {
+  const idTokens = readFileSync(stage.idsFile, 'utf8').trim().split(/\s+/);
+  const ids = idTokens.map(Number);
+  if (
+    idTokens.some((token) => !/^[1-9]\d*$/.test(token)) ||
+    ids.some((id) => !Number.isSafeInteger(id)) ||
+    new Set(ids).size !== ids.length
+  ) {
+    throw new Error('--ids-file must contain unique positive integer poem IDs');
+  }
+  const candidates = new Map();
+  for (const line of readFileSync(stage.candidateFile, 'utf8').split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const row = JSON.parse(line);
+    if (!Number.isSafeInteger(row?.id) || row.id <= 0 || candidates.has(row.id)) {
+      throw new Error(`Invalid or duplicate candidate ID: ${row?.id}`);
+    }
+    candidates.set(row.id, row);
+  }
+  return { ids, candidates };
+}
+
+const validLines = (lines) =>
+  Array.isArray(lines) &&
+  lines.length > 0 &&
+  lines.every(
+    (line) =>
+      typeof line === 'string' && line === line.trim() && line.length > 0 && !/[\r\n*]/.test(line)
+  );
+
+/** Protect whole poems even when a preferred voice is stored under a different name. */
+export function buildStagePlan({ ids, candidates, servedIds, stored, overrides }) {
+  const manualIds = new Set();
+  for (const [key, model] of stored) {
+    if (model === MANUAL_MODEL) manualIds.add(Number(key.split(':')[0]));
+  }
+  for (const key of overrides.keys()) manualIds.add(Number(key.split(':')[0]));
+
+  const voices = Object.keys(RECIPE);
+  return ids.flatMap((id) => {
+    if (!servedIds.has(id)) throw new Error(`Poem ${id} is outside the served set`);
+    const row = candidates.get(id);
+    if (!validLines(row?.lines)) throw new Error(`Poem ${id} is missing valid candidate lines`);
+    const speechLines = row.speech_lines ?? row.lines;
+    if (
+      !validLines(speechLines) ||
+      speechLines.join('').replace(/[\sـ]/gu, '') !== row.lines.join('').replace(/[\sـ]/gu, '')
+    ) {
+      throw new Error(`Poem ${id} has speech lines that differ from the candidate text`);
+    }
+    const poem = { id, lines: row.lines, speechLines };
+    const manual = manualIds.has(id) || voices.some((voice) => preferredVoice(id, voice) !== voice);
+    return voices.map((voice) =>
+      manual
+        ? { poem, voice, action: 'skip', why: 'poem has a manual recording override' }
+        : { poem, voice, action: 'generate', takes: RECIPE[voice] }
+    );
+  });
+}
+
+export function batchRequests(pairs, staged = false) {
+  return pairs.flatMap(({ poem, voice, takes }) =>
+    Array.from({ length: takes }, (_, index) => {
+      const key = `${poem.id}:${voice}:${index + 1}`;
+      const request = { key, lines: poem.speechLines ?? poem.lines, voice };
+      if (staged) request.key = `${key}:${sha256(JSON.stringify([TTS_MODEL, ttsBody(request)]))}`;
+      return request;
+    })
+  );
+}
+
+export function validateStagedBatch(state, requests) {
+  const expected = requests.map(({ key }) => key).sort();
+  if (
+    !expected.length ||
+    state.format !== STAGED_BATCH_FORMAT ||
+    !/^batches\/[\w-]+$/.test(state.name) ||
+    typeof state.label !== 'string' ||
+    !/^[\w-]+$/.test(state.label) ||
+    !Array.isArray(state.keys) ||
+    JSON.stringify([...state.keys].sort()) !== JSON.stringify(expected)
+  ) {
+    throw new Error('Staged batch state does not match the requested poem text, voices and takes');
+  }
+}
+
+function saveAtomic(path, data) {
+  const pending = `${path}.${randomUUID()}.tmp`;
+  writeFileSync(pending, data, { flag: 'wx' });
+  renameSync(pending, path);
+}
+
+function stageAudio(dir, poem, voice, audio, duration, model) {
+  const audioHash = sha256(audio);
+  const file = `${poem.id}-${voice}-${audioHash}.m4a`;
+  const pair = { poem, voice, takes: RECIPE[voice] };
+  const manifest = {
+    poemId: poem.id,
+    voice,
+    model,
+    duration,
+    file,
+    audioHash,
+    lines: poem.lines,
+    speechLines: poem.speechLines,
+    textHash: textHash(poem.lines),
+    speechTextHash: textHash(poem.speechLines),
+    keys: batchRequests([pair], true).map(({ key }) => key),
+  };
+  saveAtomic(resolve(dir, file), audio);
+  saveAtomic(resolve(dir, `${poem.id}-${voice}.json`), JSON.stringify(manifest, null, 2) + '\n');
+}
+
+function alreadyStaged(dir, pair) {
+  const { poem, voice } = pair;
+  const path = resolve(dir, `${poem.id}-${voice}.json`);
+  if (!existsSync(path)) return false;
+  const manifest = JSON.parse(readFileSync(path, 'utf8'));
+  const expectedKeys = batchRequests([pair], true).map(({ key }) => key);
+  if (
+    manifest.poemId !== poem.id ||
+    manifest.voice !== voice ||
+    manifest.model !== TTS_MODEL ||
+    !Number.isFinite(manifest.duration) ||
+    manifest.duration <= 0 ||
+    manifest.textHash !== textHash(poem.lines) ||
+    manifest.speechTextHash !== textHash(poem.speechLines) ||
+    JSON.stringify(manifest.keys) !== JSON.stringify(expectedKeys) ||
+    !/^[a-f0-9]{64}$/.test(manifest.audioHash)
+  ) {
+    return false;
+  }
+  const file = `${poem.id}-${voice}-${manifest.audioHash}.m4a`;
+  if (manifest.file !== file) return false;
+  const audioPath = resolve(dir, file);
+  return existsSync(audioPath) && sha256(readFileSync(audioPath)) === manifest.audioHash;
 }
 
 /** Does this take pass the gates (refusal, cut-off, length)? */
@@ -254,17 +427,23 @@ async function downloadTo(fileName, dest) {
  * Submit (or resume) ONE batch job for these requests [{ key, lines, voice }], wait for it, stream its responses file
  * to disk and call onItem(key, take) for each line. Returns the number of lines read.
  */
-async function runBatch(requests, { label, pollSec, maxWaitMin, responsesFile, onItem }) {
+async function runBatch(
+  requests,
+  { label, pollSec, maxWaitMin, responsesFile, onItem, stateFile, dir, staged }
+) {
+  let job = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : null;
+  if (staged && job) {
+    validateStagedBatch(job, requests);
+    if (responsesFile)
+      throw new Error('Cannot import responses while a staged batch is in progress');
+  }
   if (responsesFile) {
     let n = 0;
     await readJsonl(responsesFile, (k, t) => (n++, onItem(k, t)));
     console.log(`read ${n} responses from ${responsesFile}`);
     return n;
   }
-  const { mkdirSync } = await import('node:fs');
-  const dir = resolve(HERE, '.pregen-work');
   mkdirSync(dir, { recursive: true });
-  let job = existsSync(STATE_FILE) ? JSON.parse(readFileSync(STATE_FILE, 'utf8')) : null;
   if (job && !job.name) job = null;
   if (!job) {
     const input = resolve(dir, `input-${label}.jsonl`);
@@ -287,7 +466,12 @@ async function runBatch(requests, { label, pollSec, maxWaitMin, responsesFile, o
     if (r.status !== 200 || !r.json.name)
       throw new Error(`batch submit failed: ${r.status} ${JSON.stringify(r.json).slice(0, 300)}`);
     job = { name: r.json.name, label, keys: requests.map((q) => q.key) };
-    writeFileSync(STATE_FILE, JSON.stringify(job, null, 2));
+    if (staged) {
+      job.format = STAGED_BATCH_FORMAT;
+      saveAtomic(stateFile, JSON.stringify(job, null, 2));
+    } else {
+      writeFileSync(stateFile, JSON.stringify(job, null, 2));
+    }
     console.log(`batch submitted: ${job.name} (${requests.length} takes) ${label}`);
   } else {
     console.log(`resuming batch ${job.name} ${job.label}`);
@@ -300,7 +484,7 @@ async function runBatch(requests, { label, pollSec, maxWaitMin, responsesFile, o
     console.log(`${new Date().toISOString()} batch ${job.label} state: ${state}`);
     if (r.status === 200 && (op.done || /SUCCEEDED|FAILED|CANCELLED|EXPIRED/.test(state))) {
       if (op.error || /FAILED|CANCELLED|EXPIRED/.test(state)) {
-        rmSync(STATE_FILE, { force: true });
+        rmSync(stateFile, { force: true });
         throw new Error(`batch ${job.label} ${state}`);
       }
       const out =
@@ -320,7 +504,7 @@ async function runBatch(requests, { label, pollSec, maxWaitMin, responsesFile, o
           );
         }
       }
-      rmSync(STATE_FILE, { force: true });
+      rmSync(stateFile, { force: true });
       return n;
     }
     if (Date.now() > deadline)
@@ -352,11 +536,18 @@ export const SERVED_SQL = `
 
 export async function main(argv) {
   const opt = (n, d) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : d);
+  const stage = stageOptions(argv);
+  const stageInputs = stage && loadStageInputs(stage);
+  const stateFile = stage
+    ? resolve(stage.dir, `.batch-state-${SHARD.k}-of-${SHARD.n}.json`)
+    : STATE_FILE;
+  const workDir = stage ? resolve(stage.dir, '.batch-work') : resolve(HERE, '.pregen-work');
   const dryRun = argv.includes('--dry-run');
   const limit = Number(opt('limit', 0)) || Infinity;
   const retries = Number(opt('retries', 3));
   const voices = opt('voices', 'Orus,Sulafat').split(',');
-  const overridesPath = resolve(opt('overrides', resolve(HERE, 'recitation-overrides.json')));
+  const defaultOverrides = resolve(HERE, 'recitation-overrides.json');
+  const overridesPath = resolve(opt('overrides', defaultOverrides));
   const dbUrl = process.env[opt('db-env', 'DATABASE_URL')];
   if (!dbUrl) throw new Error('DATABASE_URL is not set (source your .env: set -a; . .env; set +a)');
   const local = /localhost|127\.0\.0\.1/.test(dbUrl);
@@ -368,28 +559,45 @@ export async function main(argv) {
   pool.on('error', (e) => console.log(`pg pool error (ignored): ${e.message}`));
   try {
     // Read-only: the curated set and what is already stored.
-    const set = opt('set', 'curated');
+    const set = opt('set', stage ? 'served' : 'curated');
     if (!['curated', 'served'].includes(set)) throw new Error('--set must be curated or served');
-    const poems = (await pool.query(set === 'served' ? SERVED_SQL : CURATED_SQL)).rows
-      .map((r) => ({ id: r.id, lines: splitLines(r.arabic) }))
-      .slice(0, limit);
-    const stored = new Map(
-      (await pool.query('SELECT poem_id, voice, model FROM poem_audio')).rows.map((r) => [
-        `${r.poem_id}:${r.voice}`,
-        r.model,
-      ])
-    );
-    const overrides = loadOverrides(overridesPath);
-    const plan = buildPlan({
-      poems,
-      voices,
-      stored,
-      overrides,
-      keepOld: argv.includes('--keep-old'),
-    });
+    const client = stage ? await pool.connect() : null;
+    let poems;
+    let stored;
+    try {
+      if (client) await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const db = client ?? pool;
+      poems = (await db.query(set === 'served' ? SERVED_SQL : CURATED_SQL)).rows
+        .map((r) => ({ id: r.id, lines: splitLines(r.arabic) }))
+        .slice(0, limit);
+      stored = new Map(
+        (await db.query('SELECT poem_id, voice, model FROM poem_audio')).rows.map((r) => [
+          `${r.poem_id}:${r.voice}`,
+          r.model,
+        ])
+      );
+      if (client) await client.query('COMMIT');
+    } catch (error) {
+      if (client) await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client?.release();
+    }
+    const overrides =
+      stage && overridesPath !== defaultOverrides
+        ? new Map([...loadOverrides(defaultOverrides), ...loadOverrides(overridesPath)])
+        : loadOverrides(overridesPath);
+    const plan = stage
+      ? buildStagePlan({
+          ...stageInputs,
+          servedIds: new Set(poems.map(({ id }) => id)),
+          stored,
+          overrides,
+        })
+      : buildPlan({ poems, voices, stored, overrides, keepOld: argv.includes('--keep-old') });
     const count = (a) => plan.filter((p) => p.action === a).length;
     console.log(
-      `${poems.length} ${set} poems, voices ${voices.join(', ')}: ${count('generate')} to generate, ${count('override')} from overrides, ${count('skip')} already stored`
+      `${stage ? stageInputs.ids.length : poems.length} ${set} poems, voices ${voices.join(', ')}: ${count('generate')} to generate, ${count('override')} from overrides, ${count('skip')} skipped`
     );
     const gen = plan.filter((p) => p.action === 'generate');
     const takesN = gen.reduce((n, p) => n + p.takes, 0);
@@ -404,7 +612,7 @@ export async function main(argv) {
       console.log(
         `  estimate at ${tps} audio tokens/s: ${((secs * tps) / 1e6).toFixed(2)}M tokens = $${costUsd(secs * tps).toFixed(2)} (batch $${BATCH_PRICE_PER_M}/1M)`
       );
-    for (const p of set === 'served' ? [] : plan)
+    for (const p of set === 'served' && !stage ? [] : plan)
       console.log(
         `  ${String(p.poem.id).padStart(6)} ${p.voice.padEnd(8)} ${p.action.padEnd(8)} ` +
           (p.action === 'generate'
@@ -412,14 +620,24 @@ export async function main(argv) {
             : (p.file ?? p.why))
       );
     if (dryRun) return console.log('dry run: nothing generated, nothing written');
+    if (stage) mkdirSync(stage.dir, { recursive: true });
 
-    for (const k of ['GEMINI_API_KEY', 'SUPABASE_PROJECT_URL', 'SUPABASE_SECRET_KEY'])
-      if (!process.env[k]) throw new Error(`${k} is not set`);
-    const store = supabaseRecitations(pool, {
-      url: process.env.SUPABASE_PROJECT_URL,
-      key: process.env.SUPABASE_SECRET_KEY,
-    });
+    const requiredEnv = stage
+      ? ['GEMINI_API_KEY']
+      : ['GEMINI_API_KEY', 'SUPABASE_PROJECT_URL', 'SUPABASE_SECRET_KEY'];
+    for (const key of requiredEnv) if (!process.env[key]) throw new Error(`${key} is not set`);
+    const store = stage
+      ? null
+      : supabaseRecitations(pool, {
+          url: process.env.SUPABASE_PROJECT_URL,
+          key: process.env.SUPABASE_SECRET_KEY,
+        });
     const save = async (poem, voice, audio, duration, model) => {
+      if (stage) {
+        stageAudio(stage.dir, poem, voice, audio, duration, model);
+        console.log(`  staged ${poem.id}:${voice} ${duration}s (${model})`);
+        return;
+      }
       // Storage and the pooler fail transiently now and then (a Cloudflare 520): retry before giving up on the pair.
       for (let attempt = 1; ; attempt++) {
         try {
@@ -445,29 +663,34 @@ export async function main(argv) {
       await save(p.poem, p.voice, audio, duration, MANUAL_MODEL);
     }
 
+    const byPair = (p) => `${p.poem.id}:${p.voice}`;
+    const pairFromKey = (key) => key?.split(':').slice(0, 2).join(':');
+    const resumedBatch = () =>
+      existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : null;
+    const resume = resumedBatch();
+    const inFlight = new Set(resume?.keys?.map(pairFromKey));
     let todo = plan.filter((x) => x.action === 'generate');
     if (SHARD.n > 1) {
       // Shard 0 also owns the pairs of a job still in flight from before sharding (its state file).
-      const inFlight = new Set(
-        existsSync(STATE_FILE)
-          ? (JSON.parse(readFileSync(STATE_FILE, 'utf8')).keys ?? []).map((k) =>
-              k.split(':').slice(0, 2).join(':')
-            )
-          : []
-      );
       todo = todo.filter(
-        (p) => p.poem.id % SHARD.n === SHARD.k || inFlight.has(`${p.poem.id}:${p.voice}`)
+        (p) => p.poem.id % SHARD.n === SHARD.k || (!stage && inFlight.has(byPair(p)))
       );
       console.log(`shard ${SHARD.k}/${SHARD.n}: ${todo.length} pair(s)`);
     }
-    const byPair = (p) => `${p.poem.id}:${p.voice}`;
+    if (stage) {
+      if (resume) {
+        const runningPairs = todo.filter((pair) => inFlight.has(byPair(pair)));
+        validateStagedBatch(resume, batchRequests(runningPairs, true));
+      }
+      todo = todo.filter((pair) => inFlight.has(byPair(pair)) || !alreadyStaged(stage.dir, pair));
+    }
     for (let round = 1; todo.length && round <= retries; round++) {
       console.log(`round ${round}: ${todo.length} pair(s)`);
       let chunks = chunkPairs(todo, batchSize);
-      const resume = existsSync(STATE_FILE) ? JSON.parse(readFileSync(STATE_FILE, 'utf8')) : null;
+      const resume = resumedBatch();
       if (resume?.keys) {
         // An in-flight job from an earlier run: finish it first, then carry on with the rest.
-        const inFlight = new Set(resume.keys.map((k) => k.split(':').slice(0, 2).join(':')));
+        const inFlight = new Set(resume.keys.map(pairFromKey));
         const mine = todo.filter((p) => inFlight.has(byPair(p)));
         const rest = todo.filter((p) => !inFlight.has(byPair(p)));
         chunks = [mine, ...chunkPairs(rest, batchSize)].filter((c) => c.length);
@@ -477,21 +700,24 @@ export async function main(argv) {
         const label = `s${SHARD.k}-r${round}-c${ci + 1}of${chunks.length}-${Date.now()}`;
         const wanted = new Map(chunk.map((p) => [byPair(p), p]));
         const got = new Map();
-        const requests = chunk.flatMap((p) =>
-          Array.from({ length: p.takes }, (_, i) => ({
-            key: `${p.poem.id}:${p.voice}:${i + 1}`,
-            lines: p.poem.lines,
-            voice: p.voice,
-          }))
+        const requests = batchRequests(chunk, !!stage);
+        const expectedKeys = new Set(requests.map(({ key }) => key));
+        const keysByPair = Map.groupBy(
+          requests.map(({ key }) => key),
+          pairFromKey
         );
+        const received = new Set();
         const done = new Set();
         const finish = async (p) => {
-          done.add(byPair(p));
-          const takes = Array.from({ length: p.takes }, (_, i) =>
-            got.get(`${p.poem.id}:${p.voice}:${i + 1}`)
-          ).filter(Boolean);
-          for (const k of [...got.keys()]) if (k.startsWith(`${byPair(p)}:`)) got.delete(k);
-          const best = chooseTake(p.poem.lines, takes);
+          const pair = byPair(p);
+          done.add(pair);
+          const keys = keysByPair.get(pair);
+          const takes = keys.map((key) => got.get(key)).filter(Boolean);
+          for (const key of keys) got.delete(key);
+          const best =
+            stage && takes.length !== keys.length
+              ? null
+              : chooseTake(p.poem.speechLines ?? p.poem.lines, takes);
           if (!best) {
             failed.push(p);
             console.log(
@@ -503,12 +729,18 @@ export async function main(argv) {
         };
         // Store each pair as soon as all its takes have been read, so memory stays at one pair of audio.
         const onItem = async (key, take) => {
+          if (!expectedKeys.has(key)) {
+            if (stage)
+              throw new Error('Response does not match the requested poem text, voice and take');
+            return;
+          }
+          if (stage && received.has(key)) throw new Error('Duplicate staged batch response');
+          received.add(key);
           got.set(key, take);
-          const pair = key?.split(':').slice(0, 2).join(':');
+          const pair = pairFromKey(key);
           const p = wanted.get(pair);
           if (!p || done.has(pair)) return;
-          const have = Array.from({ length: p.takes }, (_, i) => got.has(`${pair}:${i + 1}`));
-          if (have.every(Boolean)) await finish(p);
+          if (keysByPair.get(pair).every((key) => got.has(key))) await finish(p);
         };
         console.log(
           `${new Date().toISOString()} chunk ${ci + 1}/${chunks.length} (${requests.length} takes)`
@@ -519,6 +751,9 @@ export async function main(argv) {
           maxWaitMin: Number(opt('max-wait-min', 240)),
           responsesFile: round === 1 && ci === 0 ? opt('responses', null) : null,
           onItem,
+          stateFile,
+          dir: workDir,
+          staged: !!stage,
         });
         for (const p of chunk) if (!done.has(byPair(p))) await finish(p); // pairs with a missing take
         console.log(

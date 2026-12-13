@@ -4,6 +4,15 @@ import { fresh } from './helpers';
 const developerModeOn = { 'dev.tabVisible': 'true' };
 
 test.describe('Area 1 · Shell and developer panel', () => {
+  test('1.0 entering at the site root, Back leaves the app instead of bouncing back in', async ({ page }) => {
+    await fresh(page); // welcomed: / forwards to /journey
+    await page.goto('about:blank');
+    await page.goto('./');
+    await expect(page).toHaveURL(/\/journey$/);
+    await page.goBack();
+    await expect(page).toHaveURL('about:blank');
+  });
+
   test('1.1 the splash shows on first open, then the app', async ({ page }) => {
     await page.goto('./');
     await page.evaluate(() => { localStorage.setItem('welcomed', 'true'); sessionStorage.clear(); });

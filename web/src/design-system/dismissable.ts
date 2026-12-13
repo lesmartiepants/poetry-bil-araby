@@ -8,6 +8,10 @@
 import { useEffect, useRef } from 'react';
 
 const stack: string[] = [];
+// Entries already being popped. A StrictMode remount keeps the overlay's id, so two cleanups can both see the
+// entry as theirs before the first back lands, and the second back leaves the page. Pop each entry once.
+const popping = new Set<string>();
+if (typeof window !== 'undefined') window.addEventListener('popstate', () => popping.clear());
 let locks = 0;
 let lockedAt = 0;
 
@@ -64,7 +68,10 @@ export function useDismissable(onClose: () => void, opts: { scrollLock?: boolean
       // Settle after a possible StrictMode remount; pop our entry only if we are still on it.
       setTimeout(() => {
         if (alive.current) return;
-        if (own()) history.back();
+        if (own() && !popping.has(mine)) {
+          popping.add(mine);
+          history.back();
+        }
         const o = opener.current;
         // An overlay that handed over to another (the mark's menu to the reciter) leaves focus where the new one put it.
         const a = document.activeElement;

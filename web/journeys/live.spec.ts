@@ -1,7 +1,7 @@
 // @live journeys: the same flows against server.js and a seeded Postgres,
 // for the domains already live in core/sources.ts. Run: npm run test:journeys:live
 import { expect, test } from '@playwright/test';
-import { fresh } from './helpers';
+import { fresh, openVoice } from './helpers';
 
 const API = process.env.API_PROXY ?? 'http://localhost:3001';
 
@@ -242,7 +242,7 @@ test.describe('@live V3 against the real API', () => {
     await player.getByRole('button', { name: 'Pause' }).click();
     await expect(player.getByRole('button', { name: 'Resume' })).toBeVisible();
     await player.getByRole('button', { name: 'Resume' }).click();
-    await expect(player).toHaveCount(0, { timeout: 10_000 }); // the recitation ended
+    await expect(player.getByText('Recitation finished')).toBeVisible({ timeout: 10_000 }); // the player stays, offering Replay
     expect(streamed).toBe(false);
   });
 
@@ -267,7 +267,7 @@ test.describe('@live V3 against the real API', () => {
     await expect.poll(async () => (await state()).path).toBe('live');
     expect((await state()).firstSoundMs).toBeLessThan(2000);
     await expect(player.getByText('LINE 3 OF 3')).toBeVisible({ timeout: 15_000 });
-    await expect(player).toHaveCount(0, { timeout: 15_000 });
+    await expect(player.getByText('Recitation finished')).toBeVisible({ timeout: 15_000 });
     expect(rest).toBe(false); // the stream never fell back to REST
     // Nothing was stored by listening: the next listener still streams.
     const peek = await (await request.get(`${API}/api/v2/poems/24/recitation?voice=Sulafat&stored=1`)).json();
@@ -330,7 +330,7 @@ test.describe('@live V3 against the real API', () => {
     });
     const player = page.getByRole('navigation', { name: 'Now playing' });
     const choose = async (name: string) => {
-      await player.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
+      await openVoice(page, 'Orus');
       const source = page.getByRole('radio', { name, exact: true });
       await source.click();
       await expect(source).toBeChecked();

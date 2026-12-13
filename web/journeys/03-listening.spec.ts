@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { fresh } from './helpers';
+import { fresh, openVoice } from './helpers';
 
 test.describe('Area 3 · Listening', () => {
   test('3.1 Listen turns the dock into the player and the glow advances', async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page);
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).press('Enter');
+    await openVoice(page, 'Orus', 'Enter');
     const sheet = page.getByRole('dialog', { name: 'Choose a voice' });
     await expect(sheet).toBeFocused();
     await expect(sheet).toHaveCSS('outline-style', 'none');
@@ -48,9 +48,11 @@ test.describe('Area 3 · Listening', () => {
     const groups = await sheet.getByRole('radiogroup').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')).filter((n) => n?.endsWith(' voices')));
     expect(groups).toEqual(['Female voices', 'Male voices']);
     await sheet.getByRole('radio', { name: /Enceladus/ }).click();
-    await expect(page.getByRole('button', { name: 'Voice, Enceladus', exact: true })).toBeVisible();
     // Closing the sheet pops its own history entry; let that settle before leaving the page.
     await expect.poll(() => page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null)).toBeNull();
+    // The mark's menu now names the new voice.
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await expect(page.getByRole('group', { name: 'Poem actions' }).getByRole('button', { name: 'Voice, Enceladus', exact: true })).toBeVisible();
     await page.goto('./you/reciter');
     await expect(page.getByRole('radio')).toHaveCount(6);
     await expect(page.getByRole('radio', { name: /Enceladus/ })).toHaveAttribute('aria-checked', 'true');
@@ -64,13 +66,11 @@ test.describe('Area 3 · Listening', () => {
     // A friend's link: their voice plays here, whatever the case of its name.
     await page.goto('./p/amurru?voice=sulafat&source=auto');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await expect(page.getByRole('button', { name: 'Voice, Sulafat', exact: true })).toBeVisible();
     await expect(page).toHaveURL(/voice=Sulafat&source=auto$/);
-    // Picking a voice yourself replaces the link's, and the address follows.
-    await page.getByRole('button', { name: 'Voice, Sulafat', exact: true }).click();
+    // Picking a voice yourself replaces the link's, and the address follows. The mark's menu names the voice playing.
+    await openVoice(page, 'Sulafat');
     await page.getByRole('button', { name: 'All voices' }).click();
     await page.getByRole('dialog', { name: 'Choose a voice' }).getByRole('radio', { name: /Iapetus/ }).click();
-    await expect(page.getByRole('button', { name: 'Voice, Iapetus', exact: true })).toBeVisible();
     await expect(page).toHaveURL(/voice=Iapetus&source=auto$/);
     await expect.poll(() => page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null)).toBeNull();
     // Opening a link never changed your saved voice: only your own pick did.
@@ -110,7 +110,7 @@ test.describe('Area 3 · Listening', () => {
     await fresh(page, { 'mock.failVoice': 'Autonoe' });
     await page.goto('./p/amurru');
     await page.getByRole('button', { name: /LISTEN/ }).click();
-    await page.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
+    await openVoice(page, 'Orus');
     await page.getByRole('button', { name: 'All voices' }).click();
     await page.getByRole('dialog', { name: 'Choose a voice' }).getByRole('radio', { name: /Autonoe/ }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Autonoe isn’t available now. Still reciting in Orus.' })).toBeVisible();
@@ -124,7 +124,7 @@ test.describe('Area 3 · Listening', () => {
     await page.getByRole('button', { name: /LISTEN/ }).click();
     await expect(page.locator('.word--now')).toHaveCount(1, { timeout: 3000 });
     const player = page.getByRole('navigation', { name: 'Now playing' });
-    const voice = player.locator('.player__voice');
+    const voice = player.getByRole('button', { name: 'Pause' });
     const width = await player.evaluate((bar) => bar.getBoundingClientRect().width);
     const tabs = page.getByRole('navigation', { name: 'Main' });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

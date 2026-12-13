@@ -73,7 +73,10 @@ export function useDismissable(onClose: () => void, opts: { scrollLock?: boolean
           history.back();
         }
         const o = opener.current;
-        if (o && document.contains(o)) o.focus({ preventScroll: true });
+        // An overlay that handed over to another (the mark's menu to the reciter) leaves focus where the new one put it.
+        const a = document.activeElement;
+        const free = !a || a === document.body || !document.contains(a);
+        if (o && document.contains(o) && free) o.focus({ preventScroll: true });
       }, 0);
     };
   }, [scrollLock]);

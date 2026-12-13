@@ -26,7 +26,8 @@ export const Retry = ({ size = 20, ...p }: P) => <svg {...base(size)} {...p}><pa
 /** A circular loading ring; spins (or pulses under reduced motion) via the .spinner class. */
 export const Spinner = ({ size = 22, ...p }: P) => <svg {...base(size)} className="spinner" {...p}><circle cx="12" cy="12" r="8.5" opacity="0.25" /><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" /></svg>;
 export const Headphones = ({ size = 20, ...p }: P) => <svg {...base(size)} {...p}><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /></svg>;
-export const Lamp = ({ size = 20, ...p }: P) => <svg {...base(size)} {...p}><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" /></svg>;
+export const Voice = ({ size = 20, ...p }: P) => <svg {...base(size)} {...p}><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" /></svg>;
+export const Lamp =({ size = 20, ...p }: P) => <svg {...base(size)} {...p}><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" /></svg>;
 export const Dots = ({ size = 20, ...p }: P) => <svg {...base(size)} {...p} fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>;
 export const Lock = ({ size = 16, ...p }: P) => <svg {...base(size)} {...p}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>;
 export const Clock = ({ size = 16, ...p }: P) => <svg {...base(size)} {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>;

@@ -2354,6 +2354,33 @@
       "w": 5560,
       "x": 0,
       "y": 1340
+    },
+    "HeartRead.dc.html": {
+      "h": 852,
+      "page": "heart",
+      "radius": 44,
+      "title": "H.1 · Reading · the heart beside the mark",
+      "w": 393,
+      "x": 0,
+      "y": 0
+    },
+    "HeartKept.dc.html": {
+      "h": 852,
+      "page": "heart",
+      "radius": 44,
+      "title": "H.2 · Kept · one tap on the heart",
+      "w": 393,
+      "x": 470,
+      "y": 0
+    },
+    "HeartMenu.dc.html": {
+      "h": 852,
+      "page": "heart",
+      "radius": 44,
+      "title": "H.3 · Mark menu · Insights, Voice, Share, Style",
+      "w": 393,
+      "x": 940,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -2549,7 +2576,12 @@
     "fr_storyboard",
     "fr_storyboard_app",
     "fr_welcome_replacement",
-    "fr_retired_welcome"
+    "fr_retired_welcome",
+    "ht_HeartRead",
+    "ht_HeartKept",
+    "ht_HeartMenu",
+    "ht_title",
+    "ht_brief"
   ],
   "notes": {
     "frN14": {
@@ -4451,6 +4483,44 @@
       "x": 0,
       "y": 27600,
       "text": "Previous First Run · 9.1–9.3"
+    },
+    "ht_HeartRead": {
+      "page": "heart",
+      "w": 393,
+      "x": 0,
+      "y": 884,
+      "text": "Folded reader. The heart (bottom left) mirrors Play (bottom right): two 48 px circles, same height, same inset. Play has no voice caret. Not kept: muted outline. Shown whenever the mark is (folded, listening, finished)."
+    },
+    "ht_HeartKept": {
+      "page": "heart",
+      "w": 393,
+      "x": 470,
+      "y": 884,
+      "text": "One tap keeps the poem in Favorites (the existing keep flow): the heart turns pomegranate and the toast offers Undo and Change. The toast floats above the controls, also when the tab bar lifts them. A second tap removes it."
+    },
+    "ht_HeartMenu": {
+      "page": "heart",
+      "w": 393,
+      "x": 940,
+      "y": 884,
+      "text": "Keep left the mark (it has its own heart) and Voice moved in from the player caret; Text is renamed Style. Heart and Play dim under the scrim with the page. Voice opens the reciter popover above Play."
+    },
+    "ht_title": {
+      "kind": "title1",
+      "maxW": 1400,
+      "page": "heart",
+      "text": "Reader heart · proposal",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "ht_brief": {
+      "fill": "blue",
+      "page": "heart",
+      "w": 860,
+      "x": 0,
+      "y": -200,
+      "text": "Keep comes out of the mark as a heart at the bottom left, mirroring Play at the bottom right, so the reader can see and change kept at a glance. Voice moves into the mark. Option B of three, revised. Once approved, 2.2, 2.3 and the 3.x player frames in App flow take this design."
     }
   },
   "order": [
@@ -4719,7 +4789,10 @@
     "OBStoryboardLanding.dc.html",
     "OBStoryboardReplay.dc.html",
     "OBStoryboardSignIn.dc.html",
-    "OBStates.dc.html"
+    "OBStates.dc.html",
+    "HeartRead.dc.html",
+    "HeartKept.dc.html",
+    "HeartMenu.dc.html"
   ],
   "pages": [
     {
@@ -4737,6 +4810,10 @@
     {
       "id": "first-run",
       "name": "First run · proposal"
+    },
+    {
+      "id": "heart",
+      "name": "Reader heart · proposal"
     },
     {
       "id": "archive",

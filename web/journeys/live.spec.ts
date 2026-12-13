@@ -1,7 +1,7 @@
 // @live journeys: the same flows against server.js and a seeded Postgres,
 // for the domains already live in core/sources.ts. Run: npm run test:journeys:live
 import { expect, test } from '@playwright/test';
-import { fresh } from './helpers';
+import { fresh, openVoice } from './helpers';
 
 const API = process.env.API_PROXY ?? 'http://localhost:3001';
 
@@ -330,7 +330,7 @@ test.describe('@live V3 against the real API', () => {
     });
     const player = page.getByRole('navigation', { name: 'Now playing' });
     const choose = async (name: string) => {
-      await player.getByRole('button', { name: 'Voice, Orus', exact: true }).click();
+      await openVoice(page, 'Orus');
       const source = page.getByRole('radio', { name, exact: true });
       await source.click();
       await expect(source).toBeChecked();

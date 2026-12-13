@@ -1,9 +1,10 @@
 # AGENTS.md
 
-## Cursor Cloud specific instructions
-
-- Standard setup, test, build, and run commands are documented in `README.md`, `CLAUDE.md`, and `package.json`.
-- The app is a Vite React frontend plus an Express API. In Cursor Cloud, run them in separate tmux sessions when you need independent logs (`npm run dev -- --host 0.0.0.0` and `npm run dev:server`).
-- The backend can start without a database: `/api/health` is only a lightweight process check, while `/api/health/full` verifies Postgres and returns 500 until `DATABASE_URL` or a local `qafiyah` database is available. DB-backed discover/search/design-review endpoints need that database.
-- AI, insight, and TTS proxy routes use the backend `GEMINI_API_KEY`; frontend `VITE_GEMINI_API_KEY` alone does not enable those server routes.
-- First-run onboarding is controlled by browser storage (`hasSeenOnboarding`). Clear local/session storage for `localhost:5173` to replay onboarding or reset a stuck client state after failed manual testing.
+- Start at [README.md](README.md) for the repository map and setup commands.
+- The live React app is in `web/`. Keep the app → features → components → design system → core boundaries enforced by its lint config. The typed app API is in `web/core/api/contract.ts`.
+- Express starts at `server/index.js`; `server/redesign2.js` defines the `/api/v2` routes. Keep server regression tests in `server/test/`.
+- `legacy/` supplies `/old`. Develop reader features in `web/` and check both clients when changing shared behavior.
+- Exercise reader journeys and the API contract for regressions. Keep pure-logic unit tests for cases a journey cannot pin down.
+- In Cursor Cloud, run the web app and API in separate tmux sessions when you need independent logs. Use `npm --prefix web run dev -- --host 0.0.0.0` and `npm run dev:server`.
+- `/api/health` only checks the process. Use `/api/health/full` to check the database. Discover, search, and design-review endpoints need Postgres.
+- AI, insight, and TTS proxy routes use the server's `GEMINI_API_KEY`. For legacy first-run smoke testing, clear `hasSeenOnboarding` in the browser profile.

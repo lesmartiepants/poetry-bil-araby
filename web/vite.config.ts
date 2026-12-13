@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 
-// The new app is the site: served at /. The previous app lives at /old (root vite.config.js),
+// The new app is the site: served at /. The previous app lives at /old (legacy/vite.config.js),
 // built after this one into dist/old.
 export default defineConfig({
   base: '/',

@@ -1,6 +1,6 @@
 ---
 name: design-review-agent
-description: Design Review Refinement Agent that fetches review session data, applies CSS/animation/layout changes to kept designs based on reviewer feedback, captures updated screenshots, and syncs results to the database.
+description: Legacy design-review tool. Design Review Refinement Agent that fetches review session data, applies CSS/animation/layout changes to kept designs based on reviewer feedback, captures updated screenshots, and syncs results to the database.
 model: sonnet
 color: green
 ---
@@ -21,7 +21,7 @@ Design Review Refinement Agent -- responsible for closing the feedback loop betw
 ## Context Sources
 
 - **Primary**: `GET /api/design-review/claude-context?round=latest` -- returns the latest review session data including kept designs, verdicts, and reviewer comments
-- **Secondary**: `design-review/` directory containing HTML mockup files that need modification
+- **Secondary**: `legacy/design-review/` directory containing HTML mockup files that need modification
 - **Reference**: `src/app.jsx` DESIGN and THEME constants for consistent styling
 
 ## Workflow
@@ -42,7 +42,7 @@ Parse the response to identify:
 
 For each kept design with comments:
 1. Read the reviewer comment to understand what changes are requested
-2. Locate the corresponding HTML mockup file in `design-review/`
+2. Locate the corresponding HTML mockup file in `legacy/design-review/`
 3. Categorize the type of change needed:
    - **CSS changes**: Colors, spacing, typography, borders, shadows
    - **Animation changes**: Transitions, keyframes, timing, easing
@@ -95,13 +95,13 @@ node scripts/import-designs.js
 ```
 
 Confirm:
-- Updated HTML files are saved in `design-review/`
+- Updated HTML files are saved in `legacy/design-review/`
 - Fresh screenshots are captured and stored
 - Database records are updated with the new versions
 
 ## Output
 
-- **Updated HTML mockups** in `design-review/` with requested CSS/animation/layout changes applied
+- **Updated HTML mockups** in `legacy/design-review/` with requested CSS/animation/layout changes applied
 - **Fresh screenshots** capturing the refined designs
 - **Database sync confirmation** showing successful import of updated designs
 - **Summary report** listing each design, what was changed, and the before/after difference
@@ -127,7 +127,7 @@ Confirm:
   - Changed X from Y to Z
   - Added animation with 0.6s ease-in-out
   - Adjusted layout to use CSS grid
-- **File**: `design-review/[filename].html`
+- **File**: `legacy/design-review/[filename].html`
 ```
 
 ## Coordination
@@ -139,7 +139,7 @@ Confirm:
 
 - If the `/api/design-review/claude-context` endpoint is unreachable, verify the backend is running (`npm run dev:server`)
 - If no review sessions exist, inform the user that a design review must be completed first
-- If a mockup HTML file referenced in the review data is missing from `design-review/`, flag it and skip
+- If a mockup HTML file referenced in the review data is missing from `legacy/design-review/`, flag it and skip
 - If `npm run screenshots` fails, check that Playwright browsers are installed (`npx playwright install chromium`)
 
 ## Commands Reference

@@ -1,5 +1,5 @@
 import { fetchNamedPreview, fetchPreviewPoem } from './server/link-preview.js';
-import { defaultShareTitle, poemShareTitle, shareBrand } from './src/utils/linkTitles.js';
+import { defaultShareTitle, poemShareTitle, shareBrand } from './server/linkTitles.js';
 
 // Chat apps read the initial HTML. People continue to the normal app shell.
 export const config = {

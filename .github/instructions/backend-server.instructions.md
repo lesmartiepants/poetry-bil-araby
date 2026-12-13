@@ -1,5 +1,5 @@
 ---
-applyTo: 'server.js,**/*.server.js'
+applyTo: 'server/**/*.js'
 ---
 
 # Backend Server
@@ -63,7 +63,7 @@ await pool.query(`SELECT * FROM poems WHERE poet = '${poet}'`);
 
 ```javascript
 import request from 'supertest';
-import app from './server.js';
+import { app } from './server/index.js';
 
 test('GET /api/health returns 200', async () => {
   const res = await request(app).get('/api/health');

@@ -130,3 +130,12 @@ Gate:
 - [x] New-app developer log parity with the old app → #884.
 - [ ] Gemini spending cap reached (insights fail in both apps). Tabled by the user; raising the cap restores it.
 - [ ] Redeploy the preview, rerun `cutover-check`, scoped Sonnet QA pass.
+
+### PR 2 · Repository layout and legacy CI
+
+- [x] Baseline from main at `7b291947`. Built web, then legacy, then copied design-review. Recorded 364 deploy files and 176 passing tests in the original 10-file server suite (3 skipped).
+- [x] Moved the server entry, labs, shared server helpers and contract suites. Moved the previous client and its design-review tool to `legacy/`. Moved historical investigations and plans to `archive/`. Web still serves `/`; the previous client still builds under `dist/old`, and the design-review copy still lands under `dist/design-review`.
+- [x] Replaced the previous app's CI suite with a build and one browser smoke check. Kept the server contract, preview, production and database jobs. Preserved the browser-free timing logic and its tests in `web/core/logic/`, since the primary reader already used it.
+- [x] Local checks. Built 364 files with the same relative paths after normalizing bundle hashes. Legacy Chromium smoke passed. The moved server suite passed 245 tests (3 skipped) and the local Postgres suite passed all 35. Booted against an isolated fixture database and received 200 for full health and both labs with `ENABLE_DEV_LAB=1`; Enjoyability retained the disabled default. The current canvas viewer rebuilt byte-for-byte.
+- [ ] Canvas promotion. The local Explore proposal adds separate QA and archive pages. Production currently uses the shelves in section 4. Review Explore separately from the layout move and commit the canvas source before regenerating the viewer. Draft #872 archives four end-of-poem alternatives since the selected Afterword shipped in #864. Decide whether to preserve the alternatives on the canvas before moving it. Both drafts add distinct board and note keys.
+- [ ] Preview and independent sign-off, including public URL comparison and the newcomer read-through. After merge, verify Render health, both labs and production smoke. Revert if the API fails to boot or production smoke fails.

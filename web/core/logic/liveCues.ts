@@ -1,7 +1,7 @@
 import { words } from './arabic';
 import { fillLiveCues } from './cueFill';
-import { alignTranscriptTimings, type TranscriptWordTiming } from '../../../src/utils/alignTranscriptTimings.js';
-import { applyLiveTimingProfile, DEFAULT_LIVE_TIMING_PROFILE } from '../../../src/utils/liveTimingProfiles.js';
+import { alignTranscriptTimings, type TranscriptWordTiming } from './alignTranscriptTimings.js';
+import { applyLiveTimingProfile, DEFAULT_LIVE_TIMING_PROFILE } from './liveTimingProfiles.js';
 
 export type LiveCue = { line: number; word: number; start: number; end: number };
 // Match the old reader's offset for transcript estimates that lead the speech.

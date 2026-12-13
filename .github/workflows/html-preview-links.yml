@@ -29,7 +29,7 @@ jobs:
             );
 
             const htmlFiles = files
-              .filter(f => f.filename.endsWith('.html'))
+              .filter(f => f.filename.endsWith('.html') && /^(?:web\/)?design\//.test(f.filename))
               .filter(f => !f.filename.includes('node_modules/'))
               .filter(f => f.status !== 'removed');
 

@@ -20,8 +20,7 @@ on:
       - 'supabase/seed/**'
       - 'scripts/db-setup.sh'
       - 'scripts/db-seed.sh'
-      - 'server.js'
-      - 'src/test/server.db.test.js'
+      - 'server/test/server.db.test.js'
       - 'vitest.config.js'
       - '.github/workflows/db-reconstruct.yml'
   push:
@@ -31,8 +30,7 @@ on:
       - 'supabase/seed/**'
       - 'scripts/db-setup.sh'
       - 'scripts/db-seed.sh'
-      - 'server.js'
-      - 'src/test/server.db.test.js'
+      - 'server/test/server.db.test.js'
       - 'vitest.config.js'
       - '.github/workflows/db-reconstruct.yml'
 
@@ -110,7 +108,7 @@ jobs:
   # API can read it — the schema is thrown away empty. This job seeds the
   # fabricated fixtures and runs the API against real Postgres.
   #
-  # The whole point is the bugs a mocked pool cannot see. src/test/server.test.js
+  # The whole point is the bugs a mocked pool cannot see. server/test/server.test.js
   # mocks `pg`, so it answers with whatever the test provided: a column that does
   # not exist, a join on the wrong key, or a CTE binding the wrong number of
   # parameters all pass there and fail here.

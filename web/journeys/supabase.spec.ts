@@ -11,7 +11,7 @@ test.skip(!supabaseURL || !KEY, 'Supabase not configured');
 
 type Session = Record<string, unknown>;
 const sessionKey = supabaseURL ? `sb-${new URL(supabaseURL).hostname.split('.')[0]}-auth-token` : '';
-const rootHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const rootHtml = readFileSync(new URL('../../legacy/index.html', import.meta.url), 'utf8');
 async function newUser(): Promise<Session> {
   const email = `reader+${Date.now()}${Math.floor(Math.random() * 1e6)}@example.test`;
   const res = await fetch(`${supabaseURL}/auth/v1/signup`, {

@@ -23,7 +23,7 @@
 import fs from 'fs';
 import path from 'path';
 import pg from 'pg';
-import { scoreAlignment } from '../src/utils/alignmentScore.js';
+import { scoreAlignment } from '../legacy/src/utils/alignmentScore.js';
 
 const args = process.argv.slice(2);
 const arg = (n, d) => {

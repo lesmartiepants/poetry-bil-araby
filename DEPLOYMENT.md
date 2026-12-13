@@ -85,7 +85,7 @@ pg_restore --clean --no-owner --no-acl \
 
    That 9,073 is the curated corpus: the ~85,000-poem Qafiyah source archive was whittled
    down on the way in. A narrower subset (4,767) is what the API actually serves, because
-   of the request-time `SERVING` filters in `server.js`. See "The Library" in `README.md`.
+   of the request-time `SERVING` filters in `server/index.js`. See "The Library" in `README.md`.
 
 ---
 
@@ -105,7 +105,7 @@ pg_restore --clean --no-owner --no-acl \
    - **Root Directory**: Leave blank
    - **Runtime**: `Node`
    - **Build Command**: `npm install`
-   - **Start Command**: `node server.js`
+   - **Start Command**: `node server/index.js`
    - **Instance Type**: **Free**
 
 ### 2.2 Configure Environment Variables
@@ -127,7 +127,7 @@ pg_restore --clean --no-owner --no-acl \
 2. Render will:
    - Clone your repo
    - Run `npm install`, which also installs the pinned GitHub CLI on Render
-   - Start `node server.js`
+   - Start `node server/index.js`
    - Assign a URL like: `https://your-service-name.onrender.com`
 3. Wait for deployment to complete (~2-3 minutes)
 4. Check logs for: `✓ Connected to PostgreSQL`
@@ -150,7 +150,7 @@ pg_restore --clean --no-owner --no-acl \
    # Should return:
    # {"status":"ok","database":"connected","totalPoems":9073,"servedPoems":4767,"uptime":123.4}
    #   totalPoems  = the curated corpus (~85k Qafiyah source, curated down to 9,073)
-   #   servedPoems = the subset passing the SERVING filters in server.js
+   #   servedPoems = the subset passing the SERVING filters in server/index.js
 
    # Random poem:
    curl https://your-service-name.onrender.com/api/poems/random
@@ -188,8 +188,8 @@ One Vercel build (`vercel.json` → `buildCommand`) produces both apps:
 | Path                                                      | App                                 | Source                                       |
 | --------------------------------------------------------- | ----------------------------------- | -------------------------------------------- |
 | `/` and every app route (`/p/:id`, `/explore`, `/you`, …) | the current app                     | `web/` (built first, into `dist/`)           |
-| `/old`, `/old/*`                                          | the previous app, kept indefinitely | root `src/` (built second, into `dist/old/`) |
-| `/design-review`, `/geometric-explorer`                   | old design explorations             | `design-review/` (copied)                    |
+| `/old`, `/old/*`                                          | the previous app, kept indefinitely | `legacy/` (built second, into `dist/old/`) |
+| `/design-review`, `/geometric-explorer`                   | old design explorations             | `legacy/design-review/` (copied)                    |
 
 - **Redirects (308):** `/new` → `/`, `/new/*` → `/*`, `/poem/:id` → `/p/:id`, so links shared from either earlier app keep working.
 - **Service workers:** `/sw.js` is a kill switch that removes the previous app's root worker and its caches; the previous app's own worker lives at `/old/sw.js` with scope `/old`.
@@ -255,7 +255,7 @@ own preview: the frontend sends the parameter, production ignores it, and the
 feature appears not to work. A reviewer can't tell that apart from a real bug.
 
 The staging service exists so backend changes can be verified end to end before
-they reach production. Use it for any PR that touches `server.js` or adds a
+they reach production. Use it for any PR that touches `server/index.js` or adds a
 migration.
 
 |            | Production                                   | Staging                                         |
@@ -304,7 +304,7 @@ clean.
 
 ### Pointing a Vercel preview at staging
 
-The frontend reads `VITE_API_URL` (`src/services/database.js:5`). Vite inlines it
+The frontend reads `VITE_API_URL` (`legacy/src/services/database.js`). Vite inlines it
 at **build** time, so it has to be set before the preview builds — you can't flip
 it on an existing deployment.
 
@@ -323,7 +323,7 @@ PRs get tested against whatever half-merged code is sitting on `staging`, and
 they break outright whenever staging is missing a credential. Delete the variable
 when the PR merges.
 
-CORS needs no change. `server.js` allowlists origins matching
+CORS needs no change. `server/index.js` allowlists origins matching
 `poetry-bil-araby-*.vercel.app`, and staging runs the same code, so preview
 origins are already accepted. The staging host itself never needs adding — it's
 the server, not a browser origin.
@@ -366,7 +366,7 @@ shape changes there, and test migrations somewhere else.
               ▼
 ┌─────────────────────────────────────────────┐
 │  Render (Backend API - FREE)                │
-│  - Express API (server.js)                  │
+│  - Express API (server/index.js)                  │
 │  - /api/poems/*, /api/poets                 │
 │  - /api/design-review/*                     │
 │  - /api/health                              │

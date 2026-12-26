@@ -188,7 +188,7 @@ These cross every area, so they live here and not in one slice. The frames that 
 
 ### V2.2 · Share · 7.1–7.15
 
-- **Cards:** from Share in the arrival dock or Unfolding Dock: a short poem fits one card (7.1); otherwise choose lines, shown in Arabic or English (7.3, 7.4). Chosen lines split across cards (8 lines → 4 + 4, 10 lines → 6 + 4; 7.5, 7.6); a long poem pages through cards (7.9, 7.10). Optional dedication (7.7, 7.8). Four grounds in brand colours.
+- **Cards:** from Share in the arrival dock or Unfolding Dock: a short poem fits one card (7.1); otherwise choose lines, shown in Arabic or English (7.3, 7.4). English starts on unless the reader chose Arabic only; sounds never go on a card. Chosen lines split across cards (8 lines → 4 + 4, 10 lines → 6 + 4; 7.5, 7.6); a long poem pages through cards (7.9, 7.10). Optional dedication (7.7, 7.8). Four grounds in brand colours.
 - **Copy text (7.2):** beside Copy link.
 - **Saved images (7.11–7.14):** 1080×1350 PNGs with a short link, `/p/<slug>`. Photos permission error (7.15).
 - **Build:** one card layout, `web/core/logic/shareCard.js`, draws the card as SVG. The app shows it as the preview; `GET /api/v2/poems/:id/card.png` rasterises the same SVG with resvg and the vendored fonts (`server/fonts`, OFL), so every platform shares identical images. Six colours (the frames' swatches) rather than four.

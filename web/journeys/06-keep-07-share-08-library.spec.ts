@@ -148,6 +148,21 @@ test.describe('Areas 6–8 · Keep, share and the Library', () => {
     await expect(page.getByRole('link', { name: /A mote in your eye/ })).toBeVisible();
   });
 
+  for (const [under, english] of [['english', true], ['sounds', true], ['nothing', false]] as const) {
+    test(`7.1 a share card starts with English unless the reader chose Arabic only, and never prints the sounds (${under})`, async ({ page }) => {
+      await fresh(page, { 'mock.prefs': JSON.stringify({ under }) });
+      await page.goto('./p/amurru');
+      await page.getByRole('button', { name: 'Share' }).click();
+      const s = page.getByRole('dialog', { name: 'Share' });
+      const card = s.getByTestId('share-card');
+      await expect(s.getByRole('button', { name: english ? 'Hide English' : 'Show English' })).toBeVisible();
+      await expect(card.getByText(/kiss this wall/)).toHaveCount(english ? 1 : 0);
+      await expect(card).not.toContainText('aldiyari');
+      await s.getByRole('button', { name: english ? 'Hide English' : 'Show English' }).click();
+      await expect(card.getByText(/kiss this wall/)).toHaveCount(english ? 0 : 1);
+    });
+  }
+
   test('7.1–7.7 share: a full-screen card, colours, choosing lines, a dedication, Copy text', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await fresh(page);

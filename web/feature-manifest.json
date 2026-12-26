@@ -524,6 +524,7 @@
       "name": "Share",
       "version": "V2.2",
       "journeys": [
+        "06-keep-07-share-08-library.spec.ts › 7.1 a share card starts with English unless the reader chose Arabic only, and never prints the sounds (${under})",
         "06-keep-07-share-08-library.spec.ts › 7.1–7.7 share: a full-screen card, colours, choosing lines, a dedication, Copy text"
       ]
     },

@@ -104,7 +104,7 @@ export function YouHub({ developerSettings, onReplay }: { developerSettings?: Re
         <p className="you-label">READING</p>
         <GroupCard>
           <RowLink href="/you/appearance" title="Appearance" sub={p ? `${cap(page)}${p.autoPage ? ' · Auto' : ''} · ${SIZES[p.textSize - 1]} text · Vowel marks ${p.vowelMarks ? 'on' : 'off'}` : ''} />
-          {guide && <RowLink href="/you/translation" title="Translation and sounds" sub={p ? { english: 'English under the Arabic', sounds: 'Sounds under the Arabic', nothing: 'Arabic only' }[p.under] : ''} />}
+          {guide && <RowLink href="/you/translation" title="Translation and sounds" sub={p ? { english: 'English under the Arabic', sounds: 'Sounds and English under the Arabic', nothing: 'Arabic only' }[p.under] : ''} />}
         </GroupCard>
         <p className="you-label">ACCOUNT</p>
         <AccountCard />

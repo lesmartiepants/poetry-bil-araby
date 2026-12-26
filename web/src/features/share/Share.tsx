@@ -63,7 +63,8 @@ export function ShareScreen({ poemId }: { poemId: string }) {
   const [busy, setBusy] = useState(false);
   const recipient = useRecipient(!editing && !dedication);
   const row = useRef<HTMLDivElement>(null);
-  const en = showEn ?? prefs?.under === 'english';
+  // Sounds readers see English too. The card never prints sounds: a third line per verse would crowd it.
+  const en = showEn ?? (!!prefs && prefs.under !== 'nothing');
   const all = useMemo(() => poem?.lines.map((_, i) => i) ?? [], [poem]);
   const lines = chosen ?? all;
   const pages = cardsFor(lines);

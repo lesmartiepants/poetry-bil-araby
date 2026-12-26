@@ -126,7 +126,7 @@ These cross every area, so they live here and not in one slice. The frames that 
 ### V1.2 · Reader and Appearance · 2.1–2.5, 2.7–2.16, 12.1–12.2
 
 - **Reading (2.1–2.3):** On arrival, the dock provides Listen, Insights, Keep and Share above the active tab bar. As the controls fold on scroll, the mark stays centred and the compact player appears at the bottom right. The Unfolding Dock opens above the mark with Insights, Keep, Share and Text. Indigo is shown in 3.5.
-- **Aa sheet (2.4):** show under the Arabic (English, Sounds or Nothing); Arabic font (Amiri, Naskh, Scheherazade); text size 1–5; vowel marks on or off (`diacritized_content` vs `content`); page (Night, Parchment, Indigo). Changes apply live and are saved to prefs.
+- **Aa sheet (2.4):** show under the Arabic (English, Sounds with the English beneath, or Nothing); Arabic font (Amiri, Naskh, Scheherazade); text size 1–5; vowel marks on or off (`diacritized_content` vs `content`); page (Night, Parchment, Indigo). Changes apply live and are saved to prefs.
 - **Insights (2.5):** A sheet over the poem with two tabs, The meaning and The poet. The player stays at the bottom during playback. A gold walkthrough hint appears above Insights after the dock settles on an eligible reader visit. Scrolling down shows the same hint style above the mark when the controls hide. Only one hint appears at a time. Tapping the hint opens the same action as its control. Tapping outside clears the current hint. Insights can return on the next reader visit, and the mark can return the next time the controls hide. Opening the action dismisses its hint for that browser. The dock uses equal weight for all four actions.
 - **End of poem (2.7):** past the last line, END and three ways on: Next poem (swipe up or tap; today's curated draw), More by the poet (5.1), More of the feeling (4.4).
 - **Parchment (2.8, 2.9):** built through tokens; these frames are the spot checks.
@@ -188,7 +188,7 @@ These cross every area, so they live here and not in one slice. The frames that 
 
 ### V2.2 · Share · 7.1–7.15
 
-- **Cards:** from Share in the arrival dock or Unfolding Dock: a short poem fits one card (7.1); otherwise choose lines, shown in Arabic or English (7.3, 7.4). Chosen lines split across cards (8 lines → 4 + 4, 10 lines → 6 + 4; 7.5, 7.6); a long poem pages through cards (7.9, 7.10). Optional dedication (7.7, 7.8). Four grounds in brand colours.
+- **Cards:** from Share in the arrival dock or Unfolding Dock: a short poem fits one card (7.1); otherwise choose lines, shown in Arabic or English (7.3, 7.4). English starts on unless the reader chose Arabic only; sounds never go on a card. Chosen lines split across cards (8 lines → 4 + 4, 10 lines → 6 + 4; 7.5, 7.6); a long poem pages through cards (7.9, 7.10). Optional dedication (7.7, 7.8). Four grounds in brand colours.
 - **Copy text (7.2):** beside Copy link.
 - **Saved images (7.11–7.14):** 1080×1350 PNGs with a short link, `/p/<slug>`. Photos permission error (7.15).
 - **Build:** one card layout, `web/core/logic/shareCard.js`, draws the card as SVG. The app shows it as the preview; `GET /api/v2/poems/:id/card.png` rasterises the same SVG with resvg and the vendored fonts (`server/fonts`, OFL), so every platform shares identical images. Six colours (the frames' swatches) rather than four.

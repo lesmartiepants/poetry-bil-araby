@@ -109,7 +109,7 @@
       "version": "V1.2",
       "journeys": [
         "02-reading.spec.ts › 2.4 Aa: font, size, page and vowel marks apply live and survive a reload",
-        "02-reading.spec.ts › 2.4 show under the Arabic: Sounds swaps the English for transliteration"
+        "02-reading.spec.ts › 2.4 show under the Arabic: Sounds adds transliteration above the English"
       ]
     },
     {

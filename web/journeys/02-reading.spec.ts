@@ -25,7 +25,7 @@ test.describe('Area 2 · Reading', () => {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--reading-font'))).toContain('Naskh');
   });
 
-  test('2.4 show under the Arabic: Sounds swaps the English for transliteration', async ({ page }) => {
+  test('2.4 show under the Arabic: Sounds adds transliteration above the English', async ({ page }) => {
     await fresh(page);
     await page.goto('./p/amurru');
     await openAa(page);
@@ -34,7 +34,14 @@ test.describe('Area 2 · Reading', () => {
     await lens.getByRole('radio', { name: /\+ Sounds/ }).click();
     await expect(lens.getByRole('radio', { name: /\+ Sounds/ })).toBeChecked();
     await expect(lens.locator('[data-selection-ink]').filter({ hasText: '+ English' })).toHaveCSS('visibility', 'hidden');
-    await expect(page.getByText("I pass by the dwellings, Layla's dwellings,")).toHaveCount(0);
+    const under = page.locator('.verse').first().locator('.verse__en');
+    await expect(under).toHaveCount(2);
+    await expect(under.first()).toContainText('diyari');
+    await expect(under.last()).toHaveText("I pass by the dwellings, Layla's dwellings,");
+    await lens.getByRole('radio', { name: /\+ English/ }).click();
+    await expect(under).toHaveText(["I pass by the dwellings, Layla's dwellings,"]);
+    await lens.getByRole('radio', { name: /^Arabic/ }).click();
+    await expect(under).toHaveCount(0);
   });
 
   test('2.5 Insights opens over the poem with The meaning and The poet', async ({ page }) => {

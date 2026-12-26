@@ -22,6 +22,10 @@ test.describe('Areas 9–12 · First run, journeys, collections, search, You', (
     await expect(page.getByText(/Good evening, Layla/)).toBeVisible();
     await page.getByRole('link', { name: 'Enter', exact: true }).click();
     await expect(page).toHaveURL(/journey=twelve-poems-centuries-of-arabic-verse&step=1/);
+    // Sounds chosen in setup: each line reads Arabic, how it sounds, then what it means.
+    const firstLine = page.locator('.verse').first();
+    await expect(firstLine.locator('.verse__en--sounds')).toHaveText(/[a-z]/);
+    await expect(firstLine.locator('.verse__en:not(.verse__en--sounds)')).toHaveText(/[a-z]/);
     await page.goBack();
     await expect(page).toHaveURL(/welcome\/first-poem$/);
     await page.goto('./');

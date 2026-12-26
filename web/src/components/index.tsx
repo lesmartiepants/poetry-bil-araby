@@ -55,7 +55,7 @@ export function PoetRow({ poet, sub, href, inkAr }: { poet: Poet; sub?: string; 
   );
 }
 
-/** One verse line: Arabic words as tappable spans, the English line beneath. */
+/** One verse line: Arabic words as tappable spans, then how it sounds (if chosen) and the English beneath. */
 export function Verse({
   line, index, showMarks, under, translit, active, wordAt, lineOnly, onWord, onLine, dimmed, selectedWord,
 }: {
@@ -75,8 +75,8 @@ export function Verse({
           </span>
         ))}
       </p>
-      {under === 'english' && <p className="verse__en">{line.en}</p>}
       {under === 'sounds' && <p className="verse__en verse__en--sounds">{translit}</p>}
+      {under !== 'nothing' && <p className="verse__en">{line.en}</p>}
     </div>
   );
 }
